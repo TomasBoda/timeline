@@ -44,7 +44,8 @@ const useRenderedPanels = ({ containerRef }: UseRenderedPanelsProps) => {
         }
 
         return panelBounds;
-    }, [containerRef]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [containerRef.current]);
 
     const calculateRenderedPanels = useCallback(() => {
         if (!containerRef.current) return;
@@ -73,7 +74,8 @@ const useRenderedPanels = ({ containerRef }: UseRenderedPanelsProps) => {
         }
 
         setRenderedPanels(newRenderedPanels);
-    }, [containerRef, panelBounds]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [containerRef.current, panelBounds]);
 
     useEffect(() => {
         if (!containerRef.current) return;
@@ -87,7 +89,8 @@ const useRenderedPanels = ({ containerRef }: UseRenderedPanelsProps) => {
         return () => {
             ref.removeEventListener("scroll", calculateRenderedPanels);
         };
-    }, [containerRef, calculateRenderedPanels]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [containerRef.current, calculateRenderedPanels]);
 
     return { renderedPanels };
 };
