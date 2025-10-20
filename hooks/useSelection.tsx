@@ -7,7 +7,9 @@ import {
     Dispatch,
     ReactNode,
     SetStateAction,
+    useCallback,
     useContext,
+    useMemo,
     useState,
 } from "react";
 import { CellCoords } from "@/screens/spreadsheet/spreadsheet.model";
@@ -62,89 +64,112 @@ export const SelectionProvider = ({ children }: { children: ReactNode }) => {
         colEnd: number;
     }>();
 
-    const handleMouseDown = ({ ri, ci }: CellCoords, dragWithCopy = false) => {
-        setDragWithCopy(dragWithCopy);
-        setDragging(true);
-        setStartPos({ ri, ci });
+    const handleMouseDown = useCallback(
+        ({ ri, ci }: CellCoords, dragWithCopy = false) => {
+            setDragWithCopy(dragWithCopy);
+            setDragging(true);
+            setStartPos({ ri, ci });
 
-        if (!dragWithCopy) {
-            setSelectionBounds({
-                rowStart: ri,
-                rowEnd: ri,
-                colStart: ci,
-                colEnd: ci,
-            });
-            setSelectedCells({
-                start: { ri, ci },
-                end: { ri, ci },
-            });
-        }
-    };
+            if (!dragWithCopy) {
+                setSelectionBounds({
+                    rowStart: ri,
+                    rowEnd: ri,
+                    colStart: ci,
+                    colEnd: ci,
+                });
+                setSelectedCells({
+                    start: { ri, ci },
+                    end: { ri, ci },
+                });
+            }
+        },
+        [],
+    );
 
-    const handleMouseMove = ({ ri, ci }: CellCoords) => {
-        if (!dragging) return;
+    const handleMouseMove = useCallback(
+        ({ ri, ci }: CellCoords) => {
+            if (!dragging) return;
 
-        if (!dragWithCopy) {
-            const rowStart = Math.min(startPos.ri, ri);
-            const rowEnd = Math.max(startPos.ri, ri);
-            const colStart = Math.min(startPos.ci, ci);
-            const colEnd = Math.max(startPos.ci, ci);
+            if (!dragWithCopy) {
+                const rowStart = Math.min(startPos.ri, ri);
+                const rowEnd = Math.max(startPos.ri, ri);
+                const colStart = Math.min(startPos.ci, ci);
+                const colEnd = Math.max(startPos.ci, ci);
 
-            setSelectionBounds({ rowStart, rowEnd, colStart, colEnd });
-            setSelectedCells({
-                start: { ri: startPos.ri, ci: startPos.ci },
-                end: { ri, ci },
-            });
-        } else if (selectionBounds) {
-            const { rowStart, rowEnd, colStart, colEnd } = selectionBounds;
+                setSelectionBounds({ rowStart, rowEnd, colStart, colEnd });
+                setSelectedCells({
+                    start: { ri: startPos.ri, ci: startPos.ci },
+                    end: { ri, ci },
+                });
+            } else if (selectionBounds) {
+                const { rowStart, rowEnd, colStart, colEnd } = selectionBounds;
 
-            const rowDelta = ri - rowEnd;
-            const colDelta = ci - colEnd;
+                const rowDelta = ri - rowEnd;
+                const colDelta = ci - colEnd;
 
-            const rowExtend = rowDelta > 0 ? rowDelta : 0;
-            const colExtend = colDelta > 0 ? colDelta : 0;
+                const rowExtend = rowDelta > 0 ? rowDelta : 0;
+                const colExtend = colDelta > 0 ? colDelta : 0;
 
-            const newRowEnd = rowEnd + rowExtend;
-            const newColEnd = colEnd + colExtend;
+                const newRowEnd = rowEnd + rowExtend;
+                const newColEnd = colEnd + colExtend;
 
-            setSelectedCells({
-                start: { ri: rowStart, ci: colStart },
-                end: { ri: newRowEnd, ci: newColEnd },
-            });
-        }
-    };
+                setSelectedCells({
+                    start: { ri: rowStart, ci: colStart },
+                    end: { ri: newRowEnd, ci: newColEnd },
+                });
+            }
+        },
+        [dragging, dragWithCopy, startPos, selectionBounds],
+    );
 
-    const handleMouseUp = () => {
+    const handleMouseUp = useCallback(() => {
         setDragging(false);
         setDragWithCopy(false);
-    };
+    }, []);
 
-    const isCellSelected = ({ ri, ci }: CellCoords) => {
-        if (!selectedCells) return false;
+    const isCellSelected = useCallback(
+        ({ ri, ci }: CellCoords) => {
+            if (!selectedCells) return false;
 
-        const { start, end } = selectedCells;
-        const rowStart = Math.min(start.ri, end.ri);
-        const rowEnd = Math.max(start.ri, end.ri);
-        const colStart = Math.min(start.ci, end.ci);
-        const colEnd = Math.max(start.ci, end.ci);
+            const { start, end } = selectedCells;
+            const rowStart = Math.min(start.ri, end.ri);
+            const rowEnd = Math.max(start.ri, end.ri);
+            const colStart = Math.min(start.ci, end.ci);
+            const colEnd = Math.max(start.ci, end.ci);
 
-        return ri >= rowStart && ri <= rowEnd && ci >= colStart && ci <= colEnd;
-    };
+            return (
+                ri >= rowStart && ri <= rowEnd && ci >= colStart && ci <= colEnd
+            );
+        },
+        [selectedCells],
+    );
 
-    const listeners = {
-        handleMouseDown,
-        handleMouseMove,
-        handleMouseUp,
-    };
+    const listeners = useMemo(
+        () => ({
+            handleMouseDown,
+            handleMouseMove,
+            handleMouseUp,
+        }),
+        [handleMouseDown, handleMouseMove, handleMouseUp],
+    );
 
-    const values = {
-        selectedCells,
-        setSelectedCells,
-        isCellSelected,
-        listeners,
-        dragWithCopy,
-        selectionBounds,
-    };
+    const values = useMemo(
+        () => ({
+            selectedCells,
+            setSelectedCells,
+            isCellSelected,
+            listeners,
+            dragWithCopy,
+            selectionBounds,
+        }),
+        [
+            selectedCells,
+            isCellSelected,
+            listeners,
+            dragWithCopy,
+            selectionBounds,
+        ],
+    );
 
     return (
         <SelectionContext.Provider value={values}>

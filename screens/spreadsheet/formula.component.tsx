@@ -1,10 +1,10 @@
 "use client";
 
 import { Input } from "@/components/ui/input";
-import { useState } from "react";
+import { useFormula } from "@/hooks/useFormula";
 
 export const Formula = () => {
-    const [formula, setFormula] = useState("");
+    const formula = useFormula();
 
     return (
         <div className="w-full grid grid-cols-[150px_1fr]">
@@ -16,9 +16,10 @@ export const Formula = () => {
             />
 
             <Input
+                ref={formula.ref}
                 type="text"
-                value={formula}
-                onChange={(e) => setFormula(e.target.value)}
+                value={formula.value}
+                onChange={(e) => formula.setValue(e.target.value)}
                 placeholder="fx"
                 className="w-full bg-background rounded-none shadow-none border-0 border-b"
             />
