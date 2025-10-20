@@ -98,17 +98,12 @@ export const SelectionProvider = ({ children }: { children: ReactNode }) => {
         } else if (selectionBounds) {
             const { rowStart, rowEnd, colStart, colEnd } = selectionBounds;
 
-            const height = rowEnd - rowStart + 1;
-            const width = colEnd - colStart + 1;
-
             const rowDelta = ri - rowEnd;
             const colDelta = ci - colEnd;
 
             const rowExtend = rowDelta > 0 ? rowDelta : 0;
             const colExtend = colDelta > 0 ? colDelta : 0;
 
-            // For drag with copy, we need to calculate the new end position
-            // that encompasses all the copied blocks
             const newRowEnd = rowEnd + rowExtend;
             const newColEnd = colEnd + colExtend;
 

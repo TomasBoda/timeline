@@ -1,11 +1,11 @@
 "use client";
 
 import { useSelection } from "@/hooks/useSelection";
-import { ComponentProps, ReactNode, useEffect } from "react";
+import { ComponentProps, MouseEvent, ReactNode, useEffect } from "react";
 import { CELL_HEIGHT, CELL_WIDTH } from "./spreadsheet.constants";
+import { CellCoords } from "./spreadsheet.model";
 import { SpreadsheetUtils } from "./spreadsheet.utils";
 import { VirtualizedSpreadsheet } from "./spreadsheet.virtualized";
-import { CellCoords } from "./spreadsheet.model";
 
 type CellProps = ComponentProps<"div"> & {
     children?: ReactNode;
@@ -36,7 +36,10 @@ export const Spreadsheet = () => {
         console.log("log:", selection.selectedCells);
     }, [selection.selectedCells]);
 
-    const onCellClick = (coords: CellCoords, event?: any) => {
+    const onCellClick = (
+        coords: CellCoords,
+        event?: MouseEvent<HTMLDivElement>,
+    ) => {
         event?.preventDefault();
 
         if (event) {

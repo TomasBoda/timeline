@@ -24,6 +24,11 @@ import {
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import {
+    Tooltip,
+    TooltipContent,
+    TooltipTrigger,
+} from "@/components/ui/tooltip";
+import {
     ArrowLeft,
     ArrowRight,
     Bold,
@@ -37,7 +42,6 @@ import {
     LogIn,
     LogOut,
     PaintBucket,
-    Pencil,
     Play,
     Plus,
     Redo2,
@@ -55,12 +59,6 @@ import {
     Upload,
     UserRound,
 } from "lucide-react";
-import {
-    Tooltip,
-    TooltipContent,
-    TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { Input } from "@/components/ui/input";
 
 export const Toolbar = () => {
     return (
@@ -211,10 +209,15 @@ export const Toolbar = () => {
                                 Functions
                             </MenubarItem>
 
-                            <MenubarItem>
-                                <Github />
-                                GitHub
-                            </MenubarItem>
+                            <a
+                                href="https://github.com/TomasBoda/timesheets"
+                                target="_blank"
+                            >
+                                <MenubarItem>
+                                    <Github />
+                                    GitHub
+                                </MenubarItem>
+                            </a>
                         </MenubarContent>
                     </MenubarMenu>
                 </Menubar>

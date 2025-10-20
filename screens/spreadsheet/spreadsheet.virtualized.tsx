@@ -17,8 +17,6 @@ import {
     SPREADSHEET_ROWS,
 } from "./spreadsheet.constants";
 import { SpreadsheetUtils } from "./spreadsheet.utils";
-import { useSelection } from "@/hooks/useSelection";
-import { CellCoords } from "./spreadsheet.model";
 
 interface UseRenderedPanelsProps {
     containerRef: RefObject<HTMLDivElement | null>;
@@ -46,7 +44,7 @@ const useRenderedPanels = ({ containerRef }: UseRenderedPanelsProps) => {
         }
 
         return panelBounds;
-    }, [containerRef.current]);
+    }, [containerRef]);
 
     const calculateRenderedPanels = useCallback(() => {
         if (!containerRef.current) return;
@@ -75,25 +73,21 @@ const useRenderedPanels = ({ containerRef }: UseRenderedPanelsProps) => {
         }
 
         setRenderedPanels(newRenderedPanels);
-    }, [containerRef.current, panelBounds]);
+    }, [containerRef, panelBounds]);
 
     useEffect(() => {
         if (!containerRef.current) return;
 
+        const ref = containerRef.current;
+
         calculateRenderedPanels();
 
-        containerRef.current.addEventListener(
-            "scroll",
-            calculateRenderedPanels,
-        );
+        ref.addEventListener("scroll", calculateRenderedPanels);
 
         return () => {
-            containerRef.current?.removeEventListener(
-                "scroll",
-                calculateRenderedPanels,
-            );
+            ref.removeEventListener("scroll", calculateRenderedPanels);
         };
-    }, [containerRef.current]);
+    }, [containerRef, calculateRenderedPanels]);
 
     return { renderedPanels };
 };

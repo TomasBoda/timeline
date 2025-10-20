@@ -1,5 +1,6 @@
 import { CellCoords, CellId } from "./spreadsheet.model";
 
+// eslint-disable-next-line @typescript-eslint/no-namespace
 export namespace SpreadsheetUtils {
     export const colIndexToText = (index: number): string => {
         let column = "";
