@@ -1,3 +1,5 @@
+"use client";
+
 import { Logo } from "@/components/logo.component";
 import {
     Menubar,
@@ -26,6 +28,10 @@ import {
     Upload,
     UserRound,
 } from "lucide-react";
+import { useEffect, useState } from "react";
+import { SpreadsheetData } from "../spreadsheet.data";
+import { CellId } from "../spreadsheet.model";
+import { Badge } from "@/components/ui/badge";
 
 const FileMenu = () => {
     return (
@@ -215,6 +221,18 @@ export const Menu = () => {
         HelpMenu,
     ];
 
+    const [cells, setCells] = useState<CellId[]>([]);
+
+    useEffect(() => {
+        const subscription = SpreadsheetData.observable().subscribe((data) => {
+            setCells(Object.keys(data) as CellId[]);
+        });
+
+        return () => {
+            subscription.unsubscribe();
+        };
+    }, []);
+
     return (
         <div className="w-full flex flex-row items-center p-2 pl-4 gap-2 border-b">
             <Logo />
@@ -224,6 +242,16 @@ export const Menu = () => {
                     <MenuItem key={index} />
                 ))}
             </Menubar>
+
+            <div className="flex-1" />
+
+            <div className="flex flex-row items-center gap-2">
+                {cells.map((cell) => (
+                    <Badge variant="outline" key={cell}>
+                        {cell}
+                    </Badge>
+                ))}
+            </div>
         </div>
     );
 };

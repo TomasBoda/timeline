@@ -1,3 +1,5 @@
+"use client";
+
 import { Button } from "@/components/ui/button";
 import {
     DropdownMenu,
@@ -19,9 +21,9 @@ import {
     TooltipContent,
     TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useSelection } from "@/hooks/useSelection";
+import { useSpreadsheet } from "@/hooks/useSpreadsheet";
 import {
-    ArrowLeft,
-    ArrowRight,
     Bold,
     Clipboard,
     Copy,
@@ -38,7 +40,10 @@ import {
     Underline,
     Undo2,
 } from "lucide-react";
-import { Fragment } from "react";
+import { Fragment, useMemo } from "react";
+import { CELL_BACKGROUNDS, CELL_COLORS } from "../spreadsheet.constants";
+import { SpreadsheetData } from "../spreadsheet.data";
+import { SpreadsheetUtils } from "../spreadsheet.utils";
 
 const UndoRedoOptions = () => {
     return (
@@ -98,9 +103,52 @@ const PasteCopyCutOptions = () => {
 };
 
 const FontOptions = () => {
+    const selection = useSelection();
+    const spreadsheet = useSpreadsheet();
+
+    const selectedCell = useMemo(() => {
+        return SpreadsheetUtils.cellCoordsToId(selection.selectedCells.start);
+    }, [selection.selectedCells]);
+
+    const isBold = useMemo(() => {
+        return spreadsheet.data[selectedCell]?.bold ?? false;
+    }, [spreadsheet.data, selectedCell]);
+
+    const isItalic = useMemo(() => {
+        return spreadsheet.data[selectedCell]?.italic ?? false;
+    }, [spreadsheet.data, selectedCell]);
+
+    const isUnderline = useMemo(() => {
+        return spreadsheet.data[selectedCell]?.underline ?? false;
+    }, [spreadsheet.data, selectedCell]);
+
+    const fontSize = useMemo(() => {
+        return spreadsheet.data[selectedCell]?.fontSize ?? 12;
+    }, [spreadsheet.data, selectedCell]);
+
+    const onBoldClick = () => {
+        SpreadsheetData.update(selectedCell, { bold: !isBold });
+    };
+
+    const onItalicClick = () => {
+        SpreadsheetData.update(selectedCell, { italic: !isItalic });
+    };
+
+    const onUnderlineClick = () => {
+        SpreadsheetData.update(selectedCell, { underline: !isUnderline });
+    };
+
+    const onFontSizeChange = (value: string) => {
+        SpreadsheetData.update(selectedCell, { fontSize: Number(value) });
+    };
+
     return (
         <>
-            <Select defaultValue="12">
+            <Select
+                defaultValue={fontSize?.toString() ?? "12"}
+                value={fontSize?.toString() ?? "12"}
+                onValueChange={onFontSizeChange}
+            >
                 <SelectTrigger
                     size="sm"
                     className="w-auto border-none shadow-none hover:bg-muted transition-colors duration-200"
@@ -123,7 +171,11 @@ const FontOptions = () => {
 
             <Tooltip delayDuration={500}>
                 <TooltipTrigger asChild>
-                    <Button variant="ghost" size="icon-sm">
+                    <Button
+                        variant={isBold ? "secondary" : "ghost"}
+                        size="icon-sm"
+                        onClick={onBoldClick}
+                    >
                         <Bold />
                     </Button>
                 </TooltipTrigger>
@@ -132,7 +184,11 @@ const FontOptions = () => {
 
             <Tooltip delayDuration={500}>
                 <TooltipTrigger asChild>
-                    <Button variant="ghost" size="icon-sm">
+                    <Button
+                        variant={isItalic ? "secondary" : "ghost"}
+                        size="icon-sm"
+                        onClick={onItalicClick}
+                    >
                         <Italic />
                     </Button>
                 </TooltipTrigger>
@@ -141,7 +197,11 @@ const FontOptions = () => {
 
             <Tooltip delayDuration={500}>
                 <TooltipTrigger asChild>
-                    <Button variant="ghost" size="icon-sm">
+                    <Button
+                        variant={isUnderline ? "secondary" : "ghost"}
+                        size="icon-sm"
+                        onClick={onUnderlineClick}
+                    >
                         <Underline />
                     </Button>
                 </TooltipTrigger>
@@ -152,6 +212,22 @@ const FontOptions = () => {
 };
 
 const StyleOptions = () => {
+    const selection = useSelection();
+
+    const selectedCell = useMemo(() => {
+        return SpreadsheetUtils.cellCoordsToId(selection.selectedCells.start);
+    }, [selection.selectedCells]);
+
+    const onColorChange = (value: string) => {
+        SpreadsheetData.update(selectedCell, { color: value });
+    };
+
+    const onBackgroundChange = (value: string) => {
+        SpreadsheetData.update(selectedCell, {
+            background: value === "transparent" ? undefined : value,
+        });
+    };
+
     return (
         <>
             <DropdownMenu>
@@ -171,9 +247,18 @@ const StyleOptions = () => {
                 </Tooltip>
 
                 <DropdownMenuContent>
-                    <DropdownMenuItem>Lorem ipsum</DropdownMenuItem>
-                    <DropdownMenuItem>Lorem ipsum</DropdownMenuItem>
-                    <DropdownMenuItem>Lorem ipsum</DropdownMenuItem>
+                    {CELL_COLORS.map((color) => (
+                        <DropdownMenuItem
+                            onClick={() => onColorChange(color.value)}
+                            key={color.value}
+                        >
+                            <div
+                                className="w-4 h-4 rounded-full"
+                                style={{ backgroundColor: color.value }}
+                            />
+                            {color.label}
+                        </DropdownMenuItem>
+                    ))}
                 </DropdownMenuContent>
             </DropdownMenu>
 
@@ -194,9 +279,18 @@ const StyleOptions = () => {
                 </Tooltip>
 
                 <DropdownMenuContent>
-                    <DropdownMenuItem>Lorem ipsum</DropdownMenuItem>
-                    <DropdownMenuItem>Lorem ipsum</DropdownMenuItem>
-                    <DropdownMenuItem>Lorem ipsum</DropdownMenuItem>
+                    {CELL_BACKGROUNDS.map((background) => (
+                        <DropdownMenuItem
+                            onClick={() => onBackgroundChange(background.value)}
+                            key={background.value}
+                        >
+                            <div
+                                className="w-4 h-4 rounded-full"
+                                style={{ backgroundColor: background.value }}
+                            />
+                            {background.label}
+                        </DropdownMenuItem>
+                    ))}
                 </DropdownMenuContent>
             </DropdownMenu>
 
@@ -269,7 +363,7 @@ const AlignmentOptions = () => {
 const SimulationOptions = () => {
     return (
         <>
-            <Tooltip delayDuration={500}>
+            {/* <Tooltip delayDuration={500}>
                 <TooltipTrigger asChild>
                     <Button variant="ghost" size="icon-sm">
                         <ArrowLeft />
@@ -285,7 +379,7 @@ const SimulationOptions = () => {
                     </Button>
                 </TooltipTrigger>
                 <TooltipContent>Next step</TooltipContent>
-            </Tooltip>
+            </Tooltip> */}
 
             <Tooltip delayDuration={500}>
                 <TooltipTrigger asChild>

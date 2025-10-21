@@ -1,47 +1,33 @@
 import { Observable, Subject } from "rxjs";
-import { Cell, CellId, SpreadsheetEvent } from "./spreadsheet.model";
-
+import { GENERIC_CELL } from "./spreadsheet.constants";
+import { Cell, CellId, SpreadsheetDataType } from "./spreadsheet.model";
 export class SpreadsheetData {
-    private static data: Record<CellId, Cell> = {};
-    private static eventSubject = new Subject<SpreadsheetEvent>();
+    private static data: SpreadsheetDataType = {};
+    private static dataSubject = new Subject<SpreadsheetDataType>();
 
     public static get(cellId: CellId): Cell {
-        const cell = this.data[cellId] ?? { formula: "" };
-        return cell;
+        return this.data[cellId] ?? GENERIC_CELL;
     }
 
     public static update(cellId: CellId, cell: Partial<Cell>): void {
         if (!this.data[cellId]) {
-            this.data[cellId] = { formula: "", ...cell };
+            this.data[cellId] = { ...GENERIC_CELL, ...cell };
         }
 
-        this.data[cellId] = { ...this.data[cellId], ...cell };
+        if (cell.formula === "") {
+            delete this.data[cellId];
+        } else {
+            this.data[cellId] = { ...this.data[cellId], ...cell };
+        }
 
-        this.emit({
-            cellId,
-            action: "update",
-            cellData: SpreadsheetData.get(cellId),
-        });
+        this.emit(this.data);
     }
 
-    public static delete(cellId: CellId): void {
-        const cellData = this.data[cellId];
-        delete this.data[cellId];
-
-        this.emit({ cellId, action: "delete", cellData });
+    public static observable(): Observable<SpreadsheetDataType> {
+        return this.dataSubject.asObservable();
     }
 
-    public static clear(): void {
-        this.data = {};
-    }
-
-    public static observable(): Observable<SpreadsheetEvent> {
-        return this.eventSubject.asObservable();
-    }
-
-    private static emit(event: SpreadsheetEvent): void {
-        this.eventSubject.next(event);
-
-        console.log("log:", event.action.toUpperCase(), SpreadsheetData.data);
+    private static emit(data: SpreadsheetDataType): void {
+        this.dataSubject.next(data);
     }
 }

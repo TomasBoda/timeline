@@ -1,18 +1,18 @@
-import { ComponentProps, ReactNode, useRef } from "react";
+import { cn } from "@/lib/utils";
+import React, { ComponentProps, ReactNode, useCallback, useRef } from "react";
 import { CellComponentProps } from "react-window";
 import {
     CELL_HEIGHT,
     CELL_WIDTH,
-    SPREADSHEET_COLS,
-    SPREADSHEET_ROWS,
+    SPREADSHEET_COL_CELLS,
+    SPREADSHEET_ROW_CELLS,
 } from "./spreadsheet.constants";
-import { cn } from "@/lib/utils";
 import { SpreadsheetUtils } from "./spreadsheet.utils";
 import { SpreadsheetVirtualized } from "./spreadsheet.virtualized";
 
 type SpreadsheetGridCellProps = ComponentProps<"div"> & {};
 
-export const SpreadsheetGridCell = ({
+export const GridCell = ({
     className,
     children,
     style,
@@ -37,6 +37,8 @@ export const SpreadsheetGridCell = ({
     );
 };
 
+export const SpreadsheetGridCell = React.memo(GridCell);
+
 interface SpreadsheetGridProps {
     cell: (props: CellComponentProps) => ReactNode;
 }
@@ -55,16 +57,17 @@ export const SpreadsheetGrid = ({ cell }: SpreadsheetGridProps) => {
         }
     };
 
-    return (
-        <div
-            className="w-full h-full overflow-hidden relative"
-            style={{ paddingLeft: CELL_WIDTH / 3, paddingTop: CELL_HEIGHT }}
-        >
+    const IndicatorCell = useCallback(() => {
+        return (
             <SpreadsheetGridCell
                 className="absolute top-0 left-0 z-20 bg-muted"
                 style={{ width: CELL_WIDTH / 3 }}
             />
+        );
+    }, []);
 
+    const RowCellPanel = useCallback(() => {
+        return (
             <div
                 ref={rowIndicatorRef}
                 className="flex flex-col absolute top-0 left-0 overflow-hidden"
@@ -74,19 +77,21 @@ export const SpreadsheetGrid = ({ cell }: SpreadsheetGridProps) => {
                     flexShrink: 0,
                 }}
             >
-                {Array.from({ length: SPREADSHEET_ROWS + 1 }).map(
-                    (_, index) => (
-                        <SpreadsheetGridCell
-                            className="bg-muted flex flex-col items-center justify-center"
-                            style={{ width: CELL_WIDTH / 3 }}
-                            key={index}
-                        >
-                            {index}
-                        </SpreadsheetGridCell>
-                    ),
-                )}
+                {SPREADSHEET_ROW_CELLS.map((_, index) => (
+                    <SpreadsheetGridCell
+                        className="bg-muted flex flex-col items-center justify-center"
+                        style={{ width: CELL_WIDTH / 3 }}
+                        key={index}
+                    >
+                        {index}
+                    </SpreadsheetGridCell>
+                ))}
             </div>
+        );
+    }, []);
 
+    const ColCellPanel = useCallback(() => {
+        return (
             <div
                 ref={columnIndicatorRef}
                 className="flex absolute top-0 left-0 bg-green-100 overflow-hidden"
@@ -101,7 +106,7 @@ export const SpreadsheetGrid = ({ cell }: SpreadsheetGridProps) => {
                     style={{ width: CELL_WIDTH / 3 }}
                 />
 
-                {Array.from({ length: SPREADSHEET_COLS }).map((_, index) => (
+                {SPREADSHEET_COL_CELLS.map((_, index) => (
                     <SpreadsheetGridCell
                         className="bg-muted flex flex-col items-center justify-center"
                         key={index}
@@ -110,6 +115,17 @@ export const SpreadsheetGrid = ({ cell }: SpreadsheetGridProps) => {
                     </SpreadsheetGridCell>
                 ))}
             </div>
+        );
+    }, []);
+
+    return (
+        <div
+            className="w-full h-full overflow-hidden relative"
+            style={{ paddingLeft: CELL_WIDTH / 3, paddingTop: CELL_HEIGHT }}
+        >
+            <IndicatorCell />
+            <RowCellPanel />
+            <ColCellPanel />
 
             <SpreadsheetVirtualized cell={cell} onScroll={handleGridScroll} />
         </div>

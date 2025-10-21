@@ -7,12 +7,13 @@ export interface CellCoords {
 
 export interface Cell {
     formula: string;
+    color: string;
+    background?: string;
+    fontSize: number;
+    bold: boolean;
+    italic: boolean;
+    underline: boolean;
+    align: "left" | "center" | "right";
 }
 
-export type SpreadsheetAction = "update" | "delete";
-
-export interface SpreadsheetEvent {
-    cellId: CellId;
-    action: SpreadsheetAction;
-    cellData?: Cell;
-}
+export type SpreadsheetDataType = Record<CellId, Cell>;

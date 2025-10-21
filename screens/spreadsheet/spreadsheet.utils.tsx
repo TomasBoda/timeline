@@ -47,4 +47,19 @@ export namespace SpreadsheetUtils {
 
         return { ri, ci };
     };
+
+    export const getSelectedCells = (start: CellId, end: CellId): CellId[] => {
+        const startCoords = SpreadsheetUtils.cellIdToCoords(start);
+        const endCoords = SpreadsheetUtils.cellIdToCoords(end);
+
+        const cells: CellId[] = [];
+
+        for (let ri = startCoords.ri; ri <= endCoords.ri; ri++) {
+            for (let ci = startCoords.ci; ci <= endCoords.ci; ci++) {
+                cells.push(SpreadsheetUtils.cellCoordsToId({ ri, ci }));
+            }
+        }
+
+        return cells;
+    };
 }

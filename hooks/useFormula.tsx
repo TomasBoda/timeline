@@ -12,6 +12,7 @@ import {
 type FormulaContextType = {
     value: string;
     setValue: (value: string) => void;
+    focus: () => void;
     ref: RefObject<HTMLInputElement>;
 };
 
@@ -21,7 +22,11 @@ export const FormulaProvider = ({ children }: { children: ReactNode }) => {
     const ref = useRef<HTMLInputElement>(null);
     const [formula, setFormula] = useState<string>("");
 
-    const values = { value: formula, setValue: setFormula, ref };
+    const focus = () => {
+        ref.current?.focus();
+    };
+
+    const values = { value: formula, setValue: setFormula, focus, ref };
 
     return (
         <FormulaContext.Provider value={values}>
