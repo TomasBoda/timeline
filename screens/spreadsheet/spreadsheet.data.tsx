@@ -1,21 +1,52 @@
-import { Cell, CellId } from "./spreadsheet.model";
+import { Subject, Observable } from "rxjs";
+import {
+    Cell,
+    CellId,
+    SpreadsheetEvent,
+    SpreadsheetAction,
+} from "./spreadsheet.model";
 
-export class Spreadsheet {
-    private data: Record<CellId, Cell> = {};
+export class SpreadsheetData {
+    private static data: Record<CellId, Cell> = {};
+    private static eventSubject = new Subject<SpreadsheetEvent>();
 
-    public get(cellId: CellId): Cell | undefined {
-        return this.data[cellId];
+    public static get(cellId: CellId): Cell {
+        const cell = this.data[cellId] ?? { formula: "" };
+        return cell;
     }
 
-    public set(cellId: CellId, cell: Cell): void {
-        this.data[cellId] = cell;
+    public static update(cellId: CellId, cell: Partial<Cell>): void {
+        if (!this.data[cellId]) {
+            this.data[cellId] = { formula: "", ...cell };
+        }
+
+        this.data[cellId] = { ...this.data[cellId], ...cell };
+
+        this.emit({
+            cellId,
+            action: "update",
+            cellData: SpreadsheetData.get(cellId),
+        });
     }
 
-    public delete(cellId: CellId): void {
+    public static delete(cellId: CellId): void {
+        const cellData = this.data[cellId];
         delete this.data[cellId];
+
+        this.emit({ cellId, action: "delete", cellData });
     }
 
-    public clear(): void {
+    public static clear(): void {
         this.data = {};
+    }
+
+    public static observable(): Observable<SpreadsheetEvent> {
+        return this.eventSubject.asObservable();
+    }
+
+    private static emit(event: SpreadsheetEvent): void {
+        this.eventSubject.next(event);
+
+        console.log("log:", event.action.toUpperCase(), SpreadsheetData.data);
     }
 }

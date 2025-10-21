@@ -8,3 +8,11 @@ export interface CellCoords {
 export interface Cell {
     formula: string;
 }
+
+export type SpreadsheetAction = "update" | "delete";
+
+export interface SpreadsheetEvent {
+    cellId: CellId;
+    action: SpreadsheetAction;
+    cellData?: Cell;
+}

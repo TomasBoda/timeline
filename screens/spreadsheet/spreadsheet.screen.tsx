@@ -1,6 +1,6 @@
 import { SelectionProvider } from "@/hooks/useSelection";
 import { Spreadsheet } from "./spreadsheet.component";
-import { Toolbar } from "./toolbar.component";
+import { Toolbar } from "./toolbar/toolbar.component";
 import { FormulaProvider } from "@/hooks/useFormula";
 import { Formula } from "./formula.component";
 

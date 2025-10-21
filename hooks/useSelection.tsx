@@ -18,12 +18,12 @@ type SelectionContextType = {
     selectedCells: {
         start: CellCoords;
         end: CellCoords;
-    } | null;
+    };
     setSelectedCells: Dispatch<
         SetStateAction<{
             start: CellCoords;
             end: CellCoords;
-        } | null>
+        }>
     >;
     isCellSelected: (coords: CellCoords) => boolean;
     listeners: {
@@ -48,7 +48,7 @@ export const SelectionProvider = ({ children }: { children: ReactNode }) => {
     const [selectedCells, setSelectedCells] = useState<{
         start: CellCoords;
         end: CellCoords;
-    } | null>({
+    }>({
         start: SpreadsheetUtils.cellIdToCoords(DEFAULT_CELL),
         end: SpreadsheetUtils.cellIdToCoords(DEFAULT_CELL),
     });
