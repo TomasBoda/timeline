@@ -14,6 +14,7 @@ import {
     Copy,
     Download,
     FolderClosed,
+    FolderOpen,
     Github,
     GraduationCap,
     LogIn,
@@ -120,33 +121,18 @@ const EditMenu = () => {
     );
 };
 
-const InsertMenu = () => {
+const ProjectsMenu = () => {
     return (
         <MenubarMenu>
             <MenubarTrigger className="px-2 hover:bg-muted transition-all">
-                Insert
+                Projects
             </MenubarTrigger>
 
             <MenubarContent>
-                <MenubarItem>Lorem ipsum</MenubarItem>
-                <MenubarItem>Lorem ipsum</MenubarItem>
-                <MenubarItem>Lorem ipsum</MenubarItem>
-            </MenubarContent>
-        </MenubarMenu>
-    );
-};
-
-const FormatMenu = () => {
-    return (
-        <MenubarMenu>
-            <MenubarTrigger className="px-2 hover:bg-muted transition-all">
-                Format
-            </MenubarTrigger>
-
-            <MenubarContent>
-                <MenubarItem>Lorem ipsum</MenubarItem>
-                <MenubarItem>Lorem ipsum</MenubarItem>
-                <MenubarItem>Lorem ipsum</MenubarItem>
+                <MenubarItem>
+                    <FolderOpen />
+                    Browse
+                </MenubarItem>
             </MenubarContent>
         </MenubarMenu>
     );
@@ -160,15 +146,19 @@ const AccountMenu = () => {
             </MenubarTrigger>
 
             <MenubarContent>
-                <MenubarItem>
-                    <LogIn />
-                    Sign in
-                </MenubarItem>
+                <a href="/auth/sign-in">
+                    <MenubarItem>
+                        <LogIn />
+                        Sign in
+                    </MenubarItem>
+                </a>
 
-                <MenubarItem>
-                    <UserRound />
-                    Sign up
-                </MenubarItem>
+                <a href="/auth/sign-up">
+                    <MenubarItem>
+                        <UserRound />
+                        Sign up
+                    </MenubarItem>
+                </a>
 
                 <MenubarItem>
                     <LogOut />
@@ -212,14 +202,7 @@ const HelpMenu = () => {
 };
 
 export const Menu = () => {
-    const menuItems = [
-        FileMenu,
-        EditMenu,
-        InsertMenu,
-        FormatMenu,
-        AccountMenu,
-        HelpMenu,
-    ];
+    const menuItems = [FileMenu, EditMenu, ProjectsMenu, AccountMenu, HelpMenu];
 
     const [cells, setCells] = useState<CellId[]>([]);
 

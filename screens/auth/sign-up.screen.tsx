@@ -1,0 +1,86 @@
+import { Button } from "@/components/ui/button";
+import {
+    Field,
+    FieldDescription,
+    FieldGroup,
+    FieldLabel,
+} from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { GalleryVerticalEnd } from "lucide-react";
+
+export const SignUpScreen = () => {
+    return (
+        <div className="bg-background flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10">
+            <div className="w-full max-w-sm">
+                <div className="flex flex-col gap-6">
+                    <form>
+                        <FieldGroup className="gap-4">
+                            <div className="flex flex-col items-center gap-2 text-center mb-4">
+                                <a
+                                    href="#"
+                                    className="flex flex-col items-center gap-2 font-medium"
+                                >
+                                    <div className="flex size-8 items-center justify-center rounded-md">
+                                        <GalleryVerticalEnd className="size-6" />
+                                    </div>
+                                </a>
+                                <h1 className="text-2xl font-bold">
+                                    Create an account
+                                </h1>
+                                <FieldDescription>
+                                    Already have an account?{" "}
+                                    <a href="/auth/sign-in">Sign in</a>
+                                </FieldDescription>
+                            </div>
+
+                            <Field>
+                                <FieldLabel htmlFor="name">Name</FieldLabel>
+
+                                <Input
+                                    id="name"
+                                    type="text"
+                                    placeholder="Full name"
+                                    required
+                                />
+                            </Field>
+
+                            <Field>
+                                <FieldLabel htmlFor="email">Email</FieldLabel>
+
+                                <Input
+                                    id="email"
+                                    type="email"
+                                    placeholder="E-mail"
+                                    required
+                                />
+                            </Field>
+
+                            <Field>
+                                <FieldLabel htmlFor="password">
+                                    Password
+                                </FieldLabel>
+
+                                <Input
+                                    id="password"
+                                    type="password"
+                                    placeholder="Password"
+                                    required
+                                />
+                            </Field>
+
+                            <Field className="mt-4">
+                                <Button type="submit">Sign up</Button>
+                            </Field>
+                        </FieldGroup>
+                    </form>
+                    <FieldDescription className="px-6 text-center">
+                        By clicking continue, you agree to our
+                        <br />
+                        <a href="#">Terms of Service</a> and{" "}
+                        <a href="#">Privacy Policy</a>.
+                    </FieldDescription>
+                </div>
+            </div>
+        </div>
+    );
+};
