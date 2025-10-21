@@ -1,10 +1,5 @@
-import { Subject, Observable } from "rxjs";
-import {
-    Cell,
-    CellId,
-    SpreadsheetEvent,
-    SpreadsheetAction,
-} from "./spreadsheet.model";
+import { Observable, Subject } from "rxjs";
+import { Cell, CellId, SpreadsheetEvent } from "./spreadsheet.model";
 
 export class SpreadsheetData {
     private static data: Record<CellId, Cell> = {};
