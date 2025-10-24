@@ -78,6 +78,8 @@
     --sidebar-ring: oklch(0.708 0 0);
 
     --selected: rgb(245, 245, 245);
+    --error-bg: #feefee;
+    --error-text: #ed6e5e;
 }
 
 .dark {

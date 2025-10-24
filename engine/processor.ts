@@ -1,0 +1,69 @@
+import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
+import { ParsedFormula, Parser, ParserResult } from "./parser";
+import { GraphProcessor, Dependency } from "./parser/graph.processor";
+import { Runtime } from "./runtime/runtime.processor";
+import { Timelapse, Value, ValueType } from "./runtime/runtime.model";
+
+export namespace Processor {
+    const getParserResult = (cells: CellId[]) => {
+        return cells.map((cellId) => new Parser().parse(cellId));
+    };
+
+    const getExpressions = (result: ParserResult[], step: number) => {
+        if (step === 0) {
+            return result
+                .filter((item) => !!item.default || !!item.primary)
+                .map((item) => item.default ?? item.primary)
+                .filter((item) => !("error" in item)) as ParsedFormula[];
+        }
+
+        return result
+            .filter((item) => !!item.primary)
+            .map((item) => item.primary)
+            .filter((item) => !("error" in item)) as ParsedFormula[];
+    };
+
+    export const process = (
+        cells: CellId[],
+        timelapse: Timelapse,
+        step: number,
+        steps: number,
+    ) => {
+        const parserResult = getParserResult(cells);
+        const parsedItems = getExpressions(parserResult, step);
+        const dependencyItems = parsedItems.map((item: ParsedFormula) => ({
+            cellId: item.cellId,
+            dependencies: item.dependencies,
+        }));
+
+        const dependencyGraph =
+            GraphProcessor.buildDependencyGraph(dependencyItems);
+        const sortedCells = GraphProcessor.topologicalSort(dependencyGraph);
+
+        const expressions = sortedCells.map((cellId) =>
+            parsedItems.find((item) => item.cellId === cellId),
+        );
+
+        const runtime = new Runtime();
+
+        for (const item of expressions) {
+            if (step < timelapse.get(item.cellId)?.length) continue;
+
+            let value: Value;
+
+            try {
+                value = runtime.run(item.expression, timelapse, step, steps);
+            } catch (error) {
+                value = {
+                    type: ValueType.Error,
+                    value: error.message,
+                };
+            }
+
+            const previous = timelapse.get(item.cellId) || [];
+            timelapse.set(item.cellId, [...previous, value]);
+        }
+
+        return new Map(timelapse);
+    };
+}

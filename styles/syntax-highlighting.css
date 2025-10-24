@@ -1,0 +1,32 @@
+.token {
+    --token-function: rgb(140, 108, 209);
+    --token-cell: rgb(142, 113, 56);
+    --token-number: rgb(77, 144, 114);
+    --token-operator: var(--primary);
+    --token-string: rgb(198, 76, 70);
+    --token-boolean: rgb(198, 76, 70);
+}
+
+.token.function {
+    color: var(--token-function);
+}
+
+.token.cell {
+    color: var(--token-cell);
+}
+
+.token.number {
+    color: var(--token-number);
+}
+
+.token.operator {
+    color: var(--token-operator);
+}
+
+.token.string {
+    color: var(--token-string);
+}
+
+.token.boolean {
+    color: var(--token-boolean);
+}

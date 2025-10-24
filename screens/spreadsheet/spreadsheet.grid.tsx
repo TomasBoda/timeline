@@ -21,7 +21,7 @@ export const GridCell = ({
     return (
         <div
             className={cn(
-                "border-b border-r cursor-default outline-none font-normal text-xs flex flex-col justify-center px-2",
+                "flex cursor-default flex-col justify-center border-r border-b px-2 text-xs font-normal outline-none",
                 className,
             )}
             style={{
@@ -60,7 +60,7 @@ export const SpreadsheetGrid = ({ cell }: SpreadsheetGridProps) => {
     const IndicatorCell = useCallback(() => {
         return (
             <SpreadsheetGridCell
-                className="absolute top-0 left-0 z-20 bg-muted"
+                className="bg-muted absolute top-0 left-0 z-20"
                 style={{ width: CELL_WIDTH / 3 }}
             />
         );
@@ -70,7 +70,7 @@ export const SpreadsheetGrid = ({ cell }: SpreadsheetGridProps) => {
         return (
             <div
                 ref={rowIndicatorRef}
-                className="flex flex-col absolute top-0 left-0 overflow-hidden"
+                className="absolute top-0 left-0 flex flex-col overflow-hidden"
                 style={{
                     width: CELL_WIDTH / 3,
                     height: "100%",
@@ -94,7 +94,7 @@ export const SpreadsheetGrid = ({ cell }: SpreadsheetGridProps) => {
         return (
             <div
                 ref={columnIndicatorRef}
-                className="flex absolute top-0 left-0 bg-green-100 overflow-hidden"
+                className="absolute top-0 left-0 flex overflow-hidden bg-green-100"
                 style={{
                     width: "100%",
                     height: CELL_HEIGHT,
@@ -120,7 +120,7 @@ export const SpreadsheetGrid = ({ cell }: SpreadsheetGridProps) => {
 
     return (
         <div
-            className="w-full h-full overflow-hidden relative"
+            className="relative h-full w-full overflow-hidden"
             style={{ paddingLeft: CELL_WIDTH / 3, paddingTop: CELL_HEIGHT }}
         >
             <IndicatorCell />

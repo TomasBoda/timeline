@@ -29,15 +29,11 @@ import {
     Upload,
     UserRound,
 } from "lucide-react";
-import { useEffect, useState } from "react";
-import { SpreadsheetData } from "../spreadsheet.data";
-import { CellId } from "../spreadsheet.model";
-import { Badge } from "@/components/ui/badge";
 
 const FileMenu = () => {
     return (
         <MenubarMenu>
-            <MenubarTrigger className="px-3 hover:bg-muted transition-all">
+            <MenubarTrigger className="hover:bg-muted px-3 transition-all">
                 File
             </MenubarTrigger>
 
@@ -78,7 +74,7 @@ const FileMenu = () => {
 const EditMenu = () => {
     return (
         <MenubarMenu>
-            <MenubarTrigger className="px-2 hover:bg-muted transition-all">
+            <MenubarTrigger className="hover:bg-muted px-2 transition-all">
                 Edit
             </MenubarTrigger>
 
@@ -124,7 +120,7 @@ const EditMenu = () => {
 const ProjectsMenu = () => {
     return (
         <MenubarMenu>
-            <MenubarTrigger className="px-2 hover:bg-muted transition-all">
+            <MenubarTrigger className="hover:bg-muted px-2 transition-all">
                 Projects
             </MenubarTrigger>
 
@@ -141,7 +137,7 @@ const ProjectsMenu = () => {
 const AccountMenu = () => {
     return (
         <MenubarMenu>
-            <MenubarTrigger className="px-2 hover:bg-muted transition-all">
+            <MenubarTrigger className="hover:bg-muted px-2 transition-all">
                 Account
             </MenubarTrigger>
 
@@ -172,7 +168,7 @@ const AccountMenu = () => {
 const HelpMenu = () => {
     return (
         <MenubarMenu>
-            <MenubarTrigger className="px-2 hover:bg-muted transition-all">
+            <MenubarTrigger className="hover:bg-muted px-2 transition-all">
                 Help
             </MenubarTrigger>
 
@@ -204,37 +200,14 @@ const HelpMenu = () => {
 export const Menu = () => {
     const menuItems = [FileMenu, EditMenu, ProjectsMenu, AccountMenu, HelpMenu];
 
-    const [cells, setCells] = useState<CellId[]>([]);
-
-    useEffect(() => {
-        const subscription = SpreadsheetData.observable().subscribe((data) => {
-            setCells(Object.keys(data) as CellId[]);
-        });
-
-        return () => {
-            subscription.unsubscribe();
-        };
-    }, []);
-
     return (
-        <div className="w-full flex flex-row items-center p-2 pl-4 gap-2 border-b">
+        <div className="flex w-full flex-row items-center gap-2 border-b p-2 pl-4">
             <Logo />
-
-            <Menubar className="border-none shadow-none p-0! h-auto">
+            <Menubar className="h-auto border-none p-0! shadow-none">
                 {menuItems.map((MenuItem, index) => (
                     <MenuItem key={index} />
                 ))}
             </Menubar>
-
-            <div className="flex-1" />
-
-            <div className="flex flex-row items-center gap-2">
-                {cells.map((cell) => (
-                    <Badge variant="outline" key={cell}>
-                        {cell}
-                    </Badge>
-                ))}
-            </div>
         </div>
     );
 };

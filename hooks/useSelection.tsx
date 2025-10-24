@@ -1,6 +1,10 @@
 "use client";
 
-import { DEFAULT_CELL } from "@/screens/spreadsheet/spreadsheet.constants";
+import {
+    DEFAULT_CELL,
+    SPREADSHEET_COLS,
+    SPREADSHEET_ROWS,
+} from "@/screens/spreadsheet/spreadsheet.constants";
 import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
 import {
     createContext,
@@ -25,6 +29,7 @@ type SelectionContextType = {
             end: CellCoords;
         }>
     >;
+    selectAll: () => void;
     isCellSelected: (coords: CellCoords) => boolean;
     listeners: {
         handleMouseDown: (coords: CellCoords, dragWithCopy?: boolean) => void;
@@ -144,6 +149,13 @@ export const SelectionProvider = ({ children }: { children: ReactNode }) => {
         [selectedCells],
     );
 
+    const selectAll = useCallback(() => {
+        setSelectedCells({
+            start: { ri: 0, ci: 0 },
+            end: { ri: SPREADSHEET_ROWS - 1, ci: SPREADSHEET_COLS - 1 },
+        });
+    }, []);
+
     const listeners = useMemo(
         () => ({
             handleMouseDown,
@@ -161,6 +173,7 @@ export const SelectionProvider = ({ children }: { children: ReactNode }) => {
             listeners,
             dragWithCopy,
             selectionBounds,
+            selectAll,
         }),
         [
             selectedCells,

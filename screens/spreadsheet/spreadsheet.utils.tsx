@@ -1,4 +1,5 @@
-import { CellCoords, CellId } from "./spreadsheet.model";
+import { CSSProperties } from "react";
+import { Cell, CellCoords, CellId } from "./spreadsheet.model";
 
 // eslint-disable-next-line @typescript-eslint/no-namespace
 export namespace SpreadsheetUtils {
@@ -48,18 +49,85 @@ export namespace SpreadsheetUtils {
         return { ri, ci };
     };
 
-    export const getSelectedCells = (start: CellId, end: CellId): CellId[] => {
-        const startCoords = SpreadsheetUtils.cellIdToCoords(start);
-        const endCoords = SpreadsheetUtils.cellIdToCoords(end);
-
+    export const getSelectedCells = (
+        start: CellCoords,
+        end: CellCoords,
+    ): CellId[] => {
         const cells: CellId[] = [];
 
-        for (let ri = startCoords.ri; ri <= endCoords.ri; ri++) {
-            for (let ci = startCoords.ci; ci <= endCoords.ci; ci++) {
+        for (let ri = start.ri; ri <= end.ri; ri++) {
+            for (let ci = start.ci; ci <= end.ci; ci++) {
                 cells.push(SpreadsheetUtils.cellCoordsToId({ ri, ci }));
             }
         }
 
         return cells;
+    };
+
+    export const parseFormula = (
+        formula: string,
+    ): { default?: string; primary?: string } => {
+        const parts = formula.split(/(?<![!<>=])=(?![=])/);
+
+        if (parts.length === 0) {
+            return {
+                default: undefined,
+                primary: undefined,
+            };
+        }
+
+        if (parts.length === 2) {
+            return {
+                default: undefined,
+                primary: parts[1],
+            };
+        }
+
+        return {
+            default: parts[1],
+            primary: parts[2],
+        };
+    };
+
+    export const parseCellLiteral = (
+        value: string,
+    ): { ri: number; ci: number; rf: boolean; cf: boolean } | undefined => {
+        const cellRegex = /^([$]?)([A-Z]{1,4})([$]?)(\d+)$/;
+        const match = value.match(cellRegex);
+
+        if (!match) return undefined;
+
+        const [, colFixed, col, rowFixed, row] = match;
+
+        const ri = parseInt(row) - 1;
+        const ci = SpreadsheetUtils.colTextToIndex(col);
+
+        const rf = rowFixed === "$";
+        const cf = colFixed === "$";
+
+        return { ri, ci, rf, cf };
+    };
+
+    export const getCellStyle = (
+        cell: Cell,
+        isSelected: boolean,
+    ): CSSProperties => {
+        return {
+            color: cell?.color ?? "#000000",
+            backgroundColor:
+                cell?.background ??
+                (isSelected ? "var(--muted)" : "transparent"),
+            fontWeight: cell?.bold ? "bold" : "normal",
+            fontStyle: cell?.italic ? "italic" : "normal",
+            textDecoration: cell?.underline ? "underline" : "none",
+            fontSize: cell?.fontSize ?? 12,
+        };
+    };
+
+    export const getErrorStyle = (): CSSProperties => {
+        return {
+            color: "var(--error-text)",
+            backgroundColor: "var(--error-bg)",
+        };
     };
 }

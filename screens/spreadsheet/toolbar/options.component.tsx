@@ -24,6 +24,8 @@ import {
 import { useSelection } from "@/hooks/useSelection";
 import { useSpreadsheet } from "@/hooks/useSpreadsheet";
 import {
+    ArrowLeft,
+    ArrowRight,
     Bold,
     Clipboard,
     Copy,
@@ -31,6 +33,7 @@ import {
     PaintBucket,
     Play,
     Redo2,
+    RotateCcw,
     Scissors,
     SquareDashed,
     TextAlignCenter,
@@ -40,10 +43,15 @@ import {
     Underline,
     Undo2,
 } from "lucide-react";
-import { Fragment, useMemo } from "react";
+import { Fragment, useEffect, useMemo } from "react";
 import { CELL_BACKGROUNDS, CELL_COLORS } from "../spreadsheet.constants";
 import { SpreadsheetData } from "../spreadsheet.data";
 import { SpreadsheetUtils } from "../spreadsheet.utils";
+import { Processor } from "@/engine/processor";
+import { CellId } from "../spreadsheet.model";
+import { useStepper } from "@/hooks/useStepper";
+import { useTimelapse } from "@/hooks/useTimelapse";
+import { Input } from "@/components/ui/input";
 
 const UndoRedoOptions = () => {
     return (
@@ -151,7 +159,7 @@ const FontOptions = () => {
             >
                 <SelectTrigger
                     size="sm"
-                    className="w-auto border-none shadow-none hover:bg-muted transition-colors duration-200"
+                    className="hover:bg-muted w-auto border-none shadow-none transition-colors duration-200"
                 >
                     <SelectValue placeholder="Font size" />
                 </SelectTrigger>
@@ -253,7 +261,7 @@ const StyleOptions = () => {
                             key={color.value}
                         >
                             <div
-                                className="w-4 h-4 rounded-full"
+                                className="h-4 w-4 rounded-full"
                                 style={{ backgroundColor: color.value }}
                             />
                             {color.label}
@@ -285,7 +293,7 @@ const StyleOptions = () => {
                             key={background.value}
                         >
                             <div
-                                className="w-4 h-4 rounded-full"
+                                className="h-4 w-4 rounded-full"
                                 style={{ backgroundColor: background.value }}
                             />
                             {background.label}
@@ -361,11 +369,52 @@ const AlignmentOptions = () => {
 };
 
 const SimulationOptions = () => {
+    const { data } = useSpreadsheet();
+    const { step, steps, prev, next, setStep } = useStepper();
+    const { timelapse, setTimelapse } = useTimelapse();
+
+    const prevStep = () => {
+        const cells = Object.keys(data) as CellId[];
+
+        const newTimelapse = Processor.process(
+            cells,
+            timelapse,
+            step - 1,
+            steps,
+        );
+
+        setTimelapse(newTimelapse);
+        prev();
+    };
+
+    const nextStep = () => {
+        const cells = Object.keys(data) as CellId[];
+
+        const newTimelapse = Processor.process(
+            cells,
+            timelapse,
+            step + 1,
+            steps,
+        );
+
+        setTimelapse(newTimelapse);
+        next();
+    };
+
+    const reset = () => {
+        const cells = Object.keys(data) as CellId[];
+
+        const newTimelapse = Processor.process(cells, new Map(), 0, steps);
+
+        setTimelapse(newTimelapse);
+        setStep(0);
+    };
+
     return (
         <>
-            {/* <Tooltip delayDuration={500}>
+            <Tooltip delayDuration={500}>
                 <TooltipTrigger asChild>
-                    <Button variant="ghost" size="icon-sm">
+                    <Button variant="ghost" size="icon-sm" onClick={prevStep}>
                         <ArrowLeft />
                     </Button>
                 </TooltipTrigger>
@@ -374,12 +423,34 @@ const SimulationOptions = () => {
 
             <Tooltip delayDuration={500}>
                 <TooltipTrigger asChild>
-                    <Button variant="ghost" size="icon-sm">
+                    <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        className="shadow-none"
+                    >
+                        {step + 1}
+                    </Button>
+                </TooltipTrigger>
+                <TooltipContent>Current step</TooltipContent>
+            </Tooltip>
+
+            <Tooltip delayDuration={500}>
+                <TooltipTrigger asChild>
+                    <Button variant="ghost" size="icon-sm" onClick={nextStep}>
                         <ArrowRight />
                     </Button>
                 </TooltipTrigger>
                 <TooltipContent>Next step</TooltipContent>
-            </Tooltip> */}
+            </Tooltip>
+
+            <Tooltip delayDuration={500}>
+                <TooltipTrigger asChild>
+                    <Button variant="ghost" size="icon-sm" onClick={reset}>
+                        <RotateCcw />
+                    </Button>
+                </TooltipTrigger>
+                <TooltipContent>Reset</TooltipContent>
+            </Tooltip>
 
             <Tooltip delayDuration={500}>
                 <TooltipTrigger asChild>
@@ -404,7 +475,7 @@ export const Options = () => {
     ];
 
     return (
-        <div className="w-full flex flex-row items-center p-2">
+        <div className="flex w-full flex-row items-center p-2">
             {options.map((Option, index) => (
                 <Fragment key={index}>
                     <Option />

@@ -3,7 +3,7 @@ import { Options } from "./options.component";
 
 export const Toolbar = () => {
     return (
-        <div className="w-full flex flex-col items-start border-b">
+        <div className="flex w-full flex-col items-start border-b">
             <Menu />
             <Options />
         </div>
