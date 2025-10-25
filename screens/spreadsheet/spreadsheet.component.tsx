@@ -59,9 +59,6 @@ export const Spreadsheet = () => {
     const spreadsheet = useSpreadsheet();
     const formula = useFormula();
     const selection = useSelection();
-    const timelapse = useTimelapse();
-    const stepper = useStepper();
-
     const cellData = useCellData();
 
     const containerRef = useRef<HTMLDivElement>(null);

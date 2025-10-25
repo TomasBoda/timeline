@@ -5,6 +5,7 @@
     --token-operator: var(--primary);
     --token-string: rgb(198, 76, 70);
     --token-boolean: rgb(198, 76, 70);
+    --token-whitespace: transparent;
 }
 
 .token.function {
@@ -29,4 +30,18 @@
 
 .token.boolean {
     color: var(--token-boolean);
+}
+
+.token.whitespace {
+    color: var(--token-whitespace);
+}
+
+/* Ensure whitespace is preserved in syntax highlighting */
+.token.whitespace {
+    white-space: pre;
+}
+
+/* Ensure all syntax highlighted content preserves whitespace */
+.token {
+    white-space: pre;
 }

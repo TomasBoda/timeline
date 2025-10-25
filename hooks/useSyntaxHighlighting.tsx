@@ -25,6 +25,9 @@ Prism.languages.spreadsheet = {
     operator: /[+\-*/^&=<>]/g,
     paren: /[()]/g,
     punctuation: /[,;]/g,
+    whitespace: {
+        pattern: /\s+/g,
+    },
 };
 
 interface UseSyntaxHighlightingProps {
@@ -38,6 +41,7 @@ export const useSyntaxHighlighting = ({
         return { highlighted: value };
     }
 
+    // Use a more robust highlighting approach that preserves whitespace
     const highlighted = Prism.highlight(
         value,
         Prism.languages.spreadsheet,
