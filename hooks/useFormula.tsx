@@ -5,7 +5,6 @@ import {
     ReactNode,
     RefObject,
     useContext,
-    useEffect,
     useRef,
     useState,
 } from "react";

@@ -1,13 +1,6 @@
 "use client";
 
-import {
-    createContext,
-    ReactNode,
-    RefObject,
-    useContext,
-    useRef,
-    useState,
-} from "react";
+import { createContext, ReactNode, useContext, useState } from "react";
 
 type StepperContextType = {
     step: number;

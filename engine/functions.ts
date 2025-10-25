@@ -255,6 +255,7 @@ const parseArgs = (args: Value[]): Value[] => {
     return parsedArgs;
 };
 
+// eslint-disable-next-line @typescript-eslint/no-namespace
 export namespace Functions {
     // IF (BOOLEAN, ANY, ANY)
     export const conditional = ({ args }: FuncProps): Value => {
@@ -723,6 +724,7 @@ export namespace Functions {
     };
 }
 
+// eslint-disable-next-line @typescript-eslint/no-namespace
 export namespace GraphFunctions {
     // SCALECONTINUOUS (NUMBER, NUMBER)
     export const scaleContinuous = ({ args }: FuncProps): Value => {

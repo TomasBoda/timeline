@@ -1,17 +1,17 @@
 "use client";
 
 import { Input } from "@/components/ui/input";
+import { Processor } from "@/engine/processor";
 import { useFormula } from "@/hooks/useFormula";
-import { useMemo } from "react";
-import { SpreadsheetUtils } from "./spreadsheet.utils";
+import { useSelection } from "@/hooks/useSelection";
 import { useSpreadsheet } from "@/hooks/useSpreadsheet";
 import { useStepper } from "@/hooks/useStepper";
-import { useTimelapse } from "@/hooks/useTimelapse";
-import { CellId } from "./spreadsheet.model";
-import { Processor } from "@/engine/processor";
 import { useSyntaxHighlighting } from "@/hooks/useSyntaxHighlighting";
-import { CELL_WIDTH, SPREADSHEET_ROWS } from "./spreadsheet.constants";
-import { useSelection } from "@/hooks/useSelection";
+import { useTimelapse } from "@/hooks/useTimelapse";
+import { useMemo } from "react";
+import { CELL_WIDTH } from "./spreadsheet.constants";
+import { CellId } from "./spreadsheet.model";
+import { SpreadsheetUtils } from "./spreadsheet.utils";
 
 export const Formula = () => {
     const formula = useFormula();

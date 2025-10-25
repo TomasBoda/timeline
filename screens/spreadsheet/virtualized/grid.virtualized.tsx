@@ -1,15 +1,7 @@
 "use client";
 
 import { useSelection } from "@/hooks/useSelection";
-import {
-    forwardRef,
-    RefObject,
-    useCallback,
-    useEffect,
-    useImperativeHandle,
-    useRef,
-    useState,
-} from "react";
+import { RefObject, useCallback, useEffect, useState } from "react";
 import {
     CELL_HEIGHT,
     CELL_WIDTH,
@@ -17,7 +9,7 @@ import {
     SPREADSHEET_ROWS,
 } from "../spreadsheet.constants";
 import { GridCanvas } from "./grid.canvas";
-import { CellData, GridCell } from "./grid.cell";
+import { GridCell } from "./grid.cell";
 
 const CANVAS_ROWS = 50;
 const CANVAS_COLS = 50;
@@ -72,7 +64,7 @@ export const VirtualizedGrid = ({
                 y: containerRef.current.scrollTop,
             });
         }
-    }, []);
+    }, [containerRef]);
 
     // Handle resize events
     const handleResize = useCallback(() => {
@@ -82,7 +74,7 @@ export const VirtualizedGrid = ({
                 height: containerRef.current.clientHeight,
             });
         }
-    }, []);
+    }, [containerRef]);
 
     // Calculate cell coordinates from mouse position
     const getCellFromMousePosition = useCallback(
@@ -102,7 +94,7 @@ export const VirtualizedGrid = ({
 
             return { row: clampedRow, col: clampedCol };
         },
-        [scrollPosition],
+        [scrollPosition, containerRef],
     );
 
     // Handle mouse down (start selection)
@@ -158,7 +150,7 @@ export const VirtualizedGrid = ({
             container.removeEventListener("scroll", handleScroll);
             window.removeEventListener("resize", handleResize);
         };
-    }, [handleScroll, handleResize]);
+    }, [handleScroll, handleResize, containerRef]);
 
     const { startRow, endRow, startCol, endCol } = getVisibleRange();
 

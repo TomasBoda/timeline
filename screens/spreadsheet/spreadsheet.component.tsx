@@ -10,6 +10,7 @@ import { SpreadsheetData } from "./spreadsheet.data";
 import { CellId } from "./spreadsheet.model";
 import { SpreadsheetUtils } from "./spreadsheet.utils";
 import { VirtualizedGrid } from "./virtualized/grid.virtualized";
+import { SPREADSHEET_COLS, SPREADSHEET_ROWS } from "./spreadsheet.constants";
 
 const useCellData = () => {
     const spreadsheet = useSpreadsheet();
@@ -20,7 +21,7 @@ const useCellData = () => {
 
     const selectedCell = useMemo(() => {
         return selection.startCell ?? undefined;
-    }, [selection.startCell, selection.endCell]);
+    }, [selection.startCell]);
 
     const cellData = useMemo(() => {
         return Object.entries(spreadsheet.data).map(([key, data]) => {
@@ -65,13 +66,14 @@ export const Spreadsheet = () => {
 
     const selectedCell = useMemo(() => {
         return selection.startCell ?? undefined;
-    }, [selection.startCell, selection.endCell]);
+    }, [selection.startCell]);
 
     useEffect(() => {
         if (!selectedCell) return;
         const cellId = SpreadsheetUtils.cellCoordsToId(selectedCell);
         const data = spreadsheet.data[cellId];
         formula.setValue(data?.formula ?? "");
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [selectedCell]);
 
     useEffect(() => {
@@ -85,25 +87,33 @@ export const Spreadsheet = () => {
         const onKeyDown = (event: KeyboardEvent) => {
             if (formula.isFocused) return;
 
+            if (event.metaKey) {
+                if (event.key === "a") {
+                    event.preventDefault();
+                    selection.setSelection(
+                        { ri: 0, ci: 0 },
+                        { ri: SPREADSHEET_ROWS - 1, ci: SPREADSHEET_COLS - 1 },
+                    );
+                    return;
+                }
+
+                return;
+            }
+
             if (event.key === "Backspace") {
                 if (!selection.selection.start || !selection.selection.end)
                     return;
 
-                for (
-                    let ri = selection.selection.start.ri;
-                    ri <= selection.selection.end.ri;
-                    ri++
-                ) {
-                    for (
-                        let ci = selection.selection.start.ci;
-                        ci <= selection.selection.end.ci;
-                        ci++
-                    ) {
-                        const cellId = SpreadsheetUtils.cellCoordsToId({
-                            ri,
-                            ci,
-                        });
+                for (const key of Object.keys(spreadsheet.data)) {
+                    const cellId = key as CellId;
+                    const { ri, ci } = SpreadsheetUtils.cellIdToCoords(cellId);
 
+                    if (
+                        ri >= selection.selection.start.ri &&
+                        ri <= selection.selection.end.ri &&
+                        ci >= selection.selection.start.ci &&
+                        ci <= selection.selection.end.ci
+                    ) {
                         SpreadsheetData.update(cellId, { formula: "" });
                     }
                 }
@@ -126,7 +136,7 @@ export const Spreadsheet = () => {
         document.addEventListener("keydown", onKeyDown);
 
         return () => document.removeEventListener("keydown", onKeyDown);
-    }, [selectedCell, formula, selection.selection]);
+    }, [selectedCell, formula, selection, spreadsheet.data]);
 
     return <VirtualizedGrid containerRef={containerRef} data={cellData} />;
 };

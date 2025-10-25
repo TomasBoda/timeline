@@ -1,9 +1,10 @@
 import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
 import { ParsedFormula, Parser, ParserResult } from "./parser";
-import { GraphProcessor, Dependency } from "./parser/graph.processor";
-import { Runtime } from "./runtime/runtime.processor";
+import { GraphProcessor } from "./parser/graph.processor";
 import { Timelapse, Value, ValueType } from "./runtime/runtime.model";
+import { Runtime } from "./runtime/runtime.processor";
 
+// eslint-disable-next-line @typescript-eslint/no-namespace
 export namespace Processor {
     const getParserResult = (cells: CellId[]) => {
         return cells.map((cellId) => new Parser().parse(cellId));

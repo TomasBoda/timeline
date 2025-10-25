@@ -21,8 +21,10 @@ import {
     TooltipContent,
     TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { useSelection } from "@/hooks/useSelection";
+import { Processor } from "@/engine/processor";
 import { useSpreadsheet } from "@/hooks/useSpreadsheet";
+import { useStepper } from "@/hooks/useStepper";
+import { useTimelapse } from "@/hooks/useTimelapse";
 import {
     ArrowLeft,
     ArrowRight,
@@ -43,15 +45,9 @@ import {
     Underline,
     Undo2,
 } from "lucide-react";
-import { Fragment, useEffect, useMemo } from "react";
+import { Fragment, useMemo } from "react";
 import { CELL_BACKGROUNDS, CELL_COLORS } from "../spreadsheet.constants";
-import { SpreadsheetData } from "../spreadsheet.data";
-import { SpreadsheetUtils } from "../spreadsheet.utils";
-import { Processor } from "@/engine/processor";
 import { CellId } from "../spreadsheet.model";
-import { useStepper } from "@/hooks/useStepper";
-import { useTimelapse } from "@/hooks/useTimelapse";
-import { Input } from "@/components/ui/input";
 
 const UndoRedoOptions = () => {
     return (
@@ -111,9 +107,6 @@ const PasteCopyCutOptions = () => {
 };
 
 const FontOptions = () => {
-    const selection = useSelection();
-    const spreadsheet = useSpreadsheet();
-
     const isBold = useMemo(() => {
         return false;
     }, []);
@@ -142,7 +135,7 @@ const FontOptions = () => {
         // SpreadsheetData.update(selectedCell, { underline: !isUnderline });
     };
 
-    const onFontSizeChange = (value: string) => {
+    const onFontSizeChange = () => {
         // SpreadsheetData.update(selectedCell, { fontSize: Number(value) });
     };
 
@@ -216,13 +209,11 @@ const FontOptions = () => {
 };
 
 const StyleOptions = () => {
-    const selection = useSelection();
-
-    const onColorChange = (value: string) => {
+    const onColorChange = () => {
         // SpreadsheetData.update(selectedCell, { color: value });
     };
 
-    const onBackgroundChange = (value: string) => {
+    const onBackgroundChange = () => {
         /* SpreadsheetData.update(selectedCell, {
             background: value === "transparent" ? undefined : value,
         }); */
@@ -249,7 +240,7 @@ const StyleOptions = () => {
                 <DropdownMenuContent>
                     {CELL_COLORS.map((color) => (
                         <DropdownMenuItem
-                            onClick={() => onColorChange(color.value)}
+                            onClick={() => onColorChange(/* color.value */)}
                             key={color.value}
                         >
                             <div
@@ -281,7 +272,9 @@ const StyleOptions = () => {
                 <DropdownMenuContent>
                     {CELL_BACKGROUNDS.map((background) => (
                         <DropdownMenuItem
-                            onClick={() => onBackgroundChange(background.value)}
+                            onClick={() =>
+                                onBackgroundChange(/* background.value */)
+                            }
                             key={background.value}
                         >
                             <div

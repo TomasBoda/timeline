@@ -37,8 +37,10 @@ export type PointType = {
 
 export type CategoricalCoord = [string, number] | [number, string];
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type ShapeType = any;
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type ScaleType = any;
 
 export type GraphType = ShapeType;
