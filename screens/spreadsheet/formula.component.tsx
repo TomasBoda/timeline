@@ -39,29 +39,9 @@ export const Formula = () => {
 
     const { highlighted } = useSyntaxHighlighting({ value: formula.value });
 
-    const onFormulaEnter = () => {
-        stepper.setStep(0);
-
-        const cells = Object.keys(spreadsheet.data) as CellId[];
-        const newTimelapse = Processor.process(
-            cells,
-            new Map(),
-            0,
-            stepper.steps,
-        );
-        timelapse.setTimelapse(newTimelapse);
-
-        /* const prevCell = select.startCell;
-        const newCell = { ri: prevCell.ri + 1, ci: prevCell.ci };
-
-        select.setSelection(newCell, newCell);
-        formula.ref.current?.blur(); */
-    };
-
     const onKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
         if (event.key === "Enter") {
             event.preventDefault();
-            onFormulaEnter();
             formula.ref.current?.blur();
         }
     };

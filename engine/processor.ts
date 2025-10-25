@@ -48,6 +48,8 @@ export namespace Processor {
         const runtime = new Runtime();
 
         for (const item of expressions) {
+            if (!item?.cellId) continue;
+
             if (step < timelapse.get(item.cellId)?.length) continue;
 
             let value: Value;

@@ -17,7 +17,7 @@ const BUFFER_SIZE = 10;
 
 export interface VirtualizedGridProps {
     containerRef?: RefObject<HTMLDivElement>;
-    data: { ri: number; ci: number; value: string }[];
+    data: { ri: number; ci: number; value: string; isError: boolean }[];
 }
 
 export const VirtualizedGrid = ({
@@ -178,12 +178,7 @@ export const VirtualizedGrid = ({
 
     for (const cell of data) {
         visibleCellDivs.push(
-            <GridCell
-                key={`${cell.ri},${cell.ci}`}
-                ri={cell.ri}
-                ci={cell.ci}
-                text={cell.value}
-            />,
+            <GridCell key={`${cell.ri},${cell.ci}`} {...cell} />,
         );
     }
 

@@ -130,4 +130,41 @@ export namespace SpreadsheetUtils {
             backgroundColor: "var(--error-bg)",
         };
     };
+
+    export const shiftCellReference = (
+        ref: string,
+        colOffset: number,
+        rowOffset: number,
+    ): string => {
+        const match = ref.match(/(\$?)([A-Z]+)(\$?)(\d+)/);
+
+        if (!match) return ref;
+
+        const [, colDollar, colLetters, rowDollar, rowNumber] = match;
+
+        let newColLetters = colLetters;
+        let newRowNumber = parseInt(rowNumber, 10);
+
+        if (!colDollar) {
+            const currentColIndex = colLetters
+                .split("")
+                .reduce((acc, char) => acc * 26 + (char.charCodeAt(0) - 64), 0);
+            const newColIndex = currentColIndex + colOffset;
+
+            newColLetters = "";
+            let index = newColIndex;
+
+            while (index > 0) {
+                const charCode = ((index - 1) % 26) + 65;
+                newColLetters = String.fromCharCode(charCode) + newColLetters;
+                index = Math.floor((index - 1) / 26);
+            }
+        }
+
+        if (!rowDollar) {
+            newRowNumber += rowOffset;
+        }
+
+        return `${colDollar}${newColLetters}${rowDollar}${newRowNumber}`;
+    };
 }

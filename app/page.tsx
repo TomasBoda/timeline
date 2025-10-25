@@ -1,5 +1,5 @@
-import { IndexScreen } from "@/screens/index/index.screen";
+import { redirect } from "next/navigation";
 
 export default function Page() {
-    return <IndexScreen />;
+    return redirect("/spreadsheet");
 }

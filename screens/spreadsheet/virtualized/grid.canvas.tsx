@@ -11,7 +11,6 @@ interface GridCanvasProps {
     endCol: number;
 }
 
-// Individual grid canvas component
 export const GridCanvas = ({
     startRow,
     endRow,
@@ -33,25 +32,19 @@ export const GridCanvas = ({
         const canvasWidth = cols * CELL_WIDTH;
         const canvasHeight = rows * CELL_HEIGHT;
 
-        // Get device pixel ratio for crisp rendering
         const dpr = window.devicePixelRatio || 1;
 
-        // Set canvas size with device pixel ratio
         canvas.width = canvasWidth * dpr;
         canvas.height = canvasHeight * dpr;
         canvas.style.width = `${canvasWidth}px`;
         canvas.style.height = `${canvasHeight}px`;
 
-        // Scale context for crisp rendering
         context.scale(dpr, dpr);
-        // Clear canvas
         context.clearRect(0, 0, canvasWidth, canvasHeight);
 
-        // Set grid style
         context.strokeStyle = "rgb(0, 0, 0, 0.2)";
         context.lineWidth = 0.5;
 
-        // Draw vertical lines
         for (let col = 0; col <= cols; col++) {
             const x = col * CELL_WIDTH;
             context.beginPath();
@@ -60,7 +53,6 @@ export const GridCanvas = ({
             context.stroke();
         }
 
-        // Draw horizontal lines
         for (let row = 0; row <= rows; row++) {
             const y = row * CELL_HEIGHT;
             context.beginPath();
@@ -69,7 +61,6 @@ export const GridCanvas = ({
             context.stroke();
         }
 
-        // Draw selection overlay if there's a selection
         if (selection.startCell && selection.endCell) {
             const minRow = Math.min(
                 selection.startCell.ri,
@@ -88,7 +79,6 @@ export const GridCanvas = ({
                 selection.endCell.ci,
             );
 
-            // Check if selection overlaps with this canvas
             const selectionOverlaps =
                 minRow < endRow &&
                 maxRow >= startRow &&
@@ -96,30 +86,39 @@ export const GridCanvas = ({
                 maxCol >= startCol;
 
             if (selectionOverlaps) {
-                // Calculate selection bounds relative to this canvas
                 const canvasStartRow = Math.max(minRow, startRow);
                 const canvasEndRow = Math.min(maxRow + 1, endRow);
                 const canvasStartCol = Math.max(minCol, startCol);
                 const canvasEndCol = Math.min(maxCol + 1, endCol);
 
-                // Draw selection overlay
-                context.fillStyle = "rgba(140, 108, 209, 0.2)"; // Blue with transparency
-                context.fillRect(
-                    (canvasStartCol - startCol) * CELL_WIDTH,
-                    (canvasStartRow - startRow) * CELL_HEIGHT,
-                    (canvasEndCol - canvasStartCol) * CELL_WIDTH,
-                    (canvasEndRow - canvasStartRow) * CELL_HEIGHT,
-                );
+                if (
+                    selection.startCell.ri !== selection.endCell.ri ||
+                    selection.startCell.ci !== selection.endCell.ci
+                ) {
+                    context.fillStyle = "rgba(140, 108, 209, 0.1)";
+                    context.fillRect(
+                        (canvasStartCol - startCol) * CELL_WIDTH,
+                        (canvasStartRow - startRow) * CELL_HEIGHT,
+                        (canvasEndCol - canvasStartCol) * CELL_WIDTH,
+                        (canvasEndRow - canvasStartRow) * CELL_HEIGHT,
+                    );
+                }
 
-                // Draw selection border
-                context.strokeStyle = "rgb(140, 108, 209)";
-                context.lineWidth = 1;
-                context.strokeRect(
-                    (canvasStartCol - startCol) * CELL_WIDTH,
-                    (canvasStartRow - startRow) * CELL_HEIGHT,
-                    (canvasEndCol - canvasStartCol) * CELL_WIDTH,
-                    (canvasEndRow - canvasStartRow) * CELL_HEIGHT,
-                );
+                if (
+                    selection.startCell.ri >= startRow &&
+                    selection.startCell.ri < endRow &&
+                    selection.startCell.ci >= startCol &&
+                    selection.startCell.ci < endCol
+                ) {
+                    context.strokeStyle = "rgb(140, 108, 209)";
+                    context.lineWidth = 1;
+                    context.strokeRect(
+                        (selection.startCell.ci - startCol) * CELL_WIDTH,
+                        (selection.startCell.ri - startRow) * CELL_HEIGHT,
+                        CELL_WIDTH,
+                        CELL_HEIGHT,
+                    );
+                }
             }
         }
     }, [

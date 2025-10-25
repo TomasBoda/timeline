@@ -6,6 +6,7 @@ import { TimelapseProvider } from "@/hooks/useTimelapse";
 import { Formula } from "./formula.component";
 import { Spreadsheet } from "./spreadsheet.component";
 import { Toolbar } from "./toolbar/toolbar.component";
+import { ClipboardProvider } from "@/hooks/useClipboard";
 
 export const SpreadsheetScreen = () => {
     return (
@@ -14,11 +15,13 @@ export const SpreadsheetScreen = () => {
                 <FormulaProvider>
                     <StepperProvider>
                         <TimelapseProvider>
-                            <div className="flex h-screen w-screen flex-col">
-                                <Toolbar />
-                                <Formula />
-                                <Spreadsheet />
-                            </div>
+                            <ClipboardProvider>
+                                <div className="flex h-screen w-screen flex-col">
+                                    <Toolbar />
+                                    <Formula />
+                                    <Spreadsheet />
+                                </div>
+                            </ClipboardProvider>
                         </TimelapseProvider>
                     </StepperProvider>
                 </FormulaProvider>
