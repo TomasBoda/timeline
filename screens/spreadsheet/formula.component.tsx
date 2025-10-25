@@ -2,7 +2,6 @@
 
 import { Input } from "@/components/ui/input";
 import { useFormula } from "@/hooks/useFormula";
-import { useSelection } from "@/hooks/useSelection";
 import { useMemo } from "react";
 import { SpreadsheetUtils } from "./spreadsheet.utils";
 import { useSpreadsheet } from "@/hooks/useSpreadsheet";
@@ -11,7 +10,8 @@ import { useTimelapse } from "@/hooks/useTimelapse";
 import { CellId } from "./spreadsheet.model";
 import { Processor } from "@/engine/processor";
 import { useSyntaxHighlighting } from "@/hooks/useSyntaxHighlighting";
-import { SPREADSHEET_ROWS } from "./spreadsheet.constants";
+import { CELL_WIDTH, SPREADSHEET_ROWS } from "./spreadsheet.constants";
+import { useSelection } from "@/hooks/useSelection";
 
 export const Formula = () => {
     const formula = useFormula();
@@ -20,22 +20,24 @@ export const Formula = () => {
     const stepper = useStepper();
     const timelapse = useTimelapse();
 
-    const { highlighted } = useSyntaxHighlighting({ value: formula.value });
+    const selectionIndicator = useMemo(() => {
+        if (!selection.selection.start && !selection.selection.end) return "";
 
-    const selectedCellRange = useMemo(() => {
-        const start = SpreadsheetUtils.cellCoordsToId(
-            selection.selectedCells.start,
+        const startCellid = SpreadsheetUtils.cellCoordsToId(
+            selection.selection.start,
         );
-        const end = SpreadsheetUtils.cellCoordsToId(
-            selection.selectedCells.end,
+        const endCellid = SpreadsheetUtils.cellCoordsToId(
+            selection.selection.end,
         );
 
-        if (start === end) {
-            return start;
+        if (startCellid === endCellid) {
+            return startCellid;
         }
 
-        return `${start}:${end}`;
-    }, [selection.selectedCells]);
+        return `${startCellid}:${endCellid}`;
+    }, [selection.selection]);
+
+    const { highlighted } = useSyntaxHighlighting({ value: formula.value });
 
     const onFormulaEnter = () => {
         stepper.setStep(0);
@@ -48,6 +50,12 @@ export const Formula = () => {
             stepper.steps,
         );
         timelapse.setTimelapse(newTimelapse);
+
+        /* const prevCell = select.startCell;
+        const newCell = { ri: prevCell.ri + 1, ci: prevCell.ci };
+
+        select.setSelection(newCell, newCell);
+        formula.ref.current?.blur(); */
     };
 
     const onKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
@@ -59,10 +67,13 @@ export const Formula = () => {
     };
 
     return (
-        <div className="grid w-full grid-cols-[150px_1fr]">
+        <div
+            className="grid w-full"
+            style={{ gridTemplateColumns: `${CELL_WIDTH + 0.5}px 1fr` }}
+        >
             <Input
                 type="text"
-                value={selectedCellRange}
+                value={selectionIndicator}
                 className="bg-background w-full rounded-none border-0 border-r border-b shadow-none"
                 disabled
             />

@@ -1,191 +1,188 @@
 "use client";
 
-import {
-    DEFAULT_CELL,
-    SPREADSHEET_COLS,
-    SPREADSHEET_ROWS,
-} from "@/screens/spreadsheet/spreadsheet.constants";
-import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
+import { CellCoords } from "@/screens/spreadsheet/spreadsheet.model";
 import {
     createContext,
-    Dispatch,
     ReactNode,
-    SetStateAction,
     useCallback,
     useContext,
     useMemo,
+    useRef,
     useState,
 } from "react";
-import { CellCoords } from "@/screens/spreadsheet/spreadsheet.model";
 
-type SelectionContextType = {
-    selectedCells: {
-        start: CellCoords;
-        end: CellCoords;
-    };
-    setSelectedCells: Dispatch<
-        SetStateAction<{
-            start: CellCoords;
-            end: CellCoords;
-        }>
-    >;
-    selectAll: () => void;
+interface SelectionState {
+    startCell?: CellCoords;
+    endCell?: CellCoords;
+    isSelecting: boolean;
+}
+
+interface SelectionContextType {
+    startCell?: CellCoords;
+    endCell?: CellCoords;
+    isSelecting: boolean;
+    setSelection: (
+        startCell?: CellCoords,
+        endCell?: CellCoords,
+        isSelecting?: boolean,
+    ) => void;
+    clearSelection: () => void;
     isCellSelected: (coords: CellCoords) => boolean;
-    listeners: {
-        handleMouseDown: (coords: CellCoords, dragWithCopy?: boolean) => void;
-        handleMouseMove: (coords: CellCoords) => void;
-        handleMouseUp: () => void;
-    };
-    dragWithCopy: boolean;
-    selectionBounds?: {
+    getSelectionBounds: () => {
         rowStart: number;
         rowEnd: number;
         colStart: number;
         colEnd: number;
-    };
-};
+    } | null;
+    onSelectionChange: (
+        callback: (startCell?: CellCoords, endCell?: CellCoords) => void,
+    ) => () => void;
+    selection: { start?: CellCoords; end?: CellCoords };
+}
 
 const SelectionContext = createContext<SelectionContextType | undefined>(
     undefined,
 );
 
 export const SelectionProvider = ({ children }: { children: ReactNode }) => {
-    const [selectedCells, setSelectedCells] = useState<{
-        start: CellCoords;
-        end: CellCoords;
-    }>({
-        start: SpreadsheetUtils.cellIdToCoords(DEFAULT_CELL),
-        end: SpreadsheetUtils.cellIdToCoords(DEFAULT_CELL),
+    const [selection, setSelectionState] = useState<SelectionState>({
+        startCell: null,
+        endCell: null,
+        isSelecting: false,
     });
-    const [dragging, setDragging] = useState(false);
-    const [startPos, setStartPos] = useState({ ri: null, ci: null });
 
-    const [dragWithCopy, setDragWithCopy] = useState(false);
+    // Store callbacks for selection changes
+    const callbacksRef = useRef<
+        Set<(startCell?: CellCoords, endCell?: CellCoords) => void>
+    >(new Set());
 
-    const [selectionBounds, setSelectionBounds] = useState<{
-        rowStart: number;
-        rowEnd: number;
-        colStart: number;
-        colEnd: number;
-    }>();
+    // Helper function to compare cell coordinates
+    const areCellsEqual = (cell1?: CellCoords, cell2?: CellCoords): boolean => {
+        if (!cell1 && !cell2) return true;
+        if (!cell1 || !cell2) return false;
 
-    const handleMouseDown = useCallback(
-        ({ ri, ci }: CellCoords, dragWithCopy = false) => {
-            setDragWithCopy(dragWithCopy);
-            setDragging(true);
-            setStartPos({ ri, ci });
+        return cell1.ri === cell2.ri && cell1.ci === cell2.ci;
+    };
 
-            if (!dragWithCopy) {
-                setSelectionBounds({
-                    rowStart: ri,
-                    rowEnd: ri,
-                    colStart: ci,
-                    colEnd: ci,
+    // Update selection state and notify callbacks
+    const setSelection = useCallback(
+        (
+            newStartCell?: CellCoords,
+            newEndCell?: CellCoords,
+            newIsSelecting: boolean = false,
+        ) => {
+            // Check if selection has actually changed
+            const startCellChanged = !areCellsEqual(
+                selection.startCell,
+                newStartCell,
+            );
+            const endCellChanged = !areCellsEqual(
+                selection.endCell,
+                newEndCell,
+            );
+            const isSelectingChanged = selection.isSelecting !== newIsSelecting;
+
+            // Only update if something actually changed
+            if (startCellChanged || endCellChanged || isSelectingChanged) {
+                setSelectionState({
+                    startCell: newStartCell,
+                    endCell: newEndCell,
+                    isSelecting: newIsSelecting,
                 });
-                setSelectedCells({
-                    start: { ri, ci },
-                    end: { ri, ci },
-                });
+
+                // Notify all registered callbacks only if cells changed
+                if (startCellChanged || endCellChanged) {
+                    callbacksRef.current.forEach((callback) => {
+                        callback(newStartCell, newEndCell);
+                    });
+                }
             }
+        },
+        [selection.startCell, selection.endCell, selection.isSelecting],
+    );
+
+    // Clear selection
+    const clearSelection = useCallback(() => {
+        setSelection(undefined, undefined, false);
+    }, [setSelection]);
+
+    // Check if a cell is selected
+    const isCellSelected = useCallback(
+        (coords: CellCoords) => {
+            if (!selection.startCell || !selection.endCell) return false;
+
+            const { startCell, endCell } = selection;
+            const rowStart = Math.min(startCell.ri, endCell.ri);
+            const rowEnd = Math.max(startCell.ri, endCell.ri);
+            const colStart = Math.min(startCell.ci, endCell.ci);
+            const colEnd = Math.max(startCell.ci, endCell.ci);
+
+            return (
+                coords.ri >= rowStart &&
+                coords.ri <= rowEnd &&
+                coords.ci >= colStart &&
+                coords.ci <= colEnd
+            );
+        },
+        [selection],
+    );
+
+    // Get selection bounds
+    const getSelectionBounds = useCallback(() => {
+        if (!selection.startCell || !selection.endCell) return null;
+
+        const { startCell, endCell } = selection;
+
+        return {
+            rowStart: Math.min(startCell.ri, endCell.ri),
+            rowEnd: Math.max(startCell.ri, endCell.ri),
+            colStart: Math.min(startCell.ci, endCell.ci),
+            colEnd: Math.max(startCell.ci, endCell.ci),
+        };
+    }, [selection]);
+
+    // Register callback for selection changes
+    const onSelectionChange = useCallback(
+        (callback: (startCell?: CellCoords, endCell?: CellCoords) => void) => {
+            callbacksRef.current.add(callback);
+
+            return () => {
+                callbacksRef.current.delete(callback);
+            };
         },
         [],
     );
 
-    const handleMouseMove = useCallback(
-        ({ ri, ci }: CellCoords) => {
-            if (!dragging) return;
+    const { startCell, endCell, isSelecting } = selection;
 
-            if (!dragWithCopy) {
-                const rowStart = Math.min(startPos.ri, ri);
-                const rowEnd = Math.max(startPos.ri, ri);
-                const colStart = Math.min(startPos.ci, ci);
-                const colEnd = Math.max(startPos.ci, ci);
+    const selectionBounds = useMemo(() => {
+        if (!startCell || !endCell) return { start: undefined, end: undefined };
 
-                setSelectionBounds({ rowStart, rowEnd, colStart, colEnd });
-                setSelectedCells({
-                    start: { ri: startPos.ri, ci: startPos.ci },
-                    end: { ri, ci },
-                });
-            } else if (selectionBounds) {
-                const { rowStart, rowEnd, colStart, colEnd } = selectionBounds;
+        const riMin = Math.min(startCell.ri, endCell.ri);
+        const riMax = Math.max(startCell.ri, endCell.ri);
+        const ciMin = Math.min(startCell.ci, endCell.ci);
+        const ciMax = Math.max(startCell.ci, endCell.ci);
 
-                const rowDelta = ri - rowEnd;
-                const colDelta = ci - colEnd;
+        const newStartCell = { ri: riMin, ci: ciMin };
+        const newEndCell = { ri: riMax, ci: ciMax };
 
-                const rowExtend = rowDelta > 0 ? rowDelta : 0;
-                const colExtend = colDelta > 0 ? colDelta : 0;
+        return { start: newStartCell, end: newEndCell };
+    }, [startCell, endCell]);
 
-                const newRowEnd = rowEnd + rowExtend;
-                const newColEnd = colEnd + colExtend;
-
-                setSelectedCells({
-                    start: { ri: rowStart, ci: colStart },
-                    end: { ri: newRowEnd, ci: newColEnd },
-                });
-            }
-        },
-        [dragging, dragWithCopy, startPos, selectionBounds],
-    );
-
-    const handleMouseUp = useCallback(() => {
-        setDragging(false);
-        setDragWithCopy(false);
-    }, []);
-
-    const isCellSelected = useCallback(
-        ({ ri, ci }: CellCoords) => {
-            if (!selectedCells) return false;
-
-            const { start, end } = selectedCells;
-            const rowStart = Math.min(start.ri, end.ri);
-            const rowEnd = Math.max(start.ri, end.ri);
-            const colStart = Math.min(start.ci, end.ci);
-            const colEnd = Math.max(start.ci, end.ci);
-
-            return (
-                ri >= rowStart && ri <= rowEnd && ci >= colStart && ci <= colEnd
-            );
-        },
-        [selectedCells],
-    );
-
-    const selectAll = useCallback(() => {
-        setSelectedCells({
-            start: { ri: 0, ci: 0 },
-            end: { ri: SPREADSHEET_ROWS - 1, ci: SPREADSHEET_COLS - 1 },
-        });
-    }, []);
-
-    const listeners = useMemo(
-        () => ({
-            handleMouseDown,
-            handleMouseMove,
-            handleMouseUp,
-        }),
-        [handleMouseDown, handleMouseMove, handleMouseUp],
-    );
-
-    const values = useMemo(
-        () => ({
-            selectedCells,
-            setSelectedCells,
-            isCellSelected,
-            listeners,
-            dragWithCopy,
-            selectionBounds,
-            selectAll,
-        }),
-        [
-            selectedCells,
-            isCellSelected,
-            listeners,
-            dragWithCopy,
-            selectionBounds,
-        ],
-    );
+    const contextValue: SelectionContextType = {
+        startCell,
+        endCell,
+        isSelecting,
+        setSelection,
+        clearSelection,
+        isCellSelected,
+        getSelectionBounds,
+        onSelectionChange,
+        selection: selectionBounds,
+    };
 
     return (
-        <SelectionContext.Provider value={values}>
+        <SelectionContext.Provider value={contextValue}>
             {children}
         </SelectionContext.Provider>
     );
@@ -195,7 +192,7 @@ export const useSelection = () => {
     const context = useContext(SelectionContext);
 
     if (!context) {
-        throw new Error("useSelection must be used within a SelectionContext");
+        throw new Error("useSelection must be used within a SelectionProvider");
     }
 
     return context;

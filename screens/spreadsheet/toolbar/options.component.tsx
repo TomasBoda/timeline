@@ -114,40 +114,36 @@ const FontOptions = () => {
     const selection = useSelection();
     const spreadsheet = useSpreadsheet();
 
-    const selectedCell = useMemo(() => {
-        return SpreadsheetUtils.cellCoordsToId(selection.selectedCells.start);
-    }, [selection.selectedCells]);
-
     const isBold = useMemo(() => {
-        return spreadsheet.data[selectedCell]?.bold ?? false;
-    }, [spreadsheet.data, selectedCell]);
+        return false;
+    }, []);
 
     const isItalic = useMemo(() => {
-        return spreadsheet.data[selectedCell]?.italic ?? false;
-    }, [spreadsheet.data, selectedCell]);
+        return false;
+    }, []);
 
     const isUnderline = useMemo(() => {
-        return spreadsheet.data[selectedCell]?.underline ?? false;
-    }, [spreadsheet.data, selectedCell]);
+        return false;
+    }, []);
 
     const fontSize = useMemo(() => {
-        return spreadsheet.data[selectedCell]?.fontSize ?? 12;
-    }, [spreadsheet.data, selectedCell]);
+        return 12;
+    }, []);
 
     const onBoldClick = () => {
-        SpreadsheetData.update(selectedCell, { bold: !isBold });
+        // SpreadsheetData.update(selectedCell, { bold: !isBold });
     };
 
     const onItalicClick = () => {
-        SpreadsheetData.update(selectedCell, { italic: !isItalic });
+        // SpreadsheetData.update(selectedCell, { italic: !isItalic });
     };
 
     const onUnderlineClick = () => {
-        SpreadsheetData.update(selectedCell, { underline: !isUnderline });
+        // SpreadsheetData.update(selectedCell, { underline: !isUnderline });
     };
 
     const onFontSizeChange = (value: string) => {
-        SpreadsheetData.update(selectedCell, { fontSize: Number(value) });
+        // SpreadsheetData.update(selectedCell, { fontSize: Number(value) });
     };
 
     return (
@@ -222,18 +218,14 @@ const FontOptions = () => {
 const StyleOptions = () => {
     const selection = useSelection();
 
-    const selectedCell = useMemo(() => {
-        return SpreadsheetUtils.cellCoordsToId(selection.selectedCells.start);
-    }, [selection.selectedCells]);
-
     const onColorChange = (value: string) => {
-        SpreadsheetData.update(selectedCell, { color: value });
+        // SpreadsheetData.update(selectedCell, { color: value });
     };
 
     const onBackgroundChange = (value: string) => {
-        SpreadsheetData.update(selectedCell, {
+        /* SpreadsheetData.update(selectedCell, {
             background: value === "transparent" ? undefined : value,
-        });
+        }); */
     };
 
     return (

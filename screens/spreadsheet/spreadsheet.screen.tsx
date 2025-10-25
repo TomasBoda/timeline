@@ -1,11 +1,11 @@
-import { SelectionProvider } from "@/hooks/useSelection";
-import { Spreadsheet } from "./spreadsheet.component";
-import { Toolbar } from "./toolbar/toolbar.component";
 import { FormulaProvider } from "@/hooks/useFormula";
-import { Formula } from "./formula.component";
+import { SelectionProvider } from "@/hooks/useSelection";
 import { SpreadsheetProvider } from "@/hooks/useSpreadsheet";
 import { StepperProvider } from "@/hooks/useStepper";
 import { TimelapseProvider } from "@/hooks/useTimelapse";
+import { Formula } from "./formula.component";
+import { Spreadsheet } from "./spreadsheet.component";
+import { Toolbar } from "./toolbar/toolbar.component";
 
 export const SpreadsheetScreen = () => {
     return (
