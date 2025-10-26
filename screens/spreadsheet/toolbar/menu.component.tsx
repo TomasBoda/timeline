@@ -1,14 +1,19 @@
 "use client";
 
 import { Logo } from "@/components/logo.component";
+import { Button } from "@/components/ui/button";
 import {
     Menubar,
     MenubarContent,
     MenubarItem,
     MenubarMenu,
     MenubarSeparator,
+    MenubarShortcut,
     MenubarTrigger,
 } from "@/components/ui/menubar";
+import { useDialog } from "@/hooks/useDialog";
+import { useLocalStorage } from "@/hooks/useLocalStorage";
+import { useSpreadsheet } from "@/hooks/useSpreadsheet";
 import {
     Clipboard,
     Copy,
@@ -22,22 +27,38 @@ import {
     Plus,
     Redo2,
     RotateCcw,
+    Save,
     Scissors,
     Settings,
     Sigma,
     Undo2,
     Upload,
     UserRound,
+    Menu as MenuIcon,
 } from "lucide-react";
+import { SpreadsheetData } from "../spreadsheet.data";
+import { CellId } from "../spreadsheet.model";
 
 const FileMenu = () => {
+    const dialog = useDialog();
+
+    const onSaveClick = () => {
+        dialog.open("save-dialog");
+    };
+
     return (
         <MenubarMenu>
-            <MenubarTrigger className="hover:bg-muted px-3 transition-all">
+            <MenubarTrigger className="hover:bg-muted px-3 font-normal transition-all">
                 File
             </MenubarTrigger>
 
             <MenubarContent>
+                <MenubarItem onClick={onSaveClick}>
+                    <Save />
+                    Save...
+                    <MenubarShortcut>⌘S</MenubarShortcut>
+                </MenubarItem>
+
                 <MenubarItem>
                     <Plus />
                     New
@@ -74,7 +95,7 @@ const FileMenu = () => {
 const EditMenu = () => {
     return (
         <MenubarMenu>
-            <MenubarTrigger className="hover:bg-muted px-2 transition-all">
+            <MenubarTrigger className="hover:bg-muted px-2 font-normal transition-all">
                 Edit
             </MenubarTrigger>
 
@@ -120,7 +141,7 @@ const EditMenu = () => {
 const ProjectsMenu = () => {
     return (
         <MenubarMenu>
-            <MenubarTrigger className="hover:bg-muted px-2 transition-all">
+            <MenubarTrigger className="hover:bg-muted px-2 font-normal transition-all">
                 Projects
             </MenubarTrigger>
 
@@ -137,7 +158,7 @@ const ProjectsMenu = () => {
 const AccountMenu = () => {
     return (
         <MenubarMenu>
-            <MenubarTrigger className="hover:bg-muted px-2 transition-all">
+            <MenubarTrigger className="hover:bg-muted px-2 font-normal transition-all">
                 Account
             </MenubarTrigger>
 
@@ -168,7 +189,7 @@ const AccountMenu = () => {
 const HelpMenu = () => {
     return (
         <MenubarMenu>
-            <MenubarTrigger className="hover:bg-muted px-2 transition-all">
+            <MenubarTrigger className="hover:bg-muted px-2 font-normal transition-all">
                 Help
             </MenubarTrigger>
 
@@ -200,14 +221,54 @@ const HelpMenu = () => {
 export const Menu = () => {
     const menuItems = [FileMenu, EditMenu, ProjectsMenu, AccountMenu, HelpMenu];
 
+    const spreadsheet = useSpreadsheet();
+    const storage = useLocalStorage();
+
+    const onSaveClick = () => {
+        const data = JSON.stringify(spreadsheet.data);
+        storage.set("spreadsheet", data);
+    };
+
+    const onClearClick = () => {
+        storage.remove("spreadsheet");
+    };
+
+    const onLoadClick = () => {
+        const data = storage.get("spreadsheet");
+        if (!data) return;
+        const spreadsheetData = JSON.parse(data);
+
+        for (const [key, value] of Object.entries(spreadsheetData)) {
+            const cellId = key as CellId;
+            SpreadsheetData.update(cellId, value);
+        }
+    };
+
     return (
-        <div className="flex w-full flex-row items-center gap-2 border-b p-2 pl-4">
-            <Logo />
+        <div className="flex w-full flex-row items-center gap-2 border-b p-2">
+            <Button size="icon-sm" variant="ghost">
+                <MenuIcon />
+            </Button>
+
             <Menubar className="h-auto border-none p-0! shadow-none">
                 {menuItems.map((MenuItem, index) => (
                     <MenuItem key={index} />
                 ))}
             </Menubar>
+
+            <div className="flex-1" />
+
+            <Button size="sm" variant="outline" onClick={onSaveClick}>
+                Save
+            </Button>
+
+            <Button size="sm" variant="outline" onClick={onLoadClick}>
+                Load
+            </Button>
+
+            <Button size="sm" variant="outline" onClick={onClearClick}>
+                Clear
+            </Button>
         </div>
     );
 };

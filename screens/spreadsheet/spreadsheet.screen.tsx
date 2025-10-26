@@ -7,6 +7,8 @@ import { Formula } from "./formula.component";
 import { Spreadsheet } from "./spreadsheet.component";
 import { Toolbar } from "./toolbar/toolbar.component";
 import { ClipboardProvider } from "@/hooks/useClipboard";
+import { EngineProvider } from "@/hooks/useEngine";
+import { DialogProvider } from "@/hooks/useDialog";
 
 export const SpreadsheetScreen = () => {
     return (
@@ -16,11 +18,15 @@ export const SpreadsheetScreen = () => {
                     <StepperProvider>
                         <TimelapseProvider>
                             <ClipboardProvider>
-                                <div className="flex h-screen w-screen flex-col">
-                                    <Toolbar />
-                                    <Formula />
-                                    <Spreadsheet />
-                                </div>
+                                <EngineProvider>
+                                    <DialogProvider>
+                                        <div className="flex h-screen w-screen flex-col">
+                                            <Toolbar />
+                                            <Formula />
+                                            <Spreadsheet />
+                                        </div>
+                                    </DialogProvider>
+                                </EngineProvider>
                             </ClipboardProvider>
                         </TimelapseProvider>
                     </StepperProvider>

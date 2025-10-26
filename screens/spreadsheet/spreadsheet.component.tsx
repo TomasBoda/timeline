@@ -5,17 +5,27 @@ import { useSelection } from "@/hooks/useSelection";
 import { useSpreadsheet } from "@/hooks/useSpreadsheet";
 import { useStepper } from "@/hooks/useStepper";
 import { useTimelapse } from "@/hooks/useTimelapse";
-import { useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { SpreadsheetData } from "./spreadsheet.data";
-import { CellId } from "./spreadsheet.model";
+import { CellCoords, CellId } from "./spreadsheet.model";
 import { SpreadsheetUtils } from "./spreadsheet.utils";
 import { VirtualizedGrid } from "./virtualized/grid.virtualized";
 import { SPREADSHEET_COLS, SPREADSHEET_ROWS } from "./spreadsheet.constants";
 import { ValueType } from "@/engine/runtime/runtime.model";
 import { useClipboard } from "@/hooks/useClipboard";
 import { Processor } from "@/engine/processor";
+import { useEngine } from "@/hooks/useEngine";
+import { useDialog } from "@/hooks/useDialog";
 
-const useCellData = () => {
+export interface CellData {
+    ri: number;
+    ci: number;
+    value: string;
+    isError: boolean;
+    isEditing: boolean;
+}
+
+const useCellData = (): CellData[] => {
     const spreadsheet = useSpreadsheet();
     const formula = useFormula();
     const selection = useSelection();
@@ -26,7 +36,7 @@ const useCellData = () => {
         return selection.startCell ?? undefined;
     }, [selection.startCell]);
 
-    const cellData = useMemo(() => {
+    const cellData: CellData[] = useMemo(() => {
         return Object.entries(spreadsheet.data).map(([key, data]) => {
             const cellId = key as CellId;
             const { ri, ci } = SpreadsheetUtils.cellIdToCoords(cellId);
@@ -41,16 +51,16 @@ const useCellData = () => {
                 timelapse.timelapse.get(cellId)?.[stepper.step]?.type ===
                 ValueType.Error;
 
-            const shouldDisplayFormula =
+            const isEditing =
                 formula.isFocused &&
                 ri == selectedCell?.ri &&
                 ci == selectedCell?.ci;
 
-            const value = shouldDisplayFormula
+            const value = isEditing
                 ? formulaValue
                 : (timelapseValue ?? formulaValue ?? "");
 
-            return { ri, ci, value, isError };
+            return { ri, ci, value, isError, isEditing };
         });
     }, [
         spreadsheet.data,
@@ -63,6 +73,28 @@ const useCellData = () => {
     return cellData;
 };
 
+const useSpreadsheetKeyboard = () => {
+    const dialog = useDialog();
+
+    const onKeyDown = useCallback((event: KeyboardEvent) => {
+        if (event.metaKey) {
+            if (event.key === "s") {
+                event.preventDefault();
+                dialog.open("save-dialog");
+                return;
+            }
+        }
+    }, []);
+
+    useEffect(() => {
+        window.addEventListener("keydown", onKeyDown);
+
+        return () => {
+            window.removeEventListener("keydown", onKeyDown);
+        };
+    }, []);
+};
+
 export const Spreadsheet = () => {
     const spreadsheet = useSpreadsheet();
     const formula = useFormula();
@@ -70,120 +102,115 @@ export const Spreadsheet = () => {
     const cellData = useCellData();
     const clipboard = useClipboard();
     const stepper = useStepper();
-    const timelapse = useTimelapse();
+    const engine = useEngine();
+    const dialog = useDialog();
+
+    useSpreadsheetKeyboard();
 
     const containerRef = useRef<HTMLDivElement>(null);
+
+    const [isChangingCell, setIsChangingCell] = useState(false);
+    const [isEvaluating, setIsEvaluating] = useState(true);
 
     const selectedCell = useMemo(() => {
         return selection.startCell ?? undefined;
     }, [selection.startCell]);
 
-    useEffect(() => {
-        if (!selectedCell) return;
-        const cellId = SpreadsheetUtils.cellCoordsToId(selectedCell);
-        const data = spreadsheet.data[cellId];
-        formula.setValue(data?.formula ?? "");
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [selectedCell]);
+    const onCellClick = useCallback(
+        (coords: CellCoords) => {
+            const cellId = SpreadsheetUtils.cellCoordsToId(coords);
+            const data = spreadsheet.data[cellId];
+            setIsChangingCell(true);
+            formula.setValue(data?.formula ?? "");
+        },
+        [spreadsheet.data, formula],
+    );
 
-    useEffect(() => {
-        if (!selectedCell) return;
+    const onCellCopy = useCallback(() => {
+        const { start, end } = selection.selection;
 
-        const cellId = SpreadsheetUtils.cellCoordsToId(selectedCell);
-        SpreadsheetData.update(cellId, { formula: formula.value });
-    }, [selectedCell, formula.value]);
+        if (!start || !end) return;
 
-    useEffect(() => {
-        if (formula.isFocused) return;
+        const cells: CellId[] = [];
 
-        const cells = Object.keys(spreadsheet.data) as CellId[];
-        const newTimelapse = Processor.process(
-            cells,
-            new Map(),
-            0,
-            stepper.steps,
+        for (let ri = start.ri; ri <= end.ri; ri++) {
+            for (let ci = start.ci; ci <= end.ci; ci++) {
+                cells.push(SpreadsheetUtils.cellCoordsToId({ ri, ci }));
+            }
+        }
+
+        clipboard.copy(cells);
+    }, [selection.selection]);
+
+    const onCellPaste = useCallback(() => {
+        const cell = SpreadsheetUtils.cellCoordsToId(selection.startCell);
+        clipboard.paste(cell);
+        formula.setValue(SpreadsheetData.get(cell).formula ?? "");
+    }, [selection.startCell]);
+
+    const onBackspace = useCallback(() => {
+        const { start, end } = selection.selection;
+
+        if (!start || !end) return;
+
+        for (const key of Object.keys(spreadsheet.data)) {
+            const cellId = key as CellId;
+            const { ri, ci } = SpreadsheetUtils.cellIdToCoords(cellId);
+
+            if (
+                ri >= start.ri &&
+                ri <= end.ri &&
+                ci >= start.ci &&
+                ci <= end.ci
+            ) {
+                SpreadsheetData.update(cellId, { formula: "" });
+            }
+        }
+
+        formula.setValue("");
+    }, [selection.selection, spreadsheet.data]);
+
+    const onSelectAll = useCallback(() => {
+        setIsChangingCell(true);
+
+        selection.setSelection(
+            { ri: 0, ci: 0 },
+            { ri: SPREADSHEET_ROWS - 1, ci: SPREADSHEET_COLS - 1 },
         );
-        timelapse.setTimelapse(newTimelapse);
-    }, [
-        spreadsheet.data,
-        formula.isFocused,
-        stepper.steps,
-        timelapse.setTimelapse,
-    ]);
+    }, []);
 
-    useEffect(() => {
-        const onKeyDown = (event: KeyboardEvent) => {
+    const onKeyDown = useCallback(
+        (event: React.KeyboardEvent) => {
             if (formula.isFocused) return;
 
             if (event.metaKey) {
+                /* if (event.key === "s") {
+                event.preventDefault();
+                dialog.open("save-dialog");
+                return;
+            } */
+
                 if (event.key === "a") {
                     event.preventDefault();
-
-                    selection.setSelection(
-                        { ri: 0, ci: 0 },
-                        { ri: SPREADSHEET_ROWS - 1, ci: SPREADSHEET_COLS - 1 },
-                    );
-                    return;
+                    return onSelectAll();
                 }
 
                 if (event.key === "c") {
                     event.preventDefault();
-
-                    const cells: CellId[] = [];
-
-                    for (
-                        let ri = selection.selection.start.ri;
-                        ri <= selection.selection.end.ri;
-                        ri++
-                    ) {
-                        for (
-                            let ci = selection.selection.start.ci;
-                            ci <= selection.selection.end.ci;
-                            ci++
-                        ) {
-                            cells.push(
-                                SpreadsheetUtils.cellCoordsToId({ ri, ci }),
-                            );
-                        }
-                    }
-
-                    clipboard.copy(cells);
-                    return;
+                    return onCellCopy();
                 }
 
                 if (event.key === "v") {
                     event.preventDefault();
-
-                    const cell = SpreadsheetUtils.cellCoordsToId(
-                        selection.startCell,
-                    );
-                    clipboard.paste(cell);
-                    formula.setValue(SpreadsheetData.get(cell).formula ?? "");
+                    return onCellPaste();
                 }
 
                 return;
             }
 
             if (event.key === "Backspace") {
-                if (!selection.selection.start || !selection.selection.end)
-                    return;
-
-                for (const key of Object.keys(spreadsheet.data)) {
-                    const cellId = key as CellId;
-                    const { ri, ci } = SpreadsheetUtils.cellIdToCoords(cellId);
-
-                    if (
-                        ri >= selection.selection.start.ri &&
-                        ri <= selection.selection.end.ri &&
-                        ci >= selection.selection.start.ci &&
-                        ci <= selection.selection.end.ci
-                    ) {
-                        SpreadsheetData.update(cellId, { formula: "" });
-                    }
-                }
-
-                formula.setValue("");
-                return;
+                event.preventDefault();
+                return onBackspace();
             }
 
             formula.focus();
@@ -195,12 +222,48 @@ export const Spreadsheet = () => {
                 cellFormula.length,
                 cellFormula.length,
             );
-        };
+        },
+        [
+            formula.isFocused,
+            formula.ref.current,
+            selectedCell,
+            onSelectAll,
+            onCellCopy,
+            onCellPaste,
+            onBackspace,
+        ],
+    );
 
-        document.addEventListener("keydown", onKeyDown);
+    useEffect(() => {
+        if (!selectedCell) return;
+        if (isChangingCell) {
+            return setIsChangingCell(false);
+        }
 
-        return () => document.removeEventListener("keydown", onKeyDown);
-    }, [selectedCell, formula, selection, spreadsheet.data]);
+        const cellId = SpreadsheetUtils.cellCoordsToId(selectedCell);
+        SpreadsheetData.update(cellId, { formula: formula.value });
+    }, [selectedCell, formula.value]);
 
-    return <VirtualizedGrid containerRef={containerRef} data={cellData} />;
+    useEffect(() => {
+        if (formula.isFocused) return;
+        setIsEvaluating(true);
+        engine.reevaluate();
+    }, [spreadsheet.data, formula.isFocused]);
+
+    useEffect(() => {
+        if (isEvaluating) {
+            return setIsEvaluating(false);
+        }
+
+        engine.evaluate(stepper.step);
+    }, [stepper.step]);
+
+    return (
+        <VirtualizedGrid
+            containerRef={containerRef}
+            data={cellData}
+            onCellClick={onCellClick}
+            onKeyDown={onKeyDown}
+        />
+    );
 };

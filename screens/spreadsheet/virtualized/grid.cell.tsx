@@ -7,25 +7,15 @@ import {
     HoverCardContent,
     HoverCardTrigger,
 } from "@/components/ui/hover-card";
+import { CellData } from "../spreadsheet.component";
 
-export interface CellData {
-    [key: string]: string;
-}
-
-interface GridCellProps {
-    ri: number;
-    ci: number;
-    value: string;
-    isError: boolean;
-}
-
-export const GridCell = ({ ri, ci, value, isError }: GridCellProps) => {
+export const GridCell = ({ ri, ci, value, isError, isEditing }: CellData) => {
     const top = ri * CELL_HEIGHT;
     const left = ci * CELL_WIDTH;
 
     return (
         <div
-            className="text-primary absolute z-10 flex items-center bg-transparent outline-none select-none"
+            className="text-primary absolute z-10 flex items-center bg-transparent font-normal outline-none select-none"
             style={{
                 left: `${left + 0.1}px`,
                 top: `${top + 0.1}px`,
@@ -34,7 +24,7 @@ export const GridCell = ({ ri, ci, value, isError }: GridCellProps) => {
                 fontSize: "12px",
             }}
         >
-            <div className="relative h-full w-full px-2 py-1">
+            <div className="h-full w-full overflow-visible px-2 py-1">
                 {isError ? (
                     <HoverCard openDelay={100}>
                         <HoverCardTrigger className="w-full" asChild>
@@ -52,7 +42,15 @@ export const GridCell = ({ ri, ci, value, isError }: GridCellProps) => {
                         </HoverCardContent>
                     </HoverCard>
                 ) : (
-                    <span className="w-full truncate">{value}</span>
+                    <>
+                        {isEditing ? (
+                            <span className="w-full truncate">{value}</span>
+                        ) : (
+                            <span className="line-clamp-1 w-full truncate">
+                                {value}
+                            </span>
+                        )}
+                    </>
                 )}
             </div>
         </div>

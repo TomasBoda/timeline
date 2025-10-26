@@ -1,7 +1,11 @@
 "use client";
 
 import { SpreadsheetData } from "@/screens/spreadsheet/spreadsheet.data";
-import { SpreadsheetDataType } from "@/screens/spreadsheet/spreadsheet.model";
+import {
+    Cell,
+    CellId,
+    SpreadsheetDataType,
+} from "@/screens/spreadsheet/spreadsheet.model";
 import {
     createContext,
     ReactNode,

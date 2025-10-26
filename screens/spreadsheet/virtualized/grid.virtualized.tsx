@@ -10,6 +10,8 @@ import {
 } from "../spreadsheet.constants";
 import { GridCanvas } from "./grid.canvas";
 import { GridCell } from "./grid.cell";
+import { CellData } from "../spreadsheet.component";
+import { CellCoords } from "../spreadsheet.model";
 
 const CANVAS_ROWS = 50;
 const CANVAS_COLS = 50;
@@ -17,12 +19,16 @@ const BUFFER_SIZE = 10;
 
 export interface VirtualizedGridProps {
     containerRef?: RefObject<HTMLDivElement>;
-    data: { ri: number; ci: number; value: string; isError: boolean }[];
+    data: CellData[];
+    onCellClick: (coords: CellCoords) => void;
+    onKeyDown: (event: React.KeyboardEvent) => void;
 }
 
 export const VirtualizedGrid = ({
     containerRef,
     data,
+    onCellClick,
+    onKeyDown,
 }: VirtualizedGridProps) => {
     const [scrollPosition, setScrollPosition] = useState({ x: 0, y: 0 });
     const [containerSize, setContainerSize] = useState({
@@ -89,10 +95,10 @@ export const VirtualizedGrid = ({
             const row = Math.floor(y / CELL_HEIGHT);
 
             // Clamp to valid range
-            const clampedCol = Math.max(0, Math.min(col, SPREADSHEET_COLS - 1));
-            const clampedRow = Math.max(0, Math.min(row, SPREADSHEET_ROWS - 1));
+            const ci = Math.max(0, Math.min(col, SPREADSHEET_COLS - 1));
+            const ri = Math.max(0, Math.min(row, SPREADSHEET_ROWS - 1));
 
-            return { row: clampedRow, col: clampedCol };
+            return { ri, ci };
         },
         [scrollPosition, containerRef],
     );
@@ -101,10 +107,13 @@ export const VirtualizedGrid = ({
     const handleMouseDown = useCallback(
         (e: React.MouseEvent) => {
             const cell = getCellFromMousePosition(e.clientX, e.clientY);
+
+            onCellClick(cell);
+
             if (cell) {
                 setSelection(
-                    { ri: cell.row, ci: cell.col },
-                    { ri: cell.row, ci: cell.col },
+                    { ri: cell.ri, ci: cell.ci },
+                    { ri: cell.ri, ci: cell.ci },
                     true,
                 );
             }
@@ -118,11 +127,7 @@ export const VirtualizedGrid = ({
             if (isSelecting && startCell) {
                 const cell = getCellFromMousePosition(e.clientX, e.clientY);
                 if (cell) {
-                    setSelection(
-                        startCell,
-                        { ri: cell.row, ci: cell.col },
-                        true,
-                    );
+                    setSelection(startCell, { ri: cell.ri, ci: cell.ci }, true);
                 }
             }
         },
@@ -185,11 +190,13 @@ export const VirtualizedGrid = ({
     return (
         <div
             ref={containerRef}
-            className="relative h-full w-full overflow-auto"
+            className="relative h-full w-full overflow-auto select-none"
             onMouseDown={handleMouseDown}
             onMouseMove={handleMouseMove}
             onMouseUp={handleMouseUp}
             onMouseLeave={handleMouseUp}
+            tabIndex={-1}
+            onKeyDown={onKeyDown}
         >
             <div
                 style={{

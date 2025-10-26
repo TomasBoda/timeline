@@ -6,6 +6,8 @@ import { Runtime } from "./runtime/runtime.processor";
 
 // eslint-disable-next-line @typescript-eslint/no-namespace
 export namespace Processor {
+    let sortedCells: CellId[] = [];
+
     const getParserResult = (cells: CellId[]) => {
         return cells.map((cellId) => new Parser().parse(cellId));
     };
@@ -37,9 +39,14 @@ export namespace Processor {
             dependencies: item.dependencies,
         }));
 
-        const dependencyGraph =
+        if (step === 0) {
+            const dependencyGraph =
+                GraphProcessor.buildDependencyGraph(dependencyItems);
             GraphProcessor.buildDependencyGraph(dependencyItems);
-        const sortedCells = GraphProcessor.topologicalSort(dependencyGraph);
+            const newSortedCells =
+                GraphProcessor.topologicalSort(dependencyGraph);
+            sortedCells = newSortedCells;
+        }
 
         const expressions = sortedCells.map((cellId) =>
             parsedItems.find((item) => item.cellId === cellId),

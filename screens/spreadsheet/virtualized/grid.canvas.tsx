@@ -42,7 +42,7 @@ export const GridCanvas = ({
         context.scale(dpr, dpr);
         context.clearRect(0, 0, canvasWidth, canvasHeight);
 
-        context.strokeStyle = "rgb(0, 0, 0, 0.2)";
+        context.strokeStyle = "rgb(0, 0, 0, 0.3)";
         context.lineWidth = 0.5;
 
         for (let col = 0; col <= cols; col++) {
@@ -111,13 +111,20 @@ export const GridCanvas = ({
                     selection.startCell.ci < endCol
                 ) {
                     context.strokeStyle = "rgb(140, 108, 209)";
-                    context.lineWidth = 1;
-                    context.strokeRect(
-                        (selection.startCell.ci - startCol) * CELL_WIDTH,
-                        (selection.startCell.ri - startRow) * CELL_HEIGHT,
-                        CELL_WIDTH,
-                        CELL_HEIGHT,
-                    );
+                    context.lineWidth = 2;
+
+                    // Adjust position to account for line width to prevent clipping
+                    const borderOffset = 1; // Half of lineWidth
+                    const x =
+                        (selection.startCell.ci - startCol) * CELL_WIDTH +
+                        borderOffset;
+                    const y =
+                        (selection.startCell.ri - startRow) * CELL_HEIGHT +
+                        borderOffset;
+                    const width = CELL_WIDTH - borderOffset * 2;
+                    const height = CELL_HEIGHT - borderOffset * 2;
+
+                    context.strokeRect(x, y, width, height);
                 }
             }
         }

@@ -1,5 +1,10 @@
 import { CSSProperties } from "react";
-import { Cell, CellCoords, CellId } from "./spreadsheet.model";
+import {
+    Cell,
+    CellCoords,
+    CellId,
+    SpreadsheetDataType,
+} from "./spreadsheet.model";
 
 // eslint-disable-next-line @typescript-eslint/no-namespace
 export namespace SpreadsheetUtils {
