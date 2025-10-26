@@ -38,12 +38,21 @@ import {
 } from "lucide-react";
 import { SpreadsheetData } from "../spreadsheet.data";
 import { CellId } from "../spreadsheet.model";
+import { getClientSupabase } from "@/utils/supabase/client";
+import { useState } from "react";
+import { Spinner } from "@/components/ui/spinner";
+import { Model } from "@/api/model";
 
-const FileMenu = () => {
+interface FileMenuProps {
+    user: Model.User;
+    project?: Model.Project;
+}
+
+const FileMenu = ({ user, project }: FileMenuProps) => {
     const dialog = useDialog();
 
     const onSaveClick = () => {
-        dialog.open("save-dialog");
+        dialog.open("save-dialog", { user, project });
     };
 
     return (
@@ -138,7 +147,11 @@ const EditMenu = () => {
     );
 };
 
-const ProjectsMenu = () => {
+interface ProjectsMenuProps {
+    projects: Model.Project[];
+}
+
+const ProjectsMenu = ({ projects }: ProjectsMenuProps) => {
     return (
         <MenubarMenu>
             <MenubarTrigger className="hover:bg-muted px-2 font-normal transition-all">
@@ -146,16 +159,31 @@ const ProjectsMenu = () => {
             </MenubarTrigger>
 
             <MenubarContent>
-                <MenubarItem>
-                    <FolderOpen />
-                    Browse
-                </MenubarItem>
+                {projects.map((project) => (
+                    <a href={`/spreadsheet/${project.id}`} key={project.id}>
+                        <MenubarItem>
+                            <FolderClosed />
+                            {project.title}
+                        </MenubarItem>
+                    </a>
+                ))}
             </MenubarContent>
         </MenubarMenu>
     );
 };
 
 const AccountMenu = () => {
+    const [loading, setLoading] = useState(false);
+
+    const signOut = async (event: any) => {
+        event.preventDefault();
+
+        setLoading(true);
+        const supabase = getClientSupabase();
+        await supabase.auth.signOut();
+        window.location.reload();
+    };
+
     return (
         <MenubarMenu>
             <MenubarTrigger className="hover:bg-muted px-2 font-normal transition-all">
@@ -163,21 +191,7 @@ const AccountMenu = () => {
             </MenubarTrigger>
 
             <MenubarContent>
-                <a href="/auth/sign-in">
-                    <MenubarItem>
-                        <LogIn />
-                        Sign in
-                    </MenubarItem>
-                </a>
-
-                <a href="/auth/sign-up">
-                    <MenubarItem>
-                        <UserRound />
-                        Sign up
-                    </MenubarItem>
-                </a>
-
-                <MenubarItem>
+                <MenubarItem onClick={signOut} disabled={loading}>
                     <LogOut />
                     Sign out
                 </MenubarItem>
@@ -218,9 +232,13 @@ const HelpMenu = () => {
     );
 };
 
-export const Menu = () => {
-    const menuItems = [FileMenu, EditMenu, ProjectsMenu, AccountMenu, HelpMenu];
+interface MenuProps {
+    user: Model.User;
+    project?: Model.Project;
+    projects: Model.Project[];
+}
 
+export const Menu = ({ user, project, projects }: MenuProps) => {
     const spreadsheet = useSpreadsheet();
     const storage = useLocalStorage();
 
@@ -251,12 +269,14 @@ export const Menu = () => {
             </Button>
 
             <Menubar className="h-auto border-none p-0! shadow-none">
-                {menuItems.map((MenuItem, index) => (
-                    <MenuItem key={index} />
-                ))}
+                <FileMenu user={user} project={project} />
+                <EditMenu />
+                {projects.length > 0 && <ProjectsMenu projects={projects} />}
+                <AccountMenu />
+                <HelpMenu />
             </Menubar>
 
-            <div className="flex-1" />
+            {/* <div className="flex-1" />
 
             <Button size="sm" variant="outline" onClick={onSaveClick}>
                 Save
@@ -268,7 +288,7 @@ export const Menu = () => {
 
             <Button size="sm" variant="outline" onClick={onClearClick}>
                 Clear
-            </Button>
+            </Button> */}
         </div>
     );
 };

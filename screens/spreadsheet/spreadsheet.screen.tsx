@@ -9,8 +9,19 @@ import { Toolbar } from "./toolbar/toolbar.component";
 import { ClipboardProvider } from "@/hooks/useClipboard";
 import { EngineProvider } from "@/hooks/useEngine";
 import { DialogProvider } from "@/hooks/useDialog";
+import { Model } from "@/api/model";
 
-export const SpreadsheetScreen = () => {
+interface SpreadsheetScreenProps {
+    user: Model.User;
+    project?: Model.Project;
+    projects: Model.Project[];
+}
+
+export const SpreadsheetScreen = ({
+    user,
+    project,
+    projects,
+}: SpreadsheetScreenProps) => {
     return (
         <SpreadsheetProvider>
             <SelectionProvider>
@@ -21,9 +32,16 @@ export const SpreadsheetScreen = () => {
                                 <EngineProvider>
                                     <DialogProvider>
                                         <div className="flex h-screen w-screen flex-col">
-                                            <Toolbar />
+                                            <Toolbar
+                                                user={user}
+                                                project={project}
+                                                projects={projects}
+                                            />
                                             <Formula />
-                                            <Spreadsheet />
+                                            <Spreadsheet
+                                                user={user}
+                                                project={project}
+                                            />
                                         </div>
                                     </DialogProvider>
                                 </EngineProvider>

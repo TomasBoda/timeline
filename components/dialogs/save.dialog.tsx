@@ -1,3 +1,9 @@
+import { Model } from "@/api/model";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
+import { useSpreadsheet } from "@/hooks/useSpreadsheet";
+import { getClientSupabase } from "@/utils/supabase/client";
+import { useState } from "react";
 import { Button } from "../ui/button";
 import {
     DialogClose,
@@ -8,16 +14,86 @@ import {
 } from "../ui/dialog";
 import { Field, FieldContent, FieldGroup, FieldLabel } from "../ui/field";
 import { Input } from "../ui/input";
-import { Switch } from "../ui/switch";
 import { Textarea } from "../ui/textarea";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Label } from "@/components/ui/label";
+import { Spinner } from "../ui/spinner";
 
 interface SaveDialogProps {
+    user: Model.User;
+    project?: Model.Project;
     onClose: () => void;
 }
 
-export const SaveDialog = ({ onClose }: SaveDialogProps) => {
+export const SaveDialog = ({ user, project, onClose }: SaveDialogProps) => {
+    const spreadsheet = useSpreadsheet();
+
+    const [title, setTitle] = useState(project?.title ?? "");
+    const [description, setDescription] = useState(project?.description ?? "");
+    const [isPublic, setIsPublic] = useState(project?.public ?? true);
+
+    const [loading, setLoading] = useState(false);
+
+    const save = async () => {
+        setLoading(true);
+
+        const supabase = getClientSupabase();
+
+        const response = await supabase
+            .from("projects")
+            .insert({
+                user_id: user.id,
+                title,
+                description,
+                public: isPublic,
+                data: spreadsheet.data,
+            })
+            .select()
+            .overrideTypes<Model.Project[]>();
+
+        if (response.error || !response.data || response.data.length !== 1) {
+            setLoading(false);
+            alert("Error saving project");
+            return;
+        }
+
+        const project = response.data[0];
+        window.location.href = `/spreadsheet/${project.id}`;
+    };
+
+    const update = async () => {
+        if (!project) return;
+
+        setLoading(true);
+
+        const supabase = getClientSupabase();
+
+        const response = await supabase
+            .from("projects")
+            .update({
+                user_id: user.id,
+                title,
+                description,
+                public: isPublic,
+                data: spreadsheet.data,
+            })
+            .eq("id", project.id);
+
+        if (response.error) {
+            setLoading(false);
+            alert("Error updating project");
+            return;
+        }
+
+        window.location.href = `/spreadsheet/${project.id}`;
+    };
+
+    const onSaveClick = () => {
+        if (project) {
+            update();
+        } else {
+            save();
+        }
+    };
+
     return (
         <>
             <DialogHeader>
@@ -32,7 +108,12 @@ export const SaveDialog = ({ onClose }: SaveDialogProps) => {
                 <Field className="gap-2">
                     <FieldLabel>Name</FieldLabel>
 
-                    <Input type="text" placeholder="Name" />
+                    <Input
+                        type="text"
+                        placeholder="Name"
+                        value={title}
+                        onChange={(e) => setTitle(e.target.value)}
+                    />
                 </Field>
 
                 <Field className="gap-2">
@@ -41,22 +122,21 @@ export const SaveDialog = ({ onClose }: SaveDialogProps) => {
                     <Textarea
                         placeholder="Description"
                         className="h-25 resize-none"
+                        value={description}
+                        onChange={(e) => setDescription(e.target.value)}
                     />
                 </Field>
 
                 <Field className="gap-2">
                     <FieldLabel>Sharing</FieldLabel>
 
-                    {/* <FieldContent>
-                        Allow acess using a link.
-                        <Switch />
-                    </FieldContent> */}
-
                     <FieldContent>
                         <Label className="hover:bg-accent/50 flex items-start gap-3 rounded-lg border p-3 has-aria-checked:border-[rgb(140,108,209)] has-aria-checked:bg-[rgba(140,108,209,0.1)] dark:has-aria-checked:border-blue-900 dark:has-aria-checked:bg-blue-950">
                             <Checkbox
-                                id="toggle-2"
-                                defaultChecked
+                                defaultChecked={isPublic}
+                                onCheckedChange={(value) =>
+                                    setIsPublic(value as boolean)
+                                }
                                 className="data-[state=checked]:border-[rgb(140,108,209)] data-[state=checked]:bg-[rgb(140,108,209)] data-[state=checked]:text-white dark:data-[state=checked]:border-[rgb(140,108,209)] dark:data-[state=checked]:bg-blue-700"
                             />
 
@@ -78,7 +158,10 @@ export const SaveDialog = ({ onClose }: SaveDialogProps) => {
                     <Button variant="outline">Cancel</Button>
                 </DialogClose>
 
-                <Button>Save</Button>
+                <Button onClick={onSaveClick} disabled={loading}>
+                    {loading && <Spinner />}
+                    Save
+                </Button>
             </DialogFooter>
         </>
     );

@@ -16,6 +16,7 @@ import {
 
 type SpreadsheetContextType = {
     data: SpreadsheetDataType;
+    initialized: boolean;
 };
 
 const SpreadsheetContext = createContext<SpreadsheetContextType | undefined>(
@@ -24,16 +25,19 @@ const SpreadsheetContext = createContext<SpreadsheetContextType | undefined>(
 
 export const SpreadsheetProvider = ({ children }: { children: ReactNode }) => {
     const [data, setData] = useState<SpreadsheetDataType>({});
+    const [initialized, setInitialized] = useState(false);
 
     useEffect(() => {
-        const subscription = SpreadsheetData.observable().subscribe((data) =>
-            setData({ ...data }),
-        );
+        const subscription = SpreadsheetData.observable().subscribe((data) => {
+            setData({ ...data });
+        });
+
+        setInitialized(true);
 
         return () => subscription.unsubscribe();
     }, []);
 
-    const values = { data };
+    const values = { data, initialized };
 
     return (
         <SpreadsheetContext.Provider value={values}>

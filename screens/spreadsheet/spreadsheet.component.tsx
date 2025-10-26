@@ -7,7 +7,7 @@ import { useStepper } from "@/hooks/useStepper";
 import { useTimelapse } from "@/hooks/useTimelapse";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { SpreadsheetData } from "./spreadsheet.data";
-import { CellCoords, CellId } from "./spreadsheet.model";
+import { CellCoords, CellId, SpreadsheetDataType } from "./spreadsheet.model";
 import { SpreadsheetUtils } from "./spreadsheet.utils";
 import { VirtualizedGrid } from "./virtualized/grid.virtualized";
 import { SPREADSHEET_COLS, SPREADSHEET_ROWS } from "./spreadsheet.constants";
@@ -16,6 +16,7 @@ import { useClipboard } from "@/hooks/useClipboard";
 import { Processor } from "@/engine/processor";
 import { useEngine } from "@/hooks/useEngine";
 import { useDialog } from "@/hooks/useDialog";
+import { Model } from "@/api/model";
 
 export interface CellData {
     ri: number;
@@ -73,14 +74,22 @@ const useCellData = (): CellData[] => {
     return cellData;
 };
 
-const useSpreadsheetKeyboard = () => {
+interface UseSpreadsheetKeyboardProps {
+    user: Model.User;
+    project?: Model.Project;
+}
+
+const useSpreadsheetKeyboard = ({
+    user,
+    project,
+}: UseSpreadsheetKeyboardProps) => {
     const dialog = useDialog();
 
     const onKeyDown = useCallback((event: KeyboardEvent) => {
         if (event.metaKey) {
             if (event.key === "s") {
                 event.preventDefault();
-                dialog.open("save-dialog");
+                dialog.open("save-dialog", { user, project });
                 return;
             }
         }
@@ -95,7 +104,12 @@ const useSpreadsheetKeyboard = () => {
     }, []);
 };
 
-export const Spreadsheet = () => {
+interface SpreadsheetProps {
+    user: Model.User;
+    project?: Model.Project;
+}
+
+export const Spreadsheet = ({ user, project }: SpreadsheetProps) => {
     const spreadsheet = useSpreadsheet();
     const formula = useFormula();
     const selection = useSelection();
@@ -105,12 +119,19 @@ export const Spreadsheet = () => {
     const engine = useEngine();
     const dialog = useDialog();
 
-    useSpreadsheetKeyboard();
+    useSpreadsheetKeyboard({ user, project });
 
     const containerRef = useRef<HTMLDivElement>(null);
 
     const [isChangingCell, setIsChangingCell] = useState(false);
     const [isEvaluating, setIsEvaluating] = useState(true);
+
+    useEffect(() => {
+        if (!project || !spreadsheet.initialized) return;
+
+        const data: SpreadsheetDataType = { ...project.data };
+        SpreadsheetData.init(data);
+    }, [project, spreadsheet.initialized]);
 
     const selectedCell = useMemo(() => {
         return selection.startCell ?? undefined;

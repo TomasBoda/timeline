@@ -5,6 +5,11 @@ export class SpreadsheetData {
     private static data: SpreadsheetDataType = {};
     private static dataSubject = new Subject<SpreadsheetDataType>();
 
+    public static init(data: SpreadsheetDataType): void {
+        this.data = data;
+        this.emit(data);
+    }
+
     public static get(cellId: CellId): Cell {
         return this.data[cellId] ?? GENERIC_CELL;
     }

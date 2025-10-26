@@ -1,10 +1,48 @@
+import { Model } from "@/api/model";
 import { SpreadsheetScreen } from "@/screens/spreadsheet/spreadsheet.screen";
+import { getServerSupabase } from "@/utils/supabase/server";
 import { Metadata } from "next";
+import { redirect } from "next/navigation";
 
 export const metadata: Metadata = {
     title: "Spreadsheet | TimeSheets",
 };
 
-export default function Page() {
-    return <SpreadsheetScreen />;
+export default async function Page() {
+    const supabase = await getServerSupabase();
+    const response = await supabase.auth.getUser();
+
+    if (response.error) {
+        return redirect("/auth/sign-in");
+    }
+
+    const getUserResponse = await supabase
+        .from("users")
+        .select("*")
+        .eq("id", response.data.user.id)
+        .overrideTypes<Model.User[]>();
+
+    if (
+        getUserResponse.error ||
+        !getUserResponse.data ||
+        getUserResponse.data.length !== 1
+    ) {
+        return redirect("/auth/sign-in");
+    }
+
+    const user = getUserResponse.data[0];
+
+    const getProjectsResponse = await supabase
+        .from("projects")
+        .select("*")
+        .eq("user_id", response.data.user.id)
+        .overrideTypes<Model.Project[]>();
+
+    if (getProjectsResponse.error) {
+        return redirect("/auth/sign-in");
+    }
+
+    const projects = getProjectsResponse.data ?? [];
+
+    return <SpreadsheetScreen user={user} projects={projects} />;
 }

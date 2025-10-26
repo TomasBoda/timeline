@@ -9,11 +9,12 @@ import React, {
 } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { SaveDialog } from "@/components/dialogs/save.dialog";
+import { Model } from "@/api/model";
 
 export type DialogDefinitions = {
     "save-dialog": {
-        component: ComponentType<{}>;
-        props: {};
+        component: ComponentType<{ user: Model.User; project?: Model.Project }>;
+        props: { user: Model.User; project?: Model.Project };
     };
 };
 
