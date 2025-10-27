@@ -305,7 +305,12 @@ const StyleOptions = () => {
                         >
                             <div
                                 className="h-4 w-4 rounded-full"
-                                style={{ backgroundColor: color.value }}
+                                style={{
+                                    backgroundColor: color.value,
+                                    border: color.border
+                                        ? `1px solid ${color.border}`
+                                        : "none",
+                                }}
                             />
                             {color.label}
                         </DropdownMenuItem>
@@ -337,7 +342,12 @@ const StyleOptions = () => {
                         >
                             <div
                                 className="h-4 w-4 rounded-full"
-                                style={{ backgroundColor: background.value }}
+                                style={{
+                                    backgroundColor: background.value,
+                                    border: background.border
+                                        ? `1px solid ${background.border}`
+                                        : "none",
+                                }}
                             />
                             {background.label}
                         </DropdownMenuItem>

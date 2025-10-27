@@ -43,6 +43,7 @@ export const CELL_COLORS = [
     {
         label: "White",
         value: "#FFFFFF",
+        border: "rgba(0,0,0,0.1)",
     },
 ];
 
@@ -50,6 +51,7 @@ export const CELL_BACKGROUNDS = [
     {
         label: "White",
         value: "transparent",
+        border: "rgba(0,0,0,0.1)",
     },
     {
         label: "Black",
@@ -58,6 +60,7 @@ export const CELL_BACKGROUNDS = [
     {
         label: "Gray",
         value: "#F7F7F7",
+        border: "rgba(0,0,0,0.1)",
     },
     {
         label: "Salmon Pink",
