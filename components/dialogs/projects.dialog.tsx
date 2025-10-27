@@ -18,11 +18,7 @@ interface ProjectsDialogProps {
     onClose: () => void;
 }
 
-export const ProjectsDialog = ({
-    user,
-    projects,
-    onClose,
-}: ProjectsDialogProps) => {
+export const ProjectsDialog = ({ projects, onClose }: ProjectsDialogProps) => {
     return (
         <>
             <DialogHeader>
@@ -43,7 +39,8 @@ export const ProjectsDialog = ({
                         <EmptyTitle>No projects found</EmptyTitle>
 
                         <EmptyDescription>
-                            It looks like you don't have any saved projects yet.
+                            It looks like you don&apos;t have any saved projects
+                            yet.
                         </EmptyDescription>
                     </EmptyHeader>
 

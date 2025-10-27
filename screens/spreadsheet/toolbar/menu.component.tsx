@@ -12,8 +12,6 @@ import {
     MenubarTrigger,
 } from "@/components/ui/menubar";
 import { useDialog } from "@/hooks/useDialog";
-import { useLocalStorage } from "@/hooks/useLocalStorage";
-import { useSpreadsheet } from "@/hooks/useSpreadsheet";
 import { getClientSupabase } from "@/utils/supabase/client";
 import {
     Clipboard,
@@ -34,9 +32,7 @@ import {
     Undo2,
     Upload,
 } from "lucide-react";
-import { useState } from "react";
-import { SpreadsheetData } from "../spreadsheet.data";
-import { CellId } from "../spreadsheet.model";
+import { MouseEvent, useState } from "react";
 
 interface FileMenuProps {
     user: Model.User;
@@ -178,7 +174,7 @@ const ProjectsMenu = ({ projects }: ProjectsMenuProps) => {
 const AccountMenu = () => {
     const [loading, setLoading] = useState(false);
 
-    const signOut = async (event: any) => {
+    const signOut = async (event: MouseEvent<HTMLDivElement>) => {
         event.preventDefault();
 
         setLoading(true);
@@ -242,29 +238,6 @@ interface MenuProps {
 }
 
 export const Menu = ({ user, project, projects }: MenuProps) => {
-    const spreadsheet = useSpreadsheet();
-    const storage = useLocalStorage();
-
-    const onSaveClick = () => {
-        const data = JSON.stringify(spreadsheet.data);
-        storage.set("spreadsheet", data);
-    };
-
-    const onClearClick = () => {
-        storage.remove("spreadsheet");
-    };
-
-    const onLoadClick = () => {
-        const data = storage.get("spreadsheet");
-        if (!data) return;
-        const spreadsheetData = JSON.parse(data);
-
-        for (const [key, value] of Object.entries(spreadsheetData)) {
-            const cellId = key as CellId;
-            SpreadsheetData.update(cellId, value);
-        }
-    };
-
     return (
         <div className="flex w-full flex-row items-center gap-2 border-b p-2">
             <Button size="icon-sm" variant="ghost">
@@ -278,20 +251,6 @@ export const Menu = ({ user, project, projects }: MenuProps) => {
                 <AccountMenu />
                 <HelpMenu />
             </Menubar>
-
-            {/* <div className="flex-1" />
-
-            <Button size="sm" variant="outline" onClick={onSaveClick}>
-                Save
-            </Button>
-
-            <Button size="sm" variant="outline" onClick={onLoadClick}>
-                Load
-            </Button>
-
-            <Button size="sm" variant="outline" onClick={onClearClick}>
-                Clear
-            </Button> */}
         </div>
     );
 };

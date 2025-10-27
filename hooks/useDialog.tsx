@@ -35,6 +35,7 @@ export const dialogRegistry: {
 
 type DialogKey = keyof DialogDefinitions;
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type DialogState<K extends DialogKey = any> = {
     key: K;
     props: DialogDefinitions[K]["props"];
@@ -89,6 +90,7 @@ export function DialogProvider({
                 <DialogContent className="max-h-[500px] w-[1000px] overflow-hidden">
                     {ActiveDialog && (
                         <ActiveDialog
+                            // eslint-disable-next-line @typescript-eslint/no-explicit-any
                             {...(dialog!.props as any)}
                             onClose={close}
                         />

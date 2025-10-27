@@ -118,7 +118,7 @@ export const VirtualizedGrid = ({
                 );
             }
         },
-        [getCellFromMousePosition, setSelection],
+        [getCellFromMousePosition, setSelection, onCellClick],
     );
 
     // Handle mouse move (update selection while dragging)

@@ -1,22 +1,21 @@
 "use client";
 
+import { Model } from "@/api/model";
+import { ValueType } from "@/engine/runtime/runtime.model";
+import { useClipboard } from "@/hooks/useClipboard";
+import { useDialog } from "@/hooks/useDialog";
+import { useEngine } from "@/hooks/useEngine";
 import { useFormula } from "@/hooks/useFormula";
 import { useSelection } from "@/hooks/useSelection";
 import { useSpreadsheet } from "@/hooks/useSpreadsheet";
 import { useStepper } from "@/hooks/useStepper";
 import { useTimelapse } from "@/hooks/useTimelapse";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { SPREADSHEET_COLS, SPREADSHEET_ROWS } from "./spreadsheet.constants";
 import { SpreadsheetData } from "./spreadsheet.data";
 import { CellCoords, CellId, SpreadsheetDataType } from "./spreadsheet.model";
 import { SpreadsheetUtils } from "./spreadsheet.utils";
 import { VirtualizedGrid } from "./virtualized/grid.virtualized";
-import { SPREADSHEET_COLS, SPREADSHEET_ROWS } from "./spreadsheet.constants";
-import { ValueType } from "@/engine/runtime/runtime.model";
-import { useClipboard } from "@/hooks/useClipboard";
-import { Processor } from "@/engine/processor";
-import { useEngine } from "@/hooks/useEngine";
-import { useDialog } from "@/hooks/useDialog";
-import { Model } from "@/api/model";
 
 export interface CellData {
     ri: number;
@@ -101,6 +100,7 @@ const useSpreadsheetKeyboard = ({
                 return;
             }
         }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     useEffect(() => {
@@ -109,7 +109,7 @@ const useSpreadsheetKeyboard = ({
         return () => {
             window.removeEventListener("keydown", onKeyDown);
         };
-    }, []);
+    }, [onKeyDown]);
 };
 
 interface SpreadsheetProps {
@@ -126,7 +126,6 @@ export const Spreadsheet = ({ user, project, projects }: SpreadsheetProps) => {
     const clipboard = useClipboard();
     const stepper = useStepper();
     const engine = useEngine();
-    const dialog = useDialog();
 
     useSpreadsheetKeyboard({ user, project, projects });
 
@@ -170,12 +169,14 @@ export const Spreadsheet = ({ user, project, projects }: SpreadsheetProps) => {
         }
 
         clipboard.copy(cells);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [selection.selection]);
 
     const onCellPaste = useCallback(() => {
         const cell = SpreadsheetUtils.cellCoordsToId(selection.startCell);
         clipboard.paste(cell);
         formula.setValue(SpreadsheetData.get(cell).formula ?? "");
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [selection.startCell]);
 
     const onBackspace = useCallback(() => {
@@ -198,6 +199,7 @@ export const Spreadsheet = ({ user, project, projects }: SpreadsheetProps) => {
         }
 
         formula.setValue("");
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [selection.selection, spreadsheet.data]);
 
     const onSelectAll = useCallback(() => {
@@ -207,6 +209,7 @@ export const Spreadsheet = ({ user, project, projects }: SpreadsheetProps) => {
             { ri: 0, ci: 0 },
             { ri: SPREADSHEET_ROWS - 1, ci: SPREADSHEET_COLS - 1 },
         );
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     const onKeyDown = useCallback(
@@ -254,8 +257,7 @@ export const Spreadsheet = ({ user, project, projects }: SpreadsheetProps) => {
             );
         },
         [
-            formula.isFocused,
-            formula.ref.current,
+            formula,
             selectedCell,
             onSelectAll,
             onCellCopy,
@@ -272,12 +274,13 @@ export const Spreadsheet = ({ user, project, projects }: SpreadsheetProps) => {
 
         const cellId = SpreadsheetUtils.cellCoordsToId(selectedCell);
         SpreadsheetData.update(cellId, { formula: formula.value });
-    }, [selectedCell, formula.value]);
+    }, [selectedCell, formula.value, isChangingCell]);
 
     useEffect(() => {
         if (formula.isFocused) return;
         setIsEvaluating(true);
         engine.reevaluate();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [spreadsheet.data, formula.isFocused]);
 
     useEffect(() => {
@@ -286,7 +289,8 @@ export const Spreadsheet = ({ user, project, projects }: SpreadsheetProps) => {
         }
 
         engine.evaluate(stepper.step);
-    }, [stepper.step]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [stepper.step, isEvaluating]);
 
     return (
         <VirtualizedGrid

@@ -23,7 +23,7 @@ interface SaveDialogProps {
     onClose: () => void;
 }
 
-export const SaveDialog = ({ user, project, onClose }: SaveDialogProps) => {
+export const SaveDialog = ({ user, project }: SaveDialogProps) => {
     const spreadsheet = useSpreadsheet();
 
     const [title, setTitle] = useState(project?.title ?? "");

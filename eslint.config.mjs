@@ -17,6 +17,11 @@ const eslintConfig = [
         "prettier",
     ),
     {
+        rules: {
+            "@next/next/no-html-link-for-pages": "off",
+        },
+    },
+    {
         ignores: [
             "node_modules/**",
             ".next/**",

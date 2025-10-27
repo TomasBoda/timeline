@@ -1,24 +1,16 @@
 "use client";
 
 import { Input } from "@/components/ui/input";
-import { Processor } from "@/engine/processor";
 import { useFormula } from "@/hooks/useFormula";
 import { useSelection } from "@/hooks/useSelection";
-import { useSpreadsheet } from "@/hooks/useSpreadsheet";
-import { useStepper } from "@/hooks/useStepper";
 import { useSyntaxHighlighting } from "@/hooks/useSyntaxHighlighting";
-import { useTimelapse } from "@/hooks/useTimelapse";
 import { useMemo } from "react";
 import { CELL_WIDTH } from "./spreadsheet.constants";
-import { CellId } from "./spreadsheet.model";
 import { SpreadsheetUtils } from "./spreadsheet.utils";
 
 export const Formula = () => {
     const formula = useFormula();
     const selection = useSelection();
-    const spreadsheet = useSpreadsheet();
-    const stepper = useStepper();
-    const timelapse = useTimelapse();
 
     const selectionIndicator = useMemo(() => {
         if (!selection.selection.start && !selection.selection.end) return "";
