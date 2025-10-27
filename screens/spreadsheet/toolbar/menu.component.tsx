@@ -1,6 +1,7 @@
 "use client";
 
 import { Model } from "@/api/model";
+import { SettingsDialog } from "@/components/dialogs/settings.dialog";
 import { Button } from "@/components/ui/button";
 import {
     Menubar,
@@ -19,6 +20,7 @@ import {
     Download,
     FolderClosed,
     Github,
+    GithubIcon,
     GraduationCap,
     LogOut,
     Menu as MenuIcon,
@@ -87,13 +89,6 @@ const FileMenu = ({ user, project, projects }: FileMenuProps) => {
                 <MenubarItem>
                     <Upload />
                     Export
-                </MenubarItem>
-
-                <MenubarSeparator />
-
-                <MenubarItem>
-                    <Settings />
-                    Settings
                 </MenubarItem>
             </MenubarContent>
         </MenubarMenu>
@@ -251,6 +246,28 @@ export const Menu = ({ user, project, projects }: MenuProps) => {
                 <AccountMenu />
                 <HelpMenu />
             </Menubar>
+
+            <div className="flex-1" />
+
+            <div className="flex flex-row items-center">
+                <SettingsDialog
+                    trigger={
+                        <Button size="icon-sm" variant="ghost">
+                            <Settings />
+                        </Button>
+                    }
+                    user={user}
+                />
+
+                <a
+                    href="https://github.com/TomasBoda/timesheets"
+                    target="_blank"
+                >
+                    <Button size="icon-sm" variant="ghost">
+                        <GithubIcon />
+                    </Button>
+                </a>
+            </div>
         </div>
     );
 };
