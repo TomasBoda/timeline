@@ -42,19 +42,27 @@ export const GridCanvas = ({
         context.scale(dpr, dpr);
         context.clearRect(0, 0, canvasWidth, canvasHeight);
 
-        context.strokeStyle = "rgb(0, 0, 0, 0.3)";
+        context.strokeStyle = "rgb(200, 200, 200)";
         context.lineWidth = 0.5;
 
+        // Draw vertical lines (columns), skip first column border if at start
         for (let col = 0; col <= cols; col++) {
-            const x = col * CELL_WIDTH;
+            // Skip the first column border (leftmost) to avoid overlap with sticky indicators
+            if (col === 0 && startCol === 0) continue;
+
+            const x = col * CELL_WIDTH - 0.5;
             context.beginPath();
             context.moveTo(x, 0);
             context.lineTo(x, canvasHeight);
             context.stroke();
         }
 
+        // Draw horizontal lines (rows), skip first row border if at start
         for (let row = 0; row <= rows; row++) {
-            const y = row * CELL_HEIGHT;
+            // Skip the first row border (topmost) to avoid overlap with sticky indicators
+            if (row === 0 && startRow === 0) continue;
+
+            const y = row * CELL_HEIGHT - 0.5;
             context.beginPath();
             context.moveTo(0, y);
             context.lineTo(canvasWidth, y);
@@ -97,8 +105,8 @@ export const GridCanvas = ({
                 ) {
                     context.fillStyle = "rgba(140, 108, 209, 0.1)";
                     context.fillRect(
-                        (canvasStartCol - startCol) * CELL_WIDTH,
-                        (canvasStartRow - startRow) * CELL_HEIGHT,
+                        (canvasStartCol - startCol) * CELL_WIDTH - 0.5,
+                        (canvasStartRow - startRow) * CELL_HEIGHT - 0.5,
                         (canvasEndCol - canvasStartCol) * CELL_WIDTH,
                         (canvasEndRow - canvasStartRow) * CELL_HEIGHT,
                     );
@@ -117,10 +125,12 @@ export const GridCanvas = ({
                     const borderOffset = 1; // Half of lineWidth
                     const x =
                         (selection.startCell.ci - startCol) * CELL_WIDTH +
-                        borderOffset;
+                        borderOffset -
+                        0.5;
                     const y =
                         (selection.startCell.ri - startRow) * CELL_HEIGHT +
-                        borderOffset;
+                        borderOffset -
+                        0.5;
                     const width = CELL_WIDTH - borderOffset * 2;
                     const height = CELL_HEIGHT - borderOffset * 2;
 

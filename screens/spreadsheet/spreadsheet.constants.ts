@@ -1,6 +1,6 @@
 import { Cell } from "./spreadsheet.model";
 
-export const SPREADSHEET_ROWS = 250;
+export const SPREADSHEET_ROWS = 150;
 export const SPREADSHEET_COLS = 50;
 export const SPREADSHEET_SIZE = SPREADSHEET_ROWS * SPREADSHEET_COLS;
 
