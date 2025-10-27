@@ -280,7 +280,8 @@ export const Spreadsheet = ({ user, project, projects }: SpreadsheetProps) => {
 
         const cellId = SpreadsheetUtils.cellCoordsToId(selectedCell);
         SpreadsheetData.update(cellId, { formula: formula.value });
-    }, [selectedCell, formula.value, isChangingCell]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [selectedCell, formula.value]);
 
     useEffect(() => {
         if (formula.isFocused) return;
