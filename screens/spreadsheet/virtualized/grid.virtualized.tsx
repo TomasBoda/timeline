@@ -349,8 +349,8 @@ export const VirtualizedGrid = ({
                         position: "relative",
                     }}
                 >
-                    {visibleCanvases}
                     {visibleCellDivs}
+                    {visibleCanvases}
                     {visibleSelectionCanvases}
                 </div>
             </div>

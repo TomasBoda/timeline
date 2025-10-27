@@ -57,35 +57,34 @@ export const CELL_BACKGROUNDS = [
     },
     {
         label: "Gray",
-        value: "#f5f5f5",
+        value: "#F7F7F7",
     },
     {
-        label: "Red",
-        value: "#FA9189",
+        label: "Salmon Pink",
+        value: "#FF9AA2",
     },
     {
-        label: "Orange",
-        value: "#FCAE7C",
+        label: "Melon",
+        value: "#FFB7B2",
     },
     {
-        label: "Yellow",
-        value: "#FFE699",
+        label: "Pale Orange",
+        value: "#FFDAC1",
     },
     {
-        label: "Green",
-        value: "#B3F5BC",
+        label: "Dirty White",
+        value: "#E2F0CB",
     },
     {
-        label: "Blue",
-        value: "#9ae1f5",
-    },
-
-    {
-        label: "Pink",
-        value: "#E2CBF7",
+        label: "Magic Mint",
+        value: "#B5EAD7",
     },
     {
-        label: "Violet",
-        value: "#D1BDFF",
+        label: "Aero Blue",
+        value: "#C7EEEA",
+    },
+    {
+        label: "Pale Pink",
+        value: "#FCDCDF",
     },
 ];

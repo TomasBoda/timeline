@@ -6,6 +6,8 @@ import { CELL_HEIGHT, CELL_WIDTH } from "../spreadsheet.constants";
 export const GridCell = ({ ri, ci, value, isEditing, data }: CellData) => {
     const top = ri * CELL_HEIGHT;
     const left = ci * CELL_WIDTH;
+    const width = CELL_WIDTH - 1;
+    const height = CELL_HEIGHT - 1;
 
     const isBold = data.bold ?? false;
     const isItalic = data.italic ?? false;
@@ -19,17 +21,19 @@ export const GridCell = ({ ri, ci, value, isEditing, data }: CellData) => {
         <div
             className="text-primary absolute z-10 flex items-center bg-transparent p-0 px-2 font-normal outline-none select-none"
             style={{
-                left: `${left + 0.1}px`,
-                top: `${top + 0.1}px`,
-                width: `${CELL_WIDTH - 0.2}px`,
-                height: `${CELL_HEIGHT - 0.2}px`,
+                left: `${left}px`,
+                top: `${top}px`,
+                width: `${width}px`,
+                height: `${height}px`,
 
                 color,
                 backgroundColor: background,
             }}
         >
             {isEditing ? (
-                <span className="line-clamp-1 truncate">{value}</span>
+                <span className="line-clamp-1 truncate text-[12px]">
+                    {value}
+                </span>
             ) : (
                 <span
                     className="line-clamp-1 w-full truncate"
