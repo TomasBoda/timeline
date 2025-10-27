@@ -13,7 +13,12 @@ import { useTimelapse } from "@/hooks/useTimelapse";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { SPREADSHEET_COLS, SPREADSHEET_ROWS } from "./spreadsheet.constants";
 import { SpreadsheetData } from "./spreadsheet.data";
-import { CellCoords, CellId, SpreadsheetDataType } from "./spreadsheet.model";
+import {
+    Cell,
+    CellCoords,
+    CellId,
+    SpreadsheetDataType,
+} from "./spreadsheet.model";
 import { SpreadsheetUtils } from "./spreadsheet.utils";
 import { VirtualizedGrid } from "./virtualized/grid.virtualized";
 
@@ -23,6 +28,7 @@ export interface CellData {
     value: string;
     isError: boolean;
     isEditing: boolean;
+    data: Cell;
 }
 
 const useCellData = (): CellData[] => {
@@ -60,7 +66,7 @@ const useCellData = (): CellData[] => {
                 ? formulaValue
                 : (timelapseValue ?? formulaValue ?? "");
 
-            return { ri, ci, value, isError, isEditing };
+            return { ri, ci, value, isError, isEditing, data };
         });
     }, [
         spreadsheet.data,

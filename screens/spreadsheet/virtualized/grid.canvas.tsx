@@ -1,6 +1,5 @@
 "use client";
 
-import { useSelection } from "@/hooks/useSelection";
 import { useEffect, useRef } from "react";
 import { CELL_HEIGHT, CELL_WIDTH } from "../spreadsheet.constants";
 
@@ -18,7 +17,6 @@ export const GridCanvas = ({
     endCol,
 }: GridCanvasProps) => {
     const canvasRef = useRef<HTMLCanvasElement>(null);
-    const selection = useSelection();
 
     useEffect(() => {
         const canvas = canvasRef.current;
@@ -64,83 +62,7 @@ export const GridCanvas = ({
             context.lineTo(canvasWidth, y);
             context.stroke();
         }
-
-        if (selection.startCell && selection.endCell) {
-            const minRow = Math.min(
-                selection.startCell.ri,
-                selection.endCell.ri,
-            );
-            const maxRow = Math.max(
-                selection.startCell.ri,
-                selection.endCell.ri,
-            );
-            const minCol = Math.min(
-                selection.startCell.ci,
-                selection.endCell.ci,
-            );
-            const maxCol = Math.max(
-                selection.startCell.ci,
-                selection.endCell.ci,
-            );
-
-            const selectionOverlaps =
-                minRow < endRow &&
-                maxRow >= startRow &&
-                minCol < endCol &&
-                maxCol >= startCol;
-
-            if (selectionOverlaps) {
-                const canvasStartRow = Math.max(minRow, startRow);
-                const canvasEndRow = Math.min(maxRow + 1, endRow);
-                const canvasStartCol = Math.max(minCol, startCol);
-                const canvasEndCol = Math.min(maxCol + 1, endCol);
-
-                if (
-                    selection.startCell.ri !== selection.endCell.ri ||
-                    selection.startCell.ci !== selection.endCell.ci
-                ) {
-                    context.fillStyle = "rgba(140, 108, 209, 0.1)";
-                    context.fillRect(
-                        (canvasStartCol - startCol) * CELL_WIDTH - 0.5,
-                        (canvasStartRow - startRow) * CELL_HEIGHT - 0.5,
-                        (canvasEndCol - canvasStartCol) * CELL_WIDTH,
-                        (canvasEndRow - canvasStartRow) * CELL_HEIGHT,
-                    );
-                }
-
-                if (
-                    selection.startCell.ri >= startRow &&
-                    selection.startCell.ri < endRow &&
-                    selection.startCell.ci >= startCol &&
-                    selection.startCell.ci < endCol
-                ) {
-                    context.strokeStyle = "rgb(140, 108, 209)";
-                    context.lineWidth = 2;
-
-                    const borderOffset = 1;
-                    const x =
-                        (selection.startCell.ci - startCol) * CELL_WIDTH +
-                        borderOffset -
-                        0.5;
-                    const y =
-                        (selection.startCell.ri - startRow) * CELL_HEIGHT +
-                        borderOffset -
-                        0.5;
-                    const width = CELL_WIDTH - borderOffset * 2;
-                    const height = CELL_HEIGHT - borderOffset * 2;
-
-                    context.strokeRect(x, y, width, height);
-                }
-            }
-        }
-    }, [
-        startRow,
-        endRow,
-        startCol,
-        endCol,
-        selection.startCell,
-        selection.endCell,
-    ]);
+    }, [startRow, endRow, startCol, endCol]);
 
     const left = startCol * CELL_WIDTH;
     const top = startRow * CELL_HEIGHT;

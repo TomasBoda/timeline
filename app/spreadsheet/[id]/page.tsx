@@ -1,7 +1,12 @@
 import { Model } from "@/api/model";
 import { SpreadsheetScreen } from "@/screens/spreadsheet/spreadsheet.screen";
 import { getServerSupabase } from "@/utils/supabase/server";
+import { Metadata } from "next";
 import { redirect } from "next/navigation";
+
+export const metadata: Metadata = {
+    title: "Spreadsheet | TimeSheets",
+};
 
 export default async function Page({ params }) {
     const { id } = await params;

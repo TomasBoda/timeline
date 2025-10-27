@@ -5,7 +5,6 @@ import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuItem,
-    DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
@@ -22,6 +21,7 @@ import {
     TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { Processor } from "@/engine/processor";
+import { useSelection } from "@/hooks/useSelection";
 import { useSpreadsheet } from "@/hooks/useSpreadsheet";
 import { useStepper } from "@/hooks/useStepper";
 import { useTimelapse } from "@/hooks/useTimelapse";
@@ -37,7 +37,6 @@ import {
     Redo2,
     RotateCcw,
     Scissors,
-    SquareDashed,
     TextAlignCenter,
     TextAlignEnd,
     TextAlignStart,
@@ -47,7 +46,9 @@ import {
 } from "lucide-react";
 import { Fragment, useMemo } from "react";
 import { CELL_BACKGROUNDS, CELL_COLORS } from "../spreadsheet.constants";
+import { SpreadsheetData } from "../spreadsheet.data";
 import { CellId } from "../spreadsheet.model";
+import { SpreadsheetUtils } from "../spreadsheet.utils";
 
 const UndoRedoOptions = () => {
     return (
@@ -107,44 +108,86 @@ const PasteCopyCutOptions = () => {
 };
 
 const FontOptions = () => {
+    const spreadsheet = useSpreadsheet();
+    const selection = useSelection();
+
+    const selectedCells: CellId[] = useMemo(() => {
+        if (!selection.selection.start || !selection.selection.end) {
+            return [];
+        }
+
+        const cells = SpreadsheetUtils.getSelectedCells(
+            selection.selection.start,
+            selection.selection.end,
+        );
+
+        return cells;
+    }, [selection.selection.start, selection.selection.end]);
+
     const isBold = useMemo(() => {
-        return false;
-    }, []);
+        if (selectedCells.length === 0) return false;
+
+        return selectedCells.every(
+            (cellId) => spreadsheet.data[cellId]?.bold ?? false,
+        );
+    }, [selectedCells, spreadsheet.data]);
 
     const isItalic = useMemo(() => {
-        return false;
-    }, []);
+        if (selectedCells.length === 0) return false;
+
+        return selectedCells.every(
+            (cellId) => spreadsheet.data[cellId]?.italic ?? false,
+        );
+    }, [selectedCells, spreadsheet.data]);
 
     const isUnderline = useMemo(() => {
-        return false;
-    }, []);
+        if (selectedCells.length === 0) return false;
+
+        return selectedCells.every(
+            (cellId) => spreadsheet.data[cellId]?.underline ?? false,
+        );
+    }, [selectedCells, spreadsheet.data]);
 
     const fontSize = useMemo(() => {
-        return 12;
-    }, []);
+        if (selectedCells.length === 0) return 12;
+
+        const fontSizes = selectedCells.map(
+            (cellId) => spreadsheet.data[cellId]?.fontSize ?? 12,
+        );
+
+        return new Set(fontSizes).size > 1 ? undefined : fontSizes[0];
+    }, [selectedCells, spreadsheet.data]);
 
     const onBoldClick = () => {
-        // SpreadsheetData.update(selectedCell, { bold: !isBold });
+        for (const cellId of selectedCells) {
+            SpreadsheetData.update(cellId, { bold: !isBold });
+        }
     };
 
     const onItalicClick = () => {
-        // SpreadsheetData.update(selectedCell, { italic: !isItalic });
+        for (const cellId of selectedCells) {
+            SpreadsheetData.update(cellId, { italic: !isItalic });
+        }
     };
 
     const onUnderlineClick = () => {
-        // SpreadsheetData.update(selectedCell, { underline: !isUnderline });
+        for (const cellId of selectedCells) {
+            SpreadsheetData.update(cellId, { underline: !isItalic });
+        }
     };
 
-    const onFontSizeChange = () => {
-        // SpreadsheetData.update(selectedCell, { fontSize: Number(value) });
+    const onFontSizeChange = (value: number) => {
+        for (const cellId of selectedCells) {
+            SpreadsheetData.update(cellId, { fontSize: value });
+        }
     };
 
     return (
         <>
             <Select
-                defaultValue={fontSize?.toString() ?? "12"}
-                value={fontSize?.toString() ?? "12"}
-                onValueChange={onFontSizeChange}
+                defaultValue={fontSize?.toString() ?? ""}
+                value={fontSize?.toString() ?? ""}
+                onValueChange={(value) => onFontSizeChange(Number(value))}
             >
                 <SelectTrigger
                     size="sm"
@@ -209,14 +252,31 @@ const FontOptions = () => {
 };
 
 const StyleOptions = () => {
-    const onColorChange = () => {
-        // SpreadsheetData.update(selectedCell, { color: value });
+    const selection = useSelection();
+
+    const selectedCells: CellId[] = useMemo(() => {
+        if (!selection.selection.start || !selection.selection.end) {
+            return [];
+        }
+
+        const cells = SpreadsheetUtils.getSelectedCells(
+            selection.selection.start,
+            selection.selection.end,
+        );
+
+        return cells;
+    }, [selection.selection.start, selection.selection.end]);
+
+    const onColorChange = (value: string) => {
+        for (const cellId of selectedCells) {
+            SpreadsheetData.update(cellId, { color: value });
+        }
     };
 
-    const onBackgroundChange = () => {
-        /* SpreadsheetData.update(selectedCell, {
-            background: value === "transparent" ? undefined : value,
-        }); */
+    const onBackgroundChange = (value: string) => {
+        for (const cellId of selectedCells) {
+            SpreadsheetData.update(cellId, { background: value });
+        }
     };
 
     return (
@@ -240,7 +300,7 @@ const StyleOptions = () => {
                 <DropdownMenuContent>
                     {CELL_COLORS.map((color) => (
                         <DropdownMenuItem
-                            onClick={() => onColorChange(/* color.value */)}
+                            onClick={() => onColorChange(color.value)}
                             key={color.value}
                         >
                             <div
@@ -272,9 +332,7 @@ const StyleOptions = () => {
                 <DropdownMenuContent>
                     {CELL_BACKGROUNDS.map((background) => (
                         <DropdownMenuItem
-                            onClick={() =>
-                                onBackgroundChange(/* background.value */)
-                            }
+                            onClick={() => onBackgroundChange(background.value)}
                             key={background.value}
                         >
                             <div
@@ -286,46 +344,52 @@ const StyleOptions = () => {
                     ))}
                 </DropdownMenuContent>
             </DropdownMenu>
-
-            <DropdownMenu>
-                <Tooltip delayDuration={500}>
-                    <TooltipTrigger asChild>
-                        <DropdownMenuTrigger asChild>
-                            <Button
-                                variant="ghost"
-                                size="icon-sm"
-                                className="focus-visible:ring-0"
-                            >
-                                <SquareDashed />
-                            </Button>
-                        </DropdownMenuTrigger>
-                    </TooltipTrigger>
-                    <TooltipContent>Border</TooltipContent>
-                </Tooltip>
-
-                <DropdownMenuContent>
-                    <DropdownMenuItem>Bottom border</DropdownMenuItem>
-                    <DropdownMenuItem>Top border</DropdownMenuItem>
-                    <DropdownMenuItem>Left border</DropdownMenuItem>
-                    <DropdownMenuItem>Right border</DropdownMenuItem>
-
-                    <DropdownMenuSeparator />
-
-                    <DropdownMenuItem>No border</DropdownMenuItem>
-                    <DropdownMenuItem>All borders</DropdownMenuItem>
-                    <DropdownMenuItem>Outside borders</DropdownMenuItem>
-                </DropdownMenuContent>
-            </DropdownMenu>
         </>
     );
 };
 
 const AlignmentOptions = () => {
+    const spreadsheet = useSpreadsheet();
+    const selection = useSelection();
+
+    const selectedCells: CellId[] = useMemo(() => {
+        if (!selection.selection.start || !selection.selection.end) {
+            return [];
+        }
+
+        const cells = SpreadsheetUtils.getSelectedCells(
+            selection.selection.start,
+            selection.selection.end,
+        );
+
+        return cells;
+    }, [selection.selection.start, selection.selection.end]);
+
+    const alignment = useMemo(() => {
+        if (selectedCells.length === 0) return "left";
+
+        const alignments = selectedCells.map(
+            (cellId) => spreadsheet.data[cellId]?.align ?? "left",
+        );
+
+        return new Set(alignments).size > 1 ? undefined : alignments[0];
+    }, [selectedCells, spreadsheet.data]);
+
+    const onAlignmentChange = (value: "left" | "center" | "right") => {
+        for (const cellId of selectedCells) {
+            SpreadsheetData.update(cellId, { align: value });
+        }
+    };
+
     return (
         <>
             <Tooltip delayDuration={500}>
                 <TooltipTrigger asChild>
-                    <Button variant="ghost" size="icon-sm">
+                    <Button
+                        variant={alignment === "left" ? "secondary" : "ghost"}
+                        size="icon-sm"
+                        onClick={() => onAlignmentChange("left")}
+                    >
                         <TextAlignStart />
                     </Button>
                 </TooltipTrigger>
@@ -334,7 +398,11 @@ const AlignmentOptions = () => {
 
             <Tooltip delayDuration={500}>
                 <TooltipTrigger asChild>
-                    <Button variant="ghost" size="icon-sm">
+                    <Button
+                        variant={alignment === "center" ? "secondary" : "ghost"}
+                        size="icon-sm"
+                        onClick={() => onAlignmentChange("center")}
+                    >
                         <TextAlignCenter />
                     </Button>
                 </TooltipTrigger>
@@ -343,7 +411,11 @@ const AlignmentOptions = () => {
 
             <Tooltip delayDuration={500}>
                 <TooltipTrigger asChild>
-                    <Button variant="ghost" size="icon-sm">
+                    <Button
+                        variant={alignment === "right" ? "secondary" : "ghost"}
+                        size="icon-sm"
+                        onClick={() => onAlignmentChange("right")}
+                    >
                         <TextAlignEnd />
                     </Button>
                 </TooltipTrigger>

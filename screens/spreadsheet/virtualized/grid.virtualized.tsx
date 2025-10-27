@@ -17,6 +17,7 @@ import {
 } from "../spreadsheet.constants";
 import { GridCanvas } from "./grid.canvas";
 import { GridCell } from "./grid.cell";
+import { GridSelection } from "./grid.selection";
 import { CellData } from "../spreadsheet.component";
 import { CellCoords } from "../spreadsheet.model";
 import { SpreadsheetUtils } from "../spreadsheet.utils";
@@ -193,6 +194,7 @@ export const VirtualizedGrid = ({
     const { startRow, endRow, startCol, endCol } = getVisibleRange();
 
     const visibleCanvases = [];
+    const visibleSelectionCanvases = [];
 
     for (let row = startRow; row < endRow; row += CANVAS_ROWS) {
         for (let col = startCol; col < endCol; col += CANVAS_COLS) {
@@ -201,7 +203,17 @@ export const VirtualizedGrid = ({
 
             visibleCanvases.push(
                 <GridCanvas
-                    key={`${row}-${col}`}
+                    key={`canvas-${row}-${col}`}
+                    startRow={row}
+                    endRow={canvasEndRow}
+                    startCol={col}
+                    endCol={canvasEndCol}
+                />,
+            );
+
+            visibleSelectionCanvases.push(
+                <GridSelection
+                    key={`selection-${row}-${col}`}
                     startRow={row}
                     endRow={canvasEndRow}
                     startCol={col}
@@ -262,7 +274,7 @@ export const VirtualizedGrid = ({
                     {Array.from({ length: SPREADSHEET_ROWS }, (_, index) => (
                         <div
                             key={index}
-                            className={`flex items-center justify-center border-r border-b font-mono text-xs ${
+                            className={`flex cursor-default items-center justify-center border-r border-b font-mono text-xs select-none ${
                                 isRowInSelection(index)
                                     ? "bg-[rgba(140,108,209,0.1)]"
                                     : "bg-sidebar"
@@ -297,7 +309,7 @@ export const VirtualizedGrid = ({
                     {Array.from({ length: SPREADSHEET_COLS }, (_, index) => (
                         <div
                             key={index}
-                            className={`flex items-center justify-center border-r border-b font-mono text-xs ${
+                            className={`flex cursor-default items-center justify-center border-r border-b font-mono text-xs select-none ${
                                 isColumnInSelection(index)
                                     ? "bg-[rgba(140,108,209,0.1)]"
                                     : "bg-sidebar"
@@ -339,6 +351,7 @@ export const VirtualizedGrid = ({
                 >
                     {visibleCanvases}
                     {visibleCellDivs}
+                    {visibleSelectionCanvases}
                 </div>
             </div>
         </div>

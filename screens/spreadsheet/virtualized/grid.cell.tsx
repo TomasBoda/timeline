@@ -1,58 +1,49 @@
 "use client";
 
-import { TriangleAlert } from "lucide-react";
-import { CELL_HEIGHT, CELL_WIDTH } from "../spreadsheet.constants";
-import {
-    HoverCard,
-    HoverCardContent,
-    HoverCardTrigger,
-} from "@/components/ui/hover-card";
 import { CellData } from "../spreadsheet.component";
+import { CELL_HEIGHT, CELL_WIDTH } from "../spreadsheet.constants";
 
-export const GridCell = ({ ri, ci, value, isError, isEditing }: CellData) => {
+export const GridCell = ({ ri, ci, value, isEditing, data }: CellData) => {
     const top = ri * CELL_HEIGHT;
     const left = ci * CELL_WIDTH;
 
+    const isBold = data.bold ?? false;
+    const isItalic = data.italic ?? false;
+    const isUnderline = data.underline ?? false;
+    const fontSize = data.fontSize ?? 12;
+    const align = data.align ?? "left";
+    const color = data.color ?? "#000000";
+    const background = data.background ?? "transparent";
+
     return (
         <div
-            className="text-primary absolute z-10 flex items-center bg-transparent font-normal outline-none select-none"
+            className="text-primary absolute z-10 flex items-center bg-transparent p-0 px-2 font-normal outline-none select-none"
             style={{
                 left: `${left + 0.1}px`,
                 top: `${top + 0.1}px`,
                 width: `${CELL_WIDTH - 0.2}px`,
                 height: `${CELL_HEIGHT - 0.2}px`,
-                fontSize: "12px",
+
+                color,
+                backgroundColor: background,
             }}
         >
-            <div className="h-full w-full overflow-visible px-2 py-1">
-                {isError ? (
-                    <HoverCard openDelay={100}>
-                        <HoverCardTrigger className="w-full" asChild>
-                            <span className="w-full truncate">#ERROR!</span>
-                        </HoverCardTrigger>
-
-                        <HoverCardContent
-                            className="rounded-sm px-3 py-3 shadow-none"
-                            align="start"
-                        >
-                            <p className="flex flex-row items-center gap-2 text-xs text-(--error-text)">
-                                <TriangleAlert size={16} />
-                                {value}
-                            </p>
-                        </HoverCardContent>
-                    </HoverCard>
-                ) : (
-                    <>
-                        {isEditing ? (
-                            <span className="w-full truncate">{value}</span>
-                        ) : (
-                            <span className="line-clamp-1 w-full truncate">
-                                {value}
-                            </span>
-                        )}
-                    </>
-                )}
-            </div>
+            {isEditing ? (
+                <span className="line-clamp-1 truncate">{value}</span>
+            ) : (
+                <span
+                    className="line-clamp-1 w-full truncate"
+                    style={{
+                        fontWeight: isBold ? "bold" : "normal",
+                        fontStyle: isItalic ? "italic" : "normal",
+                        textDecoration: isUnderline ? "underline" : "none",
+                        fontSize,
+                        textAlign: align,
+                    }}
+                >
+                    {value}
+                </span>
+            )}
         </div>
     );
 };
