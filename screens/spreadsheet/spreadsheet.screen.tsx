@@ -41,6 +41,7 @@ export const SpreadsheetScreen = ({
                                             <Spreadsheet
                                                 user={user}
                                                 project={project}
+                                                projects={projects}
                                             />
                                         </div>
                                     </DialogProvider>

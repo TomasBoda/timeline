@@ -77,11 +77,13 @@ const useCellData = (): CellData[] => {
 interface UseSpreadsheetKeyboardProps {
     user: Model.User;
     project?: Model.Project;
+    projects: Model.Project[];
 }
 
 const useSpreadsheetKeyboard = ({
     user,
     project,
+    projects,
 }: UseSpreadsheetKeyboardProps) => {
     const dialog = useDialog();
 
@@ -90,6 +92,12 @@ const useSpreadsheetKeyboard = ({
             if (event.key === "s") {
                 event.preventDefault();
                 dialog.open("save-dialog", { user, project });
+                return;
+            }
+
+            if (event.key === "o") {
+                event.preventDefault();
+                dialog.open("projects-dialog", { user, projects });
                 return;
             }
         }
@@ -107,9 +115,10 @@ const useSpreadsheetKeyboard = ({
 interface SpreadsheetProps {
     user: Model.User;
     project?: Model.Project;
+    projects: Model.Project[];
 }
 
-export const Spreadsheet = ({ user, project }: SpreadsheetProps) => {
+export const Spreadsheet = ({ user, project, projects }: SpreadsheetProps) => {
     const spreadsheet = useSpreadsheet();
     const formula = useFormula();
     const selection = useSelection();
@@ -119,7 +128,7 @@ export const Spreadsheet = ({ user, project }: SpreadsheetProps) => {
     const engine = useEngine();
     const dialog = useDialog();
 
-    useSpreadsheetKeyboard({ user, project });
+    useSpreadsheetKeyboard({ user, project, projects });
 
     const containerRef = useRef<HTMLDivElement>(null);
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { Logo } from "@/components/logo.component";
+import { Model } from "@/api/model";
 import { Button } from "@/components/ui/button";
 import {
     Menubar,
@@ -14,16 +14,16 @@ import {
 import { useDialog } from "@/hooks/useDialog";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { useSpreadsheet } from "@/hooks/useSpreadsheet";
+import { getClientSupabase } from "@/utils/supabase/client";
 import {
     Clipboard,
     Copy,
     Download,
     FolderClosed,
-    FolderOpen,
     Github,
     GraduationCap,
-    LogIn,
     LogOut,
+    Menu as MenuIcon,
     Plus,
     Redo2,
     RotateCcw,
@@ -33,26 +33,26 @@ import {
     Sigma,
     Undo2,
     Upload,
-    UserRound,
-    Menu as MenuIcon,
 } from "lucide-react";
+import { useState } from "react";
 import { SpreadsheetData } from "../spreadsheet.data";
 import { CellId } from "../spreadsheet.model";
-import { getClientSupabase } from "@/utils/supabase/client";
-import { useState } from "react";
-import { Spinner } from "@/components/ui/spinner";
-import { Model } from "@/api/model";
 
 interface FileMenuProps {
     user: Model.User;
     project?: Model.Project;
+    projects: Model.Project[];
 }
 
-const FileMenu = ({ user, project }: FileMenuProps) => {
+const FileMenu = ({ user, project, projects }: FileMenuProps) => {
     const dialog = useDialog();
 
     const onSaveClick = () => {
         dialog.open("save-dialog", { user, project });
+    };
+
+    const onOpenClick = () => {
+        dialog.open("projects-dialog", { user, projects });
     };
 
     return (
@@ -68,14 +68,17 @@ const FileMenu = ({ user, project }: FileMenuProps) => {
                     <MenubarShortcut>⌘S</MenubarShortcut>
                 </MenubarItem>
 
-                <MenubarItem>
-                    <Plus />
-                    New
-                </MenubarItem>
+                <a href="/spreadsheet">
+                    <MenubarItem>
+                        <Plus />
+                        New
+                    </MenubarItem>
+                </a>
 
-                <MenubarItem>
+                <MenubarItem onClick={onOpenClick}>
                     <FolderClosed />
                     Open
+                    <MenubarShortcut>⌘O</MenubarShortcut>
                 </MenubarItem>
 
                 <MenubarSeparator />
@@ -269,7 +272,7 @@ export const Menu = ({ user, project, projects }: MenuProps) => {
             </Button>
 
             <Menubar className="h-auto border-none p-0! shadow-none">
-                <FileMenu user={user} project={project} />
+                <FileMenu user={user} project={project} projects={projects} />
                 <EditMenu />
                 {projects.length > 0 && <ProjectsMenu projects={projects} />}
                 <AccountMenu />

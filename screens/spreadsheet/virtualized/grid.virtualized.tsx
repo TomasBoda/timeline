@@ -1,7 +1,7 @@
 "use client";
 
 import { useSelection } from "@/hooks/useSelection";
-import { RefObject, useCallback, useEffect, useState } from "react";
+import { RefObject, useCallback, useEffect, useMemo, useState } from "react";
 import {
     CELL_HEIGHT,
     CELL_WIDTH,
@@ -15,7 +15,7 @@ import { CellCoords } from "../spreadsheet.model";
 
 const CANVAS_ROWS = 50;
 const CANVAS_COLS = 50;
-const BUFFER_SIZE = 10;
+const BUFFER_SIZE = 2;
 
 export interface VirtualizedGridProps {
     containerRef?: RefObject<HTMLDivElement>;
@@ -178,14 +178,22 @@ export const VirtualizedGrid = ({
         }
     }
 
-    // Generate cell divs only for cells with content
-    const visibleCellDivs = [];
+    // Generate cell divs only for cells with content that are visible
 
-    for (const cell of data) {
-        visibleCellDivs.push(
-            <GridCell key={`${cell.ri},${cell.ci}`} {...cell} />,
-        );
-    }
+    const visibleCellDivs = useMemo(() => {
+        return data
+            .filter((cell) => {
+                return (
+                    cell.ri >= startRow &&
+                    cell.ri < endRow &&
+                    cell.ci >= startCol &&
+                    cell.ci < endCol
+                );
+            })
+            .map((cell) => (
+                <GridCell key={`${cell.ri},${cell.ci}`} {...cell} />
+            ));
+    }, [data, startRow, endRow, startCol, endCol]);
 
     return (
         <div

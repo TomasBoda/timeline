@@ -94,14 +94,17 @@ export const SaveDialog = ({ user, project, onClose }: SaveDialogProps) => {
         }
     };
 
+    const modalTitle = !!project ? "Update project" : "New project";
+    const modalDescription = !!project
+        ? "Update your spreadsheet project."
+        : "Create a new spreadsheet project.";
+
     return (
         <>
             <DialogHeader>
-                <DialogTitle>Save project</DialogTitle>
+                <DialogTitle>{modalTitle}</DialogTitle>
 
-                <DialogDescription>
-                    Save your spreadsheet project.
-                </DialogDescription>
+                <DialogDescription>{modalDescription}</DialogDescription>
             </DialogHeader>
 
             <FieldGroup className="gap-3">

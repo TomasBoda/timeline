@@ -10,11 +10,19 @@ import React, {
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { SaveDialog } from "@/components/dialogs/save.dialog";
 import { Model } from "@/api/model";
+import { ProjectsDialog } from "@/components/dialogs/projects.dialog";
 
 export type DialogDefinitions = {
     "save-dialog": {
         component: ComponentType<{ user: Model.User; project?: Model.Project }>;
         props: { user: Model.User; project?: Model.Project };
+    };
+    "projects-dialog": {
+        component: ComponentType<{
+            user: Model.User;
+            projects: Model.Project[];
+        }>;
+        props: { user: Model.User; projects: Model.Project[] };
     };
 };
 
@@ -22,6 +30,7 @@ export const dialogRegistry: {
     [K in keyof DialogDefinitions]: DialogDefinitions[K]["component"];
 } = {
     "save-dialog": SaveDialog,
+    "projects-dialog": ProjectsDialog,
 };
 
 type DialogKey = keyof DialogDefinitions;
