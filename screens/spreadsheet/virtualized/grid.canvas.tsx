@@ -45,9 +45,7 @@ export const GridCanvas = ({
         context.strokeStyle = "rgb(200, 200, 200)";
         context.lineWidth = 0.5;
 
-        // Draw vertical lines (columns), skip first column border if at start
         for (let col = 0; col <= cols; col++) {
-            // Skip the first column border (leftmost) to avoid overlap with sticky indicators
             if (col === 0 && startCol === 0) continue;
 
             const x = col * CELL_WIDTH - 0.5;
@@ -57,9 +55,7 @@ export const GridCanvas = ({
             context.stroke();
         }
 
-        // Draw horizontal lines (rows), skip first row border if at start
         for (let row = 0; row <= rows; row++) {
-            // Skip the first row border (topmost) to avoid overlap with sticky indicators
             if (row === 0 && startRow === 0) continue;
 
             const y = row * CELL_HEIGHT - 0.5;
@@ -121,8 +117,7 @@ export const GridCanvas = ({
                     context.strokeStyle = "rgb(140, 108, 209)";
                     context.lineWidth = 2;
 
-                    // Adjust position to account for line width to prevent clipping
-                    const borderOffset = 1; // Half of lineWidth
+                    const borderOffset = 1;
                     const x =
                         (selection.startCell.ci - startCol) * CELL_WIDTH +
                         borderOffset -

@@ -48,7 +48,6 @@ export const VirtualizedGrid = ({
 
     const { startCell, endCell, isSelecting, setSelection } = useSelection();
 
-    // Helper function to check if a row is in the current selection
     const isRowInSelection = useCallback(
         (rowIndex: number) => {
             if (!startCell || !endCell) return false;
@@ -59,7 +58,6 @@ export const VirtualizedGrid = ({
         [startCell, endCell],
     );
 
-    // Helper function to check if a column is in the current selection
     const isColumnInSelection = useCallback(
         (colIndex: number) => {
             if (!startCell || !endCell) return false;
@@ -70,7 +68,6 @@ export const VirtualizedGrid = ({
         [startCell, endCell],
     );
 
-    // Calculate visible canvas range
     const getVisibleRange = useCallback(() => {
         const startRow = Math.max(
             0,
@@ -94,7 +91,6 @@ export const VirtualizedGrid = ({
         return { startRow, endRow, startCol, endCol };
     }, [scrollPosition, containerSize]);
 
-    // Handle scroll events
     const handleScroll = useCallback(() => {
         if (containerRef.current) {
             const scrollTop = containerRef.current.scrollTop;
@@ -105,19 +101,16 @@ export const VirtualizedGrid = ({
                 y: scrollTop,
             });
 
-            // Synchronize row indicator scrolling
             if (rowIndicatorRef.current) {
                 rowIndicatorRef.current.scrollTop = scrollTop;
             }
 
-            // Synchronize column indicator scrolling
             if (columnIndicatorRef.current) {
                 columnIndicatorRef.current.scrollLeft = scrollLeft;
             }
         }
     }, [containerRef]);
 
-    // Handle resize events
     const handleResize = useCallback(() => {
         if (containerRef.current) {
             setContainerSize({
@@ -127,7 +120,6 @@ export const VirtualizedGrid = ({
         }
     }, [containerRef]);
 
-    // Calculate cell coordinates from mouse position
     const getCellFromMousePosition = useCallback(
         (clientX: number, clientY: number) => {
             if (!containerRef.current) return null;
@@ -139,7 +131,6 @@ export const VirtualizedGrid = ({
             const col = Math.floor(x / CELL_WIDTH);
             const row = Math.floor(y / CELL_HEIGHT);
 
-            // Clamp to valid range
             const ci = Math.max(0, Math.min(col, SPREADSHEET_COLS - 1));
             const ri = Math.max(0, Math.min(row, SPREADSHEET_ROWS - 1));
 
@@ -148,7 +139,6 @@ export const VirtualizedGrid = ({
         [scrollPosition, containerRef],
     );
 
-    // Handle mouse down (start selection)
     const handleMouseDown = useCallback(
         (e: React.MouseEvent) => {
             const cell = getCellFromMousePosition(e.clientX, e.clientY);
@@ -166,7 +156,6 @@ export const VirtualizedGrid = ({
         [getCellFromMousePosition, setSelection, onCellClick],
     );
 
-    // Handle mouse move (update selection while dragging)
     const handleMouseMove = useCallback(
         (e: React.MouseEvent) => {
             if (isSelecting && startCell) {
@@ -179,7 +168,6 @@ export const VirtualizedGrid = ({
         [isSelecting, startCell, getCellFromMousePosition, setSelection],
     );
 
-    // Handle mouse up (end selection)
     const handleMouseUp = useCallback(() => {
         if (startCell && endCell) {
             setSelection(startCell, endCell, false);
@@ -223,8 +211,6 @@ export const VirtualizedGrid = ({
         }
     }
 
-    // Generate cell divs only for cells with content that are visible
-
     const visibleCellDivs = useMemo(() => {
         return data
             .filter((cell) => {
@@ -242,7 +228,6 @@ export const VirtualizedGrid = ({
 
     return (
         <div className="relative h-full w-full overflow-hidden">
-            {/* Sticky Row Indicators (Left Column) */}
             <div
                 className="absolute top-0 left-0 z-20 overflow-hidden"
                 style={{
@@ -250,7 +235,6 @@ export const VirtualizedGrid = ({
                     height: CELL_HEIGHT,
                 }}
             >
-                {/* Corner cell - empty */}
                 <div
                     className="bg-sidebar border-r border-b"
                     style={{
@@ -260,7 +244,6 @@ export const VirtualizedGrid = ({
                 />
             </div>
 
-            {/* Sticky Row Numbers */}
             <div
                 ref={rowIndicatorRef}
                 className="absolute left-0 z-10 overflow-hidden"
@@ -295,7 +278,6 @@ export const VirtualizedGrid = ({
                 </div>
             </div>
 
-            {/* Sticky Column Indicators (Top Row) */}
             <div
                 ref={columnIndicatorRef}
                 className="absolute top-0 z-10 overflow-hidden"
@@ -332,7 +314,6 @@ export const VirtualizedGrid = ({
                 </div>
             </div>
 
-            {/* Main Grid */}
             <div
                 ref={containerRef}
                 className="absolute overflow-auto select-none"
