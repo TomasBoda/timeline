@@ -11,38 +11,36 @@ export interface DependencyGraphNode {
     dependencies: CellId[];
 }
 
-export interface DependencyGraph {
-    nodes: Map<string, DependencyGraphNode>;
-}
+export type DependencyGraph = Map<string, DependencyGraphNode>;
 
 // eslint-disable-next-line @typescript-eslint/no-namespace
 export namespace GraphProcessor {
     export const buildDependencyGraph = (
         items: Dependency[],
     ): DependencyGraph => {
-        const graph: DependencyGraph = { nodes: new Map() };
+        const graph: DependencyGraph = new Map();
 
         for (const { cellId, dependencies } of items) {
-            if (!graph.nodes.has(cellId)) {
-                graph.nodes.set(cellId, {
+            if (!graph.has(cellId)) {
+                graph.set(cellId, {
                     cellId,
                     dependents: [],
                     dependencies: [],
                 });
             }
 
-            const node = graph.nodes.get(cellId)!;
+            const node = graph.get(cellId)!;
             node.dependencies = dependencies;
 
             for (const depCellId of dependencies) {
-                if (!graph.nodes.has(depCellId)) {
-                    graph.nodes.set(depCellId, {
+                if (!graph.has(depCellId)) {
+                    graph.set(depCellId, {
                         cellId: depCellId,
                         dependents: [],
                         dependencies: [],
                     });
                 }
-                graph.nodes.get(depCellId)!.dependents.push(cellId);
+                graph.get(depCellId)!.dependents.push(cellId);
             }
         }
 
@@ -61,7 +59,7 @@ export namespace GraphProcessor {
             if (visited.has(nodeCellId)) return;
 
             stack.add(nodeCellId);
-            const node = graph.nodes.get(nodeCellId)!;
+            const node = graph.get(nodeCellId)!;
 
             for (const depId of node.dependencies) {
                 visit(depId, stack);
@@ -72,7 +70,7 @@ export namespace GraphProcessor {
             sorted.push(node.cellId);
         }
 
-        for (const key of graph.nodes.keys()) {
+        for (const key of graph.keys()) {
             visit(key, new Set());
         }
 

@@ -26,89 +26,8 @@ import {
     Value,
     ValueType,
     Timelapse,
+    FuncCall,
 } from "./runtime/runtime.model";
-
-export const supportedFunctions = [
-    "ABS",
-    "FLOOR",
-    "CEILING",
-    "POWER",
-    "PI",
-    "SIN",
-    "COS",
-    "TAN",
-    "RADIANS",
-    "LOG",
-    "EXP",
-    "SQRT",
-    "ROUND",
-    "NORM",
-
-    "MMIN",
-    "MMAX",
-
-    "RAND",
-    "RANDBETWEEN",
-    "CHOICE",
-
-    "MIN",
-    "MAX",
-    "SUM",
-    "PRODUCT",
-    "AVERAGE",
-    "COUNT",
-    "COUNTIF",
-
-    "IF",
-    "AND",
-    "OR",
-
-    "INDEX",
-    "MATCH",
-
-    "CONCAT",
-    "LEFT",
-    "RIGHT",
-    "MID",
-    "LEN",
-
-    "PREV",
-    "STEP",
-    "STEPS",
-    "TIMERANGE",
-
-    "SCALECONTINUOUS",
-    "SCALECATEGORICAL",
-
-    "TEXT",
-    "BUBBLE",
-    "SHAPE",
-    "LINE",
-    "COLUMN",
-    "BAR",
-
-    "FILLCOLOR",
-    "STROKECOLOR",
-    "FONT",
-
-    "NEST",
-    "NESTX",
-    "NESTY",
-    "SCALE",
-    "SCALEX",
-    "SCALEY",
-    "PADDING",
-
-    "OVERLAY",
-    "AXES",
-
-    "POINT",
-    "CATEGORICALCOORD",
-
-    "RENDER",
-] as const;
-
-export type FunctionName = (typeof supportedFunctions)[number];
 
 // utils
 
@@ -1020,3 +939,165 @@ export namespace GraphFunctions {
         return createGraph(shape.value);
     };
 }
+
+export const SUPPORTED_FUNCTIONS = [
+    "ABS",
+    "FLOOR",
+    "CEILING",
+    "POWER",
+    "PI",
+    "SIN",
+    "COS",
+    "TAN",
+    "RADIANS",
+    "LOG",
+    "EXP",
+    "SQRT",
+    "ROUND",
+    "NORM",
+
+    "MMIN",
+    "MMAX",
+
+    "RAND",
+    "RANDBETWEEN",
+    "CHOICE",
+
+    "MIN",
+    "MAX",
+    "SUM",
+    "PRODUCT",
+    "AVERAGE",
+    "COUNT",
+    "COUNTIF",
+
+    "IF",
+    "AND",
+    "OR",
+
+    "INDEX",
+    "MATCH",
+
+    "CONCAT",
+    "LEFT",
+    "RIGHT",
+    "MID",
+    "LEN",
+
+    "PREV",
+    "STEP",
+    "STEPS",
+    "TIMERANGE",
+
+    "SCALECONTINUOUS",
+    "SCALECATEGORICAL",
+
+    "TEXT",
+    "BUBBLE",
+    "SHAPE",
+    "LINE",
+    "COLUMN",
+    "BAR",
+
+    "FILLCOLOR",
+    "STROKECOLOR",
+    "FONT",
+
+    "NEST",
+    "NESTX",
+    "NESTY",
+    "SCALE",
+    "SCALEX",
+    "SCALEY",
+    "PADDING",
+
+    "OVERLAY",
+    "AXES",
+
+    "POINT",
+    "CATEGORICALCOORD",
+
+    "RENDER",
+] as const;
+
+export type FunctionName = (typeof SUPPORTED_FUNCTIONS)[number];
+
+export const FUNCTIONS: { [key in FunctionName]: FuncCall } = {
+    ABS: Functions.abs,
+    FLOOR: Functions.floor,
+    CEILING: Functions.ceiling,
+    POWER: Functions.power,
+    PI: Functions.pi,
+    SIN: Functions.sin,
+    COS: Functions.cos,
+    TAN: Functions.tan,
+    RADIANS: Functions.radians,
+    LOG: Functions.log,
+    EXP: Functions.exp,
+    SQRT: Functions.sqrt,
+    ROUND: Functions.round,
+    NORM: Functions.norm,
+
+    MMIN: Functions.mmin,
+    MMAX: Functions.mmax,
+
+    RAND: Functions.rand,
+    RANDBETWEEN: Functions.randbetween,
+    CHOICE: Functions.choice,
+
+    MIN: Functions.min,
+    MAX: Functions.max,
+    SUM: Functions.sum,
+    PRODUCT: Functions.product,
+    AVERAGE: Functions.average,
+    COUNT: Functions.count,
+    COUNTIF: Functions.countif,
+
+    IF: Functions.conditional,
+    AND: Functions.and,
+    OR: Functions.or,
+
+    INDEX: Functions.index,
+    MATCH: Functions.match,
+
+    CONCAT: Functions.concat,
+    LEFT: Functions.left,
+    RIGHT: Functions.right,
+    MID: Functions.mid,
+    LEN: Functions.len,
+
+    PREV: Functions.prev,
+    STEP: Functions.step,
+    STEPS: Functions.steps,
+    TIMERANGE: Functions.timerange,
+
+    SCALECONTINUOUS: GraphFunctions.scaleContinuous,
+    SCALECATEGORICAL: GraphFunctions.scaleCategorical,
+
+    TEXT: GraphFunctions.text,
+    BUBBLE: GraphFunctions.bubble,
+    SHAPE: GraphFunctions.shape,
+    LINE: GraphFunctions.line,
+    COLUMN: GraphFunctions.column,
+    BAR: GraphFunctions.bar,
+
+    FILLCOLOR: GraphFunctions.fillColor,
+    STROKECOLOR: GraphFunctions.strokeColor,
+    FONT: GraphFunctions.font,
+
+    NEST: GraphFunctions.nest,
+    NESTX: GraphFunctions.nestX,
+    NESTY: GraphFunctions.nestY,
+    SCALE: GraphFunctions.scale,
+    SCALEX: GraphFunctions.scaleX,
+    SCALEY: GraphFunctions.scaleY,
+    PADDING: GraphFunctions.padding,
+
+    OVERLAY: GraphFunctions.overlay,
+    AXES: GraphFunctions.axes,
+
+    POINT: GraphFunctions.point,
+    CATEGORICALCOORD: GraphFunctions.categoricalCoord,
+
+    RENDER: GraphFunctions.render,
+};

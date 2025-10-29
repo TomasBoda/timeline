@@ -25,14 +25,18 @@ export type ParsedFormula = {
 
 export type ErrorFormula = { error: string };
 
+export type FormulaResult = ParsedFormula | ErrorFormula;
+
 export type ParserResult = {
-    default: ParsedFormula | ErrorFormula;
-    primary: ParsedFormula | ErrorFormula;
+    default: FormulaResult;
+    primary: FormulaResult;
 };
 
 export class Parser {
+    private lexer: Lexer = new Lexer();
+
     private tokens: Token[] = [];
-    private dependencies: CellId[] = [];
+    private dependencies: Set<CellId> = new Set();
 
     private cellId: CellId;
     private hasDefaultFormula: boolean = false;
@@ -41,19 +45,18 @@ export class Parser {
         this.cellId = cellId;
 
         const formula = SpreadsheetData.get(cellId).formula;
-        const parsedFormula = SpreadsheetUtils.parseFormula(formula);
+        const { default: defaultFormula, primary: primaryFormula } =
+            SpreadsheetUtils.parseFormula(formula);
 
-        const defaultFormulaResult = this.parseFormula(
-            cellId,
-            parsedFormula.default,
-        );
+        this.hasDefaultFormula = !!defaultFormula;
 
-        this.hasDefaultFormula = !!defaultFormulaResult;
+        const defaultFormulaResult = defaultFormula
+            ? this.parseFormula(cellId, defaultFormula)
+            : undefined;
 
-        const primaryFormulaResult = this.parseFormula(
-            cellId,
-            parsedFormula.primary,
-        );
+        const primaryFormulaResult = primaryFormula
+            ? this.parseFormula(cellId, primaryFormula)
+            : undefined;
 
         return {
             default: defaultFormulaResult,
@@ -61,18 +64,13 @@ export class Parser {
         };
     }
 
-    private parseFormula(
-        cellId: CellId,
-        formula?: string,
-    ): ParsedFormula | ErrorFormula {
-        if (!formula) return undefined;
-
-        this.tokens = new Lexer().tokenize(formula);
-        this.dependencies = [];
+    private parseFormula(cellId: CellId, formula: string): FormulaResult {
+        this.tokens = this.lexer.tokenize(formula);
+        this.dependencies.clear();
 
         try {
             const expression = this.parseExpression();
-            const dependencies = this.getUniqueDependencies(this.dependencies);
+            const dependencies = this.getSortedDependencyArray();
 
             return { cellId, expression, dependencies };
         } catch (error) {
@@ -87,20 +85,11 @@ export class Parser {
     private parseRelationalExpression(): Expression {
         let left: Expression = this.parseAdditiveExpression();
 
-        while (
-            this.at().type !== TokenType.EOF &&
-            this.at().type === TokenType.RelOp &&
-            ["==", "!=", ">", ">=", "<", "<="].includes(this.at().value)
-        ) {
+        while (this.isRelOp()) {
             const operator = this.next().value;
             const right = this.parseAdditiveExpression();
 
-            left = {
-                type: NodeType.RelationalExpression,
-                left,
-                right,
-                operator,
-            } as RelationalExpression;
+            left = this.createRelationalExpression(left, right, operator);
         }
 
         return left;
@@ -109,20 +98,11 @@ export class Parser {
     private parseAdditiveExpression(): Expression {
         let left: Expression = this.parseMultiplicativeExpression();
 
-        while (
-            this.at().type !== TokenType.EOF &&
-            this.at().type === TokenType.BinOp &&
-            ["+", "-"].includes(this.at().value)
-        ) {
+        while (this.isAddBinOp()) {
             const operator = this.next().value;
             const right = this.parseMultiplicativeExpression();
 
-            left = {
-                type: NodeType.BinaryExpression,
-                left,
-                right,
-                operator,
-            } as BinaryExpression;
+            left = this.createBinaryExpression(left, right, operator);
         }
 
         return left;
@@ -131,20 +111,11 @@ export class Parser {
     private parseMultiplicativeExpression(): Expression {
         let left: Expression = this.parseCallExpression();
 
-        while (
-            this.at().type !== TokenType.EOF &&
-            this.at().type === TokenType.BinOp &&
-            ["*", "/", "%"].includes(this.at().value)
-        ) {
+        while (this.isMulBinOp()) {
             const operator = this.next().value;
             const right = this.parseCallExpression();
 
-            left = {
-                type: NodeType.BinaryExpression,
-                left,
-                right,
-                operator,
-            } as BinaryExpression;
+            left = this.createBinaryExpression(left, right, operator);
         }
 
         return left;
@@ -159,15 +130,12 @@ export class Parser {
         ) {
             this.expect(TokenType.OpenParen);
 
+            const identifier = (result as Identifier).value;
             const args = this.parseCallExpressionArgs();
 
             this.expect(TokenType.CloseParen);
 
-            return {
-                type: NodeType.CallExpression,
-                identifier: (result as Identifier).value,
-                args,
-            } as CallExpression;
+            return this.createCallExpression(identifier, args);
         }
 
         return result;
@@ -177,7 +145,7 @@ export class Parser {
         const args: Expression[] = [];
 
         while (this.at().type !== TokenType.CloseParen) {
-            const expression: Expression = this.parseExpression();
+            const expression = this.parseExpression();
             args.push(expression);
 
             if (this.at().type === TokenType.Comma) {
@@ -189,43 +157,45 @@ export class Parser {
     }
 
     private parseCellRangeExpression(): Expression {
-        const left = this.parsePrimaryExpression();
+        const result = this.parsePrimaryExpression();
 
         if (
-            left.type === NodeType.CellLiteral &&
+            result.type === NodeType.CellLiteral &&
             this.at().type === TokenType.Colon
         ) {
-            this.next();
+            this.expect(TokenType.Colon);
+
+            const left = result as CellLiteral;
             const right = this.parseCellLiteral();
 
-            const dependencies = this.getCellRangeDependencies(
-                left as CellLiteral,
-                right,
-            );
-            this.dependencies.push(...dependencies);
+            if (
+                left.row.index > right.row.index ||
+                left.col.index > right.col.index
+            ) {
+                throw new Error("Invalid order of cells in cell range");
+            }
 
-            return {
-                type: NodeType.CellRangeLiteral,
-                left,
-                right,
-            } as CellRangeLiteral;
+            const dependencies = this.getCellRangeDependencies(left, right);
+            this.dependencies.union(dependencies);
+
+            return this.createCellRangeLiteral(left, right);
         }
 
-        return left;
+        return result;
     }
 
     private parsePrimaryExpression(): Expression {
         switch (this.at().type) {
+            case TokenType.Identifier:
+                return this.parseIdentifier();
+            case TokenType.CellLiteral:
+                return this.parseCellLiteral();
             case TokenType.Number:
                 return this.parseNumericLiteral();
             case TokenType.Boolean:
                 return this.parseBooleanLiteral();
             case TokenType.String:
                 return this.parseStringLiteral();
-            case TokenType.Identifier:
-                return this.parseIdentifier();
-            case TokenType.CellLiteral:
-                return this.parseCellLiteral();
             case TokenType.BinOp:
             case TokenType.UnOp:
                 return this.parseUnaryExpression();
@@ -240,28 +210,24 @@ export class Parser {
 
     private parseNumericLiteral(): Expression {
         const value = this.expect(TokenType.Number).value;
-        return {
-            type: NodeType.NumericLiteral,
-            value: parseFloat(value),
-        } as NumericLiteral;
+        const numericValue = parseFloat(value);
+        return this.createNumericLiteral(numericValue);
     }
 
     private parseBooleanLiteral(): Expression {
         const value = this.expect(TokenType.Boolean).value;
-        return {
-            type: NodeType.BooleanLiteral,
-            value: value.toLowerCase() === "true",
-        } as BooleanLiteral;
+        const booleanValue = value.toUpperCase() === "TRUE";
+        return this.createBooleanLiteral(booleanValue);
     }
 
     private parseStringLiteral(): Expression {
         const value = this.expect(TokenType.String).value;
-        return { type: NodeType.StringLiteral, value } as StringLiteral;
+        return this.createStringLiteral(value);
     }
 
     private parseIdentifier(): CellLiteral | Identifier {
         const value = this.expect(TokenType.Identifier).value;
-        return { type: NodeType.Identifier, value } as Identifier;
+        return this.createIdentifier(value);
     }
 
     private parseCellLiteral(): CellLiteral {
@@ -276,14 +242,10 @@ export class Parser {
 
         const cellId = SpreadsheetUtils.cellCoordsToId({ ri, ci });
         if (this.cellId !== cellId || !this.hasDefaultFormula) {
-            this.dependencies.push(cellId);
+            this.dependencies.add(cellId);
         }
 
-        return {
-            type: NodeType.CellLiteral,
-            row: { index: ri, fixed: rf },
-            col: { index: ci, fixed: cf },
-        } as CellLiteral;
+        return this.createCellLiteral(ri, ci, rf, cf);
     }
 
     private parseUnaryExpression(): Expression {
@@ -296,12 +258,7 @@ export class Parser {
                 }
 
                 const value = this.parseExpression();
-
-                return {
-                    type: NodeType.UnaryExpression,
-                    value,
-                    operator,
-                } as UnaryExpression;
+                return this.createUnaryExpression(value, operator);
             }
             case TokenType.BinOp: {
                 const operator = this.expect(TokenType.BinOp).value;
@@ -311,12 +268,7 @@ export class Parser {
                 }
 
                 const value = this.parseExpression();
-
-                return {
-                    type: NodeType.UnaryExpression,
-                    value,
-                    operator,
-                } as UnaryExpression;
+                return this.createUnaryExpression(value, operator);
             }
         }
     }
@@ -327,6 +279,8 @@ export class Parser {
         this.expect(TokenType.CloseParen);
         return expression;
     }
+
+    // utilities
 
     private at(): Token {
         if (this.tokens.length === 0) {
@@ -354,22 +308,177 @@ export class Parser {
         return this.next()!;
     }
 
+    private getNormalizedCellRange(
+        left: CellLiteral,
+        right: CellLiteral,
+    ): { left: CellLiteral; right: CellLiteral } {
+        const riStart = Math.min(left.row.index, right.row.index);
+        const riEnd = Math.max(left.row.index, right.row.index);
+        const ciStart = Math.min(left.col.index, right.col.index);
+        const ciEnd = Math.max(left.col.index, right.col.index);
+
+        const leftCellLiteral = this.createCellLiteral(
+            riStart,
+            ciStart,
+            false,
+            false,
+        );
+        const rightCellLiteral = this.createCellLiteral(
+            riEnd,
+            ciEnd,
+            false,
+            false,
+        );
+
+        return { left: leftCellLiteral, right: rightCellLiteral };
+    }
+
+    // AST node factory utilities
+
+    private createIdentifier(value: string): Identifier {
+        return {
+            type: NodeType.Identifier,
+            value,
+        };
+    }
+
+    private createCellLiteral(
+        ri: number,
+        ci: number,
+        rf: boolean,
+        cf: boolean,
+    ): CellLiteral {
+        return {
+            type: NodeType.CellLiteral,
+            row: { index: ri, fixed: rf },
+            col: { index: ci, fixed: cf },
+        };
+    }
+
+    private createCellRangeLiteral(
+        left: CellLiteral,
+        right: CellLiteral,
+    ): CellRangeLiteral {
+        return {
+            type: NodeType.CellRangeLiteral,
+            left,
+            right,
+        };
+    }
+
+    private createNumericLiteral(value: number): NumericLiteral {
+        return {
+            type: NodeType.NumericLiteral,
+            value,
+        };
+    }
+
+    private createBooleanLiteral(value: boolean): BooleanLiteral {
+        return {
+            type: NodeType.BooleanLiteral,
+            value,
+        };
+    }
+
+    private createStringLiteral(value: string): StringLiteral {
+        return {
+            type: NodeType.StringLiteral,
+            value,
+        };
+    }
+
+    private createBinaryExpression(
+        left: Expression,
+        right: Expression,
+        operator: string,
+    ): BinaryExpression {
+        return {
+            type: NodeType.BinaryExpression,
+            left,
+            right,
+            operator,
+        };
+    }
+
+    private createUnaryExpression(
+        value: Expression,
+        operator: string,
+    ): UnaryExpression {
+        return {
+            type: NodeType.UnaryExpression,
+            value,
+            operator,
+        };
+    }
+
+    private createRelationalExpression(
+        left: Expression,
+        right: Expression,
+        operator: string,
+    ): RelationalExpression {
+        return {
+            type: NodeType.RelationalExpression,
+            left,
+            right,
+            operator,
+        };
+    }
+
+    private createCallExpression(
+        identifier: string,
+        args: Expression[],
+    ): CallExpression {
+        return {
+            type: NodeType.CallExpression,
+            identifier,
+            args,
+        };
+    }
+
+    // operator utilities
+
+    private isRelOp() {
+        const token = this.at();
+
+        return (
+            token.type === TokenType.RelOp &&
+            ["==", "!=", ">", ">=", "<", "<="].includes(token.value)
+        );
+    }
+
+    private isAddBinOp() {
+        const token = this.at();
+
+        return (
+            token.type === TokenType.BinOp && ["+", "-"].includes(token.value)
+        );
+    }
+
+    private isMulBinOp() {
+        const token = this.at();
+
+        return (
+            token.type === TokenType.BinOp &&
+            ["*", "/", "%"].includes(token.value)
+        );
+    }
+
+    // dependency utilities
+
     private getCellRangeDependencies(start: CellLiteral, end: CellLiteral) {
-        const dependencies: CellId[] = [];
+        const dependencies: Set<CellId> = new Set();
 
         for (let ri = start.row.index; ri <= end.row.index; ri++) {
             for (let ci = start.col.index; ci <= end.col.index; ci++) {
                 const cellId = SpreadsheetUtils.cellCoordsToId({ ri, ci });
-                dependencies.push(cellId);
+                dependencies.add(cellId);
             }
         }
 
         return dependencies;
     }
 
-    private getUniqueDependencies(dependencies: CellId[]): CellId[] {
-        return Array.from(new Set(dependencies)).sort((a, b) =>
-            a.localeCompare(b),
-        );
+    private getSortedDependencyArray(): CellId[] {
+        return Array.from(this.dependencies).sort((a, b) => a.localeCompare(b));
     }
 }

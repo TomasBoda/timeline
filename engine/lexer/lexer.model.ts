@@ -13,8 +13,8 @@ export enum TokenType {
     OpenParen = "OpenParen",
     CloseParen = "CloseParen",
 
-    Comma = "Comma",
     Dot = "Dot",
+    Comma = "Comma",
     Colon = "Colon",
 
     EOF = "EndOfFile",

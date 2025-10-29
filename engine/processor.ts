@@ -1,6 +1,5 @@
 import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
-import { ParsedFormula, Parser, ParserResult } from "./parser";
-import { GraphProcessor } from "./parser/graph.processor";
+import { ParsedFormula, Parser, ParserResult, GraphProcessor } from "./parser";
 import { Timelapse, Value, ValueType } from "./runtime/runtime.model";
 import { Runtime } from "./runtime/runtime.processor";
 
@@ -62,7 +61,13 @@ export namespace Processor {
             let value: Value;
 
             try {
-                value = runtime.run(item.expression, timelapse, step, steps);
+                value = runtime.run(
+                    item.cellId,
+                    item.expression,
+                    timelapse,
+                    step,
+                    steps,
+                );
             } catch (error) {
                 value = {
                     type: ValueType.Error,

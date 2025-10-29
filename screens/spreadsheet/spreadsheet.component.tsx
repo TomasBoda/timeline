@@ -180,7 +180,7 @@ export const Spreadsheet = ({ user, project, projects }: SpreadsheetProps) => {
 
         clipboard.copy(cells);
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [selection.selection]);
+    }, [selection.normalized]);
 
     const onCellPaste = useCallback(() => {
         if (!selection.normalized?.start) return;

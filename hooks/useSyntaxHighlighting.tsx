@@ -1,5 +1,5 @@
 import Prism from "prismjs";
-import { supportedFunctions } from "@/engine/functions";
+import { SUPPORTED_FUNCTIONS } from "@/engine/functions";
 import "@/styles/syntax-highlighting.css";
 
 Prism.languages.spreadsheet = {
@@ -8,7 +8,7 @@ Prism.languages.spreadsheet = {
         greedy: true,
     },
     function: {
-        pattern: new RegExp(`\\b(?:${supportedFunctions.join("|")})\\b`, "i"),
+        pattern: new RegExp(`\\b(?:${SUPPORTED_FUNCTIONS.join("|")})\\b`, "i"),
         greedy: true,
     },
     cell: {

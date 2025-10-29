@@ -18,21 +18,6 @@ export interface Expression {
     type: NodeType;
 }
 
-export interface NumericLiteral extends Expression {
-    type: NodeType.NumericLiteral;
-    value: number;
-}
-
-export interface BooleanLiteral extends Expression {
-    type: NodeType.BooleanLiteral;
-    value: boolean;
-}
-
-export interface StringLiteral extends Expression {
-    type: NodeType.StringLiteral;
-    value: string;
-}
-
 export interface Identifier extends Expression {
     type: NodeType.Identifier;
     value: string;
@@ -53,6 +38,21 @@ export interface CellRangeLiteral extends Expression {
     type: NodeType.CellRangeLiteral;
     left: CellLiteral;
     right: CellLiteral;
+}
+
+export interface NumericLiteral extends Expression {
+    type: NodeType.NumericLiteral;
+    value: number;
+}
+
+export interface BooleanLiteral extends Expression {
+    type: NodeType.BooleanLiteral;
+    value: boolean;
+}
+
+export interface StringLiteral extends Expression {
+    type: NodeType.StringLiteral;
+    value: string;
 }
 
 export interface BinaryExpression extends Expression {
