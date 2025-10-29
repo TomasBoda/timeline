@@ -1,7 +1,6 @@
 "use client";
 
 import { Model } from "@/api/model";
-import { ProjectsDialog } from "@/components/dialogs/projects.dialog";
 import { SaveDialog } from "@/components/dialogs/save.dialog";
 import { SignOutDialog } from "@/components/dialogs/sign-out.dialog";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
@@ -18,13 +17,6 @@ export type DialogDefinitions = {
         component: ComponentType<{ user: Model.User; project?: Model.Project }>;
         props: { user: Model.User; project?: Model.Project };
     };
-    "projects-dialog": {
-        component: ComponentType<{
-            user: Model.User;
-            projects: Model.Project[];
-        }>;
-        props: { user: Model.User; projects: Model.Project[] };
-    };
     "sign-out-dialog": {
         component: ComponentType;
         props: undefined;
@@ -35,7 +27,6 @@ export const dialogRegistry: {
     [K in keyof DialogDefinitions]: DialogDefinitions[K]["component"];
 } = {
     "save-dialog": SaveDialog,
-    "projects-dialog": ProjectsDialog,
     "sign-out-dialog": SignOutDialog,
 };
 

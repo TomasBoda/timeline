@@ -10,6 +10,7 @@ import { DialogProvider } from "@/hooks/useDialog";
 import { Model } from "@/api/model";
 import { Spreadsheet } from "./spreadsheet.component";
 import { SelectionProvider } from "../../hooks/useSelection";
+import { CommandProvider } from "@/hooks/useCommand";
 interface SpreadsheetScreenProps {
     user: Model.User;
     project?: Model.Project;
@@ -30,20 +31,22 @@ export const SpreadsheetScreen = ({
                             <ClipboardProvider>
                                 <EngineProvider>
                                     <DialogProvider>
-                                        <div className="flex h-screen w-screen flex-col">
-                                            <Toolbar
-                                                user={user}
-                                                project={project}
-                                                projects={projects}
-                                            />
-                                            <Formula />
+                                        <CommandProvider>
+                                            <div className="flex h-screen w-screen flex-col">
+                                                <Toolbar
+                                                    user={user}
+                                                    project={project}
+                                                    projects={projects}
+                                                />
+                                                <Formula />
 
-                                            <Spreadsheet
-                                                user={user}
-                                                project={project}
-                                                projects={projects}
-                                            />
-                                        </div>
+                                                <Spreadsheet
+                                                    user={user}
+                                                    project={project}
+                                                    projects={projects}
+                                                />
+                                            </div>
+                                        </CommandProvider>
                                     </DialogProvider>
                                 </EngineProvider>
                             </ClipboardProvider>

@@ -3,6 +3,7 @@
 import { Model } from "@/api/model";
 import { ValueType } from "@/engine/runtime/runtime.model";
 import { useClipboard } from "@/hooks/useClipboard";
+import { useCommand } from "@/hooks/useCommand";
 import { useDialog } from "@/hooks/useDialog";
 import { useEngine } from "@/hooks/useEngine";
 import { useFormula } from "@/hooks/useFormula";
@@ -45,13 +46,13 @@ const useCellData = (): CellData[] => {
 
             const formulaValue = data?.formula ?? undefined;
             const timelapseValue =
-                timelapse.timelapse
-                    .get(cellId)
-                    ?.[stepper.step]?.value?.toString() ?? undefined;
+                timelapse.timelapse.get(cellId)?.[stepper.step] ?? undefined;
 
-            const isError =
-                timelapse.timelapse.get(cellId)?.[stepper.step]?.type ===
-                ValueType.Error;
+            const formattedValue = timelapseValue
+                ? SpreadsheetUtils.getFormattedCellValue(timelapseValue)
+                : undefined;
+
+            const isError = timelapseValue?.type === ValueType.Error;
 
             const isEditing =
                 formula.isFocused &&
@@ -60,7 +61,7 @@ const useCellData = (): CellData[] => {
 
             const value = isEditing
                 ? formulaValue
-                : (timelapseValue ?? formulaValue ?? "");
+                : (formattedValue ?? formulaValue ?? "");
 
             return { ri, ci, value, isError, isEditing, data };
         });
@@ -87,6 +88,7 @@ const useSpreadsheetKeyboard = ({
     projects,
 }: UseSpreadsheetKeyboardProps) => {
     const dialog = useDialog();
+    const command = useCommand();
 
     const onKeyDown = useCallback((event: KeyboardEvent) => {
         if (event.metaKey) {
@@ -96,10 +98,15 @@ const useSpreadsheetKeyboard = ({
                 return;
             }
 
-            if (event.key === "o") {
+            if (event.key === "b") {
                 event.preventDefault();
-                dialog.open("projects-dialog", { user, projects });
+                window.location.href = "/spreadsheet";
                 return;
+            }
+
+            if (event.key === "k") {
+                event.preventDefault();
+                command.open(projects);
             }
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps

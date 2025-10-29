@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/tooltip";
 import { useDialog } from "@/hooks/useDialog";
 import {
+    Check,
     Clipboard,
     Copy,
     Download,
@@ -42,18 +43,13 @@ import {
 interface FileMenuProps {
     user: Model.User;
     project?: Model.Project;
-    projects: Model.Project[];
 }
 
-const FileMenu = ({ user, project, projects }: FileMenuProps) => {
+const FileMenu = ({ user, project }: FileMenuProps) => {
     const dialog = useDialog();
 
     const onSaveClick = () => {
         dialog.open("save-dialog", { user, project });
-    };
-
-    const onOpenClick = () => {
-        dialog.open("projects-dialog", { user, projects });
     };
 
     return (
@@ -65,7 +61,7 @@ const FileMenu = ({ user, project, projects }: FileMenuProps) => {
             <MenubarContent>
                 <MenubarItem onClick={onSaveClick}>
                     <Save />
-                    Save...
+                    Save
                     <MenubarShortcut>⌘S</MenubarShortcut>
                 </MenubarItem>
 
@@ -73,25 +69,22 @@ const FileMenu = ({ user, project, projects }: FileMenuProps) => {
                     <MenubarItem>
                         <Plus />
                         New
+                        <MenubarShortcut>⌘B</MenubarShortcut>
                     </MenubarItem>
                 </a>
-
-                <MenubarItem onClick={onOpenClick}>
-                    <FolderClosed />
-                    Open
-                    <MenubarShortcut>⌘O</MenubarShortcut>
-                </MenubarItem>
 
                 <MenubarSeparator />
 
                 <MenubarItem>
                     <Download />
                     Import
+                    <MenubarShortcut>⌘I</MenubarShortcut>
                 </MenubarItem>
 
                 <MenubarItem>
                     <Upload />
                     Export
+                    <MenubarShortcut>⌘E</MenubarShortcut>
                 </MenubarItem>
             </MenubarContent>
         </MenubarMenu>
@@ -145,10 +138,11 @@ const EditMenu = () => {
 };
 
 interface ProjectsMenuProps {
+    project?: Model.Project;
     projects: Model.Project[];
 }
 
-const ProjectsMenu = ({ projects }: ProjectsMenuProps) => {
+const ProjectsMenu = ({ project, projects }: ProjectsMenuProps) => {
     return (
         <MenubarMenu>
             <MenubarTrigger className="hover:bg-muted px-2 font-normal transition-all">
@@ -156,11 +150,17 @@ const ProjectsMenu = ({ projects }: ProjectsMenuProps) => {
             </MenubarTrigger>
 
             <MenubarContent>
-                {projects.map((project) => (
-                    <a href={`/spreadsheet/${project.id}`} key={project.id}>
+                {projects.map((item) => (
+                    <a href={`/spreadsheet/${item.id}`} key={item.id}>
                         <MenubarItem>
                             <FolderClosed />
-                            {project.title}
+                            {item.title}
+
+                            {item.id === project?.id && (
+                                <MenubarShortcut>
+                                    <Check />
+                                </MenubarShortcut>
+                            )}
                         </MenubarItem>
                     </a>
                 ))}
@@ -221,9 +221,11 @@ export const Menu = ({ user, project, projects }: MenuProps) => {
             </Button>
 
             <Menubar className="h-auto border-none p-0! shadow-none">
-                <FileMenu user={user} project={project} projects={projects} />
+                <FileMenu user={user} project={project} />
                 <EditMenu />
-                {projects.length > 0 && <ProjectsMenu projects={projects} />}
+                {projects.length > 0 && (
+                    <ProjectsMenu project={project} projects={projects} />
+                )}
 
                 <HelpMenu />
             </Menubar>

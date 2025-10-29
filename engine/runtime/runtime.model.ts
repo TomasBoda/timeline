@@ -10,9 +10,9 @@ export enum ValueType {
 
     Point = "Point",
     CategoricalCoord = "CategoricalCoord",
+    Scale = "Scale",
     Shape = "Shape",
     Graph = "Graph",
-    Scale = "Scale",
 
     Error = "Error",
 }

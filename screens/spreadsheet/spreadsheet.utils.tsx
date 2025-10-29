@@ -1,3 +1,12 @@
+import {
+    BooleanValue,
+    CategoricalCoordValue,
+    NumberValue,
+    PointValue,
+    StringValue,
+    Value,
+    ValueType,
+} from "@/engine/runtime/runtime.model";
 import { CSSProperties } from "react";
 import { Cell, CellCoords, CellId } from "./spreadsheet.model";
 
@@ -166,5 +175,30 @@ export namespace SpreadsheetUtils {
         }
 
         return `${colDollar}${newColLetters}${rowDollar}${newRowNumber}`;
+    };
+
+    export const getFormattedCellValue = (value: Value): string => {
+        switch (value.type) {
+            case ValueType.Number:
+                return (value as NumberValue).value.toString();
+            case ValueType.String:
+                return (value as StringValue).value;
+            case ValueType.Boolean:
+                return (value as BooleanValue).value ? "TRUE" : "FALSE";
+            case ValueType.Point:
+                const point = value as PointValue;
+                return `POINT(${point.value.x}, ${point.value.y})`;
+            case ValueType.CategoricalCoord:
+                const categoricalCoord = value as CategoricalCoordValue;
+                return `CATEGORICALCOORD(${categoricalCoord.value[0]}, ${categoricalCoord.value[1]})`;
+            case ValueType.Scale:
+                return `SCALE`;
+            case ValueType.Shape:
+                return `SHAPE`;
+            case ValueType.Graph:
+                return `GRAPH`;
+            default:
+                return "N/A";
+        }
     };
 }
