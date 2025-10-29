@@ -1,6 +1,6 @@
 import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
 import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
-import { Lexer, Token, TokenType } from "../lexer";
+import { Lexer, Token, TokenType } from "@/engine/lexer";
 import {
     BinaryExpression,
     BooleanLiteral,

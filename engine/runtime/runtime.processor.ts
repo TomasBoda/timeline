@@ -1,6 +1,6 @@
 import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
 import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
-import { FunctionName, FUNCTIONS } from "../functions";
+import { FunctionName, FUNCTIONS } from "@/engine/functions";
 import {
     BinaryExpression,
     BooleanLiteral,

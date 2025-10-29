@@ -1,5 +1,5 @@
 import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
-import { Token, TokenType } from "./lexer.model";
+import { Token, TokenType } from "@/engine/lexer";
 
 export class Lexer {
     private formula: string[] = [];

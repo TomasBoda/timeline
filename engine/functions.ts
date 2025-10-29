@@ -27,7 +27,7 @@ import {
     ValueType,
     Timelapse,
     FuncCall,
-} from "./runtime/runtime.model";
+} from "@/engine/runtime";
 
 // utils
 

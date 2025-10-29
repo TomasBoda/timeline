@@ -1,7 +1,11 @@
 import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
-import { ParsedFormula, Parser, ParserResult, GraphProcessor } from "./parser";
-import { Timelapse, Value, ValueType } from "./runtime/runtime.model";
-import { Runtime } from "./runtime/runtime.processor";
+import {
+    ParsedFormula,
+    Parser,
+    ParserResult,
+    GraphProcessor,
+} from "@/engine/parser";
+import { Runtime, Timelapse, Value, ValueType } from "@/engine/runtime";
 
 // eslint-disable-next-line @typescript-eslint/no-namespace
 export namespace Processor {
