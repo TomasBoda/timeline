@@ -172,7 +172,7 @@ const FontOptions = () => {
 
     const onUnderlineClick = () => {
         for (const cellId of selectedCells) {
-            SpreadsheetData.update(cellId, { underline: !isItalic });
+            SpreadsheetData.update(cellId, { underline: !isUnderline });
         }
     };
 
