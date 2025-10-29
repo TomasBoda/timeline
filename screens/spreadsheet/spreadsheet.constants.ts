@@ -1,28 +1,22 @@
 import { Cell } from "./spreadsheet.model";
 
-export const SPREADSHEET_ROWS = 150;
-export const SPREADSHEET_COLS = 50;
-export const SPREADSHEET_SIZE = SPREADSHEET_ROWS * SPREADSHEET_COLS;
+export const ROWS = 200;
+export const COLS = 26;
 
-export const CELL_WIDTH = 120;
+export const CANVAS_ROWS = 40;
+export const CANVAS_COLS = 20;
+
+export const CELL_WIDTH = 110;
 export const CELL_HEIGHT = 25;
 
-export const PANEL_CELL_COUNT = 25;
-export const PANEL_COUNT = SPREADSHEET_ROWS / PANEL_CELL_COUNT;
+export const CANVAS_WIDTH = CANVAS_COLS * CELL_WIDTH;
+export const CANVAS_HEIGHT = CANVAS_ROWS * CELL_HEIGHT;
 
-export const SPREADSHEET_PANELS = Array.from(Array(PANEL_COUNT * PANEL_COUNT));
-export const PANEL_CELLS = Array.from(
-    Array(PANEL_CELL_COUNT * PANEL_CELL_COUNT),
-);
+export const CONTAINER_WIDTH = COLS * CELL_WIDTH;
+export const CONTAINER_HEIGHT = ROWS * CELL_HEIGHT;
 
-export const DEFAULT_CELL = "A1";
-
-export const SPREADSHEET_ROW_CELLS = Array.from({
-    length: SPREADSHEET_ROWS + 1,
-});
-export const SPREADSHEET_COL_CELLS = Array.from({
-    length: SPREADSHEET_COLS + 1,
-});
+export const ROW_INDICATOR_CELLS = Array.from({ length: ROWS + 1 });
+export const COL_INDICATOR_CELLS = Array.from({ length: COLS + 1 });
 
 export const GENERIC_CELL: Cell = {
     formula: "",

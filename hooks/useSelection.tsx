@@ -1,188 +1,129 @@
 "use client";
 
-import { CellCoords } from "@/screens/spreadsheet/spreadsheet.model";
+import { CellCoords, CellId } from "@/screens/spreadsheet/spreadsheet.model";
+import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
 import {
     createContext,
     ReactNode,
     useCallback,
     useContext,
-    useMemo,
-    useRef,
     useState,
 } from "react";
+import {
+    CELL_WIDTH,
+    CELL_HEIGHT,
+} from "../screens/spreadsheet/spreadsheet.constants";
 
-interface SelectionState {
-    startCell?: CellCoords;
-    endCell?: CellCoords;
-    isSelecting: boolean;
-}
+type Selection = {
+    start: CellId;
+    end: CellId;
+};
 
-interface SelectionContextType {
-    startCell?: CellCoords;
-    endCell?: CellCoords;
+type SelectionContextType = {
+    selection?: Selection;
+    normalized?: Selection;
+    select: (selection: Selection) => void;
+    Selection: () => ReactNode;
     isSelecting: boolean;
-    setSelection: (
-        startCell?: CellCoords,
-        endCell?: CellCoords,
-        isSelecting?: boolean,
-    ) => void;
-    clearSelection: () => void;
-    isCellSelected: (coords: CellCoords) => boolean;
-    getSelectionBounds: () => {
-        rowStart: number;
-        rowEnd: number;
-        colStart: number;
-        colEnd: number;
-    } | null;
-    onSelectionChange: (
-        callback: (startCell?: CellCoords, endCell?: CellCoords) => void,
-    ) => () => void;
-    selection: { start?: CellCoords; end?: CellCoords };
-}
+    setIsSelecting: (isSelecting: boolean) => void;
+};
 
 const SelectionContext = createContext<SelectionContextType | undefined>(
     undefined,
 );
 
 export const SelectionProvider = ({ children }: { children: ReactNode }) => {
-    const [selection, setSelectionState] = useState<SelectionState>({
-        startCell: null,
-        endCell: null,
-        isSelecting: false,
-    });
+    const [selection, setSelection] = useState<Selection | undefined>(
+        undefined,
+    );
+    const [isSelecting, setIsSelecting] = useState(false);
 
-    // Store callbacks for selection changes
-    const callbacksRef = useRef<
-        Set<(startCell?: CellCoords, endCell?: CellCoords) => void>
-    >(new Set());
+    const getNormalizedSelection = (selection: Selection): Selection => {
+        const startCellId = selection.start;
+        const endCellId = selection.end;
 
-    // Helper function to compare cell coordinates
-    const areCellsEqual = (cell1?: CellCoords, cell2?: CellCoords): boolean => {
-        if (!cell1 && !cell2) return true;
-        if (!cell1 || !cell2) return false;
+        const startCellCoords = SpreadsheetUtils.cellIdToCoords(startCellId);
+        const endCellCoords = SpreadsheetUtils.cellIdToCoords(endCellId);
 
-        return cell1.ri === cell2.ri && cell1.ci === cell2.ci;
+        const firstCellCoords: CellCoords = {
+            ri: Math.min(startCellCoords.ri, endCellCoords.ri),
+            ci: Math.min(startCellCoords.ci, endCellCoords.ci),
+        };
+
+        const lastCellCoords: CellCoords = {
+            ri: Math.max(startCellCoords.ri, endCellCoords.ri),
+            ci: Math.max(startCellCoords.ci, endCellCoords.ci),
+        };
+
+        const firstCellId = SpreadsheetUtils.cellCoordsToId(firstCellCoords);
+        const lastCellId = SpreadsheetUtils.cellCoordsToId(lastCellCoords);
+
+        return { start: firstCellId, end: lastCellId };
     };
 
-    // Update selection state and notify callbacks
-    const setSelection = useCallback(
-        (
-            newStartCell?: CellCoords,
-            newEndCell?: CellCoords,
-            newIsSelecting: boolean = false,
-        ) => {
-            // Check if selection has actually changed
-            const startCellChanged = !areCellsEqual(
-                selection.startCell,
-                newStartCell,
-            );
-            const endCellChanged = !areCellsEqual(
-                selection.endCell,
-                newEndCell,
-            );
-            const isSelectingChanged = selection.isSelecting !== newIsSelecting;
+    const select = (selection: Selection) => {
+        setSelection(selection);
+    };
 
-            // Only update if something actually changed
-            if (startCellChanged || endCellChanged || isSelectingChanged) {
-                setSelectionState({
-                    startCell: newStartCell,
-                    endCell: newEndCell,
-                    isSelecting: newIsSelecting,
-                });
+    const Selection = useCallback(() => {
+        if (!selection) return null;
 
-                // Notify all registered callbacks only if cells changed
-                if (startCellChanged || endCellChanged) {
-                    callbacksRef.current.forEach((callback) => {
-                        callback(newStartCell, newEndCell);
-                    });
-                }
-            }
-        },
-        [selection.startCell, selection.endCell, selection.isSelecting],
-    );
+        const normalizedSelection = getNormalizedSelection({
+            start: selection.start,
+            end: selection.end,
+        });
 
-    // Clear selection
-    const clearSelection = useCallback(() => {
-        setSelection(undefined, undefined, false);
-    }, [setSelection]);
+        const startCellCoords = SpreadsheetUtils.cellIdToCoords(
+            normalizedSelection.start,
+        );
+        const endCellCoords = SpreadsheetUtils.cellIdToCoords(
+            normalizedSelection.end,
+        );
 
-    // Check if a cell is selected
-    const isCellSelected = useCallback(
-        (coords: CellCoords) => {
-            if (!selection.startCell || !selection.endCell) return false;
-
-            const { startCell, endCell } = selection;
-            const rowStart = Math.min(startCell.ri, endCell.ri);
-            const rowEnd = Math.max(startCell.ri, endCell.ri);
-            const colStart = Math.min(startCell.ci, endCell.ci);
-            const colEnd = Math.max(startCell.ci, endCell.ci);
-
-            return (
-                coords.ri >= rowStart &&
-                coords.ri <= rowEnd &&
-                coords.ci >= colStart &&
-                coords.ci <= colEnd
-            );
-        },
-        [selection],
-    );
-
-    // Get selection bounds
-    const getSelectionBounds = useCallback(() => {
-        if (!selection.startCell || !selection.endCell) return null;
-
-        const { startCell, endCell } = selection;
-
-        return {
-            rowStart: Math.min(startCell.ri, endCell.ri),
-            rowEnd: Math.max(startCell.ri, endCell.ri),
-            colStart: Math.min(startCell.ci, endCell.ci),
-            colEnd: Math.max(startCell.ci, endCell.ci),
+        const cellSelection = {
+            left: startCellCoords.ci * CELL_WIDTH,
+            top: startCellCoords.ri * CELL_HEIGHT,
+            width: (endCellCoords.ci - startCellCoords.ci + 1) * CELL_WIDTH,
+            height: (endCellCoords.ri - startCellCoords.ri + 1) * CELL_HEIGHT,
         };
+
+        const cellIndicator = {
+            top:
+                SpreadsheetUtils.cellIdToCoords(selection.start).ri *
+                CELL_HEIGHT,
+            left:
+                SpreadsheetUtils.cellIdToCoords(selection.start).ci *
+                CELL_WIDTH,
+            width: CELL_WIDTH,
+            height: CELL_HEIGHT,
+        };
+
+        return (
+            <>
+                <div
+                    className="absolute z-10 bg-(--selection-bg)"
+                    style={cellSelection}
+                />
+
+                <div
+                    className="absolute z-10 border-[1.5px] border-(--selection-border)"
+                    style={cellIndicator}
+                />
+            </>
+        );
     }, [selection]);
 
-    // Register callback for selection changes
-    const onSelectionChange = useCallback(
-        (callback: (startCell?: CellCoords, endCell?: CellCoords) => void) => {
-            callbacksRef.current.add(callback);
-
-            return () => {
-                callbacksRef.current.delete(callback);
-            };
-        },
-        [],
-    );
-
-    const { startCell, endCell, isSelecting } = selection;
-
-    const selectionBounds = useMemo(() => {
-        if (!startCell || !endCell) return { start: undefined, end: undefined };
-
-        const riMin = Math.min(startCell.ri, endCell.ri);
-        const riMax = Math.max(startCell.ri, endCell.ri);
-        const ciMin = Math.min(startCell.ci, endCell.ci);
-        const ciMax = Math.max(startCell.ci, endCell.ci);
-
-        const newStartCell = { ri: riMin, ci: ciMin };
-        const newEndCell = { ri: riMax, ci: ciMax };
-
-        return { start: newStartCell, end: newEndCell };
-    }, [startCell, endCell]);
-
-    const contextValue: SelectionContextType = {
-        startCell,
-        endCell,
+    const values = {
+        selection,
+        normalized: selection ? getNormalizedSelection(selection) : undefined,
+        select,
+        Selection,
         isSelecting,
-        setSelection,
-        clearSelection,
-        isCellSelected,
-        getSelectionBounds,
-        onSelectionChange,
-        selection: selectionBounds,
+        setIsSelecting,
     };
 
     return (
-        <SelectionContext.Provider value={contextValue}>
+        <SelectionContext.Provider value={values}>
             {children}
         </SelectionContext.Provider>
     );
@@ -192,7 +133,7 @@ export const useSelection = () => {
     const context = useContext(SelectionContext);
 
     if (!context) {
-        throw new Error("useSelection must be used within a SelectionProvider");
+        throw new Error("useSelection must be used within a SelectionContext");
     }
 
     return context;

@@ -1,11 +1,15 @@
-"use client";
-
 import { CellData } from "../spreadsheet.component";
 import { CELL_HEIGHT, CELL_WIDTH } from "../spreadsheet.constants";
 
-export const GridCell = ({ ri, ci, value, isEditing, data }: CellData) => {
+export const SpreadsheetCell = ({
+    ri,
+    ci,
+    value,
+    isEditing,
+    data,
+}: CellData) => {
     const top = ri * CELL_HEIGHT;
-    const left = ci * CELL_WIDTH;
+    const left = ci * CELL_WIDTH + 0.5;
     const width = CELL_WIDTH - 1;
     const height = CELL_HEIGHT - 1;
 

@@ -12,8 +12,12 @@ import {
     MenubarShortcut,
     MenubarTrigger,
 } from "@/components/ui/menubar";
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { useDialog } from "@/hooks/useDialog";
-import { getClientSupabase } from "@/utils/supabase/client";
 import {
     Clipboard,
     Copy,
@@ -34,7 +38,6 @@ import {
     Undo2,
     Upload,
 } from "lucide-react";
-import { MouseEvent, useState } from "react";
 
 interface FileMenuProps {
     user: Model.User;
@@ -166,34 +169,6 @@ const ProjectsMenu = ({ projects }: ProjectsMenuProps) => {
     );
 };
 
-const AccountMenu = () => {
-    const [loading, setLoading] = useState(false);
-
-    const signOut = async (event: MouseEvent<HTMLDivElement>) => {
-        event.preventDefault();
-
-        setLoading(true);
-        const supabase = getClientSupabase();
-        await supabase.auth.signOut();
-        window.location.reload();
-    };
-
-    return (
-        <MenubarMenu>
-            <MenubarTrigger className="hover:bg-muted px-2 font-normal transition-all">
-                Account
-            </MenubarTrigger>
-
-            <MenubarContent>
-                <MenubarItem onClick={signOut} disabled={loading}>
-                    <LogOut />
-                    Sign out
-                </MenubarItem>
-            </MenubarContent>
-        </MenubarMenu>
-    );
-};
-
 const HelpMenu = () => {
     return (
         <MenubarMenu>
@@ -233,6 +208,12 @@ interface MenuProps {
 }
 
 export const Menu = ({ user, project, projects }: MenuProps) => {
+    const dialog = useDialog();
+
+    const onSignOutClick = async () => {
+        dialog.open("sign-out-dialog");
+    };
+
     return (
         <div className="flex w-full flex-row items-center gap-2 border-b p-2">
             <Button size="icon-sm" variant="ghost">
@@ -243,7 +224,7 @@ export const Menu = ({ user, project, projects }: MenuProps) => {
                 <FileMenu user={user} project={project} projects={projects} />
                 <EditMenu />
                 {projects.length > 0 && <ProjectsMenu projects={projects} />}
-                <AccountMenu />
+
                 <HelpMenu />
             </Menubar>
 
@@ -259,14 +240,32 @@ export const Menu = ({ user, project, projects }: MenuProps) => {
                     user={user}
                 />
 
-                <a
-                    href="https://github.com/TomasBoda/timesheets"
-                    target="_blank"
-                >
-                    <Button size="icon-sm" variant="ghost">
-                        <GithubIcon />
-                    </Button>
-                </a>
+                <Tooltip delayDuration={500}>
+                    <TooltipTrigger asChild>
+                        <Button
+                            size="icon-sm"
+                            variant="ghost"
+                            onClick={onSignOutClick}
+                        >
+                            <LogOut />
+                        </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>Sign out</TooltipContent>
+                </Tooltip>
+
+                <Tooltip delayDuration={500}>
+                    <TooltipTrigger asChild>
+                        <a
+                            href="https://github.com/TomasBoda/timesheets"
+                            target="_blank"
+                        >
+                            <Button size="icon-sm" variant="ghost">
+                                <GithubIcon />
+                            </Button>
+                        </a>
+                    </TooltipTrigger>
+                    <TooltipContent>GitHub</TooltipContent>
+                </Tooltip>
             </div>
         </div>
     );

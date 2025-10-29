@@ -38,6 +38,7 @@ import { Field, FieldContent, FieldGroup, FieldLabel } from "../ui/field";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 import { Spinner } from "../ui/spinner";
+import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 
 const GeneralTab = () => {
     return (
@@ -210,7 +211,12 @@ export const SettingsDialog = ({ trigger, user }: SettingsDialogProps) => {
 
     return (
         <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>{trigger}</DialogTrigger>
+            <Tooltip delayDuration={500}>
+                <TooltipTrigger asChild>
+                    <DialogTrigger asChild>{trigger}</DialogTrigger>
+                </TooltipTrigger>
+                <TooltipContent>Settings</TooltipContent>
+            </Tooltip>
 
             <DialogContent className="overflow-hidden p-0 md:max-h-[500px] md:max-w-[700px] lg:max-w-[800px]">
                 <DialogTitle className="sr-only">Settings</DialogTitle>

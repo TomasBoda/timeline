@@ -70,12 +70,6 @@ export const ProjectsDialog = ({ projects, onClose }: ProjectsDialogProps) => {
                     </div>
                 </ScrollArea>
             )}
-
-            {/* <DialogFooter>
-                <DialogClose asChild>
-                    <Button variant="outline">Cancel</Button>
-                </DialogClose>
-            </DialogFooter> */}
         </>
     );
 };

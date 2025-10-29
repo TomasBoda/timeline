@@ -1,16 +1,15 @@
 import { FormulaProvider } from "@/hooks/useFormula";
-import { SelectionProvider } from "@/hooks/useSelection";
 import { SpreadsheetProvider } from "@/hooks/useSpreadsheet";
 import { StepperProvider } from "@/hooks/useStepper";
 import { TimelapseProvider } from "@/hooks/useTimelapse";
-import { Formula } from "./formula.component";
-import { Spreadsheet } from "./spreadsheet.component";
+import { Formula } from "./formula/formula.component";
 import { Toolbar } from "./toolbar/toolbar.component";
 import { ClipboardProvider } from "@/hooks/useClipboard";
 import { EngineProvider } from "@/hooks/useEngine";
 import { DialogProvider } from "@/hooks/useDialog";
 import { Model } from "@/api/model";
-
+import { Spreadsheet } from "./spreadsheet.component";
+import { SelectionProvider } from "../../hooks/useSelection";
 interface SpreadsheetScreenProps {
     user: Model.User;
     project?: Model.Project;
@@ -38,6 +37,7 @@ export const SpreadsheetScreen = ({
                                                 projects={projects}
                                             />
                                             <Formula />
+
                                             <Spreadsheet
                                                 user={user}
                                                 project={project}

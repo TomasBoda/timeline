@@ -80,6 +80,9 @@
     --selected: rgb(245, 245, 245);
     --error-bg: #feefee;
     --error-text: #ed6e5e;
+
+    --selection-bg: rgba(140, 108, 209, 0.1);
+    --selection-border: rgb(140, 108, 209);
 }
 
 .dark {

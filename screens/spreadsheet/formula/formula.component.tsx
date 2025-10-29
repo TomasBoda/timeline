@@ -2,32 +2,28 @@
 
 import { Input } from "@/components/ui/input";
 import { useFormula } from "@/hooks/useFormula";
-import { useSelection } from "@/hooks/useSelection";
 import { useSyntaxHighlighting } from "@/hooks/useSyntaxHighlighting";
 import { useMemo } from "react";
-import { CELL_WIDTH } from "./spreadsheet.constants";
-import { SpreadsheetUtils } from "./spreadsheet.utils";
+import { useSelection } from "../../../hooks/useSelection";
+import { CELL_WIDTH } from "../spreadsheet.constants";
 
 export const Formula = () => {
     const formula = useFormula();
     const selection = useSelection();
 
     const selectionIndicator = useMemo(() => {
-        if (!selection.selection.start && !selection.selection.end) return "";
+        if (!selection.normalized?.start && !selection.normalized?.end)
+            return "";
 
-        const startCellid = SpreadsheetUtils.cellCoordsToId(
-            selection.selection.start,
-        );
-        const endCellid = SpreadsheetUtils.cellCoordsToId(
-            selection.selection.end,
-        );
+        const startCellid = selection.normalized.start;
+        const endCellid = selection.normalized.end;
 
         if (startCellid === endCellid) {
             return startCellid;
         }
 
         return `${startCellid}:${endCellid}`;
-    }, [selection.selection]);
+    }, [selection.normalized]);
 
     const { highlighted } = useSyntaxHighlighting({ value: formula.value });
 

@@ -3,6 +3,7 @@
 import { Model } from "@/api/model";
 import { ProjectsDialog } from "@/components/dialogs/projects.dialog";
 import { SaveDialog } from "@/components/dialogs/save.dialog";
+import { SignOutDialog } from "@/components/dialogs/sign-out.dialog";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import {
     ComponentType,
@@ -24,6 +25,10 @@ export type DialogDefinitions = {
         }>;
         props: { user: Model.User; projects: Model.Project[] };
     };
+    "sign-out-dialog": {
+        component: ComponentType;
+        props: undefined;
+    };
 };
 
 export const dialogRegistry: {
@@ -31,6 +36,7 @@ export const dialogRegistry: {
 } = {
     "save-dialog": SaveDialog,
     "projects-dialog": ProjectsDialog,
+    "sign-out-dialog": SignOutDialog,
 };
 
 type DialogKey = keyof DialogDefinitions;

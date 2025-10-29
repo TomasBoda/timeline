@@ -21,7 +21,7 @@ import {
     TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { Processor } from "@/engine/processor";
-import { useSelection } from "@/hooks/useSelection";
+import { useSelection } from "../../../hooks/useSelection";
 import { useSpreadsheet } from "@/hooks/useSpreadsheet";
 import { useStepper } from "@/hooks/useStepper";
 import { useTimelapse } from "@/hooks/useTimelapse";
@@ -112,17 +112,17 @@ const FontOptions = () => {
     const selection = useSelection();
 
     const selectedCells: CellId[] = useMemo(() => {
-        if (!selection.selection.start || !selection.selection.end) {
+        if (!selection.selection?.start || !selection.selection?.end) {
             return [];
         }
 
         const cells = SpreadsheetUtils.getSelectedCells(
-            selection.selection.start,
-            selection.selection.end,
+            SpreadsheetUtils.cellIdToCoords(selection.selection.start),
+            SpreadsheetUtils.cellIdToCoords(selection.selection.end),
         );
 
         return cells;
-    }, [selection.selection.start, selection.selection.end]);
+    }, [selection.selection?.start, selection.selection?.end]);
 
     const isBold = useMemo(() => {
         if (selectedCells.length === 0) return false;
@@ -255,17 +255,17 @@ const StyleOptions = () => {
     const selection = useSelection();
 
     const selectedCells: CellId[] = useMemo(() => {
-        if (!selection.selection.start || !selection.selection.end) {
+        if (!selection.selection?.start || !selection.selection?.end) {
             return [];
         }
 
         const cells = SpreadsheetUtils.getSelectedCells(
-            selection.selection.start,
-            selection.selection.end,
+            SpreadsheetUtils.cellIdToCoords(selection.selection.start),
+            SpreadsheetUtils.cellIdToCoords(selection.selection.end),
         );
 
         return cells;
-    }, [selection.selection.start, selection.selection.end]);
+    }, [selection.selection?.start, selection.selection?.end]);
 
     const onColorChange = (value: string) => {
         for (const cellId of selectedCells) {
@@ -363,17 +363,17 @@ const AlignmentOptions = () => {
     const selection = useSelection();
 
     const selectedCells: CellId[] = useMemo(() => {
-        if (!selection.selection.start || !selection.selection.end) {
+        if (!selection.selection?.start || !selection.selection?.end) {
             return [];
         }
 
         const cells = SpreadsheetUtils.getSelectedCells(
-            selection.selection.start,
-            selection.selection.end,
+            SpreadsheetUtils.cellIdToCoords(selection.selection.start),
+            SpreadsheetUtils.cellIdToCoords(selection.selection.end),
         );
 
         return cells;
-    }, [selection.selection.start, selection.selection.end]);
+    }, [selection.selection?.start, selection.selection?.end]);
 
     const alignment = useMemo(() => {
         if (selectedCells.length === 0) return "left";
