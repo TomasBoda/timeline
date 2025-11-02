@@ -31,6 +31,13 @@ export const Formula = () => {
         if (event.key === "Enter") {
             event.preventDefault();
             formula.ref.current?.blur();
+            return;
+        }
+
+        if (event.key === "Escape") {
+            event.preventDefault();
+            formula.ref.current?.blur();
+            return;
         }
     };
 
