@@ -1022,6 +1022,337 @@ export const SUPPORTED_FUNCTIONS = [
 
 export type FunctionName = (typeof SUPPORTED_FUNCTIONS)[number];
 
+export const FUNCTIONS_INFO: {
+    [key in FunctionName]: {
+        name: string;
+        description: string;
+        example: string;
+    };
+} = {
+    ABS: {
+        name: "ABS",
+        description: "Returns the absolute value of a number",
+        example: "= ABS(-12.5)",
+    },
+    FLOOR: {
+        name: "FLOOR",
+        description: "Returns the floor value of a number",
+        example: "= FLOOR(10.8)",
+    },
+    CEILING: {
+        name: "CEILING",
+        description: "Returns the ceiling value of a number",
+        example: "= CEILING(6.2)",
+    },
+    POWER: {
+        name: "POWER",
+        description: "Returns the power of a number",
+        example: "= POWER(2, 3)",
+    },
+    PI: {
+        name: "PI",
+        description: "Returns the value of pi",
+        example: "= PI()",
+    },
+    SIN: {
+        name: "SIN",
+        description: "Returns the sine of a number",
+        example: "= SIN(45)",
+    },
+    COS: {
+        name: "COS",
+        description: "Returns the cosine of a number",
+        example: "= COS(45)",
+    },
+    TAN: {
+        name: "TAN",
+        description: "Returns the tangent of a number",
+        example: "= TAN(45)",
+    },
+    RADIANS: {
+        name: "RADIANS",
+        description: "Returns the value of pi",
+        example: "= RADIANS(180)",
+    },
+    LOG: {
+        name: "LOG",
+        description: "Returns the logarithm of a number",
+        example: "= LOG(15)",
+    },
+    EXP: {
+        name: "EXP",
+        description: "Returns the exponential of a number",
+        example: "= EXP(12)",
+    },
+    SQRT: {
+        name: "SQRT",
+        description: "Returns the square root of a number",
+        example: "= SQRT(9)",
+    },
+    ROUND: {
+        name: "ROUND",
+        description: "Returns the rounded value of a number",
+        example: "= ROUND(10.583, 2)",
+    },
+    NORM: {
+        name: "NORM",
+        description: "Returns the normal distribution value of a number",
+        example: "= NORM()",
+    },
+    MMIN: {
+        name: "MMIN",
+        description: "Returns the minimum value of a number",
+        example: "= MMIN(10, 20, 30)",
+    },
+    MMAX: {
+        name: "MMAX",
+        description: "Returns the maximum value of a number",
+        example: "= MMAX(10, 20, 30)",
+    },
+    RAND: {
+        name: "RAND",
+        description: "Returns a random number between 0 and 1",
+        example: "= RAND()",
+    },
+    RANDBETWEEN: {
+        name: "RANDBETWEEN",
+        description: "Returns a random number between two numbers",
+        example: "= RANDBETWEEN(5, 12)",
+    },
+    CHOICE: {
+        name: "CHOICE",
+        description: "Returns a random value from a list of values",
+        example: "= CHOICE(10, 20, 30)",
+    },
+    MIN: {
+        name: "MIN",
+        description: "Returns the minimum value of a list of numbers",
+        example: "= MIN(A2:A5)",
+    },
+    MAX: {
+        name: "MAX",
+        description: "Returns the maximum value of a list of numbers",
+        example: "= MAX(A2:A5)",
+    },
+    SUM: {
+        name: "SUM",
+        description: "Returns the sum of a list of numbers",
+        example: "= SUM(A2:A5)",
+    },
+    PRODUCT: {
+        name: "PRODUCT",
+        description: "Returns the product of a list of numbers",
+        example: "= PRODUCT(A2:A5)",
+    },
+    AVERAGE: {
+        name: "AVERAGE",
+        description: "Returns the average of a list of numbers",
+        example: "= AVERAGE(A2:A5)",
+    },
+    COUNT: {
+        name: "COUNT",
+        description: "Returns the number of values in a list",
+        example: "= COUNT(A2:A5)",
+    },
+    COUNTIF: {
+        name: "COUNTIF",
+        description:
+            "Returns the number of values in a list that meet a condition",
+        example: "= COUNTIF(A2:A5, TRUE)",
+    },
+    IF: {
+        name: "IF",
+        description: "Returns a value based on a condition",
+        example: "= IF(10 > 20, 'Yes', 'No')",
+    },
+    AND: {
+        name: "AND",
+        description: "Returns a value based on a condition",
+        example: "= AND(10 > 20, TRUE)",
+    },
+    OR: {
+        name: "OR",
+        description: "Returns a value based on a condition",
+        example: "= OR(10 > 20, FALSE)",
+    },
+    INDEX: {
+        name: "INDEX",
+        description: "Returns the index of a value in a list",
+        example: "= INDEX(A2:A5, 2)",
+    },
+    MATCH: {
+        name: "MATCH",
+        description: "Returns the index of a value in a list",
+        example: '= MATCH("ID", A2:A5)',
+    },
+    CONCAT: {
+        name: "CONCAT",
+        description: "Returns a concatenated string of a list of values",
+        example: '= CONCAT("Hello", "World", "!")',
+    },
+    LEFT: {
+        name: "LEFT",
+        description: "Returns the left part of a string",
+        example: '= LEFT("Hello", 5)',
+    },
+    RIGHT: {
+        name: "RIGHT",
+        description: "Returns the right part of a string",
+        example: '= RIGHT("Hello", 5)',
+    },
+    MID: {
+        name: "MID",
+        description: "Returns the middle part of a string",
+        example: '= MID("Hello", 1, 5)',
+    },
+    LEN: {
+        name: "LEN",
+        description: "Returns the length of a string",
+        example: '= LEN("Hello")',
+    },
+    PREV: {
+        name: "PREV",
+        description: "Returns the previous value of a cell",
+        example: "= PREV(A2, 3)",
+    },
+    STEP: {
+        name: "STEP",
+        description: "Returns the current step of a simulation",
+        example: "= STEP()",
+    },
+    STEPS: {
+        name: "STEPS",
+        description: "Returns the total number of steps of a simulation",
+        example: "= STEPS()",
+    },
+    TIMERANGE: {
+        name: "TIMERANGE",
+        description: "Returns the time range of a simulation",
+        example: "= TIMERANGE(A2, 5)",
+    },
+    SCALECONTINUOUS: {
+        name: "SCALECONTINUOUS",
+        description: "Returns a continuous scale",
+        example: "= SCALECONTINUOUS(10, 20)",
+    },
+    SCALECATEGORICAL: {
+        name: "SCALECATEGORICAL",
+        description: "Returns a categorical scale",
+        example: "= SCALECATEGORICAL(10, 20)",
+    },
+    TEXT: {
+        name: "TEXT",
+        description: "Returns a text value",
+        example: '= TEXT("Hello")',
+    },
+    BUBBLE: {
+        name: "BUBBLE",
+        description: "Returns a bubble chart",
+        example: "= BUBBLE(10, 20, 30)",
+    },
+    SHAPE: {
+        name: "SHAPE",
+        description: "Returns a shape",
+        example: "= SHAPE(10, 20, 30)",
+    },
+    LINE: {
+        name: "LINE",
+        description: "Returns a line",
+        example: "= LINE(10, 20, 30)",
+    },
+    COLUMN: {
+        name: "COLUMN",
+        description: "Returns a column",
+        example: "= COLUMN(10, 20, 30)",
+    },
+    BAR: {
+        name: "BAR",
+        description: "Returns a bar",
+        example: "= BAR(10, 20, 30)",
+    },
+    FILLCOLOR: {
+        name: "FILLCOLOR",
+        description: "Returns a fill color",
+        example: '= FILLCOLOR("red")',
+    },
+    STROKECOLOR: {
+        name: "STROKECOLOR",
+        description: "Returns a stroke color",
+        example: '= STROKECOLOR("red")',
+    },
+    FONT: {
+        name: "FONT",
+        description: "Returns a font",
+        example: '= FONT("Arial")',
+    },
+    NEST: {
+        name: "NEST",
+        description: "Returns a nest",
+        example: "= NEST(10, 20, 30)",
+    },
+    NESTX: {
+        name: "NESTX",
+        description: "Returns a nest x",
+        example: "= NESTX(10, 20, 30)",
+    },
+    NESTY: {
+        name: "NESTY",
+        description: "Returns a nest y",
+        example: "= NESTY(10, 20, 30)",
+    },
+    SCALE: {
+        name: "SCALE",
+        description: "Returns a scale",
+        example: "= SCALE(10, 20, 30)",
+    },
+    SCALEX: {
+        name: "SCALEX",
+        description: "Returns a scale x",
+        example: "= SCALEX(10, 20, 30)",
+    },
+    SCALEY: {
+        name: "SCALEY",
+        description: "Returns a scale y",
+        example: "= SCALEY(10, 20, 30)",
+    },
+    PADDING: {
+        name: "PADDING",
+        description: "Returns a padding",
+        example: "= PADDING(10, 20, 30, 40)",
+    },
+    OVERLAY: {
+        name: "OVERLAY",
+        description: "Returns an overlay",
+        example: "= OVERLAY(10, 20, 30)",
+    },
+    AXES: {
+        name: "AXES",
+        description: "Returns an axes",
+        example: '= AXES("x", "y")',
+    },
+    POINT: {
+        name: "POINT",
+        description: "Returns a point",
+        example: "= POINT(10, 20)",
+    },
+    CATEGORICALCOORD: {
+        name: "CATEGORICALCOORD",
+        description: "Returns a categorical coord",
+        example: '= CATEGORICALCOORD("x", 10)',
+    },
+    RENDER: {
+        name: "RENDER",
+        description: "Returns a render",
+        example: "= RENDER(A2)",
+    },
+};
+
+export const FUNCTIONS_INFO_LIST = Object.values(FUNCTIONS_INFO) as {
+    name: string;
+    description: string;
+    example: string;
+}[];
+
 export const FUNCTIONS: { [key in FunctionName]: FuncCall } = {
     ABS: Functions.abs,
     FLOOR: Functions.floor,

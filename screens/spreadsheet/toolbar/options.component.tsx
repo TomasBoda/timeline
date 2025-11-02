@@ -37,6 +37,7 @@ import {
     Redo2,
     RotateCcw,
     Scissors,
+    Sigma,
     TextAlignCenter,
     TextAlignEnd,
     TextAlignStart,
@@ -49,6 +50,7 @@ import { CELL_BACKGROUNDS, CELL_COLORS } from "../spreadsheet.constants";
 import { SpreadsheetData } from "../spreadsheet.data";
 import { CellId } from "../spreadsheet.model";
 import { SpreadsheetUtils } from "../spreadsheet.utils";
+import { useDialog } from "@/hooks/useDialog";
 
 const UndoRedoOptions = () => {
     return (
@@ -103,6 +105,22 @@ const PasteCopyCutOptions = () => {
                 </TooltipTrigger>
                 <TooltipContent>Cut</TooltipContent>
             </Tooltip>
+        </>
+    );
+};
+
+const FormulaOptions = () => {
+    const dialog = useDialog();
+
+    const onFunctionsClick = () => {
+        dialog.open("functions-dialog");
+    };
+
+    return (
+        <>
+            <Button variant="ghost" size="icon-sm" onClick={onFunctionsClick}>
+                <Sigma />
+            </Button>
         </>
     );
 };
@@ -535,6 +553,7 @@ export const Options = () => {
     const options = [
         UndoRedoOptions,
         PasteCopyCutOptions,
+        FormulaOptions,
         FontOptions,
         StyleOptions,
         AlignmentOptions,
