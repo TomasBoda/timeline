@@ -18,6 +18,7 @@ import { SpreadsheetData } from "./spreadsheet.data";
 import { Cell, CellId, SpreadsheetDataType } from "./spreadsheet.model";
 import { SpreadsheetUtils } from "./spreadsheet.utils";
 import { useContainerRef } from "@/hooks/useContainerRef";
+import { useRightSidebar } from "@/hooks/useRightSidebar";
 
 export interface CellData {
     ri: number;
@@ -90,6 +91,7 @@ const useSpreadsheetKeyboard = ({
 }: UseSpreadsheetKeyboardProps) => {
     const dialog = useDialog();
     const command = useCommand();
+    const rightSidebar = useRightSidebar();
 
     const onKeyDown = useCallback((event: KeyboardEvent) => {
         if (event.metaKey) {
@@ -108,6 +110,11 @@ const useSpreadsheetKeyboard = ({
             if (event.key === "k") {
                 event.preventDefault();
                 command.open(projects);
+            }
+
+            if (event.key === "g") {
+                event.preventDefault();
+                rightSidebar.toggle();
             }
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps

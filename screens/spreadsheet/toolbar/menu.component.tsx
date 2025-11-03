@@ -18,6 +18,7 @@ import {
     TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useDialog } from "@/hooks/useDialog";
+import { useRightSidebar } from "@/hooks/useRightSidebar";
 import {
     Atom,
     Check,
@@ -155,6 +156,21 @@ const ProjectsMenu = ({ project, projects }: ProjectsMenuProps) => {
     );
 };
 
+const GraphMenu = () => {
+    const rightSidebar = useRightSidebar();
+
+    return (
+        <MenubarMenu>
+            <MenubarTrigger
+                className="hover:bg-muted px-2 font-normal transition-all"
+                onClick={rightSidebar.toggle}
+            >
+                Graph
+            </MenubarTrigger>
+        </MenubarMenu>
+    );
+};
+
 const HelpMenu = () => {
     return (
         <MenubarMenu>
@@ -202,10 +218,6 @@ export const Menu = ({ user, project, projects }: MenuProps) => {
 
     return (
         <div className="flex w-full flex-row items-center gap-2 border-b p-2">
-            {/* <Button size="icon-sm" variant="ghost">
-                <MenuIcon />
-            </Button> */}
-
             <div className="rounded-md border-[1.5px] border-(--selection-border)/50 bg-(--selection-bg) p-1">
                 <Atom className="size-4 text-(--selection-border)" />
             </div>
@@ -216,7 +228,7 @@ export const Menu = ({ user, project, projects }: MenuProps) => {
                 {projects.length > 0 && (
                     <ProjectsMenu project={project} projects={projects} />
                 )}
-
+                <GraphMenu />
                 <HelpMenu />
             </Menubar>
 
