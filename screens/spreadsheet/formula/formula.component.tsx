@@ -5,8 +5,10 @@ import { useFormula } from "@/hooks/useFormula";
 import { useSyntaxHighlighting } from "@/hooks/useSyntaxHighlighting";
 import { useMemo } from "react";
 import { useSelection } from "../../../hooks/useSelection";
-import { CELL_WIDTH } from "../spreadsheet.constants";
+import { CELL_WIDTH, ROWS } from "../spreadsheet.constants";
 import { useContainerRef } from "@/hooks/useContainerRef";
+import { SpreadsheetUtils } from "../spreadsheet.utils";
+import { SpreadsheetData } from "../spreadsheet.data";
 
 export const Formula = () => {
     const formula = useFormula();
@@ -29,12 +31,32 @@ export const Formula = () => {
 
     const { highlighted } = useSyntaxHighlighting({ value: formula.value });
 
+    const shiftCellDown = () => {
+        if (!selection.normalized?.start || !selection.normalized?.end) return;
+        if (selection.normalized.start !== selection.normalized.end) return;
+
+        const { ri, ci } = SpreadsheetUtils.cellIdToCoords(
+            selection.normalized.start,
+        );
+
+        const newRi = Math.min(ROWS - 1, ri + 1);
+        const newCi = ci;
+
+        const newCellId = SpreadsheetUtils.cellCoordsToId({
+            ri: newRi,
+            ci: newCi,
+        });
+        selection.select({ start: newCellId, end: newCellId });
+        formula.setValue(SpreadsheetData.get(newCellId).formula);
+    };
+
     const onKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
         if (event.key === "Enter") {
             event.preventDefault();
             event.stopPropagation();
             formula.ref.current?.blur();
             containerRef.current?.focus();
+            shiftCellDown();
             return;
         }
 
