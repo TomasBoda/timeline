@@ -197,6 +197,8 @@ export namespace SpreadsheetUtils {
                 return `SHAPE`;
             case ValueType.Graph:
                 return `GRAPH`;
+            case ValueType.Error:
+                return "#ERROR";
             default:
                 return "N/A";
         }
