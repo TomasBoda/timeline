@@ -225,6 +225,7 @@ export const VirtualizedSpreadsheet = ({
             ref={containerRef}
             onScroll={onScroll}
             className="h-full w-full overflow-scroll"
+            style={{ overscrollBehavior: "none" }}
         >
             <div
                 className="relative"

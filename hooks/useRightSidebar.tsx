@@ -50,7 +50,7 @@ export function RightSidebarProvider({
                 className="grid h-screen w-screen flex-1 grid-cols-[1fr_600px] overflow-hidden"
                 style={{
                     width: isOpen ? "100vw" : "calc(100vw + 600px)",
-                    transition: "width 200ms linear",
+                    transition: "width 300ms ease",
                 }}
             >
                 <div className="flex w-full min-w-0 flex-1 flex-col overflow-hidden">
