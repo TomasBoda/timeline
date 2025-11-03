@@ -98,20 +98,41 @@ export const SelectionProvider = ({ children }: { children: ReactNode }) => {
             height: CELL_HEIGHT,
         };
 
+        const cellDrag = {
+            top: cellSelection.top + cellSelection.height - 5,
+            left: cellSelection.left + cellSelection.width - 5,
+        };
+
         return (
             <>
-                <div
-                    className="absolute z-10 bg-(--selection-bg)"
-                    style={cellSelection}
-                />
+                {normalizedSelection.start !== normalizedSelection.end && (
+                    <div
+                        className="absolute z-10 bg-(--selection-bg)"
+                        style={cellSelection}
+                    />
+                )}
+
+                {!isSelecting && (
+                    <div
+                        className="absolute z-11 border border-(--selection-border)"
+                        style={cellSelection}
+                    />
+                )}
 
                 <div
-                    className="absolute z-10 border-[1.5px] border-(--selection-border)"
+                    className="absolute z-10 border-2 border-(--selection-border)"
                     style={cellIndicator}
                 />
+
+                {!isSelecting && (
+                    <div
+                        className="absolute z-12 h-[8px] w-[8px] cursor-cell rounded-full bg-(--selection-border)"
+                        style={cellDrag}
+                    />
+                )}
             </>
         );
-    }, [selection]);
+    }, [selection, isSelecting]);
 
     const values = {
         selection,
