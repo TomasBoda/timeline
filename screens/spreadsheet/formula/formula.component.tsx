@@ -6,10 +6,12 @@ import { useSyntaxHighlighting } from "@/hooks/useSyntaxHighlighting";
 import { useMemo } from "react";
 import { useSelection } from "../../../hooks/useSelection";
 import { CELL_WIDTH } from "../spreadsheet.constants";
+import { useContainerRef } from "@/hooks/useContainerRef";
 
 export const Formula = () => {
     const formula = useFormula();
     const selection = useSelection();
+    const { containerRef } = useContainerRef();
 
     const selectionIndicator = useMemo(() => {
         if (!selection.normalized?.start && !selection.normalized?.end)
@@ -30,13 +32,17 @@ export const Formula = () => {
     const onKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
         if (event.key === "Enter") {
             event.preventDefault();
+            event.stopPropagation();
             formula.ref.current?.blur();
+            containerRef.current?.focus();
             return;
         }
 
         if (event.key === "Escape") {
             event.preventDefault();
+            event.stopPropagation();
             formula.ref.current?.blur();
+            containerRef.current?.focus();
             return;
         }
     };

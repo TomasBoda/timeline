@@ -140,3 +140,9 @@ body {
     height: 100%;
     overflow: hidden;
 }
+
+::selection {
+    background: rgba(140, 108, 209, 0.3);
+    color: inherit;
+    text-shadow: none;
+}

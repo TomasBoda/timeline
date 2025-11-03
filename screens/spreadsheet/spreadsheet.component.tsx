@@ -17,6 +17,7 @@ import { COLS, ROWS } from "./spreadsheet.constants";
 import { SpreadsheetData } from "./spreadsheet.data";
 import { Cell, CellId, SpreadsheetDataType } from "./spreadsheet.model";
 import { SpreadsheetUtils } from "./spreadsheet.utils";
+import { useContainerRef } from "@/hooks/useContainerRef";
 
 export interface CellData {
     ri: number;
@@ -153,13 +154,20 @@ export const Spreadsheet = ({ user, project, projects }: SpreadsheetProps) => {
         return SpreadsheetUtils.cellIdToCoords(selection.selection.start);
     }, [selection.selection?.start]);
 
+    const { containerRef } = useContainerRef();
+
     const onClick = useCallback(
         (cellId: CellId) => {
             const data = spreadsheet.data[cellId];
             setIsChangingCell(true);
             formula.setValue(data?.formula ?? "");
+
+            // needs to be here to focus the container again on cell click
+            requestAnimationFrame(() => {
+                containerRef.current?.focus();
+            });
         },
-        [spreadsheet.data, formula],
+        [spreadsheet.data, formula, containerRef],
     );
 
     const onCellCopy = useCallback(() => {
@@ -229,9 +237,118 @@ export const Spreadsheet = ({ user, project, projects }: SpreadsheetProps) => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
+    const onArrowKey = useCallback(
+        (event: React.KeyboardEvent) => {
+            if (!selectedCell) return;
+
+            const { ri, ci } = selectedCell;
+
+            let newRi = ri;
+            let newCi = ci;
+
+            switch (event.key) {
+                case "ArrowUp": {
+                    newRi = Math.max(0, newRi - 1);
+                    break;
+                }
+                case "ArrowDown": {
+                    newRi = Math.min(ROWS - 1, newRi + 1);
+                    break;
+                }
+                case "ArrowLeft": {
+                    newCi = Math.max(0, newCi - 1);
+                    break;
+                }
+                case "ArrowRight": {
+                    newCi = Math.min(COLS - 1, newCi + 1);
+                    break;
+                }
+            }
+
+            const newCellId = SpreadsheetUtils.cellCoordsToId({
+                ri: newRi,
+                ci: newCi,
+            });
+
+            // needs to be here to not remove the current cell's formula in useEffect below
+            setIsChangingCell(true);
+
+            selection.select({ start: newCellId, end: newCellId });
+            formula.setValue(SpreadsheetData.get(newCellId).formula);
+        },
+        [selectedCell, selection, formula],
+    );
+
+    const onShiftArrowKey = useCallback(
+        (event: React.KeyboardEvent) => {
+            if (!selectedCell) return;
+
+            const endCell = selection.selection?.end;
+            if (!endCell) return;
+
+            let { ri: newRi, ci: newCi } =
+                SpreadsheetUtils.cellIdToCoords(endCell);
+
+            switch (event.key) {
+                case "ArrowUp": {
+                    newRi = Math.max(0, newRi - 1);
+                    break;
+                }
+                case "ArrowDown": {
+                    newRi = Math.min(ROWS - 1, newRi + 1);
+                    break;
+                }
+                case "ArrowLeft": {
+                    newCi = Math.max(0, newCi - 1);
+                    break;
+                }
+                case "ArrowRight": {
+                    newCi = Math.min(COLS - 1, newCi + 1);
+                    break;
+                }
+            }
+
+            const newCellId = SpreadsheetUtils.cellCoordsToId({
+                ri: newRi,
+                ci: newCi,
+            });
+
+            // needs to be here to not remove the current cell's formula in useEffect below
+            setIsChangingCell(true);
+
+            selection.select({
+                start: SpreadsheetUtils.cellCoordsToId(selectedCell),
+                end: newCellId,
+            });
+            formula.setValue(SpreadsheetData.get(newCellId).formula);
+        },
+        [selectedCell, selection, formula],
+    );
+
+    const onAnyKey = useCallback(() => {
+        const cellFormula =
+            SpreadsheetData.get(SpreadsheetUtils.cellCoordsToId(selectedCell))
+                ?.formula ?? "";
+
+        formula.focus();
+        formula.setValue(cellFormula);
+
+        formula.ref.current?.setSelectionRange(
+            cellFormula.length,
+            cellFormula.length,
+        );
+    }, [selectedCell, formula]);
+
     const onKeyDown = useCallback(
         (event: React.KeyboardEvent) => {
             if (formula.isFocused) return;
+
+            const ARROW_KEYS = [
+                "ArrowUp",
+                "ArrowDown",
+                "ArrowLeft",
+                "ArrowRight",
+            ];
 
             if (event.metaKey) {
                 if (event.key === "a") {
@@ -257,24 +374,36 @@ export const Spreadsheet = ({ user, project, projects }: SpreadsheetProps) => {
                 return onBackspace();
             }
 
-            formula.focus();
+            if (event.shiftKey) {
+                if (ARROW_KEYS.includes(event.key)) {
+                    event.preventDefault();
+                    return onShiftArrowKey(event);
+                }
 
-            const cellFormula =
-                SpreadsheetData.get(
-                    SpreadsheetUtils.cellCoordsToId(selectedCell),
-                )?.formula ?? "";
-            formula.ref.current?.setSelectionRange(
-                cellFormula.length,
-                cellFormula.length,
-            );
+                // if any other key that SHIFT is pressed, behave as if normal formula input
+                if (event.key !== "Shift") {
+                    return onAnyKey();
+                }
+
+                return;
+            }
+
+            if (ARROW_KEYS.includes(event.key)) {
+                event.preventDefault();
+                return onArrowKey(event);
+            }
+
+            return onAnyKey();
         },
         [
-            formula,
-            selectedCell,
+            formula.isFocused,
             onSelectAll,
             onCellCopy,
             onCellPaste,
             onBackspace,
+            onAnyKey,
+            onArrowKey,
+            onShiftArrowKey,
         ],
     );
 

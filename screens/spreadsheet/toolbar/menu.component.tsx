@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/tooltip";
 import { useDialog } from "@/hooks/useDialog";
 import {
+    Atom,
     Check,
     Clipboard,
     Copy,
@@ -28,7 +29,6 @@ import {
     GithubIcon,
     GraduationCap,
     LogOut,
-    Menu as MenuIcon,
     Plus,
     Redo2,
     RotateCcw,
@@ -59,12 +59,6 @@ const FileMenu = ({ user, project }: FileMenuProps) => {
             </MenubarTrigger>
 
             <MenubarContent>
-                <MenubarItem onClick={onSaveClick}>
-                    <Save />
-                    Save
-                    <MenubarShortcut>⌘S</MenubarShortcut>
-                </MenubarItem>
-
                 <a href="/spreadsheet">
                     <MenubarItem>
                         <Plus />
@@ -72,6 +66,12 @@ const FileMenu = ({ user, project }: FileMenuProps) => {
                         <MenubarShortcut>⌘B</MenubarShortcut>
                     </MenubarItem>
                 </a>
+
+                <MenubarItem onClick={onSaveClick}>
+                    <Save />
+                    Save
+                    <MenubarShortcut>⌘S</MenubarShortcut>
+                </MenubarItem>
 
                 <MenubarSeparator />
 
@@ -216,9 +216,13 @@ export const Menu = ({ user, project, projects }: MenuProps) => {
 
     return (
         <div className="flex w-full flex-row items-center gap-2 border-b p-2">
-            <Button size="icon-sm" variant="ghost">
+            {/* <Button size="icon-sm" variant="ghost">
                 <MenuIcon />
-            </Button>
+            </Button> */}
+
+            <div className="rounded-md border-[1.5px] border-(--selection-border)/50 bg-(--selection-bg) p-1">
+                <Atom className="size-4 text-(--selection-border)" />
+            </div>
 
             <Menubar className="h-auto border-none p-0! shadow-none">
                 <FileMenu user={user} project={project} />

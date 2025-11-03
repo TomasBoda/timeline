@@ -10,8 +10,9 @@ import {
     CommandList,
     CommandShortcut,
 } from "@/components/ui/command";
-import { FolderClosed, Plus, Save, Settings } from "lucide-react";
+import { FolderClosed, Plus, Save } from "lucide-react";
 import { createContext, ReactNode, useContext, useState } from "react";
+import { useDialog } from "./useDialog";
 
 type CommandContextType = {
     open: (projects?: Model.Project[]) => void;
@@ -20,9 +21,21 @@ type CommandContextType = {
 
 const CommandContext = createContext<CommandContextType | undefined>(undefined);
 
-export const CommandProvider = ({ children }: { children: ReactNode }) => {
+interface CommandProviderProps {
+    user: Model.User;
+    project?: Model.Project;
+    children: ReactNode;
+}
+
+export const CommandProvider = ({
+    children,
+    user,
+    project,
+}: CommandProviderProps) => {
     const [isOpen, setIsOpen] = useState(false);
     const [projects, setProjects] = useState<Model.Project[]>([]);
+
+    const dialog = useDialog();
 
     const open = (projects?: Model.Project[]) => {
         setIsOpen(true);
@@ -31,6 +44,11 @@ export const CommandProvider = ({ children }: { children: ReactNode }) => {
 
     const close = () => {
         setIsOpen(false);
+    };
+
+    const onSaveProjectClick = () => {
+        setIsOpen(false);
+        dialog.open("save-dialog", { user, project });
     };
 
     const values = { open, close };
@@ -60,23 +78,27 @@ export const CommandProvider = ({ children }: { children: ReactNode }) => {
                     </CommandGroup>
 
                     <CommandGroup heading="Suggestions">
-                        <CommandItem>
-                            <Save />
-                            <span>Save project</span>
-                            <CommandShortcut>⌘S</CommandShortcut>
+                        <CommandItem asChild>
+                            <div onClick={onSaveProjectClick}>
+                                <Save />
+                                <span>Save project</span>
+                                <CommandShortcut>⌘S</CommandShortcut>
+                            </div>
                         </CommandItem>
 
-                        <CommandItem>
-                            <Plus />
-                            <span>New project</span>
-                            <CommandShortcut>⌘B</CommandShortcut>
+                        <CommandItem asChild>
+                            <a href="/spreadsheet">
+                                <Plus />
+                                <span>New project</span>
+                                <CommandShortcut>⌘B</CommandShortcut>
+                            </a>
                         </CommandItem>
 
-                        <CommandItem>
+                        {/* <CommandItem>
                             <Settings />
                             <span>Settings</span>
                             <CommandShortcut>⌘S</CommandShortcut>
-                        </CommandItem>
+                        </CommandItem> */}
                     </CommandGroup>
                 </CommandList>
             </CommandDialog>

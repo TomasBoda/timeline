@@ -16,6 +16,7 @@ import {
 } from "../spreadsheet.constants";
 import { CellData } from "../spreadsheet.component";
 import { useSelection } from "@/hooks/useSelection";
+import { useContainerRef } from "@/hooks/useContainerRef";
 
 interface SpreadsheetWrapperProps {
     data: CellData[];
@@ -32,6 +33,7 @@ export const SpreadsheetWrapper = ({
     const topIndicatorRef = useRef<HTMLDivElement>(null);
 
     const selection = useSelection();
+    const { containerRef } = useContainerRef();
 
     const onSpreadsheetScroll = (scrollTop: number, scrollLeft: number) => {
         if (!leftIndicatorRef.current || !topIndicatorRef.current) return;
@@ -82,10 +84,11 @@ export const SpreadsheetWrapper = ({
 
     return (
         <div
-            className="relative h-full w-full overflow-hidden"
+            className="relative h-full w-full overflow-hidden outline-none focus:outline-none"
             style={{ paddingLeft: CELL_WIDTH / 3, paddingTop: CELL_HEIGHT }}
             onKeyDown={onKeyDown}
             tabIndex={-1}
+            ref={containerRef}
         >
             <div
                 ref={leftIndicatorRef}

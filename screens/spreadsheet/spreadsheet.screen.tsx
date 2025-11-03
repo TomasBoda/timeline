@@ -11,6 +11,7 @@ import { Model } from "@/api/model";
 import { Spreadsheet } from "./spreadsheet.component";
 import { SelectionProvider } from "../../hooks/useSelection";
 import { CommandProvider } from "@/hooks/useCommand";
+import { ContainerRefProvider } from "@/hooks/useContainerRef";
 interface SpreadsheetScreenProps {
     user: Model.User;
     project?: Model.Project;
@@ -23,37 +24,42 @@ export const SpreadsheetScreen = ({
     projects,
 }: SpreadsheetScreenProps) => {
     return (
-        <SpreadsheetProvider>
-            <SelectionProvider>
-                <FormulaProvider>
-                    <StepperProvider>
-                        <TimelapseProvider>
-                            <ClipboardProvider>
-                                <EngineProvider>
-                                    <DialogProvider>
-                                        <CommandProvider>
-                                            <div className="flex h-screen w-screen flex-col">
-                                                <Toolbar
-                                                    user={user}
-                                                    project={project}
-                                                    projects={projects}
-                                                />
-                                                <Formula />
+        <ContainerRefProvider>
+            <SpreadsheetProvider>
+                <SelectionProvider>
+                    <FormulaProvider>
+                        <StepperProvider>
+                            <TimelapseProvider>
+                                <ClipboardProvider>
+                                    <EngineProvider>
+                                        <DialogProvider>
+                                            <CommandProvider
+                                                user={user}
+                                                project={project}
+                                            >
+                                                <div className="flex h-screen w-screen flex-col">
+                                                    <Toolbar
+                                                        user={user}
+                                                        project={project}
+                                                        projects={projects}
+                                                    />
+                                                    <Formula />
 
-                                                <Spreadsheet
-                                                    user={user}
-                                                    project={project}
-                                                    projects={projects}
-                                                />
-                                            </div>
-                                        </CommandProvider>
-                                    </DialogProvider>
-                                </EngineProvider>
-                            </ClipboardProvider>
-                        </TimelapseProvider>
-                    </StepperProvider>
-                </FormulaProvider>
-            </SelectionProvider>
-        </SpreadsheetProvider>
+                                                    <Spreadsheet
+                                                        user={user}
+                                                        project={project}
+                                                        projects={projects}
+                                                    />
+                                                </div>
+                                            </CommandProvider>
+                                        </DialogProvider>
+                                    </EngineProvider>
+                                </ClipboardProvider>
+                            </TimelapseProvider>
+                        </StepperProvider>
+                    </FormulaProvider>
+                </SelectionProvider>
+            </SpreadsheetProvider>
+        </ContainerRefProvider>
     );
 };
