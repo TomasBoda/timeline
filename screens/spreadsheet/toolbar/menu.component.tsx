@@ -30,13 +30,11 @@ import {
     GraduationCap,
     LogOut,
     Plus,
-    Redo2,
     RotateCcw,
     Save,
     Scissors,
     Settings,
     Sigma,
-    Undo2,
     Upload,
 } from "lucide-react";
 
@@ -99,18 +97,6 @@ const EditMenu = () => {
             </MenubarTrigger>
 
             <MenubarContent>
-                <MenubarItem>
-                    <Undo2 />
-                    Undo
-                </MenubarItem>
-
-                <MenubarItem>
-                    <Redo2 />
-                    Redo
-                </MenubarItem>
-
-                <MenubarSeparator />
-
                 <MenubarItem>
                     <Scissors />
                     Cut

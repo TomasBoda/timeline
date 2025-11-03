@@ -21,7 +21,7 @@ import {
     TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { Processor } from "@/engine/processor";
-import { useSelection } from "../../../hooks/useSelection";
+import { useDialog } from "@/hooks/useDialog";
 import { useSpreadsheet } from "@/hooks/useSpreadsheet";
 import { useStepper } from "@/hooks/useStepper";
 import { useTimelapse } from "@/hooks/useTimelapse";
@@ -34,7 +34,6 @@ import {
     Italic,
     PaintBucket,
     Play,
-    Redo2,
     RotateCcw,
     Scissors,
     Sigma,
@@ -43,35 +42,26 @@ import {
     TextAlignStart,
     Type,
     Underline,
-    Undo2,
 } from "lucide-react";
 import { Fragment, useMemo } from "react";
+import { useSelection } from "../../../hooks/useSelection";
 import { CELL_BACKGROUNDS, CELL_COLORS } from "../spreadsheet.constants";
 import { SpreadsheetData } from "../spreadsheet.data";
 import { CellId } from "../spreadsheet.model";
 import { SpreadsheetUtils } from "../spreadsheet.utils";
-import { useDialog } from "@/hooks/useDialog";
 
-const UndoRedoOptions = () => {
+const FormulaOptions = () => {
+    const dialog = useDialog();
+
+    const onFunctionsClick = () => {
+        dialog.open("functions-dialog");
+    };
+
     return (
         <>
-            <Tooltip delayDuration={500}>
-                <TooltipTrigger asChild>
-                    <Button variant="ghost" size="icon-sm">
-                        <Undo2 />
-                    </Button>
-                </TooltipTrigger>
-                <TooltipContent>Undo</TooltipContent>
-            </Tooltip>
-
-            <Tooltip delayDuration={500}>
-                <TooltipTrigger asChild>
-                    <Button variant="ghost" size="icon-sm">
-                        <Redo2 />
-                    </Button>
-                </TooltipTrigger>
-                <TooltipContent>Redo</TooltipContent>
-            </Tooltip>
+            <Button variant="ghost" size="icon-sm" onClick={onFunctionsClick}>
+                <Sigma />
+            </Button>
         </>
     );
 };
@@ -105,22 +95,6 @@ const PasteCopyCutOptions = () => {
                 </TooltipTrigger>
                 <TooltipContent>Cut</TooltipContent>
             </Tooltip>
-        </>
-    );
-};
-
-const FormulaOptions = () => {
-    const dialog = useDialog();
-
-    const onFunctionsClick = () => {
-        dialog.open("functions-dialog");
-    };
-
-    return (
-        <>
-            <Button variant="ghost" size="icon-sm" onClick={onFunctionsClick}>
-                <Sigma />
-            </Button>
         </>
     );
 };
@@ -551,9 +525,8 @@ const SimulationOptions = () => {
 
 export const Options = () => {
     const options = [
-        UndoRedoOptions,
-        PasteCopyCutOptions,
         FormulaOptions,
+        PasteCopyCutOptions,
         FontOptions,
         StyleOptions,
         AlignmentOptions,
