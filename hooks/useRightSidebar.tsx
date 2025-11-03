@@ -47,9 +47,9 @@ export function RightSidebarProvider({
     return (
         <RightSidebarContext.Provider value={value}>
             <div
-                className="grid h-screen w-screen flex-1 grid-cols-[1fr_550px] overflow-hidden"
+                className="grid h-screen w-screen flex-1 grid-cols-[1fr_600px] overflow-hidden"
                 style={{
-                    width: isOpen ? "100vw" : "calc(100vw + 550px)",
+                    width: isOpen ? "100vw" : "calc(100vw + 600px)",
                     transition: "width 200ms linear",
                 }}
             >
