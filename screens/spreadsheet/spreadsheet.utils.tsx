@@ -98,9 +98,7 @@ export namespace SpreadsheetUtils {
         };
     };
 
-    export const parseCellLiteral = (
-        value: string,
-    ): { ri: number; ci: number; rf: boolean; cf: boolean } | undefined => {
+    export const parseCellLiteral = (value: string): CellCoords | undefined => {
         const cellRegex = /^([$]?)([A-Z]{1,4})([$]?)(\d+)$/;
         const match = value.match(cellRegex);
 
@@ -111,10 +109,12 @@ export namespace SpreadsheetUtils {
         const ri = parseInt(row) - 1;
         const ci = SpreadsheetUtils.colTextToIndex(col);
 
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
         const rf = rowFixed === "$";
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
         const cf = colFixed === "$";
 
-        return { ri, ci, rf, cf };
+        return { ri, ci };
     };
 
     export const getCellStyle = (

@@ -12,6 +12,8 @@ export enum TokenType {
 
     OpenParen = "OpenParen",
     CloseParen = "CloseParen",
+    OpenBracket = "OpenBracket",
+    CloseBracket = "CloseBracket",
 
     Dot = "Dot",
     Comma = "Comma",

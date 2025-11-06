@@ -8,6 +8,8 @@ export class Lexer {
     private singleCharacterTokens: Record<string, TokenType> = {
         "(": TokenType.OpenParen,
         ")": TokenType.CloseParen,
+        "[": TokenType.OpenBracket,
+        "]": TokenType.CloseBracket,
         ".": TokenType.Dot,
         ",": TokenType.Comma,
         ":": TokenType.Colon,

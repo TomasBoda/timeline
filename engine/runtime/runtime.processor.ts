@@ -1,6 +1,6 @@
+import { FunctionName, FUNCTIONS } from "@/engine/functions";
 import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
 import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
-import { FunctionName, FUNCTIONS } from "@/engine/functions";
 import {
     BinaryExpression,
     BooleanLiteral,
@@ -16,7 +16,6 @@ import {
 } from "../parser";
 import {
     BooleanValue,
-    CellLiteralValue,
     NumberValue,
     RangeValue,
     StringValue,
@@ -30,22 +29,15 @@ export class Runtime {
     private step: number;
     private steps: number;
 
-    private cellId: CellId;
-
-    private inCallExpression: boolean = false;
-
     public run(
-        cellId: CellId,
         expression: Expression,
-        timelapse: Timelapse,
         step: number,
         steps: number,
+        timelapse: Timelapse,
     ): Value {
-        this.cellId = cellId;
-
-        this.timelapse = timelapse;
         this.step = step;
         this.steps = steps;
+        this.timelapse = new Map(timelapse);
 
         return this.runFormula(expression);
     }
@@ -84,44 +76,163 @@ export class Runtime {
     }
 
     private runCellLiteral(expression: CellLiteral): Value {
-        const ri = expression.row.index;
-        const ci = expression.col.index;
+        if (!!expression.time) {
+            const startValue = expression.time.start
+                ? this.runExpression(expression.time.start)
+                : this.createNumber(0);
 
-        if (this.inCallExpression) {
-            return {
-                type: ValueType.CellLiteral,
-                value: { ri, ci },
-            } as CellLiteralValue;
+            if (startValue.type !== ValueType.Number) {
+                throw new Error("Start of time range must be a number");
+            }
+
+            const startNumber = startValue as NumberValue;
+
+            if (startNumber.value > (!!expression.time.start ? -1 : 0)) {
+                throw new Error("Start of time range must be negative");
+            }
+
+            if (!!expression.time.end) {
+                const endValue = this.runExpression(expression.time.end);
+
+                if (endValue.type !== ValueType.Number) {
+                    throw new Error("End of time range must be a number");
+                }
+
+                const endNumber = endValue as NumberValue;
+
+                if (endNumber.value >= 0) {
+                    throw new Error("End of time range must be negative");
+                }
+
+                if (endNumber.value >= startNumber.value) {
+                    throw new Error(
+                        "End of time range must be less than start of time range",
+                    );
+                }
+
+                const values: Value[] = [];
+
+                for (
+                    let step = endNumber.value;
+                    step <= startNumber.value;
+                    step++
+                ) {
+                    const value = this.getTimelapseValue(
+                        expression.value.id,
+                        this.step + step,
+                    );
+
+                    values.push(value ?? this.createNumber(0));
+                }
+
+                return this.createRange(values);
+            }
+
+            const value = this.getTimelapseValue(
+                expression.value.id,
+                this.step + startNumber.value,
+            );
+
+            return value ?? this.createNumber(0);
         }
 
-        const cellId = SpreadsheetUtils.cellCoordsToId({ ri, ci });
-        const cellValue = this.getTimelapseValue(cellId);
-
-        if (cellValue === undefined) {
-            return this.createNumber(0);
-        }
-
-        return cellValue;
+        const value = this.getTimelapseValue(expression.value.id);
+        return value ?? this.createNumber(0);
     }
 
     private runCellRangeLiteral(expression: CellRangeLiteral): Value {
-        const { left, right } = expression;
+        if (!!expression.time) {
+            const startValue = expression.time.start
+                ? this.runExpression(expression.time.start)
+                : this.createNumber(0);
+
+            if (startValue.type !== ValueType.Number) {
+                throw new Error("Start of time range must be a number");
+            }
+
+            const startNumber = startValue as NumberValue;
+
+            if (startNumber.value > (!!expression.time.start ? -1 : 0)) {
+                throw new Error("Start of time range must be negative");
+            }
+
+            if (!!expression.time.end) {
+                const endValue = this.runExpression(expression.time.end);
+
+                if (endValue.type !== ValueType.Number) {
+                    throw new Error("End of time range must be a number");
+                }
+
+                const endNumber = endValue as NumberValue;
+
+                if (endNumber.value >= 0) {
+                    throw new Error("End of time range must be negative");
+                }
+
+                if (endNumber.value >= startNumber.value) {
+                    throw new Error(
+                        "End of time range must be less than start of time range",
+                    );
+                }
+
+                const values: Value[] = [];
+
+                for (
+                    let step = endNumber.value;
+                    step <= startNumber.value;
+                    step++
+                ) {
+                    this.forEachInRange(expression, (ri, ci) => {
+                        const cellId = SpreadsheetUtils.cellCoordsToId({
+                            ri,
+                            ci,
+                        });
+                        const value = this.getTimelapseValue(
+                            cellId,
+                            this.step + step,
+                        );
+                        values.push(value ?? this.createNumber(0));
+                    });
+                }
+
+                return this.createRange(values);
+            }
+
+            const values: Value[] = [];
+
+            this.forEachInRange(expression, (ri, ci) => {
+                const cellId = SpreadsheetUtils.cellCoordsToId({ ri, ci });
+                const value = this.getTimelapseValue(
+                    cellId,
+                    this.step + startNumber.value,
+                );
+                values.push(value ?? this.createNumber(0));
+            });
+
+            return this.createRange(values);
+        }
 
         const values: Value[] = [];
 
-        for (let ri = left.row.index; ri <= right.row.index; ri++) {
-            for (let ci = left.col.index; ci <= right.col.index; ci++) {
-                const value = this.runCellLiteral({
-                    type: NodeType.CellLiteral,
-                    row: { index: ri, fixed: false },
-                    col: { index: ci, fixed: false },
-                });
-
-                values.push(value);
-            }
-        }
+        this.forEachInRange(expression, (ri, ci) => {
+            const cellId = SpreadsheetUtils.cellCoordsToId({ ri, ci });
+            const value = this.getTimelapseValue(cellId);
+            values.push(value ?? this.createNumber(0));
+        });
 
         return this.createRange(values);
+    }
+
+    private forEachInRange(
+        expression: CellRangeLiteral,
+        callback: (ri: number, ci: number) => void,
+    ) {
+        const { left, right } = expression;
+        for (let ri = left.coords.ri; ri <= right.coords.ri; ri++) {
+            for (let ci = left.coords.ci; ci <= right.coords.ci; ci++) {
+                callback(ri, ci);
+            }
+        }
     }
 
     private runNumericLiteral(expression: NumericLiteral): NumberValue {
@@ -340,13 +451,7 @@ export class Runtime {
             throw new Error(`Unrecognized function '${identifier}'`);
         }
 
-        if (identifier === "PREV" || identifier === "TIMERANGE") {
-            this.inCallExpression = true;
-        }
-
         const args = funcArgs.map((arg) => this.runExpression(arg));
-
-        this.inCallExpression = false;
 
         return func({
             args,
@@ -358,11 +463,11 @@ export class Runtime {
 
     // timelapse utilities
 
-    private getTimelapseValue(cellId: CellId) {
+    private getTimelapseValue(cellId: CellId, step?: number) {
         const value = this.timelapse.get(cellId);
 
         if (value !== undefined) {
-            return value[value.length - 1];
+            return value[step ?? value.length - 1];
         }
 
         return undefined;
@@ -380,10 +485,6 @@ export class Runtime {
 
     private createString(value: string): StringValue {
         return { type: ValueType.String, value };
-    }
-
-    private createCellLiteral(ri: number, ci: number): CellLiteralValue {
-        return { type: ValueType.CellLiteral, value: { ri, ci } };
     }
 
     private createRange(values: Value[]): RangeValue {

@@ -1,13 +1,9 @@
-import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
-import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
-import { compost as c, scale as s } from "compostjs";
 import {
     BooleanType,
     BooleanValue,
     CategoricalCoord,
     CategoricalCoordValue,
-    CellLiteralValue,
-    ErrorValue,
+    FuncCall,
     FuncProps,
     GraphType,
     GraphValue,
@@ -15,7 +11,6 @@ import {
     NumberValue,
     PointType,
     PointValue,
-    RangeType,
     RangeValue,
     ScaleType,
     ScaleValue,
@@ -25,9 +20,8 @@ import {
     StringValue,
     Value,
     ValueType,
-    Timelapse,
-    FuncCall,
 } from "@/engine/runtime";
+import { compost as c, scale as s } from "compostjs";
 
 // utils
 
@@ -43,11 +37,6 @@ const createBoolean = (value: BooleanType): BooleanValue => ({
 
 const createString = (value: StringType): StringValue => ({
     type: ValueType.String,
-    value,
-});
-
-const createRange = (value: RangeType): RangeValue => ({
-    type: ValueType.Range,
     value,
 });
 
@@ -80,11 +69,6 @@ const createGraph = (value: GraphType): GraphValue => ({
     value,
 });
 
-const createError = (value: string): ErrorValue => ({
-    type: ValueType.Error,
-    value,
-});
-
 // expect
 
 const expectNumber = (args: Value[], index: number): NumberValue => {
@@ -97,10 +81,6 @@ const expectBoolean = (args: Value[], index: number): BooleanValue => {
 
 const expectString = (args: Value[], index: number): StringValue => {
     return expectArg(args, index, ValueType.String) as StringValue;
-};
-
-const expectCellLiteral = (args: Value[], index: number): CellLiteralValue => {
-    return expectArg(args, index, ValueType.CellLiteral) as CellLiteralValue;
 };
 
 const expectRange = (args: Value[], index: number): RangeValue => {
@@ -140,20 +120,6 @@ const expectArg = (args: Value[], index: number, type?: ValueType): Value => {
     }
 
     return args[index];
-};
-
-const getTimelapseValue = (
-    cellId: CellId,
-    step: number,
-    timelapse: Timelapse,
-) => {
-    const value = timelapse.get(cellId);
-
-    if (value !== undefined) {
-        return value[step];
-    }
-
-    return undefined;
 };
 
 const parseArgs = (args: Value[]): Value[] => {
@@ -583,30 +549,6 @@ export namespace Functions {
         return createNumber(count);
     };
 
-    // PREV (CELL, ?NUMBER?)
-    export const prev = ({ args, step, timelapse }: FuncProps): Value => {
-        const cell = expectCellLiteral(args, 0);
-        const offset =
-            args.length === 2 ? expectNumber(args, 1) : createNumber(1);
-
-        if (offset.value < 0) {
-            return createError("Offset needs to be a positive number");
-        }
-
-        const cellId = SpreadsheetUtils.cellCoordsToId({
-            ri: cell.value.ri,
-            ci: cell.value.ci,
-        });
-
-        const value = getTimelapseValue(cellId, step - offset.value, timelapse);
-
-        if (value === undefined) {
-            return createNumber(0);
-        }
-
-        return value;
-    };
-
     // STEP ()
     export const step = ({ step }: FuncProps): Value => {
         return createNumber(step);
@@ -615,31 +557,6 @@ export namespace Functions {
     // STEPS ()
     export const steps = ({ steps }: FuncProps): Value => {
         return createNumber(steps);
-    };
-
-    // TIMERANGE (CELL, NUMBER)
-    export const timerange = ({ args, timelapse, step }: FuncProps): Value => {
-        const cellLiteral = expectCellLiteral(args, 0);
-        const depth = expectNumber(args, 1);
-
-        const cellId = SpreadsheetUtils.cellCoordsToId(cellLiteral.value);
-
-        const startStep = Math.max(0, step - depth.value);
-        const endStep = step;
-
-        const values: Value[] = [];
-
-        for (
-            let currentStep = startStep;
-            currentStep <= endStep;
-            currentStep++
-        ) {
-            const value = getTimelapseValue(cellId, currentStep, timelapse);
-            if (!value) continue;
-            values.push(value);
-        }
-
-        return createRange(values);
     };
 }
 
@@ -984,10 +901,8 @@ export const SUPPORTED_FUNCTIONS = [
     "MID",
     "LEN",
 
-    "PREV",
     "STEP",
     "STEPS",
-    "TIMERANGE",
 
     "SCALECONTINUOUS",
     "SCALECATEGORICAL",
@@ -1210,11 +1125,6 @@ export const FUNCTIONS_INFO: {
         description: "Returns the length of a string",
         example: '= LEN("Hello")',
     },
-    PREV: {
-        name: "PREV",
-        description: "Returns the previous value of a cell",
-        example: "= PREV(A2, 3)",
-    },
     STEP: {
         name: "STEP",
         description: "Returns the current step of a simulation",
@@ -1224,11 +1134,6 @@ export const FUNCTIONS_INFO: {
         name: "STEPS",
         description: "Returns the total number of steps of a simulation",
         example: "= STEPS()",
-    },
-    TIMERANGE: {
-        name: "TIMERANGE",
-        description: "Returns the time range of a simulation",
-        example: "= TIMERANGE(A2, 5)",
     },
     SCALECONTINUOUS: {
         name: "SCALECONTINUOUS",
@@ -1397,10 +1302,8 @@ export const FUNCTIONS: { [key in FunctionName]: FuncCall } = {
     MID: Functions.mid,
     LEN: Functions.len,
 
-    PREV: Functions.prev,
     STEP: Functions.step,
     STEPS: Functions.steps,
-    TIMERANGE: Functions.timerange,
 
     SCALECONTINUOUS: GraphFunctions.scaleContinuous,
     SCALECATEGORICAL: GraphFunctions.scaleCategorical,

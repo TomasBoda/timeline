@@ -1,3 +1,5 @@
+import { CellCoords, CellId } from "@/screens/spreadsheet/spreadsheet.model";
+
 export enum NodeType {
     Identifier = "Identifier",
     CellLiteral = "CellLiteral",
@@ -23,21 +25,27 @@ export interface Identifier extends Expression {
     value: string;
 }
 
-type CellAxis = {
-    index: number;
-    fixed: boolean;
-};
+export interface CellReference {
+    id: CellId;
+    coords: CellCoords;
+}
+
+export interface TimeReference {
+    start?: Expression;
+    end?: Expression;
+}
 
 export interface CellLiteral extends Expression {
     type: NodeType.CellLiteral;
-    row: CellAxis;
-    col: CellAxis;
+    value: CellReference;
+    time?: TimeReference;
 }
 
 export interface CellRangeLiteral extends Expression {
     type: NodeType.CellRangeLiteral;
-    left: CellLiteral;
-    right: CellLiteral;
+    left: CellReference;
+    right: CellReference;
+    time?: TimeReference;
 }
 
 export interface NumericLiteral extends Expression {

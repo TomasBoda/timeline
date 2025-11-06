@@ -1,81 +1,43 @@
+import { Lexer, Token, TokenType } from "@/engine/lexer";
 import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
 import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
-import { Lexer, Token, TokenType } from "@/engine/lexer";
 import {
     BinaryExpression,
     BooleanLiteral,
     CallExpression,
     CellLiteral,
     CellRangeLiteral,
+    CellReference,
     Expression,
     Identifier,
     NodeType,
     NumericLiteral,
     RelationalExpression,
     StringLiteral,
+    TimeReference,
     UnaryExpression,
 } from "./parser.model";
-import { SpreadsheetData } from "@/screens/spreadsheet/spreadsheet.data";
-
-export type ParsedFormula = {
-    cellId: CellId;
-    expression: Expression;
-    dependencies: CellId[];
-};
-
-export type ErrorFormula = { error: string };
-
-export type FormulaResult = ParsedFormula | ErrorFormula;
-
-export type ParserResult = {
-    default: FormulaResult;
-    primary: FormulaResult;
-};
 
 export class Parser {
     private lexer: Lexer = new Lexer();
-
     private tokens: Token[] = [];
-    private dependencies: Set<CellId> = new Set();
 
-    private cellId: CellId;
-    private hasDefaultFormula: boolean = false;
+    private currDependencies = new Set<CellId>();
+    private prevDependencies = new Set<CellId>();
 
-    public parse(cellId: CellId): ParserResult {
-        this.cellId = cellId;
-
-        const formula = SpreadsheetData.get(cellId).formula;
-        const { default: defaultFormula, primary: primaryFormula } =
-            SpreadsheetUtils.parseFormula(formula);
-
-        this.hasDefaultFormula = !!defaultFormula;
-
-        const defaultFormulaResult = defaultFormula
-            ? this.parseFormula(cellId, defaultFormula)
-            : undefined;
-
-        const primaryFormulaResult = primaryFormula
-            ? this.parseFormula(cellId, primaryFormula)
-            : undefined;
+    public parse(formula: string): {
+        expression: Expression;
+        currDependencies: Set<CellId>;
+        prevDependencies: Set<CellId>;
+    } {
+        this.tokens = this.lexer.tokenize(formula);
+        const expression = this.parseExpression();
 
         return {
-            default: defaultFormulaResult,
-            primary: primaryFormulaResult,
+            expression,
+            currDependencies: this.currDependencies,
+            prevDependencies: this.prevDependencies,
         };
-    }
-
-    private parseFormula(cellId: CellId, formula: string): FormulaResult {
-        this.tokens = this.lexer.tokenize(formula);
-        this.dependencies.clear();
-
-        try {
-            const expression = this.parseExpression();
-            const dependencies = this.getSortedDependencyArray();
-
-            return { cellId, expression, dependencies };
-        } catch (error) {
-            return { error: error.toString() };
-        }
     }
 
     private parseExpression(): Expression {
@@ -122,7 +84,7 @@ export class Parser {
     }
 
     private parseCallExpression(): Expression {
-        const result = this.parseCellRangeExpression();
+        const result = this.parsePrimaryExpression();
 
         if (
             result.type === NodeType.Identifier &&
@@ -156,40 +118,14 @@ export class Parser {
         return args;
     }
 
-    private parseCellRangeExpression(): Expression {
-        const result = this.parsePrimaryExpression();
-
-        if (
-            result.type === NodeType.CellLiteral &&
-            this.at().type === TokenType.Colon
-        ) {
-            this.expect(TokenType.Colon);
-
-            const left = result as CellLiteral;
-            const right = this.parseCellLiteral();
-
-            if (
-                left.row.index > right.row.index ||
-                left.col.index > right.col.index
-            ) {
-                throw new Error("Invalid order of cells in cell range");
-            }
-
-            const dependencies = this.getCellRangeDependencies(left, right);
-            this.dependencies.union(dependencies);
-
-            return this.createCellRangeLiteral(left, right);
-        }
-
-        return result;
-    }
-
     private parsePrimaryExpression(): Expression {
         switch (this.at().type) {
             case TokenType.Identifier:
                 return this.parseIdentifier();
             case TokenType.CellLiteral:
-                return this.parseCellLiteral();
+                const cellReference = this.parseCellReference();
+                this.generateDependencies(cellReference);
+                return cellReference;
             case TokenType.Number:
                 return this.parseNumericLiteral();
             case TokenType.Boolean:
@@ -230,22 +166,74 @@ export class Parser {
         return this.createIdentifier(value);
     }
 
-    private parseCellLiteral(): CellLiteral {
-        const value = this.expect(TokenType.CellLiteral).value;
-        const cellLiteral = SpreadsheetUtils.parseCellLiteral(value);
+    private parseCellReference(): CellLiteral | CellRangeLiteral {
+        const startCell = this.expect(TokenType.CellLiteral).value;
 
-        if (!cellLiteral) {
-            throw new Error("Invalid cell literal");
+        if (this.at().type === TokenType.Colon) {
+            this.expect(TokenType.Colon);
+            const endCell = this.expect(TokenType.CellLiteral).value;
+
+            if (this.at().type === TokenType.OpenBracket) {
+                this.expect(TokenType.OpenBracket);
+                const startTime =
+                    this.at().type === TokenType.Colon
+                        ? undefined
+                        : this.parseExpression();
+
+                if (this.at().type === TokenType.Colon) {
+                    this.expect(TokenType.Colon);
+                    const endTime = this.parseExpression();
+                    this.expect(TokenType.CloseBracket);
+
+                    return this.createCellRangeLiteral(
+                        this.createCellReference(startCell as CellId),
+                        this.createCellReference(endCell as CellId),
+                        this.createTimeReference(startTime, endTime),
+                    );
+                }
+
+                this.expect(TokenType.CloseBracket);
+
+                return this.createCellRangeLiteral(
+                    this.createCellReference(startCell as CellId),
+                    this.createCellReference(endCell as CellId),
+                    this.createTimeReference(startTime),
+                );
+            }
+
+            return this.createCellRangeLiteral(
+                this.createCellReference(startCell as CellId),
+                this.createCellReference(endCell as CellId),
+            );
+        } else if (this.at().type === TokenType.OpenBracket) {
+            this.expect(TokenType.OpenBracket);
+            const startTime =
+                this.at().type === TokenType.Colon
+                    ? undefined
+                    : this.parseExpression();
+
+            if (this.at().type === TokenType.Colon) {
+                this.expect(TokenType.Colon);
+                const endTime = this.parseExpression();
+                this.expect(TokenType.CloseBracket);
+
+                return this.createCellLiteral(
+                    this.createCellReference(startCell as CellId),
+                    this.createTimeReference(startTime, endTime),
+                );
+            }
+
+            this.expect(TokenType.CloseBracket);
+
+            return this.createCellLiteral(
+                this.createCellReference(startCell as CellId),
+                this.createTimeReference(startTime),
+            );
         }
 
-        const { ri, ci, rf, cf } = cellLiteral;
-
-        const cellId = SpreadsheetUtils.cellCoordsToId({ ri, ci });
-        if (this.cellId !== cellId || !this.hasDefaultFormula) {
-            this.dependencies.add(cellId);
-        }
-
-        return this.createCellLiteral(ri, ci, rf, cf);
+        return this.createCellLiteral(
+            this.createCellReference(startCell as CellId),
+        );
     }
 
     private parseUnaryExpression(): Expression {
@@ -308,29 +296,45 @@ export class Parser {
         return this.next()!;
     }
 
-    private getNormalizedCellRange(
-        left: CellLiteral,
-        right: CellLiteral,
-    ): { left: CellLiteral; right: CellLiteral } {
-        const riStart = Math.min(left.row.index, right.row.index);
-        const riEnd = Math.max(left.row.index, right.row.index);
-        const ciStart = Math.min(left.col.index, right.col.index);
-        const ciEnd = Math.max(left.col.index, right.col.index);
+    // dependency utilities
 
-        const leftCellLiteral = this.createCellLiteral(
-            riStart,
-            ciStart,
-            false,
-            false,
-        );
-        const rightCellLiteral = this.createCellLiteral(
-            riEnd,
-            ciEnd,
-            false,
-            false,
-        );
+    private generateDependencies(
+        cellReference: CellLiteral | CellRangeLiteral,
+    ) {
+        switch (cellReference.type) {
+            case NodeType.CellLiteral:
+                return this.generateCellLiteralDependencies(cellReference);
+            case NodeType.CellRangeLiteral:
+                return this.generateCellRangeLiteralDependencies(cellReference);
+        }
+    }
 
-        return { left: leftCellLiteral, right: rightCellLiteral };
+    private generateCellLiteralDependencies(cellLiteral: CellLiteral) {
+        if (!!cellLiteral.time) {
+            this.prevDependencies.add(cellLiteral.value.id);
+        } else {
+            this.currDependencies.add(cellLiteral.value.id);
+        }
+    }
+
+    private generateCellRangeLiteralDependencies(
+        cellRangeLiteral: CellRangeLiteral,
+    ) {
+        const { left, right } = cellRangeLiteral;
+        const dependencies = new Set<CellId>();
+
+        for (let ri = left.coords.ri; ri <= right.coords.ri; ri++) {
+            for (let ci = left.coords.ci; ci <= right.coords.ci; ci++) {
+                const cellId = SpreadsheetUtils.cellCoordsToId({ ri, ci });
+                dependencies.add(cellId);
+            }
+        }
+
+        if (!!cellRangeLiteral.time) {
+            this.prevDependencies = this.prevDependencies.union(dependencies);
+        } else {
+            this.currDependencies = this.currDependencies.union(dependencies);
+        }
     }
 
     // AST node factory utilities
@@ -342,27 +346,51 @@ export class Parser {
         };
     }
 
+    private createCellReference(id: CellId): CellReference {
+        const coords = SpreadsheetUtils.parseCellLiteral(id)!;
+
+        if (!coords) {
+            throw new Error(`Invalid cell reference '${id}'`);
+        }
+
+        return { id, coords };
+    }
+
+    private createTimeReference(
+        start: Expression,
+        end?: Expression,
+    ): TimeReference {
+        return { start, end };
+    }
+
     private createCellLiteral(
-        ri: number,
-        ci: number,
-        rf: boolean,
-        cf: boolean,
+        value: CellReference,
+        time?: TimeReference,
     ): CellLiteral {
         return {
             type: NodeType.CellLiteral,
-            row: { index: ri, fixed: rf },
-            col: { index: ci, fixed: cf },
+            value,
+            time,
         };
     }
 
     private createCellRangeLiteral(
-        left: CellLiteral,
-        right: CellLiteral,
+        left: CellReference,
+        right: CellReference,
+        time?: TimeReference,
     ): CellRangeLiteral {
+        if (
+            left.coords.ri > right.coords.ri ||
+            left.coords.ci > right.coords.ci
+        ) {
+            throw new Error("Invalid order of cells in cell range");
+        }
+
         return {
             type: NodeType.CellRangeLiteral,
             left,
             right,
+            time,
         };
     }
 
@@ -461,24 +489,5 @@ export class Parser {
             token.type === TokenType.BinOp &&
             ["*", "/", "%"].includes(token.value)
         );
-    }
-
-    // dependency utilities
-
-    private getCellRangeDependencies(start: CellLiteral, end: CellLiteral) {
-        const dependencies: Set<CellId> = new Set();
-
-        for (let ri = start.row.index; ri <= end.row.index; ri++) {
-            for (let ci = start.col.index; ci <= end.col.index; ci++) {
-                const cellId = SpreadsheetUtils.cellCoordsToId({ ri, ci });
-                dependencies.add(cellId);
-            }
-        }
-
-        return dependencies;
-    }
-
-    private getSortedDependencyArray(): CellId[] {
-        return Array.from(this.dependencies).sort((a, b) => a.localeCompare(b));
     }
 }

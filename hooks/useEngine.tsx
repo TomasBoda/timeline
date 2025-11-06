@@ -29,6 +29,8 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
             stepper.steps,
         );
 
+        if (!newTimelapse) return;
+
         timelapse.setTimelapse(newTimelapse);
         stepper.setStep(0);
     };
@@ -42,6 +44,8 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
             step,
             stepper.steps,
         );
+
+        if (!newTimelapse) return;
 
         timelapse.setTimelapse(newTimelapse);
     };

@@ -4,8 +4,6 @@ export enum ValueType {
     Number = "Number",
     Boolean = "Boolean",
     String = "String",
-
-    CellLiteral = "CellLiteral",
     Range = "Range",
 
     Point = "Point",
@@ -22,11 +20,6 @@ export type NumberType = number;
 export type BooleanType = boolean;
 
 export type StringType = string;
-
-export type CellLiteralType = {
-    ri: number;
-    ci: number;
-};
 
 export type RangeType = Value[];
 
@@ -53,7 +46,6 @@ export interface Value {
         | NumberType
         | BooleanType
         | StringType
-        | CellLiteralType
         | RangeType
         | PointType
         | CategoricalCoord
@@ -76,11 +68,6 @@ export interface BooleanValue extends Value {
 export interface StringValue extends Value {
     type: ValueType.String;
     value: StringType;
-}
-
-export interface CellLiteralValue extends Value {
-    type: ValueType.CellLiteral;
-    value: CellLiteralType;
 }
 
 export interface RangeValue extends Value {

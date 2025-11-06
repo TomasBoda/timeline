@@ -20,11 +20,9 @@ import {
     TooltipContent,
     TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { Processor } from "@/engine/processor";
 import { useDialog } from "@/hooks/useDialog";
 import { useSpreadsheet } from "@/hooks/useSpreadsheet";
 import { useStepper } from "@/hooks/useStepper";
-import { useTimelapse } from "@/hooks/useTimelapse";
 import {
     ArrowLeft,
     ArrowRight,
@@ -428,44 +426,17 @@ const AlignmentOptions = () => {
 };
 
 const SimulationOptions = () => {
-    const { data } = useSpreadsheet();
-    const { step, steps, prev, next, setStep } = useStepper();
-    const { timelapse, setTimelapse } = useTimelapse();
+    const { step, prev, next, setStep } = useStepper();
 
     const prevStep = () => {
-        const cells = Object.keys(data) as CellId[];
-
-        const newTimelapse = Processor.process(
-            cells,
-            timelapse,
-            step - 1,
-            steps,
-        );
-
-        setTimelapse(newTimelapse);
         prev();
     };
 
     const nextStep = () => {
-        const cells = Object.keys(data) as CellId[];
-
-        const newTimelapse = Processor.process(
-            cells,
-            timelapse,
-            step + 1,
-            steps,
-        );
-
-        setTimelapse(newTimelapse);
         next();
     };
 
     const reset = () => {
-        const cells = Object.keys(data) as CellId[];
-
-        const newTimelapse = Processor.process(cells, new Map(), 0, steps);
-
-        setTimelapse(newTimelapse);
         setStep(0);
     };
 
