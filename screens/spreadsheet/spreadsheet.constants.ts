@@ -85,3 +85,13 @@ export const CELL_BACKGROUNDS = [
         value: "#FCDCDF",
     },
 ];
+
+//export const REFERENCE_COLORS = ["red", "green", "blue", "violet", "orange"];
+
+export const REFERENCE_COLORS = [
+    "#ff8f98",
+    "#f0a673",
+    "#a4c470",
+    "#66b397",
+    "#66d9cd",
+];

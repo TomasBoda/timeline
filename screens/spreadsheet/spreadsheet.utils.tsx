@@ -98,6 +98,31 @@ export namespace SpreadsheetUtils {
         };
     };
 
+    export const getCellReferences = (formula: string): string[] => {
+        // Match either a range (A1:B2) or a single cell (A1)
+        const referenceRegex =
+            /(\$?[A-Z]{1,4}\$?\d+)(?::(\$?[A-Z]{1,4}\$?\d+))?/g;
+
+        const references: string[] = [];
+
+        for (const match of formula.matchAll(referenceRegex)) {
+            const [, startRef, endRef] = match;
+
+            const startCell = SpreadsheetUtils.parseCellLiteral(startRef);
+            const startCellId = SpreadsheetUtils.cellCoordsToId(startCell);
+
+            if (endRef) {
+                const endCell = SpreadsheetUtils.parseCellLiteral(endRef);
+                const endCellId = SpreadsheetUtils.cellCoordsToId(endCell);
+                references.push(`${startCellId}:${endCellId}`);
+            } else {
+                references.push(startCellId);
+            }
+        }
+
+        return references;
+    };
+
     export const parseCellLiteral = (value: string): CellCoords | undefined => {
         const cellRegex = /^([$]?)([A-Z]{1,4})([$]?)(\d+)$/;
         const match = value.match(cellRegex);
@@ -180,7 +205,7 @@ export namespace SpreadsheetUtils {
     export const getFormattedCellValue = (value: Value): string => {
         switch (value.type) {
             case ValueType.Number:
-                return (value as NumberValue).value.toString();
+                return (value as NumberValue).value.toFixed(2);
             case ValueType.String:
                 return (value as StringValue).value;
             case ValueType.Boolean:

@@ -93,7 +93,7 @@ export const GraphSidebar = () => {
 
             {selectedCellId && (
                 <Select
-                    defaultValue={graphCells[0].cellId}
+                    defaultValue={selectedCellId}
                     value={selectedCellId}
                     onValueChange={(value) =>
                         setSelectedCellId(value as CellId)

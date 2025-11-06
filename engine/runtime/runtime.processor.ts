@@ -121,8 +121,7 @@ export class Runtime {
                         expression.value.id,
                         this.step + step,
                     );
-
-                    values.push(value ?? this.createNumber(0));
+                    if (value) values.push(value);
                 }
 
                 return this.createRange(values);
@@ -191,7 +190,8 @@ export class Runtime {
                             cellId,
                             this.step + step,
                         );
-                        values.push(value ?? this.createNumber(0));
+
+                        if (value) values.push(value);
                     });
                 }
 
@@ -206,7 +206,8 @@ export class Runtime {
                     cellId,
                     this.step + startNumber.value,
                 );
-                values.push(value ?? this.createNumber(0));
+
+                if (value) values.push(value);
             });
 
             return this.createRange(values);
@@ -217,7 +218,8 @@ export class Runtime {
         this.forEachInRange(expression, (ri, ci) => {
             const cellId = SpreadsheetUtils.cellCoordsToId({ ri, ci });
             const value = this.getTimelapseValue(cellId);
-            values.push(value ?? this.createNumber(0));
+
+            if (value) values.push(value);
         });
 
         return this.createRange(values);

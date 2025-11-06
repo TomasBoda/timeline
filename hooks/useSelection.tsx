@@ -12,7 +12,10 @@ import {
 import {
     CELL_WIDTH,
     CELL_HEIGHT,
+    REFERENCE_COLORS,
 } from "../screens/spreadsheet/spreadsheet.constants";
+import { SpreadsheetData } from "@/screens/spreadsheet/spreadsheet.data";
+import { useFormula } from "./useFormula";
 
 type Selection = {
     start: CellId;
@@ -33,6 +36,9 @@ const SelectionContext = createContext<SelectionContextType | undefined>(
 );
 
 export const SelectionProvider = ({ children }: { children: ReactNode }) => {
+    const formula = useFormula();
+    const isFormulaFocused = formula.isFocused;
+
     const [selection, setSelection] = useState<Selection | undefined>(
         undefined,
     );
@@ -103,36 +109,129 @@ export const SelectionProvider = ({ children }: { children: ReactNode }) => {
             left: cellSelection.left + cellSelection.width - 5,
         };
 
+        const isSingleCellSelected =
+            normalizedSelection.start === normalizedSelection.end;
+        const singleSelectedCell = isSingleCellSelected
+            ? normalizedSelection.start
+            : undefined;
+        const formula = !!singleSelectedCell
+            ? SpreadsheetData.get(singleSelectedCell).formula
+            : undefined;
+        const references =
+            isSingleCellSelected && formula
+                ? SpreadsheetUtils.getCellReferences(formula)
+                : [];
+
+        const map: Map<string, string> = new Map();
+        let index = 0;
+
+        references.forEach((reference) => {
+            if (reference.includes(":")) {
+                const [startCellId, endCellId] = reference.split(":");
+                map.set(
+                    `${startCellId}:${endCellId}`,
+                    REFERENCE_COLORS[index % REFERENCE_COLORS.length],
+                );
+                index++;
+            } else {
+                if (reference === singleSelectedCell) return;
+
+                map.set(
+                    reference,
+                    REFERENCE_COLORS[index % REFERENCE_COLORS.length],
+                );
+                index++;
+            }
+        });
+
         return (
             <>
                 {normalizedSelection.start !== normalizedSelection.end && (
                     <div
-                        className="absolute z-10 bg-(--selection-bg)"
+                        className="absolute z-25 bg-(--selection-bg)"
                         style={cellSelection}
                     />
                 )}
 
                 {!isSelecting && (
                     <div
-                        className="absolute z-11 border border-(--selection-border)"
+                        className="absolute z-30 border border-(--selection-border)"
                         style={cellSelection}
                     />
                 )}
 
                 <div
-                    className="absolute z-10 border-2 border-(--selection-border)"
+                    className="absolute z-25 border-2 border-(--selection-border)"
                     style={cellIndicator}
                 />
 
                 {!isSelecting && (
                     <div
-                        className="absolute z-12 h-[8px] w-[8px] cursor-cell rounded-full bg-(--selection-border)"
+                        className="absolute z-35 h-[8px] w-[8px] cursor-cell rounded-full bg-(--selection-border)"
                         style={cellDrag}
                     />
                 )}
+
+                {isFormulaFocused &&
+                    references.map((reference, index) => {
+                        if (reference === singleSelectedCell) return null;
+
+                        if (reference.includes(":")) {
+                            const [startRefId, endRefId] = reference.split(
+                                ":",
+                            ) as [CellId, CellId];
+
+                            const startRefCoords =
+                                SpreadsheetUtils.cellIdToCoords(startRefId);
+                            const endRefCoords =
+                                SpreadsheetUtils.cellIdToCoords(endRefId);
+
+                            return (
+                                <div
+                                    key={reference + "-" + index}
+                                    className="absolute z-20"
+                                    style={{
+                                        width:
+                                            (endRefCoords.ci -
+                                                startRefCoords.ci +
+                                                1) *
+                                            CELL_WIDTH,
+                                        height:
+                                            (endRefCoords.ri -
+                                                startRefCoords.ri +
+                                                1) *
+                                            CELL_HEIGHT,
+                                        top: startRefCoords.ri * CELL_HEIGHT,
+                                        left: startRefCoords.ci * CELL_WIDTH,
+                                        border: `2px solid ${map.get(`${startRefId}:${endRefId}`)}`,
+                                    }}
+                                />
+                            );
+                        }
+
+                        const startRefCoords = SpreadsheetUtils.cellIdToCoords(
+                            reference as CellId,
+                        );
+                        const startRefId =
+                            SpreadsheetUtils.cellCoordsToId(startRefCoords);
+
+                        return (
+                            <div
+                                key={reference + "-" + index}
+                                className="absolute z-20"
+                                style={{
+                                    width: CELL_WIDTH - 0.5,
+                                    height: CELL_HEIGHT - 1,
+                                    top: startRefCoords.ri * CELL_HEIGHT,
+                                    left: startRefCoords.ci * CELL_WIDTH,
+                                    border: `2px solid ${map.get(startRefId)}`,
+                                }}
+                            />
+                        );
+                    })}
             </>
         );
-    }, [selection, isSelecting]);
+    }, [selection, isSelecting, isFormulaFocused]);
 
     const values = {
         selection,

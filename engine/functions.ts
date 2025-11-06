@@ -551,7 +551,7 @@ export namespace Functions {
 
     // STEP ()
     export const step = ({ step }: FuncProps): Value => {
-        return createNumber(step);
+        return createNumber(step + 1);
     };
 
     // STEPS ()
@@ -636,6 +636,7 @@ export namespace GraphFunctions {
     // LINE (...POINT)
     export const line = ({ args }: FuncProps): Value => {
         const parsedPoints = parseArgs(args);
+
         const points = parsedPoints.map((_, i) => expectPoint(parsedPoints, i));
         const compostPoints = points.map((point) => [
             point.value.x,

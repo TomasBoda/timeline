@@ -99,6 +99,7 @@ export const Formula = () => {
                     className="caret-primary absolute top-0 left-0 w-full rounded-none border-0 border-b bg-transparent font-mono text-transparent shadow-none"
                     onFocus={() => formula.setIsFocused(true)}
                     onBlur={() => formula.setIsFocused(false)}
+                    spellCheck={false}
                 />
             </div>
         </div>

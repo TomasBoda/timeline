@@ -29,8 +29,8 @@ export const SpreadsheetScreen = ({
     return (
         <ContainerRefProvider>
             <SpreadsheetProvider>
-                <SelectionProvider>
-                    <FormulaProvider>
+                <FormulaProvider>
+                    <SelectionProvider>
                         <StepperProvider>
                             <TimelapseProvider>
                                 <ClipboardProvider>
@@ -72,8 +72,8 @@ export const SpreadsheetScreen = ({
                                 </ClipboardProvider>
                             </TimelapseProvider>
                         </StepperProvider>
-                    </FormulaProvider>
-                </SelectionProvider>
+                    </SelectionProvider>
+                </FormulaProvider>
             </SpreadsheetProvider>
         </ContainerRefProvider>
     );

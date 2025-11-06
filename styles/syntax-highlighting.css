@@ -16,6 +16,10 @@
     color: var(--token-cell);
 }
 
+.token.range {
+    color: var(--token-cell);
+}
+
 .token.number {
     color: var(--token-number);
 }
