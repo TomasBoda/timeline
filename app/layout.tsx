@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { ReactNode } from "react";
+import { Toaster } from "@/components/ui/sonner";
 import "@/styles/globals.css";
 
 const geistSans = Geist({
@@ -29,6 +30,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
                 className={`${geistSans.variable} ${geistMono.variable} antialiased`}
             >
                 {children}
+                <Toaster />
             </body>
         </html>
     );

@@ -36,6 +36,7 @@ import {
     Scissors,
     Settings,
     Sigma,
+    Trash2,
     Upload,
 } from "lucide-react";
 
@@ -216,6 +217,10 @@ export const Menu = ({ user, project, projects }: MenuProps) => {
         dialog.open("sign-out-dialog");
     };
 
+    const onDeleteClick = () => {
+        dialog.open("delete-dialog", { project });
+    };
+
     return (
         <div className="flex w-full flex-row items-center gap-2 border-b p-2">
             <div className="rounded-md border-[1.5px] border-(--selection-border)/50 bg-(--selection-bg) p-1">
@@ -235,6 +240,21 @@ export const Menu = ({ user, project, projects }: MenuProps) => {
             <div className="flex-1" />
 
             <div className="flex flex-row items-center">
+                {project && (
+                    <Tooltip delayDuration={500}>
+                        <TooltipTrigger asChild>
+                            <Button
+                                size="icon-sm"
+                                variant="ghost"
+                                onClick={onDeleteClick}
+                            >
+                                <Trash2 />
+                            </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>Delete project</TooltipContent>
+                    </Tooltip>
+                )}
+
                 <SettingsDialog
                     trigger={
                         <Button size="icon-sm" variant="ghost">

@@ -19,7 +19,7 @@ export namespace Processor {
         error: string;
     }
 
-    const errorCells: ErrorCell[] = [];
+    let errorCells: ErrorCell[] = [];
 
     export const getParsedFormula = (cellId: CellId, step: number) => {
         const cellFormula = SpreadsheetData.get(cellId).formula;
@@ -56,7 +56,7 @@ export namespace Processor {
                 hasDefaultFormula: !!parsedFormula.default,
             };
         } catch (error) {
-            errorCells.push({ cellId, error: error.toString() });
+            errorCells.push({ cellId, error: error.message });
             return undefined;
         }
     };
@@ -88,7 +88,7 @@ export namespace Processor {
             if (currDependencies.has(cellId)) {
                 errorCells.push({
                     cellId,
-                    error: "Cell cannot reference its own value in the same time step",
+                    error: "Cannot self-reference in the same time step",
                 });
                 continue;
             }
@@ -96,7 +96,7 @@ export namespace Processor {
             if (prevDependencies.has(cellId) && !hasDefaultFormula) {
                 errorCells.push({
                     cellId,
-                    error: "Cell cannot reference its own value in the previous time step without a default formula",
+                    error: "Cannot self-reference previous without a default formula",
                 });
                 continue;
             }
@@ -164,6 +164,11 @@ export namespace Processor {
         step: number,
         steps: number,
     ) => {
+        if (step === 0) {
+            timelapse.clear();
+            errorCells = [];
+        }
+
         // transform cells & parse formulas
         const processedCells = getProcessedCells(cells, step);
         // build dependency graph
@@ -182,7 +187,7 @@ export namespace Processor {
 
                 errorCells.push({
                     cellId,
-                    error: error.toString(),
+                    error: error.message,
                 });
                 dependencyGraph.delete(cellId);
             }
@@ -208,7 +213,7 @@ export namespace Processor {
             try {
                 value = runtime.run(expression, step, steps, timelapse);
             } catch (error) {
-                value = { type: ValueType.Error, value: error.toString() };
+                value = { type: ValueType.Error, value: error.message };
             }
 
             timelapse.set(cellId, [...(timelapse.get(cellId) ?? []), value]);

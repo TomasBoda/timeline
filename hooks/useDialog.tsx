@@ -1,6 +1,7 @@
 "use client";
 
 import { Model } from "@/api/model";
+import { DeleteDialog } from "@/components/dialogs/delete.dialog";
 import { FunctionsDialog } from "@/components/dialogs/functions.dialog";
 import { SaveDialog } from "@/components/dialogs/save.dialog";
 import { SignOutDialog } from "@/components/dialogs/sign-out.dialog";
@@ -26,6 +27,10 @@ export type DialogDefinitions = {
         component: ComponentType;
         props: undefined;
     };
+    "delete-dialog": {
+        component: ComponentType<{ project: Model.Project }>;
+        props: { project: Model.Project };
+    };
 };
 
 export const dialogRegistry: {
@@ -34,6 +39,7 @@ export const dialogRegistry: {
     "save-dialog": SaveDialog,
     "sign-out-dialog": SignOutDialog,
     "functions-dialog": FunctionsDialog,
+    "delete-dialog": DeleteDialog,
 };
 
 type DialogKey = keyof DialogDefinitions;

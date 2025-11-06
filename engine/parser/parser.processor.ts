@@ -139,7 +139,7 @@ export class Parser {
                 return this.parseParenthesisedExpression();
             default:
                 throw new Error(
-                    `Unknown token '${TokenType[this.at().type]}' during parsing`,
+                    `Unknown token '${this.at().type}' during parsing`,
                 );
         }
     }
@@ -348,12 +348,13 @@ export class Parser {
 
     private createCellReference(id: CellId): CellReference {
         const coords = SpreadsheetUtils.parseCellLiteral(id)!;
+        const cellId = SpreadsheetUtils.cellCoordsToId(coords);
 
         if (!coords) {
             throw new Error(`Invalid cell reference '${id}'`);
         }
 
-        return { id, coords };
+        return { id: cellId, coords };
     }
 
     private createTimeReference(

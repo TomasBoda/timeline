@@ -72,7 +72,9 @@ export const Formula = () => {
     return (
         <div
             className="grid w-full"
-            style={{ gridTemplateColumns: `${CELL_WIDTH + 0.5}px 1fr` }}
+            style={{
+                gridTemplateColumns: `${CELL_WIDTH + 0.5}px 1fr`,
+            }}
         >
             <Input
                 type="text"

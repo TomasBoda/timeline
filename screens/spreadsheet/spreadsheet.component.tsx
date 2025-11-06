@@ -1,24 +1,25 @@
 "use client";
 
 import { Model } from "@/api/model";
-import { ValueType } from "@/engine/runtime/runtime.model";
+import { ErrorValue, ValueType } from "@/engine/runtime/runtime.model";
 import { useClipboard } from "@/hooks/useClipboard";
 import { useCommand } from "@/hooks/useCommand";
+import { useContainerRef } from "@/hooks/useContainerRef";
 import { useDialog } from "@/hooks/useDialog";
 import { useEngine } from "@/hooks/useEngine";
 import { useFormula } from "@/hooks/useFormula";
+import { useRightSidebar } from "@/hooks/useRightSidebar";
 import { useSpreadsheet } from "@/hooks/useSpreadsheet";
 import { useStepper } from "@/hooks/useStepper";
 import { useTimelapse } from "@/hooks/useTimelapse";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
 import { useSelection } from "../../hooks/useSelection";
 import { SpreadsheetWrapper } from "./engine/spreadsheet.wrapper";
 import { COLS, ROWS } from "./spreadsheet.constants";
 import { SpreadsheetData } from "./spreadsheet.data";
 import { Cell, CellId, SpreadsheetDataType } from "./spreadsheet.model";
 import { SpreadsheetUtils } from "./spreadsheet.utils";
-import { useContainerRef } from "@/hooks/useContainerRef";
-import { useRightSidebar } from "@/hooks/useRightSidebar";
 
 export interface CellData {
     ri: number;
@@ -143,6 +144,7 @@ export const Spreadsheet = ({ user, project, projects }: SpreadsheetProps) => {
     const stepper = useStepper();
     const engine = useEngine();
     const cellData = useCellData();
+    const timelapse = useTimelapse();
 
     useSpreadsheetKeyboard({ user, project, projects });
 
@@ -173,8 +175,32 @@ export const Spreadsheet = ({ user, project, projects }: SpreadsheetProps) => {
             requestAnimationFrame(() => {
                 containerRef.current?.focus();
             });
+
+            const value = timelapse.timelapse.get(cellId)?.[stepper.step];
+            if (!value) return;
+            if (value.type !== ValueType.Error) return;
+
+            const errorValue = value as ErrorValue;
+            toast.warning(errorValue.value, {
+                className: "text-red-200",
+                style: {
+                    /* color: "rgb(211, 94, 97)",
+                    backgroundColor: "rgb(249, 223, 226)",
+                    borderColor: "rgb(211, 94, 97)", */
+
+                    color: "rgb(141, 94, 35)",
+                    backgroundColor: "rgb(249, 229, 199)",
+                    borderColor: "rgba(141, 94, 35, 0.2)",
+                },
+            });
         },
-        [spreadsheet.data, formula, containerRef],
+        [
+            spreadsheet.data,
+            formula,
+            containerRef,
+            timelapse.timelapse,
+            stepper.step,
+        ],
     );
 
     const onCellCopy = useCallback(() => {

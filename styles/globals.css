@@ -81,6 +81,9 @@
     --error-bg: #feefee;
     --error-text: #ed6e5e;
 
+    --error-bg: rgb(249, 223, 226);
+    --error-text: rgb(211, 94, 97);
+
     --selection-bg: rgba(140, 108, 209, 0.1);
     --selection-border: rgb(140, 108, 209);
 }
@@ -145,4 +148,19 @@ body {
     background: rgba(140, 108, 209, 0.3);
     color: inherit;
     text-shadow: none;
+}
+
+@keyframes slide-up-from-bottom {
+    from {
+        transform: translateY(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.animate-slide-up {
+    animation: slide-up-from-bottom 250ms ease;
 }
