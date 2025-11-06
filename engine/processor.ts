@@ -1,8 +1,8 @@
-import { Runtime, Timelapse } from "@/engine/runtime";
-import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
-import { Expression, Parser } from "./parser";
-import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
+import { Runtime, Timelapse, Value, ValueType } from "@/engine/runtime";
 import { SpreadsheetData } from "@/screens/spreadsheet/spreadsheet.data";
+import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
+import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
+import { Expression, Parser } from "./parser";
 
 // eslint-disable-next-line @typescript-eslint/no-namespace
 export namespace Processor {
@@ -13,6 +13,13 @@ export namespace Processor {
         prevDependencies: Set<CellId>;
         hasDefaultFormula: boolean;
     }
+
+    interface ErrorCell {
+        cellId: CellId;
+        error: string;
+    }
+
+    const errorCells: ErrorCell[] = [];
 
     export const getParsedFormula = (cellId: CellId, step: number) => {
         const cellFormula = SpreadsheetData.get(cellId).formula;
@@ -28,22 +35,30 @@ export namespace Processor {
     ): ProcessedCell => {
         const cellFormula = SpreadsheetData.get(cellId).formula;
         const parsedFormula = SpreadsheetUtils.parseFormula(cellFormula);
+
         const formula =
             step === 0
-                ? (parsedFormula.default ?? parsedFormula.primary)
-                : parsedFormula.primary;
+                ? // use default formula in the first step
+                  (parsedFormula.default ?? parsedFormula.primary)
+                : // use primary formula in subsequent steps
+                  parsedFormula.primary;
 
         if (!formula) return undefined;
 
-        const result = new Parser().parse(formula);
+        try {
+            const result = new Parser().parse(formula);
 
-        return {
-            cellId,
-            expression: result.expression,
-            currDependencies: result.currDependencies,
-            prevDependencies: result.prevDependencies,
-            hasDefaultFormula: !!parsedFormula.default,
-        };
+            return {
+                cellId,
+                expression: result.expression,
+                currDependencies: result.currDependencies,
+                prevDependencies: result.prevDependencies,
+                hasDefaultFormula: !!parsedFormula.default,
+            };
+        } catch (error) {
+            errorCells.push({ cellId, error: error.toString() });
+            return undefined;
+        }
     };
 
     const getProcessedCells = (
@@ -71,15 +86,19 @@ export namespace Processor {
             } = cell;
 
             if (currDependencies.has(cellId)) {
-                throw new Error(
-                    "Cell cannot reference its own value in the same time step",
-                );
+                errorCells.push({
+                    cellId,
+                    error: "Cell cannot reference its own value in the same time step",
+                });
+                continue;
             }
 
             if (prevDependencies.has(cellId) && !hasDefaultFormula) {
-                throw new Error(
-                    "Cell cannot reference its own value in the previous time step without a default formula",
-                );
+                errorCells.push({
+                    cellId,
+                    error: "Cell cannot reference its own value in the previous time step without a default formula",
+                });
+                continue;
             }
 
             graph.set(cellId, currDependencies);
@@ -98,7 +117,7 @@ export namespace Processor {
             if (visited.has(node)) return;
 
             if (visiting.has(node)) {
-                throw new Error(`Cycle detected in ${node}`);
+                throw new Error(`Cycle detected in ${node}`, { cause: node });
             }
 
             visiting.add(node);
@@ -113,7 +132,10 @@ export namespace Processor {
 
             visiting.delete(node);
             visited.add(node);
-            sorted.push(node);
+
+            if (graph.has(node)) {
+                sorted.push(node);
+            }
         };
 
         for (const node of graph.keys()) {
@@ -142,9 +164,31 @@ export namespace Processor {
         step: number,
         steps: number,
     ) => {
+        // transform cells & parse formulas
         const processedCells = getProcessedCells(cells, step);
+        // build dependency graph
         const dependencyGraph = getDependencyGraph(processedCells);
-        const sortedCells = topologicalSort(dependencyGraph);
+
+        // sort cells topologically
+        let sortedCells: CellId[] = [];
+
+        let ok = false;
+        while (!ok) {
+            try {
+                sortedCells = topologicalSort(dependencyGraph);
+                ok = true;
+            } catch (error) {
+                const cellId = error.cause as CellId;
+
+                errorCells.push({
+                    cellId,
+                    error: error.toString(),
+                });
+                dependencyGraph.delete(cellId);
+            }
+        }
+
+        // sort processed cells based on the topological ordering
         const sortedProcessedCells = getSortedProcessedCells(
             processedCells,
             sortedCells,
@@ -154,13 +198,27 @@ export namespace Processor {
 
         for (const processedCell of sortedProcessedCells) {
             const { cellId, expression } = processedCell;
-            const value = runtime.run(expression, step, steps, timelapse);
 
             if (timelapse.has(cellId) && step < timelapse.get(cellId)?.length) {
                 continue;
             }
 
+            let value: Value;
+
+            try {
+                value = runtime.run(expression, step, steps, timelapse);
+            } catch (error) {
+                value = { type: ValueType.Error, value: error.toString() };
+            }
+
             timelapse.set(cellId, [...(timelapse.get(cellId) ?? []), value]);
+        }
+
+        for (const errorCell of errorCells) {
+            timelapse.set(errorCell.cellId, [
+                ...(timelapse.get(errorCell.cellId) ?? []),
+                { type: ValueType.Error, value: errorCell.error },
+            ]);
         }
 
         return new Map(timelapse);
