@@ -7,70 +7,42 @@ import {
     EmptyMedia,
     EmptyTitle,
 } from "@/components/ui/empty";
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/components/ui/select";
 import { GraphValue, ValueType } from "@/engine/runtime";
 import { useRightSidebar } from "@/hooks/useRightSidebar";
-import { useSpreadsheet } from "@/hooks/useSpreadsheet";
+import { useSelection } from "@/hooks/useSelection";
 import { useStepper } from "@/hooks/useStepper";
 import { useTimelapse } from "@/hooks/useTimelapse";
-import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
 import { compost } from "compostjs";
 import { ChartColumn, X } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
+import { Badge } from "../ui/badge";
 
 const CANVAS_ID = "graph-canvas";
 
-interface GraphCell {
-    cellId: CellId;
-    value: GraphValue;
-}
-
 export const GraphSidebar = () => {
     const rightSidebar = useRightSidebar();
-    const spreadsheet = useSpreadsheet();
     const timelapse = useTimelapse();
     const stepper = useStepper();
+    const selection = useSelection();
 
-    const [selectedCellId, setSelectedCellId] = useState<CellId>();
+    const selectedCell = useMemo(() => {
+        if (!selection.selection?.start || !selection.selection?.end)
+            return undefined;
+        if (selection.selection?.start !== selection.selection?.end)
+            return undefined;
 
-    const graphCells: GraphCell[] = useMemo(() => {
-        const graphCells: GraphCell[] = [];
+        return selection.selection?.start;
+    }, [selection.selection?.start, selection.selection?.end]);
 
-        for (const item in spreadsheet.data) {
-            const cellId = item as CellId;
-            const value = timelapse.timelapse.get(cellId)?.[stepper.step];
-
-            if (!value || value.type !== ValueType.Graph) continue;
-
-            graphCells.push({
-                cellId,
-                value: value.value as GraphValue,
-            });
-        }
-
-        return graphCells;
-    }, [spreadsheet.data, timelapse.timelapse, stepper.step]);
+    const graphValue = useMemo(() => {
+        const value = timelapse.timelapse.get(selectedCell)?.[stepper.step];
+        if (!value || value.type !== ValueType.Graph) return undefined;
+        return (value as GraphValue).value;
+    }, [selectedCell, stepper.step, timelapse.timelapse]);
 
     useEffect(() => {
-        if (graphCells.length === 0) return;
-        setSelectedCellId(graphCells[0].cellId);
-    }, [graphCells]);
-
-    useEffect(() => {
-        const value = timelapse.timelapse.get(selectedCellId)?.[stepper.step];
-
-        if (!value || value.type !== ValueType.Graph) return;
-
-        const graph = value as GraphValue;
-
         try {
-            compost.render(CANVAS_ID, graph.value);
+            compost.render(CANVAS_ID, graphValue);
         } catch (error) {
             const container = document.getElementById(CANVAS_ID);
             if (!container) return;
@@ -78,12 +50,18 @@ export const GraphSidebar = () => {
 
             console.warn("log:", error.toString());
         }
-    }, [selectedCellId, timelapse.timelapse, stepper.step]);
+    }, [graphValue]);
 
     return (
         <div className="flex h-full w-full flex-col items-start p-5">
-            <h2 className="flex w-full flex-row items-center justify-between text-xl font-semibold">
+            <h2 className="flex w-full flex-row items-center gap-2 text-xl font-semibold">
                 Visualisation
+                {selectedCell && (
+                    <Badge variant="secondary" className="border-primary/10">
+                        {selectedCell}
+                    </Badge>
+                )}
+                <div className="flex-1" />
                 <X size={20} onClick={rightSidebar.close} />
             </h2>
 
@@ -91,34 +69,13 @@ export const GraphSidebar = () => {
                 Visualise your time-aware data in real-time using graphs.
             </p>
 
-            {selectedCellId && (
-                <Select
-                    defaultValue={selectedCellId}
-                    value={selectedCellId}
-                    onValueChange={(value) =>
-                        setSelectedCellId(value as CellId)
-                    }
-                >
-                    <SelectTrigger className="w-[150px]">
-                        <SelectValue placeholder="Select a cell" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        {graphCells.map((cell) => (
-                            <SelectItem key={cell.cellId} value={cell.cellId}>
-                                {cell.cellId}
-                            </SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
-            )}
-
-            {selectedCellId && (
+            {graphValue && (
                 <div className="mt-10 h-full w-full">
                     <div id={CANVAS_ID} className="h-full w-full" />
                 </div>
             )}
 
-            {!selectedCellId && (
+            {!graphValue && (
                 <div className="flex h-full w-full flex-col items-center justify-center">
                     <Empty>
                         <EmptyHeader>
