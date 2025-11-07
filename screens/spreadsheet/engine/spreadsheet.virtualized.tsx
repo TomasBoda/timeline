@@ -28,6 +28,7 @@ import {
 } from "../spreadsheet.constants";
 import { CellData } from "../spreadsheet.component";
 import { SpreadsheetCell } from "./spreadsheet.cell";
+import { useReference } from "@/hooks/useReference";
 
 interface VirtualizedSpreadsheetProps {
     data: CellData[];
@@ -43,6 +44,7 @@ export const VirtualizedSpreadsheet = ({
     const containerRef = useRef<HTMLDivElement>(null);
 
     const selection = useSelection();
+    const reference = useReference();
 
     const [scrollTop, setScrollTop] = useState(0);
     const [scrollLeft, setScrollLeft] = useState(0);
@@ -237,6 +239,7 @@ export const VirtualizedSpreadsheet = ({
                 {canvasElements}
                 {cellElements}
                 <selection.Selection />
+                <reference.Reference />
             </div>
         </div>
     );
