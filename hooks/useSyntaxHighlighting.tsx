@@ -64,89 +64,113 @@ export const useSyntaxHighlighting = ({
     const highlighted = Prism.highlight(
         value,
         Prism.languages.spreadsheet,
-        "javascript",
+        "spreadsheet",
     );
 
+    const isCell = (element: Element) => element.classList.contains("cell");
+    const isRange = (element: Element) => element.classList.contains("range");
+
+    const getPureCellId = (cellId: string): CellId => {
+        return SpreadsheetUtils.cellCoordsToId(
+            SpreadsheetUtils.parseCellLiteral(cellId),
+        );
+    };
+
+    const getPureCellRangeId = (cellRangeId: string): string => {
+        const [startCellId, endCellId] = cellRangeId.split(":");
+        return `${getPureCellId(startCellId)}:${getPureCellId(endCellId)}`;
+    };
+
+    const getColorMap = (elements: NodeListOf<Element>) => {
+        let colorIndex = 0;
+        const colorMap: Map<string, string> = new Map();
+
+        for (const element of elements) {
+            if (isCell(element)) {
+                const cellId = getPureCellId(element.textContent);
+
+                if (cellId === selectedCell) {
+                    colorMap.set(cellId, "var(--selection-border)");
+                    continue;
+                }
+
+                if (colorMap.has(cellId)) continue;
+
+                colorMap.set(
+                    cellId,
+                    REFERENCE_COLORS[colorIndex % REFERENCE_COLORS.length],
+                );
+
+                colorIndex++;
+                continue;
+            }
+
+            if (isRange(element)) {
+                const cellRangeId = getPureCellRangeId(element.textContent);
+
+                if (colorMap.has(cellRangeId)) continue;
+
+                colorMap.set(
+                    cellRangeId,
+                    REFERENCE_COLORS[colorIndex % REFERENCE_COLORS.length],
+                );
+
+                colorIndex++;
+                continue;
+            }
+        }
+
+        return colorMap;
+    };
+
+    const setElementColor = (element: Element, color: string) => {
+        element.setAttribute("style", "color: " + color);
+    };
+
+    const applyColorMap = (
+        elements: NodeListOf<Element>,
+        colorMap: Map<string, string>,
+    ) => {
+        for (const element of elements) {
+            if (isCell(element)) {
+                const cellId = getPureCellId(element.textContent);
+
+                if (colorMap.has(cellId)) {
+                    setElementColor(element, colorMap.get(cellId));
+                }
+
+                continue;
+            }
+
+            if (isRange(element)) {
+                const cellRangeId = getPureCellRangeId(element.textContent);
+
+                if (colorMap.has(cellRangeId)) {
+                    setElementColor(element, colorMap.get(cellRangeId));
+                }
+
+                continue;
+            }
+        }
+    };
+
+    const highlightReferences = (elements: NodeListOf<Element>) => {
+        const colorMap = getColorMap(elements);
+        applyColorMap(elements, colorMap);
+    };
+
     const highlightedWithReference = useMemo(() => {
-        if (typeof window === "undefined") return highlighted;
         if (!formula.isFocused) return highlighted;
+        if (typeof window === "undefined") return highlighted;
 
         const parser = new DOMParser();
         const doc = parser.parseFromString(highlighted, "text/html");
-        const spans = doc.querySelectorAll("span.cell, span.range");
+        const elements = doc.querySelectorAll("span.cell, span.range");
 
-        const map: Map<string, string> = new Map();
-
-        let index = 0;
-
-        spans.forEach((span) => {
-            if (span.classList.contains("cell")) {
-                const parsedCell = SpreadsheetUtils.parseCellLiteral(
-                    span.textContent as CellId,
-                );
-                const cellId = SpreadsheetUtils.cellCoordsToId(parsedCell);
-
-                if (cellId === selectedCell) {
-                    map.set(cellId, "var(--selection-border)");
-                } else {
-                    if (!map.has(cellId)) {
-                        map.set(
-                            cellId,
-                            REFERENCE_COLORS[index % REFERENCE_COLORS.length],
-                        );
-                        index++;
-                    }
-                }
-            } else if (span.classList.contains("range")) {
-                const start = span.textContent.split(":")[0];
-                const end = span.textContent.split(":")[1];
-
-                const startCell = SpreadsheetUtils.parseCellLiteral(start);
-                const endCell = SpreadsheetUtils.parseCellLiteral(end);
-
-                const startCellId = SpreadsheetUtils.cellCoordsToId(startCell);
-                const endCellId = SpreadsheetUtils.cellCoordsToId(endCell);
-
-                if (!map.has(`${startCellId}:${endCellId}`)) {
-                    map.set(
-                        `${startCellId}:${endCellId}`,
-                        REFERENCE_COLORS[index % REFERENCE_COLORS.length],
-                    );
-                    index++;
-                }
-            }
-        });
-
-        spans.forEach((span) => {
-            if (span.classList.contains("cell")) {
-                const parsedCell = SpreadsheetUtils.parseCellLiteral(
-                    span.textContent as CellId,
-                );
-                const cellId = SpreadsheetUtils.cellCoordsToId(parsedCell);
-
-                if (map.has(cellId)) {
-                    span.setAttribute("style", "color: " + map.get(cellId));
-                }
-            } else if (span.classList.contains("range")) {
-                const start = span.textContent.split(":")[0];
-                const end = span.textContent.split(":")[1];
-
-                const startCell = SpreadsheetUtils.parseCellLiteral(start);
-                const endCell = SpreadsheetUtils.parseCellLiteral(end);
-
-                const startCellId = SpreadsheetUtils.cellCoordsToId(startCell);
-                const endCellId = SpreadsheetUtils.cellCoordsToId(endCell);
-
-                if (map.has(`${startCellId}:${endCellId}`)) {
-                    span.setAttribute(
-                        "style",
-                        "color: " + map.get(`${startCellId}:${endCellId}`),
-                    );
-                }
-            }
-        });
+        highlightReferences(elements);
 
         return doc.body.innerHTML;
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [highlighted, formula.isFocused, selectedCell]);
 
     if (!value.trim().startsWith("=")) {
