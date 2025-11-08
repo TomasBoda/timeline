@@ -21,20 +21,13 @@ export namespace Processor {
 
     let errorCells: ErrorCell[] = [];
 
-    export const getParsedFormula = (cellId: CellId, step: number) => {
-        const cellFormula = SpreadsheetData.get(cellId).formula;
-        const parsedFormula = SpreadsheetUtils.parseFormula(cellFormula);
-        return step === 0
-            ? (parsedFormula.default ?? parsedFormula.primary)
-            : parsedFormula.primary;
-    };
-
     export const getProcessedCell = (
         cellId: CellId,
         step: number,
     ): ProcessedCell => {
         const cellFormula = SpreadsheetData.get(cellId).formula;
         const parsedFormula = SpreadsheetUtils.parseFormula(cellFormula);
+        console.log("log:", cellFormula, parsedFormula);
 
         const formula =
             step === 0

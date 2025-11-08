@@ -18,6 +18,8 @@ export const CONTAINER_HEIGHT = ROWS * CELL_HEIGHT;
 export const ROW_INDICATOR_CELLS = Array.from({ length: ROWS + 1 });
 export const COL_INDICATOR_CELLS = Array.from({ length: COLS + 1 });
 
+export const CELL_FORMULA_DIVIDER = "=>";
+
 export const GENERIC_CELL: Cell = {
     formula: "",
     color: "#000000",
@@ -85,8 +87,6 @@ export const CELL_BACKGROUNDS = [
         value: "#FCDCDF",
     },
 ];
-
-//export const REFERENCE_COLORS = ["red", "green", "blue", "violet", "orange"];
 
 export const REFERENCE_COLORS = [
     "#ff8f98",

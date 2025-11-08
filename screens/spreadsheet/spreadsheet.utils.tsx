@@ -9,6 +9,7 @@ import {
 } from "@/engine/runtime/runtime.model";
 import { CSSProperties } from "react";
 import { Cell, CellCoords, CellId } from "./spreadsheet.model";
+import { CELL_FORMULA_DIVIDER } from "./spreadsheet.constants";
 
 // eslint-disable-next-line @typescript-eslint/no-namespace
 export namespace SpreadsheetUtils {
@@ -76,25 +77,31 @@ export namespace SpreadsheetUtils {
     export const parseFormula = (
         formula: string,
     ): { default?: string; primary?: string } => {
-        const parts = formula.split(/(?<![!<>=])=(?![=])/);
+        const rawFormula = (formula ?? "").trim();
 
-        if (parts.length === 0) {
+        // static value
+        if (!rawFormula.startsWith("=")) {
+            return { default: undefined, primary: undefined };
+        }
+
+        const expression = rawFormula.replace(/^\s*=\s*/, "").trim();
+        const arrowIndex = expression.indexOf(CELL_FORMULA_DIVIDER);
+
+        // default and primary formula
+        if (arrowIndex !== -1) {
+            const left = expression.slice(0, arrowIndex).trim();
+            const right = expression.slice(arrowIndex + 2).trim();
+
             return {
-                default: undefined,
-                primary: undefined,
+                default: left || undefined,
+                primary: right || undefined,
             };
         }
 
-        if (parts.length === 2) {
-            return {
-                default: undefined,
-                primary: parts[1],
-            };
-        }
-
+        // primary formula only
         return {
-            default: parts[1],
-            primary: parts[2],
+            default: undefined,
+            primary: expression || undefined,
         };
     };
 
