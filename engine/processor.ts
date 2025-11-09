@@ -27,7 +27,6 @@ export namespace Processor {
     ): ProcessedCell => {
         const cellFormula = SpreadsheetData.get(cellId).formula;
         const parsedFormula = SpreadsheetUtils.parseFormula(cellFormula);
-        console.log("log:", cellFormula, parsedFormula);
 
         const formula =
             step === 0

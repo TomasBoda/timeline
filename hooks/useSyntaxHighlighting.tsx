@@ -1,13 +1,13 @@
 "use client";
 
 import { SUPPORTED_FUNCTIONS } from "@/engine/functions";
-import { REFERENCE_COLORS } from "@/screens/spreadsheet/spreadsheet.constants";
 import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
 import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
 import "@/styles/syntax-highlighting.css";
 import Prism from "prismjs";
 import { useMemo } from "react";
 import { useFormula } from "./useFormula";
+import { useReference } from "./useReference";
 import { useSelection } from "./useSelection";
 
 Prism.languages.spreadsheet = {
@@ -51,6 +51,7 @@ export const useSyntaxHighlighting = ({
 }: UseSyntaxHighlightingProps) => {
     const formula = useFormula();
     const selection = useSelection();
+    const { references } = useReference();
 
     const selectedCell = useMemo(() => {
         if (!selection.selection?.start || !selection.selection?.end)
@@ -81,62 +82,20 @@ export const useSyntaxHighlighting = ({
         return `${getPureCellId(startCellId)}:${getPureCellId(endCellId)}`;
     };
 
-    const getColorMap = (elements: NodeListOf<Element>) => {
-        let colorIndex = 0;
-        const colorMap: Map<string, string> = new Map();
-
-        for (const element of elements) {
-            if (isCell(element)) {
-                const cellId = getPureCellId(element.textContent);
-
-                if (cellId === selectedCell) {
-                    colorMap.set(cellId, "var(--selection-border)");
-                    continue;
-                }
-
-                if (colorMap.has(cellId)) continue;
-
-                colorMap.set(
-                    cellId,
-                    REFERENCE_COLORS[colorIndex % REFERENCE_COLORS.length],
-                );
-
-                colorIndex++;
-                continue;
-            }
-
-            if (isRange(element)) {
-                const cellRangeId = getPureCellRangeId(element.textContent);
-
-                if (colorMap.has(cellRangeId)) continue;
-
-                colorMap.set(
-                    cellRangeId,
-                    REFERENCE_COLORS[colorIndex % REFERENCE_COLORS.length],
-                );
-
-                colorIndex++;
-                continue;
-            }
-        }
-
-        return colorMap;
-    };
-
     const setElementColor = (element: Element, color: string) => {
         element.setAttribute("style", "color: " + color);
     };
 
-    const applyColorMap = (
+    const highlightReferences = (
         elements: NodeListOf<Element>,
-        colorMap: Map<string, string>,
+        references: Map<string, string>,
     ) => {
         for (const element of elements) {
             if (isCell(element)) {
                 const cellId = getPureCellId(element.textContent);
 
-                if (colorMap.has(cellId)) {
-                    setElementColor(element, colorMap.get(cellId));
+                if (references.has(cellId)) {
+                    setElementColor(element, references.get(cellId));
                 }
 
                 continue;
@@ -145,8 +104,8 @@ export const useSyntaxHighlighting = ({
             if (isRange(element)) {
                 const cellRangeId = getPureCellRangeId(element.textContent);
 
-                if (colorMap.has(cellRangeId)) {
-                    setElementColor(element, colorMap.get(cellRangeId));
+                if (references.has(cellRangeId)) {
+                    setElementColor(element, references.get(cellRangeId));
                 }
 
                 continue;
@@ -154,24 +113,20 @@ export const useSyntaxHighlighting = ({
         }
     };
 
-    const highlightReferences = (elements: NodeListOf<Element>) => {
-        const colorMap = getColorMap(elements);
-        applyColorMap(elements, colorMap);
-    };
-
     const highlightedWithReference = useMemo(() => {
         if (!formula.isFocused) return highlighted;
+        if (!references) return highlighted;
         if (typeof window === "undefined") return highlighted;
 
         const parser = new DOMParser();
         const doc = parser.parseFromString(highlighted, "text/html");
         const elements = doc.querySelectorAll("span.cell, span.range");
 
-        highlightReferences(elements);
+        highlightReferences(elements, references);
 
         return doc.body.innerHTML;
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [highlighted, formula.isFocused, selectedCell]);
+    }, [highlighted, formula.isFocused, selectedCell, references]);
 
     if (!value.trim().startsWith("=")) {
         return { highlighted: value };

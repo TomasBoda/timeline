@@ -19,6 +19,7 @@ import { useFormula } from "./useFormula";
 import { useSelection } from "./useSelection";
 
 type ReferenceContextType = {
+    references?: Map<string, string>;
     Reference: () => ReactNode;
 };
 
@@ -40,16 +41,34 @@ export const ReferenceProvider = ({ children }: { children: ReactNode }) => {
         return selection.selection?.start;
     }, [selection.selection?.start, selection.selection?.end]);
 
+    const cellFormula = useMemo(() => {
+        if (!selectedCell) return undefined;
+        if (!isFormulaFocused) return undefined;
+        return SpreadsheetData.get(selectedCell).formula;
+    }, [selectedCell, isFormulaFocused]);
+
     const isCell = (reference: string) => !reference.includes(":");
     const isRange = (reference: string) => reference.includes(":");
 
-    const getColorMap = (references: string[]) => {
+    const references = useMemo(() => {
+        if (!cellFormula) return undefined;
+
+        const formulaReferences =
+            SpreadsheetUtils.getCellReferences(cellFormula);
+
+        if (formulaReferences.length === 0) return undefined;
+
         let colorIndex = 0;
         const colorMap: Map<string, string> = new Map();
 
-        for (const reference of references) {
+        for (const reference of formulaReferences) {
             if (isCell(reference)) {
-                if (reference === selectedCell) continue;
+                if (reference === selectedCell) {
+                    colorMap.set(reference, "rgb(140, 108, 209)");
+                    continue;
+                }
+
+                if (colorMap.has(reference)) continue;
 
                 colorMap.set(
                     reference,
@@ -64,6 +83,8 @@ export const ReferenceProvider = ({ children }: { children: ReactNode }) => {
                 const [startCellId, endCellId] = reference.split(":");
                 const cellId = `${startCellId}:${endCellId}`;
 
+                if (colorMap.has(reference)) continue;
+
                 colorMap.set(
                     cellId,
                     REFERENCE_COLORS[colorIndex % REFERENCE_COLORS.length],
@@ -75,17 +96,14 @@ export const ReferenceProvider = ({ children }: { children: ReactNode }) => {
         }
 
         return colorMap;
-    };
+    }, [cellFormula, selectedCell]);
 
     const getCellReferenceElement = (
         reference: string,
-        colorMap: Map<string, string>,
+        color: string,
         index: number,
     ) => {
-        const startRefCoords = SpreadsheetUtils.cellIdToCoords(
-            reference as CellId,
-        );
-        const startRefId = SpreadsheetUtils.cellCoordsToId(startRefCoords);
+        const coords = SpreadsheetUtils.cellIdToCoords(reference as CellId);
 
         return (
             <div
@@ -94,9 +112,9 @@ export const ReferenceProvider = ({ children }: { children: ReactNode }) => {
                 style={{
                     width: CELL_WIDTH - 0.5,
                     height: CELL_HEIGHT - 1,
-                    top: startRefCoords.ri * CELL_HEIGHT,
-                    left: startRefCoords.ci * CELL_WIDTH,
-                    border: `2px solid ${colorMap.get(startRefId)}`,
+                    top: coords.ri * CELL_HEIGHT,
+                    left: coords.ci * CELL_WIDTH,
+                    border: `2px solid ${color}`,
                 }}
             />
         );
@@ -104,7 +122,7 @@ export const ReferenceProvider = ({ children }: { children: ReactNode }) => {
 
     const getRangeReferenceElement = (
         reference: string,
-        colorMap: Map<string, string>,
+        color: string,
         index: number,
     ) => {
         const [startRefId, endRefId] = reference.split(":") as [CellId, CellId];
@@ -123,39 +141,32 @@ export const ReferenceProvider = ({ children }: { children: ReactNode }) => {
                         (endRefCoords.ri - startRefCoords.ri + 1) * CELL_HEIGHT,
                     top: startRefCoords.ri * CELL_HEIGHT,
                     left: startRefCoords.ci * CELL_WIDTH,
-                    border: `2px solid ${colorMap.get(`${startRefId}:${endRefId}`)}`,
+                    border: `2px solid ${color}`,
                 }}
             />
         );
     };
 
     const Reference = useCallback(() => {
-        if (!isFormulaFocused) return null;
-        if (!selectedCell) return null;
+        if (!references) return null;
 
-        const formula = SpreadsheetData.get(selectedCell).formula;
-        if (!formula) return null;
-
-        const references = SpreadsheetUtils.getCellReferences(formula);
-        const colorMap = getColorMap(references);
+        const referencesArray = Array.from(references.entries()).map(
+            ([reference, color]) => ({ reference, color }),
+        );
 
         return (
             <>
-                {references.map((reference, index) => {
+                {referencesArray.map(({ reference, color }, index) => {
                     if (reference === selectedCell) return null;
 
                     if (isCell(reference)) {
-                        return getCellReferenceElement(
-                            reference,
-                            colorMap,
-                            index,
-                        );
+                        return getCellReferenceElement(reference, color, index);
                     }
 
                     if (isRange(reference)) {
                         return getRangeReferenceElement(
                             reference,
-                            colorMap,
+                            color,
                             index,
                         );
                     }
@@ -165,9 +176,9 @@ export const ReferenceProvider = ({ children }: { children: ReactNode }) => {
             </>
         );
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [isFormulaFocused, selectedCell]);
+    }, [references]);
 
-    const values = { Reference };
+    const values = { Reference, references };
 
     return (
         <ReferenceContext.Provider value={values}>
