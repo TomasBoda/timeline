@@ -211,8 +211,17 @@ export namespace SpreadsheetUtils {
 
     export const getFormattedCellValue = (value: Value): string => {
         switch (value.type) {
-            case ValueType.Number:
-                return (value as NumberValue).value.toFixed(2);
+            case ValueType.Number: {
+                const numberValue = value as NumberValue;
+
+                if (
+                    Number(numberValue.value.toFixed(2)) === numberValue.value
+                ) {
+                    return numberValue.value.toString();
+                }
+
+                return numberValue.value.toFixed(2);
+            }
             case ValueType.String:
                 return (value as StringValue).value;
             case ValueType.Boolean:

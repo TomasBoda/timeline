@@ -440,6 +440,12 @@ const SimulationOptions = () => {
         setStep(0);
     };
 
+    const play = () => {
+        setInterval(() => {
+            next();
+        }, 50);
+    };
+
     return (
         <>
             <Tooltip delayDuration={500}>
@@ -484,7 +490,7 @@ const SimulationOptions = () => {
 
             <Tooltip delayDuration={500}>
                 <TooltipTrigger asChild>
-                    <Button variant="ghost" size="icon-sm">
+                    <Button variant="ghost" size="icon-sm" onClick={play}>
                         <Play />
                     </Button>
                 </TooltipTrigger>

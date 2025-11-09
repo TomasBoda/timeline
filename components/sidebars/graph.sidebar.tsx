@@ -13,9 +13,11 @@ import { useSelection } from "@/hooks/useSelection";
 import { useStepper } from "@/hooks/useStepper";
 import { useTimelapse } from "@/hooks/useTimelapse";
 import { compost } from "compostjs";
-import { ChartColumn, X } from "lucide-react";
-import { useEffect, useMemo } from "react";
+import { ChartColumn, Pin, PinOff, X } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import { Badge } from "../ui/badge";
+import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
+import { Button } from "../ui/button";
 
 const CANVAS_ID = "graph-canvas";
 
@@ -24,6 +26,8 @@ export const GraphSidebar = () => {
     const timelapse = useTimelapse();
     const stepper = useStepper();
     const selection = useSelection();
+
+    const [pinnedCell, setPinnedCell] = useState<CellId | undefined>(undefined);
 
     const selectedCell = useMemo(() => {
         if (!selection.selection?.start || !selection.selection?.end)
@@ -34,11 +38,26 @@ export const GraphSidebar = () => {
         return selection.selection?.start;
     }, [selection.selection?.start, selection.selection?.end]);
 
+    const pin = () => {
+        if (!selectedCell) return;
+
+        if (!!pinnedCell) {
+            setPinnedCell(undefined);
+            return;
+        }
+
+        setPinnedCell(selectedCell);
+    };
+
+    const graphCell = useMemo(() => {
+        return pinnedCell ?? selectedCell;
+    }, [pinnedCell, selectedCell]);
+
     const graphValue = useMemo(() => {
-        const value = timelapse.timelapse.get(selectedCell)?.[stepper.step];
+        const value = timelapse.timelapse.get(graphCell)?.[stepper.step];
         if (!value || value.type !== ValueType.Graph) return undefined;
         return (value as GraphValue).value;
-    }, [selectedCell, stepper.step, timelapse.timelapse]);
+    }, [graphCell, stepper.step, timelapse.timelapse]);
 
     useEffect(() => {
         try {
@@ -56,13 +75,22 @@ export const GraphSidebar = () => {
         <div className="flex h-full w-full flex-col items-start p-5">
             <h2 className="flex w-full flex-row items-center gap-2 text-xl font-semibold">
                 Visualisation
-                {selectedCell && (
+                {graphCell && (
                     <Badge variant="secondary" className="border-primary/10">
-                        {selectedCell}
+                        {graphCell}
                     </Badge>
                 )}
                 <div className="flex-1" />
-                <X size={20} onClick={rightSidebar.close} />
+                <Button variant="outline" size="icon-sm" onClick={pin}>
+                    {!!pinnedCell ? <PinOff /> : <Pin />}
+                </Button>
+                <Button
+                    variant="outline"
+                    size="icon-sm"
+                    onClick={rightSidebar.close}
+                >
+                    <X size={20} />
+                </Button>
             </h2>
 
             <p className="text-muted-foreground mt-1 mb-3 text-sm font-normal">
