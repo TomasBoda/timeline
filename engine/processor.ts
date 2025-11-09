@@ -154,7 +154,6 @@ export namespace Processor {
         cells: CellId[],
         timelapse: Timelapse,
         step: number,
-        steps: number,
     ) => {
         if (step === 0) {
             timelapse.clear();
@@ -203,7 +202,7 @@ export namespace Processor {
             let value: Value;
 
             try {
-                value = runtime.run(expression, step, steps, timelapse);
+                value = runtime.run(expression, step, timelapse);
             } catch (error) {
                 value = { type: ValueType.Error, value: error.message };
             }

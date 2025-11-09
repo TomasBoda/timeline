@@ -31,17 +31,19 @@ import {
     Copy,
     Italic,
     PaintBucket,
+    Pause,
     Play,
     RotateCcw,
     Scissors,
     Sigma,
+    Square,
     TextAlignCenter,
     TextAlignEnd,
     TextAlignStart,
     Type,
     Underline,
 } from "lucide-react";
-import { Fragment, useMemo } from "react";
+import { Fragment, useMemo, useRef } from "react";
 import { useSelection } from "../../../hooks/useSelection";
 import { CELL_BACKGROUNDS, CELL_COLORS } from "../spreadsheet.constants";
 import { SpreadsheetData } from "../spreadsheet.data";
@@ -426,6 +428,8 @@ const AlignmentOptions = () => {
 };
 
 const SimulationOptions = () => {
+    const intervalRef = useRef<NodeJS.Timeout | null>(null);
+
     const { step, prev, next, setStep } = useStepper();
 
     const prevStep = () => {
@@ -441,9 +445,29 @@ const SimulationOptions = () => {
     };
 
     const play = () => {
-        setInterval(() => {
+        if (intervalRef.current) return;
+
+        intervalRef.current = setInterval(() => {
             next();
         }, 50);
+    };
+
+    const pause = () => {
+        if (!intervalRef.current) return;
+
+        if (intervalRef.current) {
+            clearInterval(intervalRef.current);
+            intervalRef.current = null;
+        }
+    };
+
+    const stop = () => {
+        if (intervalRef.current) {
+            clearInterval(intervalRef.current);
+            intervalRef.current = null;
+        }
+
+        setStep(0);
     };
 
     return (
@@ -494,7 +518,25 @@ const SimulationOptions = () => {
                         <Play />
                     </Button>
                 </TooltipTrigger>
-                <TooltipContent>Start simulation</TooltipContent>
+                <TooltipContent>Play</TooltipContent>
+            </Tooltip>
+
+            <Tooltip delayDuration={500}>
+                <TooltipTrigger asChild>
+                    <Button variant="ghost" size="icon-sm" onClick={pause}>
+                        <Pause />
+                    </Button>
+                </TooltipTrigger>
+                <TooltipContent>Pause</TooltipContent>
+            </Tooltip>
+
+            <Tooltip delayDuration={500}>
+                <TooltipTrigger asChild>
+                    <Button variant="ghost" size="icon-sm" onClick={stop}>
+                        <Square />
+                    </Button>
+                </TooltipTrigger>
+                <TooltipContent>Stop</TooltipContent>
             </Tooltip>
         </>
     );

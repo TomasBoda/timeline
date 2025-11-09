@@ -32,11 +32,9 @@ export class Runtime {
     public run(
         expression: Expression,
         step: number,
-        steps: number,
         timelapse: Timelapse,
     ): Value {
         this.step = step;
-        this.steps = steps;
         this.timelapse = new Map(timelapse);
 
         return this.runFormula(expression);

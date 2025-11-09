@@ -22,12 +22,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
     const reevaluate = () => {
         const cells = Object.keys(spreadsheet.data) as CellId[];
 
-        const newTimelapse = Processor.process(
-            cells,
-            new Map(),
-            0,
-            stepper.steps,
-        );
+        const newTimelapse = Processor.process(cells, new Map(), 0);
 
         if (!newTimelapse) return;
 
@@ -42,7 +37,6 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
             cells,
             timelapse.timelapse,
             step,
-            stepper.steps,
         );
 
         if (!newTimelapse) return;
