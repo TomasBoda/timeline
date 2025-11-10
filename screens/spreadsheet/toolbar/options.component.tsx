@@ -449,7 +449,7 @@ const SimulationOptions = () => {
 
         intervalRef.current = setInterval(() => {
             next();
-        }, 50);
+        }, 25);
     };
 
     const pause = () => {

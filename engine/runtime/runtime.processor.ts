@@ -27,7 +27,6 @@ import {
 export class Runtime {
     private timelapse: Timelapse;
     private step: number;
-    private steps: number;
 
     public run(
         expression: Expression,
@@ -133,7 +132,7 @@ export class Runtime {
             return value ?? this.createNumber(0);
         }
 
-        const value = this.getTimelapseValue(expression.value.id);
+        const value = this.getTimelapseValue(expression.value.id, this.step);
         return value ?? this.createNumber(0);
     }
 
@@ -215,7 +214,7 @@ export class Runtime {
 
         this.forEachInRange(expression, (ri, ci) => {
             const cellId = SpreadsheetUtils.cellCoordsToId({ ri, ci });
-            const value = this.getTimelapseValue(cellId);
+            const value = this.getTimelapseValue(cellId, this.step);
 
             if (value) values.push(value);
         });
@@ -457,20 +456,13 @@ export class Runtime {
             args,
             timelapse: this.timelapse,
             step: this.step,
-            steps: this.steps,
         });
     }
 
     // timelapse utilities
 
-    private getTimelapseValue(cellId: CellId, step?: number) {
-        const value = this.timelapse.get(cellId);
-
-        if (value !== undefined) {
-            return value[step ?? value.length - 1];
-        }
-
-        return undefined;
+    private getTimelapseValue(cellId: CellId, step: number) {
+        return this.timelapse.get(cellId)?.get(step);
     }
 
     // runtime value factory utilities

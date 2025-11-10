@@ -553,11 +553,6 @@ export namespace Functions {
     export const step = ({ step }: FuncProps): Value => {
         return createNumber(step + 1);
     };
-
-    // STEPS ()
-    export const steps = ({ steps }: FuncProps): Value => {
-        return createNumber(steps);
-    };
 }
 
 // eslint-disable-next-line @typescript-eslint/no-namespace
@@ -903,7 +898,6 @@ export const SUPPORTED_FUNCTIONS = [
     "LEN",
 
     "STEP",
-    "STEPS",
 
     "SCALECONTINUOUS",
     "SCALECATEGORICAL",
@@ -1131,11 +1125,6 @@ export const FUNCTIONS_INFO: {
         description: "Returns the current step of a simulation",
         example: "= STEP()",
     },
-    STEPS: {
-        name: "STEPS",
-        description: "Returns the total number of steps of a simulation",
-        example: "= STEPS()",
-    },
     SCALECONTINUOUS: {
         name: "SCALECONTINUOUS",
         description: "Returns a continuous scale",
@@ -1304,7 +1293,6 @@ export const FUNCTIONS: { [key in FunctionName]: FuncCall } = {
     LEN: Functions.len,
 
     STEP: Functions.step,
-    STEPS: Functions.steps,
 
     SCALECONTINUOUS: GraphFunctions.scaleContinuous,
     SCALECATEGORICAL: GraphFunctions.scaleCategorical,

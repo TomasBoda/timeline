@@ -111,9 +111,8 @@ export type FuncProps = {
     args: Value[];
     timelapse: Timelapse;
     step: number;
-    steps: number;
 };
 
 export type FuncCall = (props: FuncProps) => Value;
 
-export type Timelapse = Map<CellId, Value[]>;
+export type Timelapse = Map<CellId, Map<number, Value>>;

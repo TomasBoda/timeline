@@ -48,8 +48,9 @@ const useCellData = (): CellData[] => {
             const { ri, ci } = SpreadsheetUtils.cellIdToCoords(cellId);
 
             const formulaValue = data?.formula ?? undefined;
-            const timelapseValue =
-                timelapse.timelapse.get(cellId)?.[stepper.step] ?? undefined;
+            const timelapseValue = timelapse.timelapse
+                .get(cellId)
+                ?.get(stepper.step);
 
             const formattedValue = timelapseValue
                 ? SpreadsheetUtils.getFormattedCellValue(timelapseValue)
@@ -176,7 +177,7 @@ export const Spreadsheet = ({ user, project, projects }: SpreadsheetProps) => {
                 containerRef.current?.focus();
             });
 
-            const value = timelapse.timelapse.get(cellId)?.[stepper.step];
+            const value = timelapse.timelapse.get(cellId)?.get(stepper.step);
             if (!value) return;
             if (value.type !== ValueType.Error) return;
 

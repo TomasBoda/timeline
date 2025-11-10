@@ -54,7 +54,7 @@ export const GraphSidebar = () => {
     }, [pinnedCell, selectedCell]);
 
     const graphValue = useMemo(() => {
-        const value = timelapse.timelapse.get(graphCell)?.[stepper.step];
+        const value = timelapse.timelapse.get(graphCell)?.get(stepper.step);
         if (!value || value.type !== ValueType.Graph) return undefined;
         return (value as GraphValue).value;
     }, [graphCell, stepper.step, timelapse.timelapse]);

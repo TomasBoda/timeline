@@ -31,6 +31,9 @@ export class Parser {
         prevDependencies: Set<CellId>;
     } {
         this.tokens = this.lexer.tokenize(formula);
+        this.currDependencies.clear();
+        this.prevDependencies.clear();
+
         const expression = this.parseExpression();
 
         return {

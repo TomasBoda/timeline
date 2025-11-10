@@ -6,14 +6,7 @@ import { Expression, Parser } from "./parser";
 
 // eslint-disable-next-line @typescript-eslint/no-namespace
 export namespace Processor {
-    interface ProcessedCell {
-        cellId: CellId;
-        expression: Expression;
-        currDependencies: Set<CellId>;
-        prevDependencies: Set<CellId>;
-        hasDefaultFormula: boolean;
-    }
-
+    // error cells
     interface ErrorCell {
         cellId: CellId;
         error: string;
@@ -21,71 +14,117 @@ export namespace Processor {
 
     let errorCells: ErrorCell[] = [];
 
-    export const getProcessedCell = (
-        cellId: CellId,
-        step: number,
-    ): ProcessedCell => {
-        const cellFormula = SpreadsheetData.get(cellId).formula;
-        const parsedFormula = SpreadsheetUtils.parseFormula(cellFormula);
+    // parsing
+    interface ParsedCell {
+        cellId: CellId;
+        default?: {
+            expression: Expression;
+            currDependencies: Set<CellId>;
+            prevDependencies: Set<CellId>;
+        };
+        primary: {
+            expression: Expression;
+            currDependencies: Set<CellId>;
+            prevDependencies: Set<CellId>;
+        };
+    }
 
-        const formula =
-            step === 0
-                ? // use default formula in the first step
-                  (parsedFormula.default ?? parsedFormula.primary)
-                : // use primary formula in subsequent steps
-                  parsedFormula.primary;
+    const getParsedCells = (cells: CellId[]): ParsedCell[] => {
+        const parsedCells: ParsedCell[] = [];
 
-        if (!formula) return undefined;
+        for (const cellId of cells) {
+            const { formula } = SpreadsheetData.get(cellId);
+            const { default: defaultFormula, primary: primaryFormula } =
+                SpreadsheetUtils.parseFormula(formula);
 
-        try {
-            const result = new Parser().parse(formula);
+            // static cell without formula
+            if (!defaultFormula && !primaryFormula) {
+                continue;
+            }
 
-            return {
-                cellId,
-                expression: result.expression,
-                currDependencies: result.currDependencies,
-                prevDependencies: result.prevDependencies,
-                hasDefaultFormula: !!parsedFormula.default,
-            };
-        } catch (error) {
-            errorCells.push({ cellId, error: error.message });
-            return undefined;
+            // cell must have at least primary formula
+            if (!primaryFormula) {
+                errorCells.push({ cellId, error: "Missing cell formula" });
+                continue;
+            }
+
+            const parser = new Parser();
+            let parsedCell: ParsedCell;
+
+            try {
+                const result = parser.parse(primaryFormula);
+
+                parsedCell = {
+                    cellId,
+                    primary: {
+                        expression: result.expression,
+                        currDependencies: new Set(result.currDependencies),
+                        prevDependencies: new Set(result.prevDependencies),
+                    },
+                };
+            } catch (error) {
+                errorCells.push({ cellId, error: error.message });
+                continue;
+            }
+
+            if (!defaultFormula) {
+                parsedCells.push(parsedCell);
+                continue;
+            }
+
+            try {
+                const result = parser.parse(defaultFormula);
+
+                if (result.prevDependencies.size !== 0) {
+                    errorCells.push({
+                        cellId,
+                        error: "Default formula cannot have previous dependencies",
+                    });
+                    continue;
+                }
+
+                parsedCell.default = {
+                    expression: result.expression,
+                    currDependencies: new Set(result.currDependencies),
+                    prevDependencies: new Set(result.prevDependencies),
+                };
+            } catch (error) {
+                errorCells.push({ cellId, error: error.message });
+                continue;
+            }
+
+            parsedCells.push(parsedCell);
         }
+
+        return parsedCells;
     };
 
-    const getProcessedCells = (
-        cells: CellId[],
-        step: number,
-    ): ProcessedCell[] => {
-        return cells
-            .map((cell) => getProcessedCell(cell, step))
-            .filter((cell) => !!cell);
-    };
+    // dependency graph & topological sorting
 
     type DependencyGraph = Map<CellId, Set<CellId>>;
 
     const getDependencyGraph = (
-        processedCells: ProcessedCell[],
+        parsedCells: ParsedCell[],
+        step: number,
     ): DependencyGraph => {
         const graph: DependencyGraph = new Map();
 
-        for (const cell of processedCells) {
-            const {
-                cellId,
-                currDependencies,
-                prevDependencies,
-                hasDefaultFormula,
-            } = cell;
+        for (const cell of parsedCells) {
+            const { cellId } = cell;
+            const hasDefaultFormula = !!cell.default;
 
-            if (currDependencies.has(cellId)) {
+            const formula =
+                step === 0 ? (cell.default ?? cell.primary) : cell.primary;
+
+            if (formula.currDependencies.has(cellId)) {
                 errorCells.push({
-                    cellId,
+                    cellId: cell.cellId,
                     error: "Cannot self-reference in the same time step",
                 });
                 continue;
             }
 
-            if (prevDependencies.has(cellId) && !hasDefaultFormula) {
+            if (formula.prevDependencies.has(cellId) && !hasDefaultFormula) {
                 errorCells.push({
                     cellId,
                     error: "Cannot self-reference previous without a default formula",
@@ -93,7 +132,7 @@ export namespace Processor {
                 continue;
             }
 
-            graph.set(cellId, currDependencies);
+            graph.set(cellId, formula.currDependencies);
         }
 
         return graph;
@@ -139,82 +178,68 @@ export namespace Processor {
         return sorted;
     };
 
-    const getSortedProcessedCells = (
-        processedCells: ProcessedCell[],
-        sortedCells: CellId[],
-    ): ProcessedCell[] => {
-        return sortedCells
-            .map((cellId) =>
-                processedCells.find((cell) => cell.cellId === cellId),
-            )
-            .filter((cell) => !!cell);
+    const getSortedCells = (
+        parsedCells: ParsedCell[],
+        step: number,
+    ): ParsedCell[] => {
+        const dependencyGraph = getDependencyGraph(parsedCells, step);
+        const sortedCells = topologicalSort(dependencyGraph);
+
+        return sortedCells.map((cellId) =>
+            parsedCells.find((cell) => cell.cellId === cellId),
+        );
     };
+
+    // evaluation
+
+    let spreadsheetCells: ParsedCell[] = [];
 
     export const process = (
         cells: CellId[],
         timelapse: Timelapse,
         step: number,
     ) => {
-        if (step === 0) {
-            timelapse.clear();
-            errorCells = [];
-        }
+        errorCells = [];
+        spreadsheetCells = [];
 
-        // transform cells & parse formulas
-        const processedCells = getProcessedCells(cells, step);
-        // build dependency graph
-        const dependencyGraph = getDependencyGraph(processedCells);
+        const parsedCells = getParsedCells(cells);
+        const sortedCells = getSortedCells(parsedCells, step);
+        spreadsheetCells = [...sortedCells];
 
-        // sort cells topologically
-        let sortedCells: CellId[] = [];
+        const runtime: Runtime = new Runtime();
 
-        let ok = false;
-        while (!ok) {
-            try {
-                sortedCells = topologicalSort(dependencyGraph);
-                ok = true;
-            } catch (error) {
-                const cellId = error.cause as CellId;
+        for (const cell of spreadsheetCells) {
+            const previous =
+                timelapse.get(cell.cellId) ?? new Map<number, Value>();
 
-                errorCells.push({
-                    cellId,
-                    error: error.message,
-                });
-                dependencyGraph.delete(cellId);
-            }
-        }
-
-        // sort processed cells based on the topological ordering
-        const sortedProcessedCells = getSortedProcessedCells(
-            processedCells,
-            sortedCells,
-        );
-
-        const runtime = new Runtime();
-
-        for (const processedCell of sortedProcessedCells) {
-            const { cellId, expression } = processedCell;
-
-            if (timelapse.has(cellId) && step < timelapse.get(cellId)?.length) {
+            if (previous.has(step)) {
+                console.log("log:", "here", step);
                 continue;
             }
 
-            let value: Value;
+            const expression =
+                step === 0
+                    ? (cell.default ?? cell.primary).expression
+                    : cell.primary.expression;
 
             try {
-                value = runtime.run(expression, step, timelapse);
+                const value = runtime.run(expression, step, timelapse);
+                previous.set(step, value);
+                timelapse.set(cell.cellId, previous);
             } catch (error) {
-                value = { type: ValueType.Error, value: error.message };
+                errorCells.push({
+                    cellId: cell.cellId,
+                    error: error.message,
+                });
+                continue;
             }
-
-            timelapse.set(cellId, [...(timelapse.get(cellId) ?? []), value]);
         }
 
-        for (const errorCell of errorCells) {
-            timelapse.set(errorCell.cellId, [
-                ...(timelapse.get(errorCell.cellId) ?? []),
-                { type: ValueType.Error, value: errorCell.error },
-            ]);
+        for (const cell of errorCells) {
+            const previous =
+                timelapse.get(cell.cellId) ?? new Map<number, Value>();
+            previous.set(step, { type: ValueType.Error, value: cell.error });
+            timelapse.set(cell.cellId, previous);
         }
 
         return new Map(timelapse);
