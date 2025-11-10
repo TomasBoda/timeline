@@ -5,7 +5,6 @@ import {
     CELL_WIDTH,
     REFERENCE_COLORS,
 } from "@/screens/spreadsheet/spreadsheet.constants";
-import { SpreadsheetData } from "@/screens/spreadsheet/spreadsheet.data";
 import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
 import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
 import {
@@ -17,6 +16,7 @@ import {
 } from "react";
 import { useFormula } from "./useFormula";
 import { useSelection } from "./useSelection";
+import { useSpreadsheet } from "./useSpreadsheet";
 
 type ReferenceContextType = {
     references?: Map<string, string>;
@@ -30,6 +30,7 @@ const ReferenceContext = createContext<ReferenceContextType | undefined>(
 export const ReferenceProvider = ({ children }: { children: ReactNode }) => {
     const formula = useFormula();
     const selection = useSelection();
+    const spreadsheet = useSpreadsheet();
 
     const isFormulaFocused = formula.isFocused;
 
@@ -44,8 +45,9 @@ export const ReferenceProvider = ({ children }: { children: ReactNode }) => {
     const cellFormula = useMemo(() => {
         if (!selectedCell) return undefined;
         if (!isFormulaFocused) return undefined;
-        return SpreadsheetData.get(selectedCell).formula;
-    }, [selectedCell, isFormulaFocused]);
+        if (!spreadsheet.data[selectedCell]) return undefined;
+        return spreadsheet.data[selectedCell].formula;
+    }, [selectedCell, isFormulaFocused, spreadsheet.data]);
 
     const isCell = (reference: string) => !reference.includes(":");
     const isRange = (reference: string) => reference.includes(":");
