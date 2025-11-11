@@ -45,10 +45,14 @@ export default async function Page({ params }) {
         !getProjectResponse.data ||
         getProjectResponse.data.length !== 1
     ) {
-        return null;
+        return redirect("/spreadsheet");
     }
 
     const project = getProjectResponse.data[0];
+
+    if (project.user_id !== user.id && !project.public) {
+        return redirect("/spreadsheet");
+    }
 
     const getProjectsResponse = await supabase
         .from("projects")

@@ -106,15 +106,25 @@ export const SaveDialog = ({ user, project }: SaveDialogProps) => {
 
     const onSaveClick = () => {
         if (project) {
-            update();
+            if (project.user_id !== user.id) {
+                save();
+            } else {
+                update();
+            }
         } else {
             save();
         }
     };
 
-    const modalTitle = !!project ? "Update project" : "New project";
+    const modalTitle = !!project
+        ? project.user_id === user.id
+            ? "Update project"
+            : "Clone project"
+        : "New project";
     const modalDescription = !!project
-        ? "Update your spreadsheet project."
+        ? project.user_id === user.id
+            ? "Update your spreadsheet project."
+            : "Clone this spreadsheet project."
         : "Create a new spreadsheet project.";
 
     return (
