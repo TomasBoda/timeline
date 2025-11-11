@@ -28,6 +28,7 @@ export const SpreadsheetProvider = ({ children }: { children: ReactNode }) => {
             setData({ ...data });
         });
 
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setInitialized(true);
 
         return () => subscription.unsubscribe();

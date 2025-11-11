@@ -1,5 +1,4 @@
 export const useLocalStorage = () => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const set = (key: string, value: any) => {
         localStorage.setItem(key, JSON.stringify(value));
     };

@@ -64,7 +64,7 @@ export const SpreadsheetWrapper = ({
         }
 
         return rows;
-    }, [selection.normalized?.start, selection.normalized?.end]);
+    }, [selection]);
 
     const selectedCols = useMemo(() => {
         const cols = new Set<number>();
@@ -84,7 +84,7 @@ export const SpreadsheetWrapper = ({
         }
 
         return cols;
-    }, [selection.normalized?.start, selection.normalized?.end]);
+    }, [selection]);
 
     return (
         <div

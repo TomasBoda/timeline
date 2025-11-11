@@ -87,6 +87,7 @@ export const CommandProvider = ({
                         </CommandItem>
 
                         <CommandItem asChild>
+                            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
                             <a href="/spreadsheet">
                                 <Plus />
                                 <span>New project</span>

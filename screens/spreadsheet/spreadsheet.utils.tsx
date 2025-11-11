@@ -11,7 +11,6 @@ import { CSSProperties } from "react";
 import { Cell, CellCoords, CellId } from "./spreadsheet.model";
 import { CELL_FORMULA_DIVIDER } from "./spreadsheet.constants";
 
-// eslint-disable-next-line @typescript-eslint/no-namespace
 export namespace SpreadsheetUtils {
     export const colIndexToText = (index: number): string => {
         let column = "";
@@ -141,9 +140,8 @@ export namespace SpreadsheetUtils {
         const ri = parseInt(row) - 1;
         const ci = SpreadsheetUtils.colTextToIndex(col);
 
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
         const rf = rowFixed === "$";
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+
         const cf = colFixed === "$";
 
         return { ri, ci };

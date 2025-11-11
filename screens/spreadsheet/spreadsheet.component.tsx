@@ -41,7 +41,7 @@ const useCellData = (): CellData[] => {
     const selectedCell = useMemo(() => {
         if (!selection.selection?.start) return undefined;
         return SpreadsheetUtils.cellIdToCoords(selection.selection.start);
-    }, [selection.selection?.start]);
+    }, [selection]);
 
     const cellData: CellData[] = useMemo(() => {
         return Object.entries(spreadsheet.data).map(([key, data]) => {

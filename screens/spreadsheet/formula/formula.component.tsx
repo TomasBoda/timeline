@@ -90,8 +90,10 @@ export const Formula = () => {
                 />
 
                 <Input
+                    // eslint-disable-next-line react-hooks/refs
                     ref={formula.ref}
                     type="text"
+                    // eslint-disable-next-line react-hooks/refs
                     value={formula.value}
                     onChange={(e) => formula.setValue(e.target.value)}
                     onKeyDown={onKeyDown}

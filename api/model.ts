@@ -1,4 +1,3 @@
-// eslint-disable-next-line @typescript-eslint/no-namespace
 export namespace Model {
     export type ID = string;
     export type Timestamp = string;

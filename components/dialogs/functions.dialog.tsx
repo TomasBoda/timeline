@@ -1,6 +1,6 @@
 import { FUNCTIONS_INFO_LIST } from "@/engine/functions";
 import { useSyntaxHighlighting } from "@/hooks/useSyntaxHighlighting";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Button } from "../ui/button";
 import {
     DialogClose,
@@ -21,17 +21,18 @@ export const FunctionsDialog = ({}: FunctionsDialogProps) => {
     const [selectedFunctionIndex, setSelectedFunctionIndex] =
         useState<number>(0);
 
-    const filteredFunctions = useMemo(() => {
+    useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setSelectedFunctionIndex(0);
-
-        return FUNCTIONS_INFO_LIST.sort((a, b) =>
-            a.name.localeCompare(b.name),
-        ).filter(
-            (item) =>
-                item.name.toLowerCase().includes(search.toLowerCase()) ||
-                item.description.toLowerCase().includes(search.toLowerCase()),
-        );
     }, [search]);
+
+    const filteredFunctions = FUNCTIONS_INFO_LIST.sort((a, b) =>
+        a.name.localeCompare(b.name),
+    ).filter(
+        (item) =>
+            item.name.toLowerCase().includes(search.toLowerCase()) ||
+            item.description.toLowerCase().includes(search.toLowerCase()),
+    );
 
     const selectedFunction = useMemo(() => {
         return filteredFunctions[selectedFunctionIndex];

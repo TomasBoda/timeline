@@ -66,7 +66,7 @@ export const SelectionProvider = ({ children }: { children: ReactNode }) => {
         setSelection(selection);
     };
 
-    const Selection = useCallback(() => {
+    const Selection = () => {
         if (!selection) return null;
 
         const normalizedSelection = getNormalizedSelection({
@@ -133,7 +133,7 @@ export const SelectionProvider = ({ children }: { children: ReactNode }) => {
                 )}
             </>
         );
-    }, [selection, isSelecting]);
+    };
 
     const values = {
         selection,

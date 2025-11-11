@@ -13,7 +13,6 @@ export interface DependencyGraphNode {
 
 export type DependencyGraph = Map<string, DependencyGraphNode>;
 
-// eslint-disable-next-line @typescript-eslint/no-namespace
 export namespace GraphProcessor {
     export const buildDependencyGraph = (
         items: Dependency[],

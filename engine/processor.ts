@@ -14,7 +14,6 @@ import {
     UnaryExpression,
 } from "./parser";
 
-// eslint-disable-next-line @typescript-eslint/no-namespace
 export namespace Processor {
     // error cells
     interface ErrorCell {

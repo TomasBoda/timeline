@@ -114,7 +114,7 @@ const FontOptions = () => {
         );
 
         return cells;
-    }, [selection.selection?.start, selection.selection?.end]);
+    }, [selection]);
 
     const isBold = useMemo(() => {
         if (selectedCells.length === 0) return false;
@@ -257,7 +257,7 @@ const StyleOptions = () => {
         );
 
         return cells;
-    }, [selection.selection?.start, selection.selection?.end]);
+    }, [selection]);
 
     const onColorChange = (value: string) => {
         for (const cellId of selectedCells) {
@@ -365,7 +365,7 @@ const AlignmentOptions = () => {
         );
 
         return cells;
-    }, [selection.selection?.start, selection.selection?.end]);
+    }, [selection]);
 
     const alignment = useMemo(() => {
         if (selectedCells.length === 0) return "left";

@@ -140,7 +140,6 @@ const parseArgs = (args: Value[]): Value[] => {
     return parsedArgs;
 };
 
-// eslint-disable-next-line @typescript-eslint/no-namespace
 export namespace Functions {
     // KEY (STRING)
     export const key = ({ args, key }: FuncProps): Value => {
@@ -563,7 +562,6 @@ export namespace Functions {
     };
 }
 
-// eslint-disable-next-line @typescript-eslint/no-namespace
 export namespace GraphFunctions {
     // SCALECONTINUOUS (NUMBER, NUMBER)
     export const scaleContinuous = ({ args }: FuncProps): Value => {

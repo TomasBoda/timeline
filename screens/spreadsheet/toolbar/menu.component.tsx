@@ -60,6 +60,7 @@ const FileMenu = ({ user, project }: FileMenuProps) => {
             </MenubarTrigger>
 
             <MenubarContent>
+                {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
                 <a href="/spreadsheet">
                     <MenubarItem>
                         <Plus />
