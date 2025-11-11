@@ -33,9 +33,10 @@ const SelectionContext = createContext<SelectionContextType | undefined>(
 );
 
 export const SelectionProvider = ({ children }: { children: ReactNode }) => {
-    const [selection, setSelection] = useState<Selection | undefined>(
-        undefined,
-    );
+    const [selection, setSelection] = useState<Selection | undefined>({
+        start: "B2",
+        end: "B2",
+    });
     const [isSelecting, setIsSelecting] = useState(false);
 
     const getNormalizedSelection = (selection: Selection): Selection => {

@@ -50,7 +50,7 @@ const useCellData = (): CellData[] => {
 
             const formulaValue = data?.formula ?? undefined;
 
-            const state = Processor.stateMap.get(cellId);
+            const state = Processor.getStateMap().get(cellId);
             const values = timelapse.timelapse.get(cellId);
             let timelapseValue: Value;
 

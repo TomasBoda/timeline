@@ -3,7 +3,7 @@
 import { VirtualizedSpreadsheet } from "@/screens/spreadsheet/engine/spreadsheet.virtualized";
 import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
 import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
-import { useRef, KeyboardEvent, useMemo } from "react";
+import { useRef, KeyboardEvent, useMemo, useEffect } from "react";
 import {
     CELL_HEIGHT,
     CELL_WIDTH,
@@ -34,6 +34,10 @@ export const SpreadsheetWrapper = ({
 
     const selection = useSelection();
     const { containerRef } = useContainerRef();
+
+    useEffect(() => {
+        containerRef?.current?.focus();
+    }, [containerRef]);
 
     const onSpreadsheetScroll = (scrollTop: number, scrollLeft: number) => {
         if (!leftIndicatorRef.current || !topIndicatorRef.current) return;

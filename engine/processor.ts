@@ -404,7 +404,11 @@ export namespace Processor {
     // evaluation
 
     let spreadsheetCells: ParsedCell[] = [];
-    export let stateMap: StateMap = new Map();
+    let stateMap: StateMap = new Map();
+
+    export const getStateMap = () => {
+        return stateMap;
+    };
 
     export const process = (
         cells: CellId[],

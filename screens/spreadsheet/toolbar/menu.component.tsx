@@ -2,6 +2,7 @@
 
 import { Model } from "@/api/model";
 import { SettingsDialog } from "@/components/dialogs/settings.dialog";
+import { Logo } from "@/components/logo.component";
 import { Button } from "@/components/ui/button";
 import {
     Menubar,
@@ -20,7 +21,6 @@ import {
 import { useDialog } from "@/hooks/useDialog";
 import { useRightSidebar } from "@/hooks/useRightSidebar";
 import {
-    Atom,
     Check,
     Clipboard,
     Copy,
@@ -228,9 +228,7 @@ export const Menu = ({ user, project, projects }: MenuProps) => {
 
     return (
         <div className="flex w-full flex-row items-center gap-2 border-b p-2">
-            <div className="rounded-md border-[1.5px] border-(--selection-border)/50 bg-(--selection-bg) p-1">
-                <Atom className="size-4 text-(--selection-border)" />
-            </div>
+            <Logo />
 
             <Menubar className="h-auto border-none p-0! shadow-none">
                 <FileMenu user={user} project={project} />
