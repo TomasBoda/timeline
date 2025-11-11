@@ -142,6 +142,14 @@ const parseArgs = (args: Value[]): Value[] => {
 
 // eslint-disable-next-line @typescript-eslint/no-namespace
 export namespace Functions {
+    // KEY (STRING)
+    export const key = ({ args, key }: FuncProps): Value => {
+        const pressedKey = expectString(args, 0);
+        return createBoolean(
+            key?.toUpperCase() === pressedKey.value.toUpperCase(),
+        );
+    };
+
     // IF (BOOLEAN, ANY, ANY)
     export const conditional = ({ args }: FuncProps): Value => {
         const condition = expectBoolean(args, 0);
@@ -854,6 +862,8 @@ export namespace GraphFunctions {
 }
 
 export const SUPPORTED_FUNCTIONS = [
+    "KEY",
+
     "ABS",
     "FLOOR",
     "CEILING",
@@ -939,6 +949,11 @@ export const FUNCTIONS_INFO: {
         example: string;
     };
 } = {
+    KEY: {
+        name: "KEY",
+        description: "Returns if the key is pressed",
+        example: '= KEY("Space")',
+    },
     ABS: {
         name: "ABS",
         description: "Returns the absolute value of a number",
@@ -1249,6 +1264,8 @@ export const FUNCTIONS_INFO_LIST = Object.values(FUNCTIONS_INFO) as {
 }[];
 
 export const FUNCTIONS: { [key in FunctionName]: FuncCall } = {
+    KEY: Functions.key,
+
     ABS: Functions.abs,
     FLOOR: Functions.floor,
     CEILING: Functions.ceiling,

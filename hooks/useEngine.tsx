@@ -1,8 +1,20 @@
 "use client";
 
+import { Expression, Parser } from "@/engine/parser";
 import { Processor } from "@/engine/processor";
+import { Runtime, ValueType } from "@/engine/runtime";
 import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
-import { createContext, ReactNode, useContext } from "react";
+import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
+import {
+    createContext,
+    ReactNode,
+    useCallback,
+    useContext,
+    useEffect,
+    useRef,
+    useState,
+} from "react";
+import { useSimulation } from "./useSimulation";
 import { useSpreadsheet } from "./useSpreadsheet";
 import { useStepper } from "./useStepper";
 import { useTimelapse } from "./useTimelapse";
@@ -18,6 +30,52 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
     const spreadsheet = useSpreadsheet();
     const stepper = useStepper();
     const timelapse = useTimelapse();
+    const simulation = useSimulation();
+
+    const [key, setKey] = useState<string>();
+    const keysDown = useRef<Set<string>>(new Set());
+
+    const onKeyDown = useCallback(
+        (event: KeyboardEvent) => {
+            if (!stepper.isPlaying) return;
+
+            const pressedKey = event.key;
+
+            if (keysDown.current.has(pressedKey)) {
+                return;
+            }
+
+            keysDown.current.add(pressedKey);
+            event.preventDefault();
+            event.stopPropagation();
+            setKey(pressedKey);
+        },
+        [stepper.isPlaying],
+    );
+
+    const onKeyUp = useCallback(
+        (event: KeyboardEvent) => {
+            if (!stepper.isPlaying) return;
+
+            const releasedKey = event.key;
+            keysDown.current.delete(releasedKey);
+
+            if (key === releasedKey) {
+                setKey(undefined);
+            }
+        },
+        [stepper.isPlaying, key],
+    );
+
+    useEffect(() => {
+        document.addEventListener("keydown", onKeyDown);
+        document.addEventListener("keyup", onKeyUp);
+
+        return () => {
+            document.removeEventListener("keydown", onKeyDown);
+            document.removeEventListener("keyup", onKeyUp);
+        };
+    }, [onKeyDown, onKeyUp]);
 
     const reevaluate = () => {
         const cells = Object.keys(spreadsheet.data) as CellId[];
@@ -30,18 +88,51 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
         stepper.setStep(0);
     };
 
+    const checkResetCondition = () => {
+        const { resetCondition } = simulation;
+        if (!resetCondition) return;
+
+        const formula = SpreadsheetUtils.parseFormula(resetCondition).primary;
+        if (!formula) return;
+
+        let expression: Expression;
+
+        try {
+            expression = new Parser().parse(formula).expression;
+        } catch (error) {
+            console.warn(error);
+            return;
+        }
+
+        const value = new Runtime().run(
+            expression,
+            stepper.step,
+            timelapse.timelapse,
+        );
+
+        if (value.type === ValueType.Boolean && value.value) {
+            stepper.setStep(0);
+        }
+    };
+
     const evaluate = (step: number) => {
         const cells = Object.keys(spreadsheet.data) as CellId[];
+
+        const currentKey = key;
+        setKey(undefined);
 
         const newTimelapse = Processor.process(
             cells,
             timelapse.timelapse,
             step,
+            currentKey,
         );
 
         if (!newTimelapse) return;
 
         timelapse.setTimelapse(newTimelapse);
+
+        checkResetCondition();
     };
 
     const values = { reevaluate, evaluate };

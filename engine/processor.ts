@@ -198,7 +198,12 @@ export namespace Processor {
         cells: CellId[],
         timelapse: Timelapse,
         step: number,
+        key?: string,
     ) => {
+        if (step === 0) {
+            timelapse.clear();
+        }
+
         errorCells = [];
         spreadsheetCells = [];
 
@@ -206,14 +211,11 @@ export namespace Processor {
         const sortedCells = getSortedCells(parsedCells, step);
         spreadsheetCells = [...sortedCells];
 
-        const runtime: Runtime = new Runtime();
-
         for (const cell of spreadsheetCells) {
             const previous =
                 timelapse.get(cell.cellId) ?? new Map<number, Value>();
 
             if (previous.has(step)) {
-                console.log("log:", "here", step);
                 continue;
             }
 
@@ -223,7 +225,12 @@ export namespace Processor {
                     : cell.primary.expression;
 
             try {
-                const value = runtime.run(expression, step, timelapse);
+                const value = new Runtime().run(
+                    expression,
+                    step,
+                    timelapse,
+                    key,
+                );
                 previous.set(step, value);
                 timelapse.set(cell.cellId, previous);
             } catch (error) {

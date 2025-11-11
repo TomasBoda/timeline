@@ -94,33 +94,39 @@ const useSpreadsheetKeyboard = ({
     const dialog = useDialog();
     const command = useCommand();
     const rightSidebar = useRightSidebar();
+    const stepper = useStepper();
 
-    const onKeyDown = useCallback((event: KeyboardEvent) => {
-        if (event.metaKey) {
-            if (event.key === "s") {
-                event.preventDefault();
-                dialog.open("save-dialog", { user, project });
-                return;
-            }
+    const onKeyDown = useCallback(
+        (event: KeyboardEvent) => {
+            if (stepper.isPlaying) return;
 
-            if (event.key === "b") {
-                event.preventDefault();
-                window.location.href = "/spreadsheet";
-                return;
-            }
+            if (event.metaKey) {
+                if (event.key === "s") {
+                    event.preventDefault();
+                    dialog.open("save-dialog", { user, project });
+                    return;
+                }
 
-            if (event.key === "k") {
-                event.preventDefault();
-                command.open(projects);
-            }
+                if (event.key === "b") {
+                    event.preventDefault();
+                    window.location.href = "/spreadsheet";
+                    return;
+                }
 
-            if (event.key === "g") {
-                event.preventDefault();
-                rightSidebar.toggle();
+                if (event.key === "k") {
+                    event.preventDefault();
+                    command.open(projects);
+                }
+
+                if (event.key === "g") {
+                    event.preventDefault();
+                    rightSidebar.toggle();
+                }
             }
-        }
+        },
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
+        [stepper.isPlaying],
+    );
 
     useEffect(() => {
         window.addEventListener("keydown", onKeyDown);
@@ -182,13 +188,10 @@ export const Spreadsheet = ({ user, project, projects }: SpreadsheetProps) => {
             if (value.type !== ValueType.Error) return;
 
             const errorValue = value as ErrorValue;
+
             toast.warning(errorValue.value, {
                 className: "text-red-200",
                 style: {
-                    /* color: "rgb(211, 94, 97)",
-                    backgroundColor: "rgb(249, 223, 226)",
-                    borderColor: "rgb(211, 94, 97)", */
-
                     color: "rgb(141, 94, 35)",
                     backgroundColor: "rgb(249, 229, 199)",
                     borderColor: "rgba(141, 94, 35, 0.2)",
@@ -375,6 +378,7 @@ export const Spreadsheet = ({ user, project, projects }: SpreadsheetProps) => {
 
     const onKeyDown = useCallback(
         (event: React.KeyboardEvent) => {
+            if (stepper.isPlaying) return;
             if (formula.isFocused) return;
 
             const ARROW_KEYS = [
@@ -438,6 +442,7 @@ export const Spreadsheet = ({ user, project, projects }: SpreadsheetProps) => {
             onAnyKey,
             onArrowKey,
             onShiftArrowKey,
+            stepper.isPlaying,
         ],
     );
 

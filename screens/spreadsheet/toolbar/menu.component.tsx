@@ -25,6 +25,7 @@ import {
     Clipboard,
     Copy,
     Download,
+    Ellipsis,
     FolderClosed,
     Github,
     GithubIcon,
@@ -221,6 +222,10 @@ export const Menu = ({ user, project, projects }: MenuProps) => {
         dialog.open("delete-dialog", { project });
     };
 
+    const onSimulationClick = () => {
+        dialog.open("simulation-dialog");
+    };
+
     return (
         <div className="flex w-full flex-row items-center gap-2 border-b p-2">
             <div className="rounded-md border-[1.5px] border-(--selection-border)/50 bg-(--selection-bg) p-1">
@@ -240,6 +245,19 @@ export const Menu = ({ user, project, projects }: MenuProps) => {
             <div className="flex-1" />
 
             <div className="flex flex-row items-center">
+                <Tooltip delayDuration={500}>
+                    <TooltipTrigger asChild>
+                        <Button
+                            size="icon-sm"
+                            variant="ghost"
+                            onClick={onSimulationClick}
+                        >
+                            <Ellipsis />
+                        </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>Simulation options</TooltipContent>
+                </Tooltip>
+
                 {project && (
                     <Tooltip delayDuration={500}>
                         <TooltipTrigger asChild>

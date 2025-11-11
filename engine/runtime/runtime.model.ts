@@ -111,6 +111,7 @@ export type FuncProps = {
     args: Value[];
     timelapse: Timelapse;
     step: number;
+    key?: string;
 };
 
 export type FuncCall = (props: FuncProps) => Value;

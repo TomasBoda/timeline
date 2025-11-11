@@ -43,7 +43,7 @@ import {
     Type,
     Underline,
 } from "lucide-react";
-import { Fragment, useMemo, useRef } from "react";
+import { Fragment, useMemo } from "react";
 import { useSelection } from "../../../hooks/useSelection";
 import { CELL_BACKGROUNDS, CELL_COLORS } from "../spreadsheet.constants";
 import { SpreadsheetData } from "../spreadsheet.data";
@@ -428,46 +428,30 @@ const AlignmentOptions = () => {
 };
 
 const SimulationOptions = () => {
-    const intervalRef = useRef<NodeJS.Timeout | null>(null);
-
-    const { step, prev, next, setStep } = useStepper();
+    const stepper = useStepper();
 
     const prevStep = () => {
-        prev();
+        stepper.prev();
     };
 
     const nextStep = () => {
-        next();
+        stepper.next();
     };
 
     const reset = () => {
-        setStep(0);
+        stepper.setStep(0);
     };
 
     const play = () => {
-        if (intervalRef.current) return;
-
-        intervalRef.current = setInterval(() => {
-            next();
-        }, 25);
+        stepper.play();
     };
 
     const pause = () => {
-        if (!intervalRef.current) return;
-
-        if (intervalRef.current) {
-            clearInterval(intervalRef.current);
-            intervalRef.current = null;
-        }
+        stepper.pause();
     };
 
     const stop = () => {
-        if (intervalRef.current) {
-            clearInterval(intervalRef.current);
-            intervalRef.current = null;
-        }
-
-        setStep(0);
+        stepper.stop();
     };
 
     return (
@@ -488,7 +472,7 @@ const SimulationOptions = () => {
                         size="icon-sm"
                         className="shadow-none"
                     >
-                        {step + 1}
+                        {stepper.step + 1}
                     </Button>
                 </TooltipTrigger>
                 <TooltipContent>Current step</TooltipContent>
