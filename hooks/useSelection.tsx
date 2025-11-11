@@ -2,13 +2,7 @@
 
 import { CellCoords, CellId } from "@/screens/spreadsheet/spreadsheet.model";
 import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
-import {
-    createContext,
-    ReactNode,
-    useCallback,
-    useContext,
-    useState,
-} from "react";
+import { createContext, ReactNode, useContext, useState } from "react";
 import {
     CELL_HEIGHT,
     CELL_WIDTH,
