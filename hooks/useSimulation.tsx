@@ -24,13 +24,13 @@ export const SimulationProvider = ({
     project,
     children,
 }: SimulationProviderProps) => {
-    const { config } = project?.data as SpreadsheetProjectType;
+    const data = project?.data as SpreadsheetProjectType;
 
     const [resetCondition, setResetCondition] = useState<string>(
-        config?.resetCondition ?? "",
+        data?.config?.resetCondition ?? "",
     );
     const [stopCondition, setStopCondition] = useState<string>(
-        config?.stopCondition ?? "",
+        data?.config?.stopCondition ?? "",
     );
 
     const values = {
