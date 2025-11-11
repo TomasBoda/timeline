@@ -16,6 +16,9 @@ import { Field, FieldContent, FieldGroup, FieldLabel } from "../ui/field";
 import { Input } from "../ui/input";
 import { Textarea } from "../ui/textarea";
 import { Spinner } from "../ui/spinner";
+import { useSimulation } from "@/hooks/useSimulation";
+import { SpreadsheetProjectType } from "@/screens/spreadsheet/spreadsheet.model";
+import { toast } from "sonner";
 
 interface SaveDialogProps {
     user: Model.User;
@@ -25,6 +28,7 @@ interface SaveDialogProps {
 
 export const SaveDialog = ({ user, project }: SaveDialogProps) => {
     const spreadsheet = useSpreadsheet();
+    const simulation = useSimulation();
 
     const [title, setTitle] = useState(project?.title ?? "");
     const [description, setDescription] = useState(project?.description ?? "");
@@ -37,6 +41,13 @@ export const SaveDialog = ({ user, project }: SaveDialogProps) => {
 
         const supabase = getClientSupabase();
 
+        const { resetCondition, stopCondition } = simulation;
+
+        const data: SpreadsheetProjectType = {
+            config: { resetCondition, stopCondition },
+            data: spreadsheet.data,
+        };
+
         const response = await supabase
             .from("projects")
             .insert({
@@ -44,14 +55,14 @@ export const SaveDialog = ({ user, project }: SaveDialogProps) => {
                 title,
                 description,
                 public: isPublic,
-                data: spreadsheet.data,
+                data,
             })
             .select()
             .overrideTypes<Model.Project[]>();
 
         if (response.error || !response.data || response.data.length !== 1) {
             setLoading(false);
-            alert("Error saving project");
+            toast.error("Error saving project");
             return;
         }
 
@@ -66,6 +77,13 @@ export const SaveDialog = ({ user, project }: SaveDialogProps) => {
 
         const supabase = getClientSupabase();
 
+        const { resetCondition, stopCondition } = simulation;
+
+        const data: SpreadsheetProjectType = {
+            config: { resetCondition, stopCondition },
+            data: spreadsheet.data,
+        };
+
         const response = await supabase
             .from("projects")
             .update({
@@ -73,13 +91,13 @@ export const SaveDialog = ({ user, project }: SaveDialogProps) => {
                 title,
                 description,
                 public: isPublic,
-                data: spreadsheet.data,
+                data,
             })
             .eq("id", project.id);
 
         if (response.error) {
             setLoading(false);
-            alert("Error updating project");
+            toast.error("Error updating project");
             return;
         }
 

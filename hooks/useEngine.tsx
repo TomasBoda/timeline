@@ -90,7 +90,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
 
     const checkResetCondition = () => {
         const { resetCondition } = simulation;
-        if (!resetCondition) return;
+        if (!resetCondition || resetCondition.trim() === "") return;
 
         const formula = SpreadsheetUtils.parseFormula(resetCondition).primary;
         if (!formula) return;
@@ -111,7 +111,36 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
         );
 
         if (value.type === ValueType.Boolean && value.value) {
+            stepper.stop();
             stepper.setStep(0);
+            stepper.play();
+        }
+    };
+
+    const checkStopCondition = () => {
+        const { stopCondition } = simulation;
+        if (!stopCondition || stopCondition.trim() === "") return;
+
+        const formula = SpreadsheetUtils.parseFormula(stopCondition).primary;
+        if (!formula) return;
+
+        let expression: Expression;
+
+        try {
+            expression = new Parser().parse(formula).expression;
+        } catch (error) {
+            console.warn(error);
+            return;
+        }
+
+        const value = new Runtime().run(
+            expression,
+            stepper.step,
+            timelapse.timelapse,
+        );
+
+        if (value.type === ValueType.Boolean && value.value) {
+            stepper.pause();
         }
     };
 
@@ -133,6 +162,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
         timelapse.setTimelapse(newTimelapse);
 
         checkResetCondition();
+        checkStopCondition();
     };
 
     const values = { reevaluate, evaluate };

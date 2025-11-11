@@ -35,6 +35,7 @@ import {
     Play,
     RotateCcw,
     Scissors,
+    Settings,
     Sigma,
     Square,
     TextAlignCenter,
@@ -104,13 +105,13 @@ const FontOptions = () => {
     const selection = useSelection();
 
     const selectedCells: CellId[] = useMemo(() => {
-        if (!selection.selection?.start || !selection.selection?.end) {
+        if (!selection.normalized?.start || !selection.normalized?.end) {
             return [];
         }
 
         const cells = SpreadsheetUtils.getSelectedCells(
-            SpreadsheetUtils.cellIdToCoords(selection.selection.start),
-            SpreadsheetUtils.cellIdToCoords(selection.selection.end),
+            SpreadsheetUtils.cellIdToCoords(selection.normalized.start),
+            SpreadsheetUtils.cellIdToCoords(selection.normalized.end),
         );
 
         return cells;
@@ -185,7 +186,9 @@ const FontOptions = () => {
                     size="sm"
                     className="hover:bg-muted w-auto border-none shadow-none transition-colors duration-200"
                 >
-                    <SelectValue placeholder="Font size" />
+                    <SelectValue placeholder="Font size">
+                        {fontSize?.toString() ?? "12"}
+                    </SelectValue>
                 </SelectTrigger>
 
                 <SelectContent>
@@ -247,13 +250,13 @@ const StyleOptions = () => {
     const selection = useSelection();
 
     const selectedCells: CellId[] = useMemo(() => {
-        if (!selection.selection?.start || !selection.selection?.end) {
+        if (!selection.normalized?.start || !selection.normalized?.end) {
             return [];
         }
 
         const cells = SpreadsheetUtils.getSelectedCells(
-            SpreadsheetUtils.cellIdToCoords(selection.selection.start),
-            SpreadsheetUtils.cellIdToCoords(selection.selection.end),
+            SpreadsheetUtils.cellIdToCoords(selection.normalized.start),
+            SpreadsheetUtils.cellIdToCoords(selection.normalized.end),
         );
 
         return cells;
@@ -355,13 +358,13 @@ const AlignmentOptions = () => {
     const selection = useSelection();
 
     const selectedCells: CellId[] = useMemo(() => {
-        if (!selection.selection?.start || !selection.selection?.end) {
+        if (!selection.normalized?.start || !selection.normalized?.end) {
             return [];
         }
 
         const cells = SpreadsheetUtils.getSelectedCells(
-            SpreadsheetUtils.cellIdToCoords(selection.selection.start),
-            SpreadsheetUtils.cellIdToCoords(selection.selection.end),
+            SpreadsheetUtils.cellIdToCoords(selection.normalized.start),
+            SpreadsheetUtils.cellIdToCoords(selection.normalized.end),
         );
 
         return cells;
@@ -429,6 +432,7 @@ const AlignmentOptions = () => {
 
 const SimulationOptions = () => {
     const stepper = useStepper();
+    const dialog = useDialog();
 
     const prevStep = () => {
         stepper.prev();
@@ -452,6 +456,10 @@ const SimulationOptions = () => {
 
     const stop = () => {
         stepper.stop();
+    };
+
+    const onOptionsClick = () => {
+        dialog.open("simulation-dialog");
     };
 
     return (
@@ -496,6 +504,8 @@ const SimulationOptions = () => {
                 <TooltipContent>Reset</TooltipContent>
             </Tooltip>
 
+            <Separator orientation="vertical" className="mx-2 h-5!" />
+
             <Tooltip delayDuration={500}>
                 <TooltipTrigger asChild>
                     <Button variant="ghost" size="icon-sm" onClick={play}>
@@ -521,6 +531,19 @@ const SimulationOptions = () => {
                     </Button>
                 </TooltipTrigger>
                 <TooltipContent>Stop</TooltipContent>
+            </Tooltip>
+
+            <Tooltip delayDuration={500}>
+                <TooltipTrigger asChild>
+                    <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        onClick={onOptionsClick}
+                    >
+                        <Settings />
+                    </Button>
+                </TooltipTrigger>
+                <TooltipContent>Options</TooltipContent>
             </Tooltip>
         </>
     );

@@ -17,3 +17,13 @@ export interface Cell {
 }
 
 export type SpreadsheetDataType = Record<CellId, Cell>;
+
+export type SpreadsheetConfigType = {
+    resetCondition: string;
+    stopCondition: string;
+};
+
+export type SpreadsheetProjectType = {
+    data: SpreadsheetDataType;
+    config: SpreadsheetConfigType;
+};

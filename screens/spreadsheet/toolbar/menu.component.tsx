@@ -25,7 +25,6 @@ import {
     Clipboard,
     Copy,
     Download,
-    Ellipsis,
     FolderClosed,
     Github,
     GithubIcon,
@@ -244,19 +243,6 @@ export const Menu = ({ user, project, projects }: MenuProps) => {
             <div className="flex-1" />
 
             <div className="flex flex-row items-center">
-                <Tooltip delayDuration={500}>
-                    <TooltipTrigger asChild>
-                        <Button
-                            size="icon-sm"
-                            variant="ghost"
-                            onClick={onSimulationClick}
-                        >
-                            <Ellipsis />
-                        </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>Simulation options</TooltipContent>
-                </Tooltip>
-
                 {project && (
                     <Tooltip delayDuration={500}>
                         <TooltipTrigger asChild>

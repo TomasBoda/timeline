@@ -54,9 +54,9 @@ export const StepperProvider = ({ children }: { children: ReactNode }) => {
         if (intervalRef.current) {
             clearInterval(intervalRef.current);
             intervalRef.current = null;
-        }
 
-        setStep(0);
+            setStep(0);
+        }
     };
 
     const values = { step, prev, next, setStep, isPlaying, play, pause, stop };

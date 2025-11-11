@@ -34,8 +34,8 @@ const SelectionContext = createContext<SelectionContextType | undefined>(
 
 export const SelectionProvider = ({ children }: { children: ReactNode }) => {
     const [selection, setSelection] = useState<Selection | undefined>({
-        start: "B2",
-        end: "B2",
+        start: "A1",
+        end: "A1",
     });
     const [isSelecting, setIsSelecting] = useState(false);
 

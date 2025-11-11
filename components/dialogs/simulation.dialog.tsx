@@ -1,5 +1,9 @@
+import { Model } from "@/api/model";
+import { Parser } from "@/engine/parser";
 import { useSimulation } from "@/hooks/useSimulation";
 import { useSyntaxHighlighting } from "@/hooks/useSyntaxHighlighting";
+import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
+import { Ban, RotateCcw } from "lucide-react";
 import { useState } from "react";
 import { Button } from "../ui/button";
 import {
@@ -9,24 +13,78 @@ import {
     DialogHeader,
     DialogTitle,
 } from "../ui/dialog";
-import { Field, FieldLabel } from "../ui/field";
+import { Field, FieldDescription, FieldError, FieldLabel } from "../ui/field";
 import { Input } from "../ui/input";
 
 interface SimulationDialogProps {
+    user: Model.User;
+    project?: Model.Project;
     onClose: () => void;
 }
 
-export const SimulationDialog = ({ onClose }: SimulationDialogProps) => {
+export const SimulationDialog = ({
+    user,
+    project,
+    onClose,
+}: SimulationDialogProps) => {
     const simulation = useSimulation();
 
     const [resetCondition, setResetCondition] = useState<string>(
         simulation.resetCondition ?? "",
     );
+    const [stopCondition, setStopCondition] = useState<string>(
+        simulation.stopCondition ?? "",
+    );
 
-    const { highlighted } = useSyntaxHighlighting({ value: resetCondition });
+    const [resetConditionError, setResetConditionError] = useState<string>();
+    const [stopConditionError, setStopConditionError] = useState<string>();
+
+    const { highlighted: highlightedResetCondition } = useSyntaxHighlighting({
+        value: resetCondition,
+    });
+    const { highlighted: highlightedStopCondition } = useSyntaxHighlighting({
+        value: stopCondition,
+    });
+
+    const validateCondition = (condition: string) => {
+        if (condition.trim() === "") return undefined;
+
+        const formula = SpreadsheetUtils.parseFormula(condition);
+
+        if (formula.default) {
+            return "Cannot have default formula";
+        }
+
+        try {
+            new Parser().parse(formula.primary);
+        } catch (error) {
+            return error.message;
+        }
+
+        return undefined;
+    };
 
     const save = async () => {
+        setResetConditionError(undefined);
+        setStopConditionError(undefined);
+
+        const resetConditionError = validateCondition(resetCondition);
+
+        if (resetConditionError) {
+            setResetConditionError(resetConditionError);
+            return;
+        }
+
+        const stopConditionError = validateCondition(stopCondition);
+
+        if (stopConditionError) {
+            setStopConditionError(stopConditionError);
+            return;
+        }
+
         simulation.setResetCondition(resetCondition);
+        simulation.setStopCondition(stopCondition);
+
         onClose();
     };
 
@@ -40,25 +98,69 @@ export const SimulationDialog = ({ onClose }: SimulationDialogProps) => {
                 </DialogDescription>
             </DialogHeader>
 
-            <div className="flex w-full flex-col gap-2">
+            <div className="flex w-full flex-col gap-5">
                 <Field className="gap-2">
-                    <FieldLabel>Reset condition</FieldLabel>
+                    <FieldLabel>
+                        <RotateCcw size={14} />
+                        Reset condition
+                    </FieldLabel>
+                    <FieldDescription>
+                        Resets the step to 0 and continues to run.
+                    </FieldDescription>
 
                     <div className="relative w-full">
                         <div
                             className="absolue top-0 left-0 h-[36px] w-full px-3 py-1 pt-2 font-mono text-sm! font-medium"
-                            dangerouslySetInnerHTML={{ __html: highlighted }}
+                            dangerouslySetInnerHTML={{
+                                __html: highlightedResetCondition,
+                            }}
                         />
 
                         <Input
                             type="text"
                             value={resetCondition}
                             onChange={(e) => setResetCondition(e.target.value)}
-                            placeholder="fx"
+                            placeholder="e.g. = B5 > 10"
                             className="caret-primary absolute top-0 left-0 w-full bg-transparent font-mono text-transparent"
                             spellCheck={false}
                         />
                     </div>
+
+                    {resetConditionError && (
+                        <FieldError>{resetConditionError}</FieldError>
+                    )}
+                </Field>
+
+                <Field className="gap-2">
+                    <FieldLabel>
+                        <Ban size={14} />
+                        Stop condition
+                    </FieldLabel>
+                    <FieldDescription>
+                        Resets the step to 0 and stops the simulation.
+                    </FieldDescription>
+
+                    <div className="relative w-full">
+                        <div
+                            className="absolue top-0 left-0 h-[36px] w-full px-3 py-1 pt-2 font-mono text-sm! font-medium"
+                            dangerouslySetInnerHTML={{
+                                __html: highlightedStopCondition,
+                            }}
+                        />
+
+                        <Input
+                            type="text"
+                            value={stopCondition}
+                            onChange={(e) => setStopCondition(e.target.value)}
+                            placeholder="e.g. = AND(A2, B2 != 0)"
+                            className="caret-primary absolute top-0 left-0 w-full bg-transparent font-mono text-transparent"
+                            spellCheck={false}
+                        />
+                    </div>
+
+                    {stopConditionError && (
+                        <FieldError>{stopConditionError}</FieldError>
+                    )}
                 </Field>
             </div>
 

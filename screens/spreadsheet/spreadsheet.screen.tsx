@@ -30,7 +30,7 @@ export const SpreadsheetScreen = ({
 }: SpreadsheetScreenProps) => {
     return (
         <ContainerRefProvider>
-            <SimulationProvider>
+            <SimulationProvider project={project}>
                 <SpreadsheetProvider>
                     <FormulaProvider>
                         <SelectionProvider>

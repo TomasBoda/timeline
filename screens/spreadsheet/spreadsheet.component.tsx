@@ -18,9 +18,15 @@ import { useSelection } from "../../hooks/useSelection";
 import { SpreadsheetWrapper } from "./engine/spreadsheet.wrapper";
 import { COLS, ROWS } from "./spreadsheet.constants";
 import { SpreadsheetData } from "./spreadsheet.data";
-import { Cell, CellId, SpreadsheetDataType } from "./spreadsheet.model";
+import {
+    Cell,
+    CellId,
+    SpreadsheetDataType,
+    SpreadsheetProjectType,
+} from "./spreadsheet.model";
 import { SpreadsheetUtils } from "./spreadsheet.utils";
 import { Processor } from "@/engine/processor";
+import { useSimulation } from "@/hooks/useSimulation";
 
 export interface CellData {
     ri: number;
@@ -64,9 +70,14 @@ const useCellData = (): CellData[] => {
                     break;
             }
 
-            const formattedValue = timelapseValue
-                ? SpreadsheetUtils.getFormattedCellValue(timelapseValue)
-                : undefined;
+            const formattedValue = !formulaValue.trim().startsWith("=")
+                ? formulaValue
+                : SpreadsheetUtils.getFormattedCellValue(
+                      timelapseValue ?? {
+                          type: ValueType.Error,
+                          value: "#ERROR",
+                      },
+                  );
 
             const isError = timelapseValue?.type === ValueType.Error;
 
@@ -164,6 +175,7 @@ export const Spreadsheet = ({ user, project, projects }: SpreadsheetProps) => {
     const engine = useEngine();
     const cellData = useCellData();
     const timelapse = useTimelapse();
+    const simulation = useSimulation();
 
     useSpreadsheetKeyboard({ user, project, projects });
 
@@ -173,9 +185,12 @@ export const Spreadsheet = ({ user, project, projects }: SpreadsheetProps) => {
     useEffect(() => {
         if (!project || !spreadsheet.initialized) return;
 
-        const data: SpreadsheetDataType = { ...project.data };
+        const { data, config } = project.data as SpreadsheetProjectType;
+
         SpreadsheetData.init(data);
-    }, [project, spreadsheet.initialized]);
+        simulation.setResetCondition(config.resetCondition);
+        simulation.setStopCondition(config.stopCondition);
+    }, [project, simulation, spreadsheet.initialized]);
 
     const selectedCell = useMemo(() => {
         if (!selection.selection?.start) return undefined;

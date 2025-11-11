@@ -12,6 +12,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { getClientSupabase } from "@/utils/supabase/client";
 import { GalleryVerticalEnd } from "lucide-react";
 import { useState } from "react";
+import { toast } from "sonner";
 
 export const SignInScreen = () => {
     const [email, setEmail] = useState("");
@@ -31,7 +32,7 @@ export const SignInScreen = () => {
 
         if (signInResponse.error) {
             setLoading(false);
-            alert("Error");
+            toast.error("Error signing in");
             return;
         }
 
