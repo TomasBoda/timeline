@@ -2,7 +2,17 @@ import { Runtime, Timelapse, Value, ValueType } from "@/engine/runtime";
 import { SpreadsheetData } from "@/screens/spreadsheet/spreadsheet.data";
 import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
 import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
-import { Expression, Parser } from "./parser";
+import {
+    BinaryExpression,
+    CallExpression,
+    CellLiteral,
+    CellRangeLiteral,
+    Expression,
+    NodeType,
+    Parser,
+    RelationalExpression,
+    UnaryExpression,
+} from "./parser";
 
 // eslint-disable-next-line @typescript-eslint/no-namespace
 export namespace Processor {
@@ -190,9 +200,211 @@ export namespace Processor {
         );
     };
 
+    // references
+
+    interface CellTimeReference {
+        cellId: CellId;
+        expression: Expression;
+        time?: boolean;
+    }
+
+    type ReferenceMap = Map<CellId, CellTimeReference[]>;
+
+    const getTimeReferences = (expression: Expression) => {
+        const queue: Expression[] = [expression];
+        const references: CellTimeReference[] = [];
+
+        while (queue.length > 0) {
+            const expression = queue.shift();
+            if (!expression) continue;
+
+            switch (expression.type) {
+                case NodeType.BinaryExpression: {
+                    const binaryExpression = expression as BinaryExpression;
+                    queue.push(binaryExpression.left);
+                    queue.push(binaryExpression.right);
+                    break;
+                }
+                case NodeType.UnaryExpression: {
+                    const unaryExpression = expression as UnaryExpression;
+                    queue.push(unaryExpression.value);
+                    break;
+                }
+                case NodeType.RelationalExpression: {
+                    const relationalExpression =
+                        expression as RelationalExpression;
+                    queue.push(relationalExpression.left);
+                    queue.push(relationalExpression.right);
+                    break;
+                }
+                case NodeType.CallExpression: {
+                    const callExpression = expression as CallExpression;
+                    queue.push(...callExpression.args);
+                    break;
+                }
+                case NodeType.CellLiteral: {
+                    const cellLiteral = expression as CellLiteral;
+                    references.push({
+                        cellId: cellLiteral.value.id,
+                        expression: cellLiteral,
+                        time: !!cellLiteral.time,
+                    });
+                    break;
+                }
+                case NodeType.CellRangeLiteral: {
+                    const cellRangeLiteral = expression as CellRangeLiteral;
+
+                    const start = cellRangeLiteral.left.coords;
+                    const end = cellRangeLiteral.right.coords;
+
+                    for (let ri = start.ri; ri <= end.ri; ri++) {
+                        for (let ci = start.ci; ci <= end.ci; ci++) {
+                            const cellId = SpreadsheetUtils.cellCoordsToId({
+                                ri,
+                                ci,
+                            });
+                            references.push({
+                                cellId,
+                                expression: cellRangeLiteral,
+                                time: !!cellRangeLiteral.time,
+                            });
+                        }
+                    }
+
+                    break;
+                }
+            }
+        }
+
+        return references;
+    };
+
+    const getCellReferenceMap = (cells: ParsedCell[], step: number) => {
+        const referenceMap: ReferenceMap = new Map();
+
+        for (const cell of cells) {
+            const { cellId } = cell;
+
+            const expression =
+                step === 0
+                    ? (cell.default?.expression ?? cell.primary.expression)
+                    : cell.primary.expression;
+
+            const primaryReferences = getTimeReferences(expression);
+            const defaultReferences = cell.default
+                ? getTimeReferences(expression)
+                : [];
+            const references = [...primaryReferences, ...defaultReferences];
+
+            for (const reference of references) {
+                const previous = referenceMap.get(reference.cellId) ?? [];
+                previous.push({
+                    cellId,
+                    expression: reference.expression,
+                    time: reference.time,
+                });
+                referenceMap.set(reference.cellId, previous);
+            }
+
+            if (!referenceMap.has(cellId)) {
+                referenceMap.set(cellId, []);
+            }
+        }
+
+        return referenceMap;
+    };
+
+    const getFlatAST = (expression: Expression) => {
+        const queue: Expression[] = [expression];
+        const nodes: Expression[] = [];
+
+        while (queue.length > 0) {
+            const expression = queue.shift();
+            if (!expression) continue;
+
+            nodes.push(expression);
+
+            switch (expression.type) {
+                case NodeType.BinaryExpression: {
+                    const binaryExpression = expression as BinaryExpression;
+                    queue.push(binaryExpression.left);
+                    queue.push(binaryExpression.right);
+                    break;
+                }
+                case NodeType.UnaryExpression: {
+                    const unaryExpression = expression as UnaryExpression;
+                    queue.push(unaryExpression.value);
+                    break;
+                }
+                case NodeType.RelationalExpression: {
+                    const relationalExpression =
+                        expression as RelationalExpression;
+                    queue.push(relationalExpression.left);
+                    queue.push(relationalExpression.right);
+                    break;
+                }
+                case NodeType.CallExpression: {
+                    const callExpression = expression as CallExpression;
+                    queue.push(...callExpression.args);
+                    break;
+                }
+            }
+        }
+
+        return nodes;
+    };
+
+    const isCellConstant = (expression: Expression) => {
+        const flatAST = getFlatAST(expression);
+        const constantNodeTypes = [
+            NodeType.BinaryExpression,
+            NodeType.UnaryExpression,
+            NodeType.RelationalExpression,
+            NodeType.NumericLiteral,
+            NodeType.BooleanLiteral,
+            NodeType.StringLiteral,
+        ];
+
+        const isConstant = flatAST.every((node) =>
+            constantNodeTypes.includes(node.type),
+        );
+
+        return isConstant;
+    };
+
+    type CellState = "constant" | "stateless" | "stateful";
+    type StateMap = Map<CellId, CellState>;
+
+    const getCellStateMap = (cells: ParsedCell[], step: number) => {
+        const referenceMap = getCellReferenceMap(cells, step);
+        const stateMap: StateMap = new Map();
+
+        for (const [cellId, references] of referenceMap.entries()) {
+            const hasTimeReferences = references.some(
+                (reference) => reference.time,
+            );
+
+            const cell = cells.find((cell) => cell.cellId === cellId);
+            const expression =
+                step === 0
+                    ? (cell?.default?.expression ?? cell?.primary.expression)
+                    : cell?.primary.expression;
+
+            if (expression && isCellConstant(expression)) {
+                stateMap.set(cellId, "constant");
+                continue;
+            }
+
+            stateMap.set(cellId, hasTimeReferences ? "stateful" : "stateless");
+        }
+
+        return stateMap;
+    };
+
     // evaluation
 
     let spreadsheetCells: ParsedCell[] = [];
+    export let stateMap: StateMap = new Map();
 
     export const process = (
         cells: CellId[],
@@ -202,43 +414,92 @@ export namespace Processor {
     ) => {
         if (step === 0) {
             timelapse.clear();
+            errorCells = [];
+            spreadsheetCells = [];
+            stateMap = new Map();
         }
 
-        errorCells = [];
-        spreadsheetCells = [];
-
-        const parsedCells = getParsedCells(cells);
-        const sortedCells = getSortedCells(parsedCells, step);
-        spreadsheetCells = [...sortedCells];
+        // parse and sort only in first and second step (default and primary formulas)
+        if (step === 0 || step === 1) {
+            const parsedCells = getParsedCells(cells);
+            const sortedCells = getSortedCells(parsedCells, step);
+            spreadsheetCells = [...sortedCells];
+            stateMap = getCellStateMap(spreadsheetCells, step);
+        }
 
         for (const cell of spreadsheetCells) {
+            const state = stateMap.get(cell.cellId);
             const previous =
                 timelapse.get(cell.cellId) ?? new Map<number, Value>();
-
-            if (previous.has(step)) {
-                continue;
-            }
-
             const expression =
                 step === 0
                     ? (cell.default ?? cell.primary).expression
                     : cell.primary.expression;
 
-            try {
-                const value = new Runtime().run(
-                    expression,
-                    step,
-                    timelapse,
-                    key,
-                );
-                previous.set(step, value);
-                timelapse.set(cell.cellId, previous);
-            } catch (error) {
-                errorCells.push({
-                    cellId: cell.cellId,
-                    error: error.message,
-                });
-                continue;
+            switch (state) {
+                case "constant": {
+                    if (step !== 0 && step !== 1) break;
+
+                    try {
+                        const value = new Runtime().run(
+                            expression,
+                            step,
+                            timelapse,
+                            key,
+                        );
+                        previous.set(step, value);
+                        timelapse.set(cell.cellId, previous);
+                    } catch (error) {
+                        errorCells.push({
+                            cellId: cell.cellId,
+                            error: error.message,
+                        });
+                        break;
+                    }
+
+                    break;
+                }
+                case "stateless": {
+                    try {
+                        const value = new Runtime().run(
+                            expression,
+                            step,
+                            timelapse,
+                            key,
+                        );
+                        previous.clear();
+                        previous.set(step, value);
+                        timelapse.set(cell.cellId, previous);
+                    } catch (error) {
+                        errorCells.push({
+                            cellId: cell.cellId,
+                            error: error.message,
+                        });
+                        break;
+                    }
+
+                    break;
+                }
+                case "stateful": {
+                    try {
+                        const value = new Runtime().run(
+                            expression,
+                            step,
+                            timelapse,
+                            key,
+                        );
+                        previous.set(step, value);
+                        timelapse.set(cell.cellId, previous);
+                    } catch (error) {
+                        errorCells.push({
+                            cellId: cell.cellId,
+                            error: error.message,
+                        });
+                        break;
+                    }
+
+                    break;
+                }
             }
         }
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { Model } from "@/api/model";
-import { ErrorValue, ValueType } from "@/engine/runtime/runtime.model";
+import { ErrorValue, Value, ValueType } from "@/engine/runtime/runtime.model";
 import { useClipboard } from "@/hooks/useClipboard";
 import { useCommand } from "@/hooks/useCommand";
 import { useContainerRef } from "@/hooks/useContainerRef";
@@ -20,6 +20,7 @@ import { COLS, ROWS } from "./spreadsheet.constants";
 import { SpreadsheetData } from "./spreadsheet.data";
 import { Cell, CellId, SpreadsheetDataType } from "./spreadsheet.model";
 import { SpreadsheetUtils } from "./spreadsheet.utils";
+import { Processor } from "@/engine/processor";
 
 export interface CellData {
     ri: number;
@@ -48,9 +49,20 @@ const useCellData = (): CellData[] => {
             const { ri, ci } = SpreadsheetUtils.cellIdToCoords(cellId);
 
             const formulaValue = data?.formula ?? undefined;
-            const timelapseValue = timelapse.timelapse
-                .get(cellId)
-                ?.get(stepper.step);
+
+            const state = Processor.stateMap.get(cellId);
+            const values = timelapse.timelapse.get(cellId);
+            let timelapseValue: Value;
+
+            switch (state) {
+                case "constant":
+                    timelapseValue = values?.get(1) ?? values?.get(0);
+                    break;
+                case "stateless":
+                case "stateful":
+                    timelapseValue = values?.get(stepper.step);
+                    break;
+            }
 
             const formattedValue = timelapseValue
                 ? SpreadsheetUtils.getFormattedCellValue(timelapseValue)

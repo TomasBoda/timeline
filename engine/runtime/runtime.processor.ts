@@ -23,6 +23,7 @@ import {
     Value,
     ValueType,
 } from "./runtime.model";
+import { Processor } from "../processor";
 
 export class Runtime {
     private timelapse: Timelapse;
@@ -466,7 +467,20 @@ export class Runtime {
     // timelapse utilities
 
     private getTimelapseValue(cellId: CellId, step: number) {
-        return this.timelapse.get(cellId)?.get(step);
+        if (!this.timelapse.has(cellId)) return undefined;
+
+        const state = Processor.stateMap.get(cellId);
+        if (!state) return undefined;
+
+        const values = this.timelapse.get(cellId);
+
+        switch (state) {
+            case "constant":
+                return values.get(1) ?? values.get(0);
+            case "stateless":
+            case "stateful":
+                return values.get(step);
+        }
     }
 
     // runtime value factory utilities
