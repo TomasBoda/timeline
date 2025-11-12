@@ -12,6 +12,7 @@ const config: Config = {
         "@/hooks/*": "./hooks*",
         "@/screens/*": "./screens*",
         "@/components/*": "./components*",
+        "^compostjs$": "<rootDir>/__mocks__/compostjs.ts",
     },
 };
 

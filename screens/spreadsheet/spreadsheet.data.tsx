@@ -28,6 +28,11 @@ export class SpreadsheetData {
         this.emit(this.data);
     }
 
+    public static reset(): void {
+        this.data = {};
+        this.emit(this.data);
+    }
+
     public static observable(): Observable<SpreadsheetDataType> {
         return this.dataSubject.asObservable();
     }
