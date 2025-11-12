@@ -65,7 +65,7 @@ export const CELL_BACKGROUNDS = [
         border: "rgba(0,0,0,0.1)",
     },
     {
-        label: "Salmon Pink",
+        label: "Salmon",
         value: "#FF9AA2",
     },
     {
@@ -73,23 +73,23 @@ export const CELL_BACKGROUNDS = [
         value: "#FFB7B2",
     },
     {
-        label: "Pale Orange",
+        label: "Orange",
         value: "#FFDAC1",
     },
     {
-        label: "Dirty White",
+        label: "Green",
         value: "#E2F0CB",
     },
     {
-        label: "Magic Mint",
+        label: "Mint",
         value: "#B5EAD7",
     },
     {
-        label: "Aero Blue",
+        label: "Blue",
         value: "#C7EEEA",
     },
     {
-        label: "Pale Pink",
+        label: "Pink",
         value: "#FCDCDF",
     },
 ];
