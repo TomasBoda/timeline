@@ -7,6 +7,7 @@ const createJestConfig = nextJest({
 
 const config: Config = {
     coverageProvider: "v8",
+    testEnvironment: "jsdom",
     moduleNameMapper: {
         "@/engine/*": "./engine*",
         "@/hooks/*": "./hooks*",
