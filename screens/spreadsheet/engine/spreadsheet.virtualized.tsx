@@ -1,5 +1,10 @@
 "use client";
 
+import { useReference } from "@/hooks/useReference";
+import {
+    Canvas,
+    SpreadsheetCanvas,
+} from "@/screens/spreadsheet/engine/spreadsheet.canvas";
 import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
 import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
 import {
@@ -12,23 +17,21 @@ import {
     useState,
 } from "react";
 import { useSelection } from "../../../hooks/useSelection";
-import {
-    Canvas,
-    SpreadsheetCanvas,
-} from "@/screens/spreadsheet/engine/spreadsheet.canvas";
+import { CellData } from "../spreadsheet.component";
 import {
     CANVAS_COLS,
+    CANVAS_HEIGHT,
     CANVAS_ROWS,
+    CANVAS_WIDTH,
     CELL_HEIGHT,
     CELL_WIDTH,
     COLS,
     CONTAINER_HEIGHT,
     CONTAINER_WIDTH,
+    RENDER_BUFFER,
     ROWS,
 } from "../spreadsheet.constants";
-import { CellData } from "../spreadsheet.component";
 import { SpreadsheetCell } from "./spreadsheet.cell";
-import { useReference } from "@/hooks/useReference";
 
 interface VirtualizedSpreadsheetProps {
     data: CellData[];
@@ -105,97 +108,92 @@ export const VirtualizedSpreadsheet = ({
 
             return SpreadsheetUtils.cellCoordsToId({ ri, ci });
         },
-        [containerRef, scrollTop, scrollLeft],
+        [scrollTop, scrollLeft],
     );
 
-    const onMouseDown = (event: MouseEvent<HTMLDivElement>) => {
-        const cellId = getCellIdFromMousePosition(event.clientX, event.clientY);
+    const onMouseDown = useCallback(
+        (event: MouseEvent<HTMLDivElement>) => {
+            const cellId = getCellIdFromMousePosition(
+                event.clientX,
+                event.clientY,
+            );
 
-        if (!cellId) return;
+            if (!cellId) return;
 
-        selection.setIsSelecting(true);
-        selection.select({ start: cellId, end: cellId });
+            selection.setIsSelecting(true);
+            selection.select({ start: cellId, end: cellId });
 
-        onClick?.(cellId);
-    };
+            onClick?.(cellId);
+        },
+        [selection, onClick, getCellIdFromMousePosition],
+    );
 
-    const onMouseMove = (event: MouseEvent<HTMLDivElement>) => {
-        if (!selection.isSelecting || !selection.selection?.start) return;
+    const onMouseMove = useCallback(
+        (event: MouseEvent<HTMLDivElement>) => {
+            if (!selection.isSelecting || !selection.selection?.start) return;
 
-        const cellId = getCellIdFromMousePosition(event.clientX, event.clientY);
+            const cellId = getCellIdFromMousePosition(
+                event.clientX,
+                event.clientY,
+            );
 
-        if (!cellId) return;
+            if (!cellId) return;
 
-        selection.select({ start: selection.selection.start, end: cellId });
-    };
+            selection.select({ start: selection.selection.start, end: cellId });
+        },
+        [selection, getCellIdFromMousePosition],
+    );
 
-    const onMouseUp = () => {
+    const onMouseUp = useCallback(() => {
         selection.setIsSelecting(false);
-    };
-
-    const canvases: Canvas[] = useMemo(() => {
-        const canvases: Canvas[] = [];
-
-        const maxCols = Math.ceil(COLS / CANVAS_COLS);
-        const maxRows = Math.ceil(ROWS / CANVAS_ROWS);
-
-        for (let row = 0; row < maxRows; row++) {
-            for (let col = 0; col < maxCols; col++) {
-                const left = col * CANVAS_COLS * CELL_WIDTH;
-                const top = row * CANVAS_ROWS * CELL_HEIGHT;
-
-                const remainingRows = ROWS - row * CANVAS_ROWS;
-                const remainingCols = COLS - col * CANVAS_COLS;
-
-                const width = Math.min(CANVAS_COLS, remainingCols) * CELL_WIDTH;
-                const height =
-                    Math.min(CANVAS_ROWS, remainingRows) * CELL_HEIGHT;
-
-                const index = row * maxCols + col;
-
-                canvases.push({ top, left, width, height, index, row, col });
-            }
-        }
-
-        return canvases;
-    }, []);
+    }, [selection]);
 
     const visibleCanvases: Canvas[] = useMemo(() => {
         if (containerSize.width === 0 || containerSize.height === 0) return [];
 
-        const startCol = Math.floor(scrollLeft / (CANVAS_COLS * CELL_WIDTH));
-        const startRow = Math.floor(scrollTop / (CANVAS_ROWS * CELL_HEIGHT));
+        const HORIZONTAL_CANVAS_COUNT = Math.ceil(COLS / CANVAS_COLS);
+        const VERTICAL_CANVAS_COUNT = Math.ceil(ROWS / CANVAS_ROWS);
 
-        const HORIZONTAL_CANVASES = Math.ceil(
-            containerSize.width / (CANVAS_COLS * CELL_WIDTH),
+        const firstCanvasXIndex = Math.max(
+            Math.floor(scrollLeft / CANVAS_WIDTH) - RENDER_BUFFER,
+            0,
         );
-        const VERTICAL_CANVASES = Math.ceil(
-            containerSize.height / (CANVAS_ROWS * CELL_HEIGHT),
+        const firstCanvasYIndex = Math.max(
+            Math.floor(scrollTop / CANVAS_HEIGHT) - RENDER_BUFFER,
+            0,
         );
 
-        const maxCols = Math.ceil(COLS / CANVAS_COLS);
-        const maxRows = Math.ceil(ROWS / CANVAS_ROWS);
+        const lastCanvasXIndex = Math.min(
+            Math.floor((scrollLeft + containerSize.width) / CANVAS_WIDTH) +
+                RENDER_BUFFER,
+            HORIZONTAL_CANVAS_COUNT - 1,
+        );
+        const lastCanvasYIndex = Math.min(
+            Math.floor((scrollTop + containerSize.height) / CANVAS_HEIGHT) +
+                RENDER_BUFFER,
+            VERTICAL_CANVAS_COUNT - 1,
+        );
 
-        const visibleCanvases: Canvas[] = [];
+        const viewportCanvases: Canvas[] = [];
 
-        for (let i = 0; i <= HORIZONTAL_CANVASES; i++) {
-            for (let j = 0; j <= VERTICAL_CANVASES; j++) {
-                const col = startCol + i;
-                const row = startRow + j;
+        for (let i = firstCanvasXIndex; i <= lastCanvasXIndex; i++) {
+            for (let j = firstCanvasYIndex; j <= lastCanvasYIndex; j++) {
+                const canvas: Canvas = {
+                    row: j,
+                    col: i,
+                    index: j * HORIZONTAL_CANVAS_COUNT + i,
+                    top: j * CANVAS_HEIGHT,
+                    left: i * CANVAS_WIDTH,
+                    width: CANVAS_WIDTH,
+                    height: CANVAS_HEIGHT,
+                };
 
-                if (col >= 0 && col < maxCols && row >= 0 && row < maxRows) {
-                    const index = row * maxCols + col;
-                    const canvas = canvases[index];
-
-                    if (canvas) {
-                        visibleCanvases.push(canvas);
-                    }
-                }
+                viewportCanvases.push(canvas);
             }
         }
 
-        return visibleCanvases;
-    }, [canvases, scrollTop, scrollLeft, containerSize]);
+        return viewportCanvases;
+    }, [containerSize, scrollTop, scrollLeft]);
 
     const canvasElements = useMemo(() => {
         return visibleCanvases.map((canvas) => (

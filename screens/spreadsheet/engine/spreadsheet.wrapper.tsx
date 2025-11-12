@@ -1,9 +1,11 @@
 "use client";
 
+import { useContainerRef } from "@/hooks/useContainerRef";
 import { VirtualizedSpreadsheet } from "@/screens/spreadsheet/engine/spreadsheet.virtualized";
 import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
 import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
-import { useRef, KeyboardEvent, useMemo, useEffect } from "react";
+import { KeyboardEvent, useRef } from "react";
+import { CellData } from "../spreadsheet.component";
 import {
     CELL_HEIGHT,
     CELL_WIDTH,
@@ -14,9 +16,6 @@ import {
     ROW_INDICATOR_CELLS,
     ROWS,
 } from "../spreadsheet.constants";
-import { CellData } from "../spreadsheet.component";
-import { useSelection } from "@/hooks/useSelection";
-import { useContainerRef } from "@/hooks/useContainerRef";
 
 interface SpreadsheetWrapperProps {
     data: CellData[];
@@ -32,59 +31,15 @@ export const SpreadsheetWrapper = ({
     const leftIndicatorRef = useRef<HTMLDivElement>(null);
     const topIndicatorRef = useRef<HTMLDivElement>(null);
 
-    const selection = useSelection();
     const { containerRef } = useContainerRef();
 
-    useEffect(() => {
-        containerRef?.current?.focus();
-    }, [containerRef]);
-
+    // scroll row/col indicators on grid scroll
     const onSpreadsheetScroll = (scrollTop: number, scrollLeft: number) => {
         if (!leftIndicatorRef.current || !topIndicatorRef.current) return;
 
         leftIndicatorRef.current.scrollTop = scrollTop;
         topIndicatorRef.current.scrollLeft = scrollLeft;
     };
-
-    const selectedRows = useMemo(() => {
-        const rows = new Set<number>();
-
-        if (!selection.normalized?.start || !selection.normalized?.end)
-            return rows;
-
-        const startCoords = SpreadsheetUtils.cellIdToCoords(
-            selection.normalized.start,
-        );
-        const endCoords = SpreadsheetUtils.cellIdToCoords(
-            selection.normalized.end,
-        );
-
-        for (let ri = startCoords.ri; ri <= endCoords.ri; ri++) {
-            rows.add(ri + 1);
-        }
-
-        return rows;
-    }, [selection]);
-
-    const selectedCols = useMemo(() => {
-        const cols = new Set<number>();
-
-        if (!selection.normalized?.start || !selection.normalized?.end)
-            return cols;
-
-        const startCoords = SpreadsheetUtils.cellIdToCoords(
-            selection.normalized.start,
-        );
-        const endCoords = SpreadsheetUtils.cellIdToCoords(
-            selection.normalized.end,
-        );
-
-        for (let ci = startCoords.ci; ci <= endCoords.ci; ci++) {
-            cols.add(ci + 1);
-        }
-
-        return cols;
-    }, [selection]);
 
     return (
         <div
@@ -94,6 +49,11 @@ export const SpreadsheetWrapper = ({
             tabIndex={-1}
             ref={containerRef}
         >
+            <div
+                className="bg-muted absolute top-0 left-0 z-10 border-r border-b"
+                style={{ width: CELL_WIDTH / 3, height: CELL_HEIGHT }}
+            />
+
             <div
                 ref={leftIndicatorRef}
                 className="absolute h-full overflow-hidden"
@@ -109,7 +69,7 @@ export const SpreadsheetWrapper = ({
                         height: CONTAINER_HEIGHT + CELL_HEIGHT,
                     }}
                 >
-                    {ROW_INDICATOR_CELLS.map((_, index) => (
+                    {ROW_INDICATOR_CELLS.map((index) => (
                         <div
                             key={index}
                             className="bg-muted text-primary/80 flex flex-col items-center justify-center border-r border-b text-xs select-none"
@@ -117,9 +77,6 @@ export const SpreadsheetWrapper = ({
                                 width: CELL_WIDTH / 3,
                                 height: CELL_HEIGHT,
                                 borderBottom: index === ROWS && "none",
-                                ...(selectedRows.has(index) && {
-                                    backgroundColor: "rgba(0, 0, 0, 0.07)",
-                                }),
                             }}
                         >
                             {index}
@@ -144,7 +101,7 @@ export const SpreadsheetWrapper = ({
                         height: CELL_HEIGHT,
                     }}
                 >
-                    {COL_INDICATOR_CELLS.map((_, index) => (
+                    {COL_INDICATOR_CELLS.map((index) => (
                         <div
                             key={index}
                             className="bg-muted text-primary/80 flex flex-col items-center justify-center border-r border-b text-xs select-none"
@@ -155,9 +112,6 @@ export const SpreadsheetWrapper = ({
                                         : CELL_WIDTH,
                                 height: CELL_HEIGHT,
                                 borderRight: index === COLS && "none",
-                                ...(selectedCols.has(index) && {
-                                    backgroundColor: "rgba(0, 0, 0, 0.07)",
-                                }),
                             }}
                         >
                             {SpreadsheetUtils.colIndexToText(index - 1)}
@@ -165,11 +119,6 @@ export const SpreadsheetWrapper = ({
                     ))}
                 </div>
             </div>
-
-            <div
-                className="bg-muted absolute top-0 left-0 z-10 border-r border-b"
-                style={{ width: CELL_WIDTH / 3, height: CELL_HEIGHT }}
-            />
 
             <VirtualizedSpreadsheet
                 data={data}

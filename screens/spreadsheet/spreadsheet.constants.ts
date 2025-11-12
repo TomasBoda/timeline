@@ -1,7 +1,7 @@
 import { Cell } from "./spreadsheet.model";
 
-export const ROWS = 300;
-export const COLS = 26;
+export const ROWS = 400;
+export const COLS = 100;
 
 export const CANVAS_ROWS = 40;
 export const CANVAS_COLS = 20;
@@ -15,8 +15,14 @@ export const CANVAS_HEIGHT = CANVAS_ROWS * CELL_HEIGHT;
 export const CONTAINER_WIDTH = COLS * CELL_WIDTH;
 export const CONTAINER_HEIGHT = ROWS * CELL_HEIGHT;
 
-export const ROW_INDICATOR_CELLS = Array.from({ length: ROWS + 1 });
-export const COL_INDICATOR_CELLS = Array.from({ length: COLS + 1 });
+export const RENDER_BUFFER = 1;
+
+export const ROW_INDICATOR_CELLS = Array.from({ length: ROWS + 1 }).map(
+    (_, index) => index,
+);
+export const COL_INDICATOR_CELLS = Array.from({ length: COLS + 1 }).map(
+    (_, index) => index,
+);
 
 export const CELL_FORMULA_DIVIDER = "=>";
 
