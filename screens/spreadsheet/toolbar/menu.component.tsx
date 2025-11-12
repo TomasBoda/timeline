@@ -4,206 +4,19 @@ import { Model } from "@/api/model";
 import { SettingsDialog } from "@/components/dialogs/settings.dialog";
 import { Logo } from "@/components/logo.component";
 import { Button } from "@/components/ui/button";
-import {
-    Menubar,
-    MenubarContent,
-    MenubarItem,
-    MenubarMenu,
-    MenubarSeparator,
-    MenubarShortcut,
-    MenubarTrigger,
-} from "@/components/ui/menubar";
+import { Menubar } from "@/components/ui/menubar";
 import {
     Tooltip,
     TooltipContent,
     TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useDialog } from "@/hooks/useDialog";
-import { useRightSidebar } from "@/hooks/useRightSidebar";
-import {
-    Check,
-    Clipboard,
-    Copy,
-    Download,
-    FolderClosed,
-    Github,
-    GithubIcon,
-    GraduationCap,
-    LogOut,
-    Plus,
-    RotateCcw,
-    Save,
-    Scissors,
-    Settings,
-    Sigma,
-    Trash2,
-    Upload,
-} from "lucide-react";
-
-interface FileMenuProps {
-    user: Model.User;
-    project?: Model.Project;
-}
-
-const FileMenu = ({ user, project }: FileMenuProps) => {
-    const dialog = useDialog();
-
-    const onSaveClick = () => {
-        dialog.open("save-dialog", { user, project });
-    };
-
-    return (
-        <MenubarMenu>
-            <MenubarTrigger className="hover:bg-muted px-3 font-normal transition-all">
-                File
-            </MenubarTrigger>
-
-            <MenubarContent>
-                {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-                <a href="/spreadsheet">
-                    <MenubarItem>
-                        <Plus />
-                        New
-                        <MenubarShortcut>⌘B</MenubarShortcut>
-                    </MenubarItem>
-                </a>
-
-                <MenubarItem onClick={onSaveClick}>
-                    <Save />
-                    Save
-                    <MenubarShortcut>⌘S</MenubarShortcut>
-                </MenubarItem>
-
-                <MenubarSeparator />
-
-                <MenubarItem>
-                    <Download />
-                    Import
-                    <MenubarShortcut>⌘I</MenubarShortcut>
-                </MenubarItem>
-
-                <MenubarItem>
-                    <Upload />
-                    Export
-                    <MenubarShortcut>⌘E</MenubarShortcut>
-                </MenubarItem>
-            </MenubarContent>
-        </MenubarMenu>
-    );
-};
-
-const EditMenu = () => {
-    return (
-        <MenubarMenu>
-            <MenubarTrigger className="hover:bg-muted px-2 font-normal transition-all">
-                Edit
-            </MenubarTrigger>
-
-            <MenubarContent>
-                <MenubarItem>
-                    <Scissors />
-                    Cut
-                </MenubarItem>
-
-                <MenubarItem>
-                    <Copy />
-                    Copy
-                </MenubarItem>
-
-                <MenubarItem>
-                    <Clipboard />
-                    Paste
-                </MenubarItem>
-
-                <MenubarSeparator />
-
-                <MenubarItem>
-                    <RotateCcw />
-                    Clear
-                </MenubarItem>
-            </MenubarContent>
-        </MenubarMenu>
-    );
-};
-
-interface ProjectsMenuProps {
-    project?: Model.Project;
-    projects: Model.Project[];
-}
-
-const ProjectsMenu = ({ project, projects }: ProjectsMenuProps) => {
-    return (
-        <MenubarMenu>
-            <MenubarTrigger className="hover:bg-muted px-2 font-normal transition-all">
-                Projects
-            </MenubarTrigger>
-
-            <MenubarContent>
-                {projects.map((item) => (
-                    <a href={`/spreadsheet/${item.id}`} key={item.id}>
-                        <MenubarItem>
-                            <FolderClosed />
-                            {item.title}
-
-                            {item.id === project?.id && (
-                                <MenubarShortcut>
-                                    <Check />
-                                </MenubarShortcut>
-                            )}
-                        </MenubarItem>
-                    </a>
-                ))}
-            </MenubarContent>
-        </MenubarMenu>
-    );
-};
-
-const GraphMenu = () => {
-    const rightSidebar = useRightSidebar();
-
-    return (
-        <MenubarMenu>
-            <MenubarTrigger
-                className="hover:bg-muted px-2 font-normal transition-all"
-                onClick={rightSidebar.toggle}
-            >
-                Graph
-            </MenubarTrigger>
-        </MenubarMenu>
-    );
-};
-
-const HelpMenu = () => {
-    return (
-        <MenubarMenu>
-            <MenubarTrigger className="hover:bg-muted px-2 font-normal transition-all">
-                Help
-            </MenubarTrigger>
-
-            <MenubarContent>
-                <MenubarItem>
-                    <GraduationCap />
-                    Docs
-                </MenubarItem>
-
-                <MenubarItem>
-                    <Sigma />
-                    Functions
-                </MenubarItem>
-
-                <a
-                    href="https://github.com/TomasBoda/timesheets"
-                    target="_blank"
-                >
-                    <MenubarItem>
-                        <Github />
-                        GitHub
-                    </MenubarItem>
-                </a>
-            </MenubarContent>
-        </MenubarMenu>
-    );
-};
+import { GithubIcon, LogOut, Settings, Trash2 } from "lucide-react";
+import { EditMenu } from "./menus/edit.menu";
+import { FileMenu } from "./menus/file.menu";
+import { GraphMenu } from "./menus/graph.menu";
+import { HelpMenu } from "./menus/help.menu";
+import { ProjectsMenu } from "./menus/projects.menu";
 
 interface MenuProps {
     user: Model.User;
@@ -222,21 +35,19 @@ export const Menu = ({ user, project, projects }: MenuProps) => {
         dialog.open("delete-dialog", { project });
     };
 
-    const onSimulationClick = () => {
-        dialog.open("simulation-dialog");
-    };
-
     return (
         <div className="flex w-full flex-row items-center gap-2 border-b p-2">
             <Logo />
 
             <Menubar className="h-auto border-none p-0! shadow-none">
                 <FileMenu user={user} project={project} />
+
                 <EditMenu />
-                {projects.length > 0 && (
-                    <ProjectsMenu project={project} projects={projects} />
-                )}
+
+                <ProjectsMenu project={project} projects={projects} />
+
                 <GraphMenu />
+
                 <HelpMenu />
             </Menubar>
 
