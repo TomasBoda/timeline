@@ -4,6 +4,7 @@ import { createContext, ReactNode, RefObject, useContext, useRef } from "react";
 
 type ContainerRefContextType = {
     containerRef: RefObject<HTMLDivElement>;
+    spreadsheetRef: RefObject<HTMLDivElement>;
 };
 
 const ContainerRefContext = createContext<ContainerRefContextType | undefined>(
@@ -12,8 +13,9 @@ const ContainerRefContext = createContext<ContainerRefContextType | undefined>(
 
 export const ContainerRefProvider = ({ children }: { children: ReactNode }) => {
     const containerRef = useRef<HTMLDivElement>(null);
+    const spreadsheetRef = useRef<HTMLDivElement>(null);
 
-    const values = { containerRef };
+    const values = { containerRef, spreadsheetRef };
 
     return (
         <ContainerRefContext.Provider value={values}>

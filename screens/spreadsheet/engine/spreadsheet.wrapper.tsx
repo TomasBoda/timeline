@@ -1,10 +1,12 @@
 "use client";
 
 import { useContainerRef } from "@/hooks/useContainerRef";
+import { useReference } from "@/hooks/useReference";
+import { useSelection } from "@/hooks/useSelection";
 import { VirtualizedSpreadsheet } from "@/screens/spreadsheet/engine/spreadsheet.virtualized";
 import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
 import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
-import { KeyboardEvent, useRef } from "react";
+import { KeyboardEvent, useCallback, useEffect, useRef, useState } from "react";
 import { CellData } from "../spreadsheet.component";
 import {
     CELL_HEIGHT,
@@ -31,15 +33,81 @@ export const SpreadsheetWrapper = ({
     const leftIndicatorRef = useRef<HTMLDivElement>(null);
     const topIndicatorRef = useRef<HTMLDivElement>(null);
 
-    const { containerRef } = useContainerRef();
+    const { containerRef, spreadsheetRef } = useContainerRef();
 
-    // scroll row/col indicators on grid scroll
-    const onSpreadsheetScroll = (scrollTop: number, scrollLeft: number) => {
+    const selection = useSelection();
+    const reference = useReference();
+
+    const [scrollTop, setScrollTop] = useState(0);
+    const [scrollLeft, setScrollLeft] = useState(0);
+
+    // update row/col indicators on grid scroll
+    useEffect(() => {
         if (!leftIndicatorRef.current || !topIndicatorRef.current) return;
 
         leftIndicatorRef.current.scrollTop = scrollTop;
         topIndicatorRef.current.scrollLeft = scrollLeft;
+    }, [scrollTop, scrollLeft]);
+
+    const onScroll = (scrollTop: number, scrollLeft: number) => {
+        setScrollTop(scrollTop);
+        setScrollLeft(scrollLeft);
     };
+
+    const getCellIdFromMousePosition = useCallback(
+        (xMouse: number, yMouse: number) => {
+            const container = spreadsheetRef.current;
+            if (!container) return undefined;
+
+            const rect = container.getBoundingClientRect();
+
+            const x = xMouse - rect.left + scrollLeft;
+            const y = yMouse - rect.top + scrollTop;
+
+            const ri = Math.floor(y / CELL_HEIGHT);
+            const ci = Math.floor(x / CELL_WIDTH);
+
+            return SpreadsheetUtils.cellCoordsToId({ ri, ci });
+        },
+        [scrollTop, scrollLeft],
+    );
+
+    const onMouseDown = useCallback(
+        (event: React.MouseEvent<HTMLDivElement>) => {
+            const cellId = getCellIdFromMousePosition(
+                event.clientX,
+                event.clientY,
+            );
+
+            if (!cellId) return;
+
+            selection.setIsSelecting(true);
+            selection.select({ start: cellId, end: cellId });
+
+            onClick?.(cellId);
+        },
+        [selection, onClick, getCellIdFromMousePosition],
+    );
+
+    const onMouseMove = useCallback(
+        (event: React.MouseEvent<HTMLDivElement>) => {
+            if (!selection.isSelecting || !selection.selection?.start) return;
+
+            const cellId = getCellIdFromMousePosition(
+                event.clientX,
+                event.clientY,
+            );
+
+            if (!cellId) return;
+
+            selection.select({ start: selection.selection.start, end: cellId });
+        },
+        [selection, getCellIdFromMousePosition],
+    );
+
+    const onMouseUp = useCallback(() => {
+        selection.setIsSelecting(false);
+    }, [selection]);
 
     return (
         <div
@@ -122,9 +190,14 @@ export const SpreadsheetWrapper = ({
 
             <VirtualizedSpreadsheet
                 data={data}
-                onClick={onClick}
-                onSpreadsheetScroll={onSpreadsheetScroll}
-            />
+                onMouseDown={onMouseDown}
+                onMouseMove={onMouseMove}
+                onMouseUp={onMouseUp}
+                onScroll={onScroll}
+            >
+                <selection.Selection />
+                <reference.Reference />
+            </VirtualizedSpreadsheet>
         </div>
     );
 };

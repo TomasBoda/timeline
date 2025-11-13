@@ -1,22 +1,18 @@
 "use client";
 
-import { useReference } from "@/hooks/useReference";
+import { useContainerRef } from "@/hooks/useContainerRef";
 import {
     Canvas,
     SpreadsheetCanvas,
 } from "@/screens/spreadsheet/engine/spreadsheet.canvas";
-import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
-import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
 import {
-    MouseEvent,
+    ComponentProps,
     UIEvent,
     useCallback,
     useEffect,
     useMemo,
-    useRef,
     useState,
 } from "react";
-import { useSelection } from "../../../hooks/useSelection";
 import { CellData } from "../spreadsheet.component";
 import {
     CANVAS_COLS,
@@ -31,37 +27,40 @@ import {
     RENDER_BUFFER,
     ROWS,
 } from "../spreadsheet.constants";
+import { SpreadsheetUtils } from "../spreadsheet.utils";
 import { SpreadsheetCell } from "./spreadsheet.cell";
 
 interface VirtualizedSpreadsheetProps {
     data: CellData[];
-    onClick?: (cellId: CellId) => void;
-    onSpreadsheetScroll?: (scrollTop: number, scrollLeft: number) => void;
+    onScroll?: (scrollTop: number, scrollLeft: number) => void;
+    onMouseDown?: ComponentProps<"div">["onMouseDown"];
+    onMouseMove?: ComponentProps<"div">["onMouseMove"];
+    onMouseUp?: ComponentProps<"div">["onMouseUp"];
+    children?: ComponentProps<"div">["children"];
 }
 
 export const VirtualizedSpreadsheet = ({
     data,
-    onClick,
-    onSpreadsheetScroll,
+    onScroll: onSpreadsheetScroll,
+    onMouseDown,
+    onMouseMove,
+    onMouseUp,
+    children,
 }: VirtualizedSpreadsheetProps) => {
-    const containerRef = useRef<HTMLDivElement>(null);
-
-    const selection = useSelection();
-    const reference = useReference();
+    const { spreadsheetRef } = useContainerRef();
 
     const [scrollTop, setScrollTop] = useState(0);
     const [scrollLeft, setScrollLeft] = useState(0);
     const [containerSize, setContainerSize] = useState({ width: 0, height: 0 });
 
     const updateContainerSize = useCallback(() => {
-        const container = containerRef.current;
-
+        const container = spreadsheetRef.current;
         if (!container) return;
 
-        setContainerSize({
-            width: container.clientWidth,
-            height: container.clientHeight,
-        });
+        const width = container.clientWidth;
+        const height = container.clientHeight;
+
+        setContainerSize({ width, height });
     }, []);
 
     useEffect(() => {
@@ -69,6 +68,15 @@ export const VirtualizedSpreadsheet = ({
         window.addEventListener("resize", updateContainerSize);
         return () => window.removeEventListener("resize", updateContainerSize);
     }, [updateContainerSize]);
+
+    const onScroll = (event: UIEvent<HTMLDivElement>) => {
+        const { scrollTop, scrollLeft } = event.currentTarget;
+
+        setScrollTop(scrollTop);
+        setScrollLeft(scrollLeft);
+
+        onSpreadsheetScroll?.(scrollTop, scrollLeft);
+    };
 
     const visibleRange = useMemo(() => {
         const rowStart = Math.floor(scrollTop / CELL_HEIGHT);
@@ -82,71 +90,6 @@ export const VirtualizedSpreadsheet = ({
 
         return { rowStart, rowEnd, colStart, colEnd };
     }, [containerSize, scrollTop, scrollLeft]);
-
-    const onScroll = (event: UIEvent<HTMLDivElement>) => {
-        const scrollTop = event.currentTarget.scrollTop;
-        const scrollLeft = event.currentTarget.scrollLeft;
-
-        setScrollTop(scrollTop);
-        setScrollLeft(scrollLeft);
-
-        onSpreadsheetScroll?.(scrollTop, scrollLeft);
-    };
-
-    const getCellIdFromMousePosition = useCallback(
-        (xMouse: number, yMouse: number) => {
-            const container = containerRef.current;
-            if (!container) return undefined;
-
-            const rect = container.getBoundingClientRect();
-
-            const x = xMouse - rect.left + scrollLeft;
-            const y = yMouse - rect.top + scrollTop;
-
-            const ri = Math.floor(y / CELL_HEIGHT);
-            const ci = Math.floor(x / CELL_WIDTH);
-
-            return SpreadsheetUtils.cellCoordsToId({ ri, ci });
-        },
-        [scrollTop, scrollLeft],
-    );
-
-    const onMouseDown = useCallback(
-        (event: MouseEvent<HTMLDivElement>) => {
-            const cellId = getCellIdFromMousePosition(
-                event.clientX,
-                event.clientY,
-            );
-
-            if (!cellId) return;
-
-            selection.setIsSelecting(true);
-            selection.select({ start: cellId, end: cellId });
-
-            onClick?.(cellId);
-        },
-        [selection, onClick, getCellIdFromMousePosition],
-    );
-
-    const onMouseMove = useCallback(
-        (event: MouseEvent<HTMLDivElement>) => {
-            if (!selection.isSelecting || !selection.selection?.start) return;
-
-            const cellId = getCellIdFromMousePosition(
-                event.clientX,
-                event.clientY,
-            );
-
-            if (!cellId) return;
-
-            selection.select({ start: selection.selection.start, end: cellId });
-        },
-        [selection, getCellIdFromMousePosition],
-    );
-
-    const onMouseUp = useCallback(() => {
-        selection.setIsSelecting(false);
-    }, [selection]);
 
     const visibleCanvases: Canvas[] = useMemo(() => {
         if (containerSize.width === 0 || containerSize.height === 0) return [];
@@ -215,14 +158,16 @@ export const VirtualizedSpreadsheet = ({
     }, [data, visibleRange]);
 
     const cellElements = useMemo(() => {
-        return visibleCells.map((cell) => (
-            <SpreadsheetCell key={`${cell.ri},${cell.ci}`} {...cell} />
-        ));
+        return visibleCells.map((cell) => {
+            const { ri, ci } = cell;
+            const cellId = SpreadsheetUtils.cellCoordsToId({ ri, ci });
+            return <SpreadsheetCell key={cellId} {...cell} />;
+        });
     }, [visibleCells]);
 
     return (
         <div
-            ref={containerRef}
+            ref={spreadsheetRef}
             onScroll={onScroll}
             className="h-full w-full overflow-scroll"
             style={{ overscrollBehavior: "none" }}
@@ -236,8 +181,7 @@ export const VirtualizedSpreadsheet = ({
             >
                 {canvasElements}
                 {cellElements}
-                <selection.Selection />
-                <reference.Reference />
+                {children}
             </div>
         </div>
     );
