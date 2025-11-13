@@ -78,7 +78,7 @@ export const SpreadsheetWrapper = ({
 
             return SpreadsheetUtils.cellCoordsToId({ ri, ci });
         },
-        [scrollTop, scrollLeft],
+        [scrollTop, scrollLeft, spreadsheetRef],
     );
 
     const onMouseDown = useCallback(
@@ -99,7 +99,13 @@ export const SpreadsheetWrapper = ({
 
             onClick?.(cellId);
         },
-        [selection, onClick, getCellIdFromMousePosition, isReferencing],
+        [
+            selection,
+            onClick,
+            onReferenceClick,
+            getCellIdFromMousePosition,
+            isReferencing,
+        ],
     );
 
     const onMouseMove = useCallback(

@@ -61,7 +61,7 @@ export const VirtualizedSpreadsheet = ({
         const height = container.clientHeight;
 
         setContainerSize({ width, height });
-    }, []);
+    }, [spreadsheetRef]);
 
     useEffect(() => {
         updateContainerSize();

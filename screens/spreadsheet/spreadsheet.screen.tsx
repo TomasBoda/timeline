@@ -29,64 +29,66 @@ export const SpreadsheetScreen = ({
     projects,
 }: SpreadsheetScreenProps) => {
     return (
-        <ContainerRefProvider>
-            <SimulationProvider project={project}>
-                <SpreadsheetProvider>
-                    <FormulaProvider>
-                        <SelectionProvider>
-                            <ReferenceProvider>
-                                <StepperProvider>
-                                    <TimelapseProvider>
-                                        <ClipboardProvider>
-                                            <EngineProvider>
-                                                <DialogProvider>
-                                                    <CommandProvider
-                                                        user={user}
-                                                        project={project}
-                                                    >
-                                                        <RightSidebarProvider
-                                                            content={
-                                                                <>
-                                                                    <Toolbar
-                                                                        user={
-                                                                            user
-                                                                        }
-                                                                        project={
-                                                                            project
-                                                                        }
-                                                                        projects={
-                                                                            projects
-                                                                        }
-                                                                    />
-                                                                    <Formula />
-                                                                    <Spreadsheet
-                                                                        user={
-                                                                            user
-                                                                        }
-                                                                        project={
-                                                                            project
-                                                                        }
-                                                                        projects={
-                                                                            projects
-                                                                        }
-                                                                    />
-                                                                </>
-                                                            }
-                                                            sidebar={
-                                                                <GraphSidebar />
-                                                            }
-                                                        />
-                                                    </CommandProvider>
-                                                </DialogProvider>
-                                            </EngineProvider>
-                                        </ClipboardProvider>
-                                    </TimelapseProvider>
-                                </StepperProvider>
-                            </ReferenceProvider>
-                        </SelectionProvider>
-                    </FormulaProvider>
-                </SpreadsheetProvider>
-            </SimulationProvider>
-        </ContainerRefProvider>
+        <div className="fixed h-full w-full overflow-hidden">
+            <ContainerRefProvider>
+                <SimulationProvider project={project}>
+                    <SpreadsheetProvider>
+                        <FormulaProvider>
+                            <SelectionProvider>
+                                <ReferenceProvider>
+                                    <StepperProvider>
+                                        <TimelapseProvider>
+                                            <ClipboardProvider>
+                                                <EngineProvider>
+                                                    <DialogProvider>
+                                                        <CommandProvider
+                                                            user={user}
+                                                            project={project}
+                                                        >
+                                                            <RightSidebarProvider
+                                                                content={
+                                                                    <>
+                                                                        <Toolbar
+                                                                            user={
+                                                                                user
+                                                                            }
+                                                                            project={
+                                                                                project
+                                                                            }
+                                                                            projects={
+                                                                                projects
+                                                                            }
+                                                                        />
+                                                                        <Formula />
+                                                                        <Spreadsheet
+                                                                            user={
+                                                                                user
+                                                                            }
+                                                                            project={
+                                                                                project
+                                                                            }
+                                                                            projects={
+                                                                                projects
+                                                                            }
+                                                                        />
+                                                                    </>
+                                                                }
+                                                                sidebar={
+                                                                    <GraphSidebar />
+                                                                }
+                                                            />
+                                                        </CommandProvider>
+                                                    </DialogProvider>
+                                                </EngineProvider>
+                                            </ClipboardProvider>
+                                        </TimelapseProvider>
+                                    </StepperProvider>
+                                </ReferenceProvider>
+                            </SelectionProvider>
+                        </FormulaProvider>
+                    </SpreadsheetProvider>
+                </SimulationProvider>
+            </ContainerRefProvider>
+        </div>
     );
 };
