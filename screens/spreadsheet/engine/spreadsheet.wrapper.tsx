@@ -1,6 +1,8 @@
 "use client";
 
 import { useContainerRef } from "@/hooks/useContainerRef";
+import { useFormula } from "@/hooks/useFormula";
+import { useMetaKey } from "@/hooks/useMetaKey";
 import { useReference } from "@/hooks/useReference";
 import { useSelection } from "@/hooks/useSelection";
 import { VirtualizedSpreadsheet } from "@/screens/spreadsheet/engine/spreadsheet.virtualized";
@@ -21,15 +23,22 @@ import {
 
 interface SpreadsheetWrapperProps {
     data: CellData[];
-    onClick: (cellId: CellId) => void;
     onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => void;
+    onClick: (cellId: CellId) => void;
+    onReferenceClick: (cellId: CellId) => void;
 }
 
 export const SpreadsheetWrapper = ({
     data,
-    onClick,
     onKeyDown,
+    onClick,
+    onReferenceClick,
 }: SpreadsheetWrapperProps) => {
+    const { isMetaKeyDown } = useMetaKey();
+    const formula = useFormula();
+
+    const isReferencing = isMetaKeyDown && formula.isFocused;
+
     const leftIndicatorRef = useRef<HTMLDivElement>(null);
     const topIndicatorRef = useRef<HTMLDivElement>(null);
 
@@ -81,12 +90,16 @@ export const SpreadsheetWrapper = ({
 
             if (!cellId) return;
 
+            if (isReferencing) {
+                return onReferenceClick(cellId);
+            }
+
             selection.setIsSelecting(true);
             selection.select({ start: cellId, end: cellId });
 
             onClick?.(cellId);
         },
-        [selection, onClick, getCellIdFromMousePosition],
+        [selection, onClick, getCellIdFromMousePosition, isReferencing],
     );
 
     const onMouseMove = useCallback(

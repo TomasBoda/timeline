@@ -1,0 +1,25 @@
+import { useCallback, useEffect, useState } from "react";
+
+export const useMetaKey = () => {
+    const [isMetaKeyDown, setIsMetaKeyDown] = useState<boolean>(false);
+
+    const onKeyDown = useCallback((event: KeyboardEvent) => {
+        setIsMetaKeyDown(event.metaKey);
+    }, []);
+
+    const onKeyUp = useCallback((event: KeyboardEvent) => {
+        setIsMetaKeyDown(false);
+    }, []);
+
+    useEffect(() => {
+        window.addEventListener("keydown", onKeyDown);
+        window.addEventListener("keyup", onKeyUp);
+
+        return () => {
+            window.removeEventListener("keydown", onKeyDown);
+            window.removeEventListener("keyup", onKeyUp);
+        };
+    }, [onKeyDown, onKeyUp]);
+
+    return { isMetaKeyDown };
+};

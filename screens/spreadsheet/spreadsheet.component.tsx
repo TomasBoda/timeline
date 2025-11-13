@@ -1,6 +1,7 @@
 "use client";
 
 import { Model } from "@/api/model";
+import { Processor } from "@/engine/processor";
 import { ErrorValue, Value, ValueType } from "@/engine/runtime/runtime.model";
 import { useClipboard } from "@/hooks/useClipboard";
 import { useCommand } from "@/hooks/useCommand";
@@ -9,6 +10,7 @@ import { useDialog } from "@/hooks/useDialog";
 import { useEngine } from "@/hooks/useEngine";
 import { useFormula } from "@/hooks/useFormula";
 import { useRightSidebar } from "@/hooks/useRightSidebar";
+import { useSimulation } from "@/hooks/useSimulation";
 import { useSpreadsheet } from "@/hooks/useSpreadsheet";
 import { useStepper } from "@/hooks/useStepper";
 import { useTimelapse } from "@/hooks/useTimelapse";
@@ -18,15 +20,8 @@ import { useSelection } from "../../hooks/useSelection";
 import { SpreadsheetWrapper } from "./engine/spreadsheet.wrapper";
 import { COLS, ROWS } from "./spreadsheet.constants";
 import { SpreadsheetData } from "./spreadsheet.data";
-import {
-    Cell,
-    CellId,
-    SpreadsheetDataType,
-    SpreadsheetProjectType,
-} from "./spreadsheet.model";
+import { Cell, CellId, SpreadsheetProjectType } from "./spreadsheet.model";
 import { SpreadsheetUtils } from "./spreadsheet.utils";
-import { Processor } from "@/engine/processor";
-import { useSimulation } from "@/hooks/useSimulation";
 
 export interface CellData {
     ri: number;
@@ -177,6 +172,8 @@ export const Spreadsheet = ({ user, project, projects }: SpreadsheetProps) => {
     const timelapse = useTimelapse();
     const simulation = useSimulation();
 
+    const { containerRef } = useContainerRef();
+
     useSpreadsheetKeyboard({ user, project, projects });
 
     const [isChangingCell, setIsChangingCell] = useState<boolean>(false);
@@ -197,7 +194,30 @@ export const Spreadsheet = ({ user, project, projects }: SpreadsheetProps) => {
         return SpreadsheetUtils.cellIdToCoords(selection.selection.start);
     }, [selection.selection?.start]);
 
-    const { containerRef } = useContainerRef();
+    const onReferenceClick = useCallback(
+        (cellId: CellId) => {
+            if (!formula.ref.current) return;
+
+            const { selectionStart, selectionEnd } = formula.ref.current;
+
+            const leftPart = formula.value.substring(0, selectionStart);
+            const rightPart = formula.value.substring(selectionEnd);
+            const value = leftPart + cellId + rightPart;
+
+            formula.setValue(value);
+
+            requestAnimationFrame(() => {
+                formula.focus();
+
+                // set correct selection range (right after the inserted cell ID)
+                formula.ref.current.setSelectionRange(
+                    leftPart.length + cellId.length,
+                    leftPart.length + cellId.length,
+                );
+            });
+        },
+        [formula],
+    );
 
     const onClick = useCallback(
         (cellId: CellId) => {
@@ -503,8 +523,9 @@ export const Spreadsheet = ({ user, project, projects }: SpreadsheetProps) => {
     return (
         <SpreadsheetWrapper
             data={cellData}
-            onClick={onClick}
             onKeyDown={onKeyDown}
+            onClick={onClick}
+            onReferenceClick={onReferenceClick}
         />
     );
 };
