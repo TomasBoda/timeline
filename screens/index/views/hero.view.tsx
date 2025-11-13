@@ -67,7 +67,7 @@ export const HeroView = () => {
                     <img
                         src="/assets/showcase-01.png"
                         alt="Showcase"
-                        className="mt-20 rounded-2xl border"
+                        className="mt-20 w-full max-w-[1500px] rounded-2xl border"
                     />
                 </EnterAnimation>
             </div>
