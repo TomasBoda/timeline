@@ -1,12 +1,20 @@
-import { Atom } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { Box } from "lucide-react";
 
-export const Logo = () => {
+interface LogoProps {
+    className?: string;
+}
+
+export const Logo = ({ className }: LogoProps) => {
     return (
         /* eslint-disable-next-line @next/next/no-html-link-for-pages */
         <a href="/" className="cursor-default">
-            <div className="bg-secondary rounded-md p-1.5">
-                <Atom className="text-primary size-4" />
-            </div>
+            <Box
+                className={cn("text-primary size-6", className)}
+                strokeWidth={1.5}
+                color="var(--selection-border)"
+                fill="var(--selection-bg)"
+            />
         </a>
     );
 };

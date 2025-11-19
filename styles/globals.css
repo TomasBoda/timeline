@@ -133,8 +133,7 @@
     }
 }
 
-html,
-body {
+.overscroll-disabled {
     overscroll-behavior: none;
     -webkit-overflow-scrolling: touch;
 }
@@ -163,4 +162,13 @@ body {
 .glass {
     background-color: rgba(255, 255, 255, 0.7);
     backdrop-filter: blur(20px);
+}
+
+.layer-item {
+    background-color: white;
+    border: 1.5px solid lightgray;
+}
+
+.layer-transition {
+    transition: all 500ms ease-in-out;
 }

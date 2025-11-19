@@ -520,12 +520,61 @@ export const Spreadsheet = ({ user, project, projects }: SpreadsheetProps) => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [stepper.step, isEvaluating]);
 
+    const onDragRelease = useCallback(() => {
+        if (
+            !selection.normalized?.start ||
+            !selection.normalized?.end ||
+            !selection.selection?.start
+        )
+            return;
+
+        const copyCell = selection.selection.start;
+        const copyCellCoords = SpreadsheetUtils.cellIdToCoords(copyCell);
+
+        const startCellCoords = SpreadsheetUtils.cellIdToCoords(
+            selection.normalized?.start,
+        );
+        const endCellCoords = SpreadsheetUtils.cellIdToCoords(
+            selection.normalized?.end,
+        );
+
+        const regex = /\$?[A-Z]+\$?\d+/g;
+
+        for (let ri = startCellCoords.ri; ri <= endCellCoords.ri; ri++) {
+            for (let ci = startCellCoords.ci; ci <= endCellCoords.ci; ci++) {
+                if (ri === copyCellCoords.ri && ci === copyCellCoords.ci) {
+                    continue;
+                }
+
+                const rowOffset = ri - copyCellCoords.ri;
+                const colOffset = ci - copyCellCoords.ci;
+
+                const newCellId = SpreadsheetUtils.cellCoordsToId({ ri, ci });
+
+                const copiedCellFormula =
+                    SpreadsheetData.get(copyCell)?.formula ?? undefined;
+                if (!copiedCellFormula) continue;
+
+                const newFormula = copiedCellFormula.replace(regex, (match) =>
+                    SpreadsheetUtils.shiftCellReference(
+                        match,
+                        colOffset,
+                        rowOffset,
+                    ),
+                );
+
+                SpreadsheetData.update(newCellId, { formula: newFormula });
+            }
+        }
+    }, [selection]);
+
     return (
         <SpreadsheetWrapper
             data={cellData}
             onKeyDown={onKeyDown}
             onClick={onClick}
             onReferenceClick={onReferenceClick}
+            onDragRelease={onDragRelease}
         />
     );
 };

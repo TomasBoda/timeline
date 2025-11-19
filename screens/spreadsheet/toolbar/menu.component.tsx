@@ -37,7 +37,7 @@ export const Menu = ({ user, project, projects }: MenuProps) => {
 
     return (
         <div className="flex w-full flex-row items-center gap-2 border-b p-2">
-            <Logo />
+            <Logo className="ml-1" />
 
             <Menubar className="h-auto border-none p-0! shadow-none">
                 <FileMenu user={user} project={project} />

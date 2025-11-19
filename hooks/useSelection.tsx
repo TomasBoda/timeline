@@ -20,6 +20,8 @@ type SelectionContextType = {
     Selection: () => ReactNode;
     isSelecting: boolean;
     setIsSelecting: (isSelecting: boolean) => void;
+    drag: boolean;
+    setDrag: (drag: boolean) => void;
 };
 
 const SelectionContext = createContext<SelectionContextType | undefined>(
@@ -29,6 +31,7 @@ const SelectionContext = createContext<SelectionContextType | undefined>(
 export const SelectionProvider = ({ children }: { children: ReactNode }) => {
     const [selection, setSelection] = useState<Selection>();
     const [isSelecting, setIsSelecting] = useState(false);
+    const [drag, setDrag] = useState(false);
 
     const getNormalizedSelection = (selection: Selection): Selection => {
         const startCellId = selection.start;
@@ -116,12 +119,14 @@ export const SelectionProvider = ({ children }: { children: ReactNode }) => {
                     style={cellIndicator}
                 />
 
-                {!isSelecting && (
-                    <div
-                        className="absolute z-35 h-[8px] w-[8px] cursor-cell rounded-full bg-(--selection-border)"
-                        style={cellDrag}
-                    />
-                )}
+                {!isSelecting &&
+                    normalizedSelection.start === normalizedSelection.end && (
+                        <div
+                            className="absolute z-35 h-[8px] w-[8px] cursor-cell rounded-full bg-(--selection-border)"
+                            style={cellDrag}
+                            onMouseDown={(e) => setDrag(true)}
+                        />
+                    )}
             </>
         );
     };
@@ -133,6 +138,8 @@ export const SelectionProvider = ({ children }: { children: ReactNode }) => {
         Selection,
         isSelecting,
         setIsSelecting,
+        drag,
+        setDrag,
     };
 
     return (

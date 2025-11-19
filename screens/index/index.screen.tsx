@@ -5,7 +5,6 @@ export const IndexScreen = () => {
     return (
         <div className="flex h-auto flex-col">
             <Header />
-
             <HeroView />
         </div>
     );

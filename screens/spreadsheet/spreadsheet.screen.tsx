@@ -6,7 +6,9 @@ import { ContainerRefProvider } from "@/hooks/useContainerRef";
 import { DialogProvider } from "@/hooks/useDialog";
 import { EngineProvider } from "@/hooks/useEngine";
 import { FormulaProvider } from "@/hooks/useFormula";
+import { ReferenceProvider } from "@/hooks/useReference";
 import { RightSidebarProvider } from "@/hooks/useRightSidebar";
+import { SimulationProvider } from "@/hooks/useSimulation";
 import { SpreadsheetProvider } from "@/hooks/useSpreadsheet";
 import { StepperProvider } from "@/hooks/useStepper";
 import { TimelapseProvider } from "@/hooks/useTimelapse";
@@ -14,8 +16,6 @@ import { SelectionProvider } from "../../hooks/useSelection";
 import { Formula } from "./formula/formula.component";
 import { Spreadsheet } from "./spreadsheet.component";
 import { Toolbar } from "./toolbar/toolbar.component";
-import { ReferenceProvider } from "@/hooks/useReference";
-import { SimulationProvider } from "@/hooks/useSimulation";
 
 interface SpreadsheetScreenProps {
     user: Model.User;
@@ -29,7 +29,7 @@ export const SpreadsheetScreen = ({
     projects,
 }: SpreadsheetScreenProps) => {
     return (
-        <div className="fixed h-full w-full overflow-hidden">
+        <div className="overscroll-disabled fixed h-full w-full overflow-hidden">
             <ContainerRefProvider>
                 <SimulationProvider project={project}>
                     <SpreadsheetProvider>

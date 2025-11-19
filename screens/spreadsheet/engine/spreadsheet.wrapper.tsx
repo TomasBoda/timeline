@@ -26,6 +26,7 @@ interface SpreadsheetWrapperProps {
     onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => void;
     onClick: (cellId: CellId) => void;
     onReferenceClick: (cellId: CellId) => void;
+    onDragRelease: () => void;
 }
 
 export const SpreadsheetWrapper = ({
@@ -33,6 +34,7 @@ export const SpreadsheetWrapper = ({
     onKeyDown,
     onClick,
     onReferenceClick,
+    onDragRelease,
 }: SpreadsheetWrapperProps) => {
     const { isMetaKeyDown } = useMetaKey();
     const formula = useFormula();
@@ -126,7 +128,13 @@ export const SpreadsheetWrapper = ({
 
     const onMouseUp = useCallback(() => {
         selection.setIsSelecting(false);
-    }, [selection]);
+
+        if (selection.drag) {
+            onDragRelease();
+        }
+
+        selection.setDrag(false);
+    }, [selection, onDragRelease]);
 
     return (
         <div
