@@ -2,11 +2,10 @@
 
 import { EnterAnimation } from "@/components/animations/enter.animation";
 import { Button } from "@/components/ui/button";
-import Image from "next/image";
 
 export const HeroView = () => {
     return (
-        <div className="relative flex h-screen w-screen flex-col items-center border-b">
+        <div className="relative flex w-screen flex-col items-center border-b">
             <div className="bg-primary-foreground absolute inset-0 h-full w-full bg-[radial-gradient(var(--dot)_1px,transparent_1px)] bg-size-[25px_25px]"></div>
 
             <div className="z-15 flex h-full w-full flex-col items-center overflow-hidden p-20 pt-40">
