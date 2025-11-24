@@ -5,6 +5,8 @@ export class Lexer {
     private formula: string[] = [];
     private tokens: Token[] = [];
 
+    private index: number = 0;
+
     private singleCharacterTokens: Record<string, TokenType> = {
         "(": TokenType.OpenParen,
         ")": TokenType.CloseParen,
@@ -23,6 +25,7 @@ export class Lexer {
     public tokenize(formula: string): Token[] {
         this.formula = formula.split("");
         this.tokens = [];
+        this.index = 0;
 
         while (this.at()) {
             const value = this.at();
@@ -164,11 +167,13 @@ export class Lexer {
     }
 
     private at() {
-        return this.formula[0];
+        return this.formula[this.index];
     }
 
     private next() {
-        return this.formula.shift();
+        const value = this.at();
+        this.index++;
+        return value;
     }
 
     // char utilities

@@ -22,6 +22,8 @@ export class Parser {
     private lexer: Lexer = new Lexer();
     private tokens: Token[] = [];
 
+    private index: number = 0;
+
     private currDependencies = new Set<CellId>();
     private prevDependencies = new Set<CellId>();
 
@@ -31,6 +33,7 @@ export class Parser {
         prevDependencies: Set<CellId>;
     } {
         this.tokens = this.lexer.tokenize(formula);
+        this.index = 0;
         this.currDependencies.clear();
         this.prevDependencies.clear();
 
@@ -274,19 +277,21 @@ export class Parser {
     // utilities
 
     private at(): Token {
-        if (this.tokens.length === 0) {
+        if (this.index > this.tokens.length - 1) {
             throw new Error("No more tokens to parse");
         }
 
-        return this.tokens[0];
+        return this.tokens[this.index];
     }
 
     private next(): Token {
-        if (this.tokens.length === 0) {
+        if (this.index > this.tokens.length - 1) {
             throw new Error("No more tokens to parse");
         }
 
-        return this.tokens.shift()!;
+        const value = this.at();
+        this.index++;
+        return value;
     }
 
     private expect(type: TokenType): Token {
@@ -334,9 +339,15 @@ export class Parser {
         }
 
         if (!!cellRangeLiteral.time) {
-            this.prevDependencies = this.prevDependencies.union(dependencies);
+            this.prevDependencies = new Set([
+                ...this.prevDependencies,
+                ...dependencies,
+            ]);
         } else {
-            this.currDependencies = this.currDependencies.union(dependencies);
+            this.currDependencies = new Set([
+                ...this.currDependencies,
+                ...dependencies,
+            ]);
         }
     }
 

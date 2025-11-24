@@ -23,6 +23,9 @@ export namespace Processor {
 
     let errorCells: ErrorCell[] = [];
 
+    const runtime = new Runtime();
+    const parser = new Parser();
+
     // parsing
     interface ParsedCell {
         cellId: CellId;
@@ -57,7 +60,6 @@ export namespace Processor {
                 continue;
             }
 
-            const parser = new Parser();
             let parsedCell: ParsedCell;
 
             try {
@@ -444,7 +446,7 @@ export namespace Processor {
                     if (step !== 0 && step !== 1) break;
 
                     try {
-                        const value = new Runtime().run(
+                        const value = runtime.run(
                             expression,
                             step,
                             timelapse,
@@ -464,7 +466,7 @@ export namespace Processor {
                 }
                 case "stateless": {
                     try {
-                        const value = new Runtime().run(
+                        const value = runtime.run(
                             expression,
                             step,
                             timelapse,
@@ -485,7 +487,7 @@ export namespace Processor {
                 }
                 case "stateful": {
                     try {
-                        const value = new Runtime().run(
+                        const value = runtime.run(
                             expression,
                             step,
                             timelapse,

@@ -37,7 +37,7 @@ export class Runtime {
         key?: string,
     ): Value {
         this.step = step;
-        this.timelapse = new Map(timelapse);
+        this.timelapse = timelapse;
         this.key = key;
 
         return this.runFormula(expression);
