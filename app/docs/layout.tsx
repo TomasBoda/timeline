@@ -1,0 +1,118 @@
+import { Logo } from "@/components/logo.component";
+import { Separator } from "@/components/ui/separator";
+import { cn } from "@/lib/utils";
+
+interface TypographyProps {
+    className?: string;
+    children?: React.ReactNode;
+}
+
+export const Heading1 = ({ className, children }: TypographyProps) => {
+    return (
+        <h2 className={cn("text-3xl font-semibold", className)}>{children}</h2>
+    );
+};
+
+export const Heading2 = ({ className, children }: TypographyProps) => {
+    return (
+        <h3 className={cn("text-xl font-semibold", className)}>{children}</h3>
+    );
+};
+
+export const Heading3 = ({ className, children }: TypographyProps) => {
+    return (
+        <h4 className={cn("text-lg font-semibold", className)}>{children}</h4>
+    );
+};
+
+export const Heading4 = ({ className, children }: TypographyProps) => {
+    return (
+        <h4 className={cn("text-sm font-semibold", className)}>{children}</h4>
+    );
+};
+
+export const Paragraph = ({ className, children }: TypographyProps) => {
+    return <p className={cn("text-md font-normal", className)}>{children}</p>;
+};
+
+export const Item = ({
+    className,
+    children,
+    href,
+}: TypographyProps & { href?: string }) => {
+    return (
+        <a
+            className={cn(
+                "hover:text-primary text-primary/65 w-full cursor-default rounded-md px-2 py-1.5 text-sm font-normal transition-colors",
+                className,
+            )}
+            href={href}
+        >
+            {children}
+        </a>
+    );
+};
+
+export const Spacing = ({ className, children }: TypographyProps) => {
+    return <div className={cn("h-3", className)}>{children}</div>;
+};
+
+interface DocsLayoutProps {
+    children: React.ReactNode;
+}
+
+export default function DocsLayout({ children }: DocsLayoutProps) {
+    return (
+        <div className="grid w-full grid-cols-[300px_1fr]">
+            <div className="bg-sidebar sticky top-0 flex h-screen w-full flex-col items-start border-r p-10">
+                <Logo className="mb-3 ml-2 size-6" />
+
+                <Heading4 className="p-2">Getting started</Heading4>
+                <Separator className="mx-2 my-1" />
+                <Item href="/docs">Introduction</Item>
+                <Item>Getting started</Item>
+                <Item>Fundamentals</Item>
+
+                <Spacing />
+
+                <Heading4 className="p-2">Fundamentals</Heading4>
+                <Separator className="mx-2 my-1" />
+                <Item href="/docs/fundamentals/built-in-time">
+                    Built-in time
+                </Item>
+                <Item href="/docs/fundamentals/time-aware-cells">
+                    Time-aware cells
+                </Item>
+                <Item href="/docs/fundamentals/time-aware-ranges">
+                    Time-aware ranges
+                </Item>
+                <Item href="/docs/fundamentals/three-dimensional-ranges">
+                    Three-dimensional ranges
+                </Item>
+
+                <Spacing />
+
+                <Heading4 className="p-2">Language</Heading4>
+                <Separator className="mx-2 my-1" />
+                <Item>Language syntax</Item>
+                <Item>Basic constructs</Item>
+                <Item>Supported functions</Item>
+
+                <Spacing />
+
+                <Heading4 className="p-2">Visualisation</Heading4>
+                <Separator className="mx-2 my-1" />
+                <Item>Fundamentals</Item>
+                <Item>Basic shapes</Item>
+                <Item>Visual properties</Item>
+                <Item>Transformations</Item>
+                <Item>Composition</Item>
+                <Item>Rendering</Item>
+            </div>
+
+            <div className="flex w-full flex-col items-start p-20">
+                {children}
+            </div>
+        </div>
+    );
+}
