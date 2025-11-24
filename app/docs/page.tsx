@@ -4,22 +4,20 @@ import { Heading1, Heading2, Paragraph, Spacing } from "./layout";
 export default function DocsPage() {
     return (
         <div className="flex w-full flex-col items-start">
-            <Heading1>TimeSheets Docs</Heading1>
+            <Heading1>TimeSheets</Heading1>
 
             <Spacing />
 
             <Paragraph>
-                Welcome to the TimeSheets docs. Here you can find all the
-                information you need to get started with TimeSheets.
+                Welcome to the TimeSheets documentation. Here you can find all
+                the information you need to get started with TimeSheets.
             </Paragraph>
 
-            <Spacing />
             <Spacing />
             <Spacing />
 
             <Separator />
 
-            <Spacing />
             <Spacing />
             <Spacing />
 

@@ -1,6 +1,12 @@
 import { Logo } from "@/components/logo.component";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
+import { Utils } from "@/utils/utils";
+import { Metadata } from "next";
+
+export const metadata: Metadata = {
+    title: "Documentation | TimeSheets",
+};
 
 interface TypographyProps {
     className?: string;
@@ -32,7 +38,44 @@ export const Heading4 = ({ className, children }: TypographyProps) => {
 };
 
 export const Paragraph = ({ className, children }: TypographyProps) => {
-    return <p className={cn("text-md font-normal", className)}>{children}</p>;
+    return (
+        <p className={cn("text-md leading-[160%] font-normal", className)}>
+            {children}
+        </p>
+    );
+};
+
+export const CodeBlock = ({
+    className,
+    children,
+    code,
+}: TypographyProps & { code: string }) => {
+    return (
+        <pre
+            className={cn(
+                "bg-sidebar w-full rounded-md border px-4 py-3",
+                className,
+            )}
+        >
+            <code
+                className={cn("font-mono text-sm font-medium", className)}
+                dangerouslySetInnerHTML={{ __html: Utils.highlight(code) }}
+            />
+        </pre>
+    );
+};
+
+export const Highlighted = ({
+    className,
+    children,
+    code,
+}: TypographyProps & { code: string }) => {
+    return (
+        <span
+            className={cn("font-mono font-medium", className)}
+            dangerouslySetInnerHTML={{ __html: Utils.highlight(code) }}
+        />
+    );
 };
 
 export const Item = ({

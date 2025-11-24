@@ -31,7 +31,10 @@ export const FooterView = () => {
                         Models
                     </a>
 
-                    <a className="text-primary-foreground/60 hover:text-primary-foreground cursor-default px-3 text-lg font-normal transition-all">
+                    <a
+                        href="/docs"
+                        className="text-primary-foreground/60 hover:text-primary-foreground cursor-default px-3 text-lg font-normal transition-all"
+                    >
                         Docs
                     </a>
 
