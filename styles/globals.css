@@ -88,6 +88,30 @@
     --selection-border: rgb(140, 108, 209);
 
     --dot: rgba(0, 0, 0, 0.3);
+
+    --info-bg: #f1f1f1;
+    --info-text: #787878;
+    --info-border: #b5b5b5;
+
+    --success-bg: #e1fae8;
+    --success-text: #37c25d;
+    --success-border: #8cdea3;
+
+    --warning-bg: #fdf4dc;
+    --warning-text: #e6961f;
+    --warning-border: #f2c57e;
+
+    --error-bg: #feefee;
+    --error-text: #ed6e5e;
+    --error-border: #f6afa6;
+
+    --progress-bg: #e5f3fe;
+    --progress-text: #008dff;
+    --progress-border: #73c0ff;
+
+    --draft-bg: #faeafb;
+    --draft-text: #c982d0;
+    --draft-border: #eac1ee;
 }
 
 .dark {
