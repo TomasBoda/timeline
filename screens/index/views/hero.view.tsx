@@ -17,7 +17,7 @@ export const HeroView = () => {
                 </EnterAnimation>
 
                 <EnterAnimation>
-                    <h1 className="text-primary text-center text-7xl leading-[100%] font-medium tracking-tight">
+                    <h1 className="text-primary text-center text-7xl leading-[100%] font-bold tracking-tight">
                         The{" "}
                         <span className="relative border-[1.5px] border-(--selection-border) bg-(--selection-bg) px-3 pt-1 pb-2">
                             New Era
