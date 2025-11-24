@@ -12,7 +12,7 @@ const ModelCard = ({ title, text, className }: ModelCardProps) => {
     return (
         <div
             className={cn(
-                "bg-sidebar flex cursor-default flex-col items-start justify-end rounded-2xl border p-7",
+                "bg-sidebar flex cursor-default flex-col items-start justify-end rounded-xl border p-7",
                 className,
             )}
         >
@@ -28,7 +28,7 @@ const ModelCard = ({ title, text, className }: ModelCardProps) => {
 
 export const ModelsView = () => {
     return (
-        <div className="w-screen bg-white p-20">
+        <div className="w-screen bg-white p-25">
             <div className="flex w-full flex-col items-center">
                 <h3 className="text-center text-5xl leading-[110%] font-medium">
                     Explore what we&apos;ve

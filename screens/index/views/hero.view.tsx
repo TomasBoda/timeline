@@ -1,5 +1,3 @@
-"use client";
-
 import { EnterAnimation } from "@/components/animations/enter.animation";
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
@@ -7,7 +5,7 @@ import { ArrowRight } from "lucide-react";
 export const HeroView = () => {
     return (
         <div className="flex w-screen flex-col items-center">
-            <div className="flex h-full w-full flex-col items-center overflow-hidden p-20 pt-40">
+            <div className="flex h-full w-full flex-col items-center overflow-hidden p-25 pt-40">
                 <EnterAnimation delay={0.6}>
                     <div className="bg-sidebar mb-8 flex flex-row items-center gap-2 rounded-full border p-1 pr-3 text-sm leading-[100%] font-medium">
                         <div className="flex flex-row items-center gap-1 rounded-full border border-(--selection-border)/20 bg-(--selection-bg) p-1 px-2 text-xs font-semibold text-(--selection-border)">

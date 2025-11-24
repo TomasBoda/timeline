@@ -4,7 +4,7 @@ import { ArrowRight, Github, Linkedin, Twitter } from "lucide-react";
 
 export const FooterView = () => {
     return (
-        <div className="w-screen bg-[rgb(17,17,17)] p-20 pt-15 pb-10">
+        <div className="w-screen bg-[rgb(17,17,17)] p-25 pt-20 pb-15">
             <div className="flex w-full flex-col items-start">
                 <div className="flex w-full flex-row items-end">
                     <div className="flex flex-col items-start">
@@ -19,23 +19,23 @@ export const FooterView = () => {
                 </div>
 
                 <div className="mt-10 flex w-full flex-row items-center">
-                    <a className="text-primary-foreground/70 hover:text-primary-foreground cursor-default px-3 pl-0 text-lg font-normal transition-all">
+                    <a className="text-primary-foreground/60 hover:text-primary-foreground cursor-default px-3 pl-0 text-lg font-normal transition-all">
                         Features
                     </a>
 
-                    <a className="text-primary-foreground/70 hover:text-primary-foreground cursor-default px-3 text-lg font-normal transition-all">
-                        About
-                    </a>
-
-                    <a className="text-primary-foreground/70 hover:text-primary-foreground cursor-default px-3 text-lg font-normal transition-all">
+                    <a className="text-primary-foreground/60 hover:text-primary-foreground cursor-default px-3 text-lg font-normal transition-all">
                         Pricing
                     </a>
 
-                    <a className="text-primary-foreground/70 hover:text-primary-foreground cursor-default px-3 text-lg font-normal transition-all">
+                    <a className="text-primary-foreground/60 hover:text-primary-foreground cursor-default px-3 text-lg font-normal transition-all">
+                        Models
+                    </a>
+
+                    <a className="text-primary-foreground/60 hover:text-primary-foreground cursor-default px-3 text-lg font-normal transition-all">
                         Docs
                     </a>
 
-                    <a className="text-primary-foreground/70 hover:text-primary-foreground cursor-default px-3 pr-0 text-lg font-normal transition-all">
+                    <a className="text-primary-foreground/60 hover:text-primary-foreground cursor-default px-3 pr-0 text-lg font-normal transition-all">
                         GitHub
                     </a>
 
@@ -60,20 +60,20 @@ export const FooterView = () => {
                     </Button>
                 </a>
 
-                <div className="bg-primary-foreground/10 mt-10 mb-7 h-px w-full" />
+                <div className="bg-primary-foreground/10 mt-10 mb-10 h-px w-full" />
 
                 <div className="flex w-full flex-row items-center gap-5">
-                    <div className="text-primary-foreground/50 text-md">
+                    <div className="text-primary-foreground/60 text-md">
                         © 2025 TimeSheets. All rights reserved.
                     </div>
 
                     <div className="flex-1" />
 
-                    <a className="text-primary-foreground/50 text-md cursor-default hover:underline">
+                    <a className="text-primary-foreground/60 text-md hover:text-primary-foreground cursor-default transition-colors">
                         Privacy Policy
                     </a>
 
-                    <a className="text-primary-foreground/50 text-md cursor-default hover:underline">
+                    <a className="text-primary-foreground/60 text-md hover:text-primary-foreground cursor-default transition-colors">
                         Terms of Use
                     </a>
                 </div>

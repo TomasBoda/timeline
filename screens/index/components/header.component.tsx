@@ -13,25 +13,16 @@ export const Header = () => {
                     </Button>
 
                     <Button variant="ghost" className="rounded-full px-3">
-                        About
+                        Pricing
                     </Button>
 
                     <Button variant="ghost" className="rounded-full px-3">
-                        Pricing
+                        Models
                     </Button>
 
                     <Button variant="ghost" className="rounded-full px-3">
                         Docs
                     </Button>
-
-                    <a
-                        href="https://github.com/TomasBoda/timesheets"
-                        target="_blank"
-                    >
-                        <Button variant="ghost" className="rounded-full px-3">
-                            GitHub
-                        </Button>
-                    </a>
                 </div>
 
                 {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}

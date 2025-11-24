@@ -4,7 +4,7 @@ import { Check } from "lucide-react";
 
 export const PricingView = () => {
     return (
-        <div className="bg-sidebar w-screen border-y p-20">
+        <div className="bg-sidebar w-screen border-y p-25">
             <div className="grid w-full grid-cols-2">
                 <div className="flex w-full flex-col items-start">
                     <h3 className="text-5xl leading-[110%] font-medium">
@@ -27,7 +27,7 @@ export const PricingView = () => {
                 </div>
 
                 <div className="flex w-full flex-col items-start gap-5">
-                    <div className="aspect-[5] w-full cursor-default rounded-2xl border bg-white px-6 py-5">
+                    <div className="aspect-[5] w-full cursor-default rounded-xl border bg-white px-6 py-5">
                         <h4 className="text-2xl font-semibold">Free Plan</h4>
 
                         <p className="text-primary mt-2 text-lg leading-[140%] font-normal">
@@ -43,7 +43,7 @@ export const PricingView = () => {
                         </div>
                     </div>
 
-                    <div className="aspect-[5] w-full cursor-default rounded-2xl border border-(--selection-border) bg-(--selection-bg) px-6 py-5">
+                    <div className="aspect-[5] w-full cursor-default rounded-xl border border-(--selection-border) bg-(--selection-bg) px-6 py-5">
                         <h4 className="text-primary text-2xl font-semibold">
                             Pro Plan
                         </h4>
@@ -70,7 +70,7 @@ export const PricingView = () => {
                         </Button>
                     </div>
 
-                    <div className="aspect-[5] w-full cursor-default rounded-2xl border bg-white px-6 py-5">
+                    <div className="aspect-[5] w-full cursor-default rounded-xl border bg-white px-6 py-5">
                         <h4 className="text-2xl font-semibold">Premium Plan</h4>
 
                         <p className="text-primary mt-2 text-lg leading-[140%] font-normal">
