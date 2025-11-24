@@ -3,7 +3,7 @@ import { Box, ChartLine, Layers2 } from "lucide-react";
 
 export const InfoView = () => {
     return (
-        <div className="w-screen border-t bg-white p-25">
+        <div className="w-screen border-t bg-white px-25 py-20">
             <div className="flex w-full flex-col items-center">
                 <h3 className="text-center text-5xl leading-[130%] font-medium">
                     A next-gen spreadsheet that allows you

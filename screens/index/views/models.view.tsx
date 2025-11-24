@@ -1,3 +1,4 @@
+import { EnterAnimation } from "@/components/animations/enter.animation";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ReactNode } from "react";
@@ -28,18 +29,22 @@ const ModelCard = ({ title, text, className }: ModelCardProps) => {
 
 export const ModelsView = () => {
     return (
-        <div className="w-screen bg-white p-25">
+        <div className="w-screen bg-white px-25 py-20">
             <div className="flex w-full flex-col items-center">
-                <h3 className="text-center text-5xl leading-[110%] font-medium">
-                    Explore what we&apos;ve
-                    <br />
-                    built in the spreadsheet.
-                </h3>
+                <EnterAnimation>
+                    <h3 className="text-center text-5xl leading-[110%] font-medium">
+                        Explore what we&apos;ve
+                        <br />
+                        built in the spreadsheet.
+                    </h3>
+                </EnterAnimation>
 
-                <p className="text-primary mt-5 text-center text-xl leading-[140%] font-medium">
-                    Browse through our list of models built using the
-                    spreadsheet.
-                </p>
+                <EnterAnimation>
+                    <p className="text-primary mt-5 text-center text-xl leading-[140%] font-medium">
+                        Browse through our list of models built using the
+                        spreadsheet.
+                    </p>
+                </EnterAnimation>
 
                 <div className="mt-15 grid w-full grid-cols-6 grid-rows-6 gap-5">
                     <ModelCard
