@@ -23,9 +23,6 @@ export namespace Processor {
 
     let errorCells: ErrorCell[] = [];
 
-    const runtime = new Runtime();
-    const parser = new Parser();
-
     // parsing
     interface ParsedCell {
         cellId: CellId;
@@ -60,6 +57,7 @@ export namespace Processor {
                 continue;
             }
 
+            const parser = new Parser();
             let parsedCell: ParsedCell;
 
             try {
@@ -431,6 +429,8 @@ export namespace Processor {
             spreadsheetCells = [...sortedCells];
             stateMap = getCellStateMap(spreadsheetCells, step);
         }
+
+        const runtime = new Runtime();
 
         for (const cell of spreadsheetCells) {
             const state = stateMap.get(cell.cellId);
