@@ -18,7 +18,7 @@ const ModelCard = ({ title, text, className }: ModelCardProps) => {
             )}
         >
             <h3 className="text-2xl font-medium">{title}</h3>
-            <p className="text-md text-primary/65 mt-2 font-medium">{text}</p>
+            <p className="text-md text-primary/65 mt-2 font-normal">{text}</p>
 
             <Button variant="outline" className="mt-5 rounded-full border">
                 Try it out
@@ -40,7 +40,7 @@ export const ModelsView = () => {
                 </EnterAnimation>
 
                 <EnterAnimation>
-                    <p className="text-primary mt-5 text-center text-xl leading-[140%] font-medium">
+                    <p className="text-primary/65 mt-5 text-center text-xl leading-[140%] font-normal">
                         Browse through our list of models built using the
                         spreadsheet.
                     </p>

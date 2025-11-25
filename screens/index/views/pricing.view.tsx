@@ -13,7 +13,7 @@ export const PricingView = () => {
                         upgrade as you grow.
                     </h3>
 
-                    <p className="text-primary mt-5 text-xl leading-[140%] font-medium">
+                    <p className="text-primary/65 mt-5 text-xl leading-[140%] font-normal">
                         Try out the free plan and upgrade as you grow.
                     </p>
 
@@ -28,9 +28,9 @@ export const PricingView = () => {
 
                 <div className="flex w-full flex-col items-start gap-5">
                     <div className="aspect-[5] w-full cursor-default rounded-xl border bg-white px-6 py-5">
-                        <h4 className="text-2xl font-semibold">Free Plan</h4>
+                        <h4 className="text-xl font-semibold">Free Plan</h4>
 
-                        <p className="text-primary mt-2 text-lg leading-[140%] font-normal">
+                        <p className="text-primary/65 text-md mt-1 leading-[140%] font-normal">
                             All essential features to build your first
                             multi-dimensional model.
                         </p>
@@ -44,11 +44,14 @@ export const PricingView = () => {
                     </div>
 
                     <div className="aspect-[5] w-full cursor-default rounded-xl border border-(--selection-border) bg-(--selection-bg) px-6 py-5">
-                        <h4 className="text-primary text-2xl font-semibold">
+                        <h4 className="text-primary flex flex-row items-center justify-between gap-2 text-xl font-semibold">
                             Pro Plan
+                            <Badge className="mb-2 border-(--selection-border) bg-(--selection-bg) text-(--selection-border)">
+                                Recommended
+                            </Badge>
                         </h4>
 
-                        <p className="text-primary mt-2 text-lg leading-[140%] font-normal">
+                        <p className="text-primary/65 text-md mt-1 leading-[140%] font-normal">
                             All essential features to build your first
                             multi-dimensional model.
                         </p>
@@ -71,9 +74,9 @@ export const PricingView = () => {
                     </div>
 
                     <div className="aspect-[5] w-full cursor-default rounded-xl border bg-white px-6 py-5">
-                        <h4 className="text-2xl font-semibold">Premium Plan</h4>
+                        <h4 className="text-xl font-semibold">Premium Plan</h4>
 
-                        <p className="text-primary mt-2 text-lg leading-[140%] font-normal">
+                        <p className="text-primary/65 text-md mt-1 leading-[140%] font-normal">
                             All essential features to build your first
                             multi-dimensional model.
                         </p>

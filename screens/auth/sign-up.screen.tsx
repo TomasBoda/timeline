@@ -1,5 +1,6 @@
 "use client";
 
+import { Logo } from "@/components/logo.component";
 import { Button } from "@/components/ui/button";
 import {
     Field,
@@ -10,7 +11,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { getClientSupabase } from "@/utils/supabase/client";
-import { GalleryVerticalEnd } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -57,20 +57,13 @@ export const SignUpScreen = () => {
                     <form>
                         <FieldGroup className="gap-3">
                             <div className="mb-4 flex flex-col items-center gap-2 text-center">
-                                <a
-                                    href="#"
-                                    className="flex flex-col items-center gap-2 font-medium"
-                                >
-                                    <div className="flex size-8 items-center justify-center rounded-md">
-                                        <GalleryVerticalEnd className="size-6" />
-                                    </div>
-                                </a>
+                                <Logo className="size-8" />
 
-                                <h1 className="text-2xl font-bold">
+                                <h1 className="text-3xl font-medium">
                                     Create an account
                                 </h1>
 
-                                <FieldDescription>
+                                <FieldDescription className="text-primary/65 text-sm font-normal">
                                     Already have an account?{" "}
                                     <a href="/auth/sign-in">Sign in</a>
                                 </FieldDescription>
@@ -124,6 +117,8 @@ export const SignUpScreen = () => {
                                     type="submit"
                                     onClick={signUp}
                                     disabled={loading}
+                                    className="rounded-full"
+                                    size="lg"
                                 >
                                     {loading && <Spinner />}
                                     Sign up
@@ -131,11 +126,12 @@ export const SignUpScreen = () => {
                             </Field>
                         </FieldGroup>
                     </form>
-                    <FieldDescription className="px-6 text-center">
+
+                    <FieldDescription className="text-primary/65 px-6 text-center text-sm font-normal">
                         By clicking continue, you agree to our
                         <br />
-                        <a href="#">Terms of Service</a> and{" "}
-                        <a href="#">Privacy Policy</a>.
+                        <a href="/terms-of-use">Terms of Use</a> and{" "}
+                        <a href="/privacy-policy">Privacy Policy</a>.
                     </FieldDescription>
                 </div>
             </div>

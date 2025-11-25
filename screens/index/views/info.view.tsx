@@ -26,13 +26,13 @@ export const InfoView = () => {
                             color="var(--selection-border)"
                         />
 
-                        <h4 className="text-2xl font-medium">
+                        <h4 className="text-2xl leading-[120%] font-semibold">
                             Generalised
                             <br />
                             time and cell ranges
                         </h4>
 
-                        <p className="text-md text-primary/65 mt-2 font-medium">
+                        <p className="text-md text-primary/65 mt-2 font-normal">
                             Use the built-in time to create time-aware models
                             with temporal dependencies.
                         </p>
@@ -44,13 +44,13 @@ export const InfoView = () => {
                             color="var(--selection-border)"
                         />
 
-                        <h4 className="text-2xl font-medium">
+                        <h4 className="text-2xl leading-[120%] font-semibold">
                             Discrete time
                             <br />
                             as the third dimension
                         </h4>
 
-                        <p className="text-md text-primary/65 mt-2 font-medium">
+                        <p className="text-md text-primary/65 mt-2 font-normal">
                             Use the built-in time to create time-aware models
                             with temporal dependencies.
                         </p>
@@ -62,13 +62,13 @@ export const InfoView = () => {
                             color="var(--selection-border)"
                         />
 
-                        <h4 className="text-2xl font-medium">
+                        <h4 className="text-2xl leading-[120%] font-semibold">
                             Powerful
                             <br />
                             visualisation engine
                         </h4>
 
-                        <p className="text-md text-primary/65 mt-2 font-medium">
+                        <p className="text-md text-primary/65 mt-2 font-normal">
                             Use the built-in time to create time-aware models
                             with temporal dependencies.
                         </p>

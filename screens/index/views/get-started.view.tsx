@@ -18,7 +18,7 @@ export const GetStartedView = () => {
                 </EnterAnimation>
 
                 <EnterAnimation>
-                    <p className="text-primary mt-7 text-center text-xl leading-[140%] font-medium">
+                    <p className="text-primary/65 mt-7 text-center text-xl leading-[140%] font-normal">
                         Start building multi-dimensional models and simulations
                         today.
                     </p>
