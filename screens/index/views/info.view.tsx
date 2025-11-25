@@ -3,8 +3,8 @@ import { Box, ChartLine, Layers2 } from "lucide-react";
 
 export const InfoView = () => {
     return (
-        <div className="w-screen border-t bg-white px-25 py-20">
-            <div className="flex w-full flex-col items-center">
+        <div className="flex w-screen flex-col items-center border-t bg-white px-25 py-20">
+            <div className="flex w-full max-w-[1500px] flex-col items-center">
                 <h3 className="text-center text-5xl leading-[130%] font-medium">
                     A next-gen spreadsheet that allows you
                     <br />
@@ -19,7 +19,7 @@ export const InfoView = () => {
                     popular spreadsheet paradigm.
                 </h3>
 
-                <div className="mt-25 grid w-full grid-cols-3 gap-10">
+                <div className="mt-25 grid w-full grid-cols-3 gap-12">
                     <EnterAnimation className="bg-sidebar flex aspect-[1.5] w-full flex-col items-start justify-end rounded-xl border p-7">
                         <Layers2
                             className="mb-4 size-8"

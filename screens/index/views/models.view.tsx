@@ -29,8 +29,8 @@ const ModelCard = ({ title, text, className }: ModelCardProps) => {
 
 export const ModelsView = () => {
     return (
-        <div className="w-screen bg-white px-25 py-20">
-            <div className="flex w-full flex-col items-center">
+        <div className="flex w-screen flex-col items-center bg-white px-25 py-20">
+            <div className="flex w-full max-w-[1500px] flex-col items-center">
                 <EnterAnimation>
                     <h3 className="text-center text-5xl leading-[110%] font-medium">
                         Explore what we&apos;ve

@@ -4,8 +4,8 @@ import { Check } from "lucide-react";
 
 export const PricingView = () => {
     return (
-        <div className="bg-sidebar w-screen border-y px-25 py-20">
-            <div className="grid w-full grid-cols-2">
+        <div className="bg-sidebar flex w-screen flex-col items-center border-y px-25 py-20">
+            <div className="grid w-full max-w-[1500px] grid-cols-2">
                 <div className="flex w-full flex-col items-start">
                     <h3 className="text-5xl leading-[110%] font-medium">
                         Start for free,
