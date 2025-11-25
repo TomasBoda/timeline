@@ -209,24 +209,6 @@ export namespace Functions {
         return createNumber(result);
     };
 
-    // MMIN (NUMBER, NUMBER)
-    export const mmin = ({ args }: FuncProps): Value => {
-        const value1 = expectNumber(args, 0);
-        const value2 = expectNumber(args, 1);
-        const result = Math.min(value1.value, value2.value);
-
-        return createNumber(result);
-    };
-
-    // MMAX (NUMBER, NUMBER)
-    export const mmax = ({ args }: FuncProps): Value => {
-        const value1 = expectNumber(args, 0);
-        const value2 = expectNumber(args, 1);
-        const result = Math.max(value1.value, value2.value);
-
-        return createNumber(result);
-    };
-
     // RADIANS (NUMBER)
     export const radians = ({ args }: FuncProps): Value => {
         const value = expectNumber(args, 0);
@@ -428,9 +410,11 @@ export namespace Functions {
 
     // MIN (RANGE)
     export const min = ({ args }: FuncProps): Value => {
-        const range = expectRange(args, 0);
+        const values = parseArgs(args).filter(
+            (value) => value.type === ValueType.Number,
+        ) as NumberValue[];
 
-        const min = range.value.reduce<number | undefined>((acc, value) => {
+        const min = values.reduce<number | undefined>((acc, value) => {
             if (value.type !== ValueType.Number) {
                 return acc;
             }
@@ -447,18 +431,12 @@ export namespace Functions {
 
     // MAX (RANGE)
     export const max = ({ args }: FuncProps): Value => {
-        const range = expectRange(args, 0);
+        const values = parseArgs(args).filter(
+            (value) => value.type === ValueType.Number,
+        ) as NumberValue[];
 
-        const max = range.value.reduce<number | undefined>((acc, value) => {
-            if (value.type !== ValueType.Number) {
-                return acc;
-            }
-
-            const numberValue = value as NumberValue;
-
-            return acc === undefined
-                ? numberValue.value
-                : Math.max(acc, numberValue.value);
+        const max = values.reduce<number | undefined>((acc, value) => {
+            return acc === undefined ? value.value : Math.max(acc, value.value);
         }, undefined);
 
         return createNumber(max);
@@ -877,9 +855,6 @@ export const SUPPORTED_FUNCTIONS = [
     "ROUND",
     "NORM",
 
-    "MMIN",
-    "MMAX",
-
     "RAND",
     "RANDBETWEEN",
     "CHOICE",
@@ -1021,16 +996,6 @@ export const FUNCTIONS_INFO: {
         name: "NORM",
         description: "Returns the normal distribution value of a number",
         example: "= NORM()",
-    },
-    MMIN: {
-        name: "MMIN",
-        description: "Returns the minimum value of a number",
-        example: "= MMIN(10, 20, 30)",
-    },
-    MMAX: {
-        name: "MMAX",
-        description: "Returns the maximum value of a number",
-        example: "= MMAX(10, 20, 30)",
     },
     RAND: {
         name: "RAND",
@@ -1278,9 +1243,6 @@ export const FUNCTIONS: { [key in FunctionName]: FuncCall } = {
     SQRT: Functions.sqrt,
     ROUND: Functions.round,
     NORM: Functions.norm,
-
-    MMIN: Functions.mmin,
-    MMAX: Functions.mmax,
 
     RAND: Functions.rand,
     RANDBETWEEN: Functions.randbetween,
