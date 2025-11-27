@@ -26,6 +26,7 @@ import {
     CONTAINER_WIDTH,
     RENDER_BUFFER,
     ROWS,
+    VISIBLE_RANGE_BUFFER,
 } from "../spreadsheet.constants";
 import { SpreadsheetUtils } from "../spreadsheet.utils";
 import { SpreadsheetCell } from "./spreadsheet.cell";
@@ -77,19 +78,6 @@ export const VirtualizedSpreadsheet = ({
 
         onSpreadsheetScroll?.(scrollTop, scrollLeft);
     };
-
-    const visibleRange = useMemo(() => {
-        const rowStart = Math.floor(scrollTop / CELL_HEIGHT);
-        const rowEnd = Math.ceil(
-            (scrollTop + containerSize.height) / CELL_HEIGHT,
-        );
-        const colStart = Math.floor(scrollLeft / CELL_WIDTH);
-        const colEnd = Math.ceil(
-            (scrollLeft + containerSize.width) / CELL_WIDTH,
-        );
-
-        return { rowStart, rowEnd, colStart, colEnd };
-    }, [containerSize, scrollTop, scrollLeft]);
 
     const visibleCanvases: Canvas[] = useMemo(() => {
         if (containerSize.width === 0 || containerSize.height === 0) return [];
@@ -143,6 +131,29 @@ export const VirtualizedSpreadsheet = ({
             <SpreadsheetCanvas key={canvas.index} {...canvas} />
         ));
     }, [visibleCanvases]);
+
+    const visibleRange = useMemo(() => {
+        const rowStart = Math.max(
+            Math.floor(scrollTop / CELL_HEIGHT) - VISIBLE_RANGE_BUFFER,
+            0,
+        );
+        const rowEnd = Math.min(
+            Math.ceil((scrollTop + containerSize.height) / CELL_HEIGHT) +
+                VISIBLE_RANGE_BUFFER,
+            ROWS,
+        );
+        const colStart = Math.max(
+            Math.floor(scrollLeft / CELL_WIDTH) - VISIBLE_RANGE_BUFFER,
+            0,
+        );
+        const colEnd = Math.min(
+            Math.ceil((scrollLeft + containerSize.width) / CELL_WIDTH) +
+                VISIBLE_RANGE_BUFFER,
+            COLS,
+        );
+
+        return { rowStart, rowEnd, colStart, colEnd };
+    }, [containerSize, scrollTop, scrollLeft]);
 
     const visibleCells = useMemo(() => {
         const { rowStart, rowEnd, colStart, colEnd } = visibleRange;

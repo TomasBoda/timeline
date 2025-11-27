@@ -16,6 +16,7 @@ export const CONTAINER_WIDTH = COLS * CELL_WIDTH;
 export const CONTAINER_HEIGHT = ROWS * CELL_HEIGHT;
 
 export const RENDER_BUFFER = 1;
+export const VISIBLE_RANGE_BUFFER = 10;
 
 export const ROW_INDICATOR_CELLS = Array.from({ length: ROWS + 1 }).map(
     (_, index) => index,

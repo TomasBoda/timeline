@@ -47,10 +47,10 @@ export default function Page() {
             <Spacing />
 
             <Paragraph>
-                The first formula specifies the cell's value at the first time
-                step, whereas the second formula specifies the cell's value at
-                all subsequent steps. If only one formula is provided, it is
-                treated as the primary formula.
+                The first formula specifies the cell&apos;s value at the first
+                time step, whereas the second formula specifies the cell&apos;s
+                value at all subsequent steps. If only one formula is provided,
+                it is treated as the primary formula.
             </Paragraph>
 
             <Spacing />

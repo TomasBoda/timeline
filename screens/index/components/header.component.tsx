@@ -20,7 +20,6 @@ export const Header = () => {
                         Models
                     </Button>
 
-                    {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
                     <a href="/docs">
                         <Button variant="ghost" className="rounded-full px-3">
                             Docs
