@@ -193,13 +193,8 @@ export const Spreadsheet = ({ user, project, projects }: SpreadsheetProps) => {
 
     useEffect(() => {
         if (!project || !spreadsheet.initialized) return;
-
-        const { data, config } = project.data as SpreadsheetProjectType;
-
-        SpreadsheetData.init(data);
-        simulation.setResetCondition(config.resetCondition);
-        simulation.setStopCondition(config.stopCondition);
-    }, [project, simulation, spreadsheet.initialized]);
+        SpreadsheetData.init(project.data.data);
+    }, [project, spreadsheet.initialized]);
 
     const selectedCell = useMemo(() => {
         if (!selection.selection?.start) return undefined;

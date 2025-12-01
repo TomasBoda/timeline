@@ -19,8 +19,9 @@ export interface Cell {
 export type SpreadsheetDataType = Record<CellId, Cell>;
 
 export type SpreadsheetConfigType = {
-    resetCondition: string;
-    stopCondition: string;
+    resetCondition?: string;
+    stopCondition?: string;
+    pinnedCell?: CellId;
 };
 
 export type SpreadsheetProjectType = {

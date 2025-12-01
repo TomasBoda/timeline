@@ -19,6 +19,7 @@ import { Spinner } from "../ui/spinner";
 import { useSimulation } from "@/hooks/useSimulation";
 import { SpreadsheetProjectType } from "@/screens/spreadsheet/spreadsheet.model";
 import { toast } from "sonner";
+import { useGraph } from "@/hooks/useGraph";
 
 interface SaveDialogProps {
     user: Model.User;
@@ -29,6 +30,7 @@ interface SaveDialogProps {
 export const SaveDialog = ({ user, project }: SaveDialogProps) => {
     const spreadsheet = useSpreadsheet();
     const simulation = useSimulation();
+    const graph = useGraph();
 
     const [title, setTitle] = useState(project?.title ?? "");
     const [description, setDescription] = useState(project?.description ?? "");
@@ -41,10 +43,11 @@ export const SaveDialog = ({ user, project }: SaveDialogProps) => {
 
         const supabase = getClientSupabase();
 
+        const { pinnedCell } = graph;
         const { resetCondition, stopCondition } = simulation;
 
         const data: SpreadsheetProjectType = {
-            config: { resetCondition, stopCondition },
+            config: { resetCondition, stopCondition, pinnedCell },
             data: spreadsheet.data,
         };
 
@@ -77,10 +80,11 @@ export const SaveDialog = ({ user, project }: SaveDialogProps) => {
 
         const supabase = getClientSupabase();
 
+        const { pinnedCell } = graph;
         const { resetCondition, stopCondition } = simulation;
 
         const data: SpreadsheetProjectType = {
-            config: { resetCondition, stopCondition },
+            config: { resetCondition, stopCondition, pinnedCell },
             data: spreadsheet.data,
         };
 

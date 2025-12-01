@@ -8,15 +8,15 @@ import {
     EmptyTitle,
 } from "@/components/ui/empty";
 import { GraphValue, ValueType } from "@/engine/runtime";
+import { useGraph } from "@/hooks/useGraph";
 import { useRightSidebar } from "@/hooks/useRightSidebar";
 import { useSelection } from "@/hooks/useSelection";
 import { useStepper } from "@/hooks/useStepper";
 import { useTimelapse } from "@/hooks/useTimelapse";
 import { compost } from "compostjs";
 import { ChartColumn, Pin, PinOff, X } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 import { Badge } from "../ui/badge";
-import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
 import { Button } from "../ui/button";
 
 const CANVAS_ID = "graph-canvas";
@@ -26,8 +26,7 @@ export const GraphSidebar = () => {
     const timelapse = useTimelapse();
     const stepper = useStepper();
     const selection = useSelection();
-
-    const [pinnedCell, setPinnedCell] = useState<CellId | undefined>(undefined);
+    const graph = useGraph();
 
     const selectedCell = useMemo(() => {
         if (!selection.selection?.start || !selection.selection?.end)
@@ -41,17 +40,17 @@ export const GraphSidebar = () => {
     const pin = () => {
         if (!selectedCell) return;
 
-        if (!!pinnedCell) {
-            setPinnedCell(undefined);
+        if (!!graph.pinnedCell) {
+            graph.setPinnedCell(undefined);
             return;
         }
 
-        setPinnedCell(selectedCell);
+        graph.setPinnedCell(selectedCell);
     };
 
     const graphCell = useMemo(() => {
-        return pinnedCell ?? selectedCell;
-    }, [pinnedCell, selectedCell]);
+        return graph.pinnedCell ?? selectedCell;
+    }, [graph.pinnedCell, selectedCell]);
 
     const graphValue = useMemo(() => {
         const value = timelapse.timelapse.get(graphCell)?.get(stepper.step);
@@ -83,7 +82,7 @@ export const GraphSidebar = () => {
                 <div className="flex-1" />
                 <div className="flex flex-row items-center">
                     <Button variant="ghost" size="icon-sm" onClick={pin}>
-                        {!!pinnedCell ? <PinOff /> : <Pin />}
+                        {!!graph.pinnedCell ? <PinOff /> : <Pin />}
                     </Button>
 
                     <Button

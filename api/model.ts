@@ -1,3 +1,5 @@
+import { SpreadsheetProjectType } from "@/screens/spreadsheet/spreadsheet.model";
+
 export namespace Model {
     export type ID = string;
     export type Timestamp = string;
@@ -15,7 +17,7 @@ export namespace Model {
         user_id: ID;
         title: string;
         description: string;
-        data: object;
+        data: SpreadsheetProjectType;
         public: boolean;
         created_at: Timestamp;
     }

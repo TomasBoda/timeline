@@ -1,14 +1,13 @@
 "use client";
 
 import { Model } from "@/api/model";
-import { SpreadsheetProjectType } from "@/screens/spreadsheet/spreadsheet.model";
 import { createContext, ReactNode, useContext, useState } from "react";
 
 type SimulationContextType = {
-    resetCondition: string;
-    setResetCondition: (resetCondition: string) => void;
-    stopCondition: string;
-    setStopCondition: (stopCondition: string) => void;
+    resetCondition?: string;
+    setResetCondition: (resetCondition?: string | undefined) => void;
+    stopCondition?: string;
+    setStopCondition: (stopCondition?: string | undefined) => void;
 };
 
 const SimulationContext = createContext<SimulationContextType | undefined>(
@@ -24,13 +23,11 @@ export const SimulationProvider = ({
     project,
     children,
 }: SimulationProviderProps) => {
-    const data = project?.data as SpreadsheetProjectType;
-
     const [resetCondition, setResetCondition] = useState<string>(
-        data?.config?.resetCondition ?? "",
+        project?.data?.config?.resetCondition,
     );
     const [stopCondition, setStopCondition] = useState<string>(
-        data?.config?.stopCondition ?? "",
+        project?.data?.config?.stopCondition,
     );
 
     const values = {

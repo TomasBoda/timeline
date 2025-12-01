@@ -17,16 +17,10 @@ import { Field, FieldDescription, FieldError, FieldLabel } from "../ui/field";
 import { Input } from "../ui/input";
 
 interface SimulationDialogProps {
-    user: Model.User;
-    project?: Model.Project;
     onClose: () => void;
 }
 
-export const SimulationDialog = ({
-    user,
-    project,
-    onClose,
-}: SimulationDialogProps) => {
+export const SimulationDialog = ({ onClose }: SimulationDialogProps) => {
     const simulation = useSimulation();
 
     const [resetCondition, setResetCondition] = useState<string>(
@@ -82,8 +76,12 @@ export const SimulationDialog = ({
             return;
         }
 
-        simulation.setResetCondition(resetCondition);
-        simulation.setStopCondition(stopCondition);
+        simulation.setResetCondition(
+            resetCondition.trim() === "" ? undefined : resetCondition,
+        );
+        simulation.setStopCondition(
+            stopCondition.trim() === "" ? undefined : stopCondition,
+        );
 
         onClose();
     };
