@@ -187,8 +187,8 @@ export const Spreadsheet = ({ user, project, projects }: SpreadsheetProps) => {
 
     useEffect(() => {
         if (user) return;
-
-        dialog.open("sign-in-dialog");
+        // TODO: uncomment in production
+        //dialog.open("sign-in-dialog");
     }, [user, dialog]);
 
     useEffect(() => {
@@ -209,7 +209,14 @@ export const Spreadsheet = ({ user, project, projects }: SpreadsheetProps) => {
 
             const leftPart = formula.value.substring(0, selectionStart);
             const rightPart = formula.value.substring(selectionEnd);
-            const value = leftPart + cellId + rightPart;
+
+            const cellText =
+                selectedCell &&
+                SpreadsheetUtils.cellCoordsToId(selectedCell) === cellId
+                    ? `${cellId}[-1]`
+                    : cellId;
+
+            const value = leftPart + cellText + rightPart;
 
             formula.setValue(value);
 
@@ -218,12 +225,12 @@ export const Spreadsheet = ({ user, project, projects }: SpreadsheetProps) => {
 
                 // set correct selection range (right after the inserted cell ID)
                 formula.ref.current.setSelectionRange(
-                    leftPart.length + cellId.length,
-                    leftPart.length + cellId.length,
+                    leftPart.length + cellText.length,
+                    leftPart.length + cellText.length,
                 );
             });
         },
-        [formula],
+        [formula, selectedCell],
     );
 
     const onClick = useCallback(
