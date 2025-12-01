@@ -1,6 +1,11 @@
-import { Logo } from "@/components/logo.component";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Github, Linkedin, Twitter } from "lucide-react";
+import {
+    ArrowRight,
+    ChartNoAxesGantt,
+    Github,
+    Linkedin,
+    Twitter,
+} from "lucide-react";
 
 export const FooterView = () => {
     return (
@@ -8,7 +13,15 @@ export const FooterView = () => {
             <div className="flex w-full max-w-[1500px] flex-col items-start">
                 <div className="flex w-full flex-row items-end">
                     <div className="flex flex-col items-start">
-                        <Logo className="mb-7 size-12" />
+                        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+                        <a href="/" className="cursor-default">
+                            <ChartNoAxesGantt
+                                className="text-primary mb-7 size-13"
+                                strokeWidth={2}
+                                color="var(--selection-border)"
+                                fill="var(--selection-bg)"
+                            />
+                        </a>
 
                         <p className="text-primary-foreground text-6xl leading-[110%] font-medium">
                             THE NEW ERA
@@ -66,8 +79,8 @@ export const FooterView = () => {
                 <div className="bg-primary-foreground/10 mt-10 mb-10 h-px w-full" />
 
                 <div className="flex w-full flex-row items-center gap-5">
-                    <div className="text-primary-foreground/60 text-md">
-                        © 2025 TimeSheets. All rights reserved.
+                    <div className="text-primary-foreground/60 text-md cursor-default">
+                        © 2025 TIMELINE. All rights reserved.
                     </div>
 
                     <div className="flex-1" />

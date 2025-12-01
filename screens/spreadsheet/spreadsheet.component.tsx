@@ -56,11 +56,11 @@ const useCellData = (): CellData[] => {
             let timelapseValue: Value;
 
             switch (state) {
-                case "constant":
+                case Processor.CellState.Constant:
                     timelapseValue = values?.get(1) ?? values?.get(0);
                     break;
-                case "stateless":
-                case "stateful":
+                case Processor.CellState.Stateless:
+                case Processor.CellState.Stateful:
                     timelapseValue = values?.get(stepper.step);
                     break;
             }
@@ -99,9 +99,9 @@ const useCellData = (): CellData[] => {
 };
 
 interface UseSpreadsheetKeyboardProps {
-    user: Model.User;
+    user?: Model.User;
     project?: Model.Project;
-    projects: Model.Project[];
+    projects?: Model.Project[];
 }
 
 const useSpreadsheetKeyboard = ({
@@ -119,7 +119,7 @@ const useSpreadsheetKeyboard = ({
             if (stepper.isPlaying) return;
 
             if (event.metaKey) {
-                if (event.key === "s") {
+                if (event.key === "s" && user) {
                     event.preventDefault();
                     dialog.open("save-dialog", { user, project });
                     return;
@@ -131,19 +131,24 @@ const useSpreadsheetKeyboard = ({
                     return;
                 }
 
-                if (event.key === "k") {
+                if (event.key === "k" && projects) {
                     event.preventDefault();
                     command.open(projects);
                 }
 
                 if (event.key === "g") {
                     event.preventDefault();
-                    rightSidebar.toggle();
+                    rightSidebar.toggle("graph");
+                }
+
+                if (event.key === "l" && user?.role === "admin") {
+                    event.preventDefault();
+                    rightSidebar.toggle("chat");
                 }
             }
         },
         // eslint-disable-next-line react-hooks/exhaustive-deps
-        [stepper.isPlaying],
+        [stepper.isPlaying, rightSidebar, user, project, projects],
     );
 
     useEffect(() => {
@@ -156,9 +161,9 @@ const useSpreadsheetKeyboard = ({
 };
 
 interface SpreadsheetProps {
-    user: Model.User;
+    user?: Model.User;
     project?: Model.Project;
-    projects: Model.Project[];
+    projects?: Model.Project[];
 }
 
 export const Spreadsheet = ({ user, project, projects }: SpreadsheetProps) => {

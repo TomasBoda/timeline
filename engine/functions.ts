@@ -22,6 +22,7 @@ import {
     ValueType,
 } from "@/engine/runtime";
 import { compost as c, scale as s } from "compostjs";
+import { BOOLEAN_FALSE, BOOLEAN_TRUE } from "./constants";
 
 // utils
 
@@ -318,8 +319,8 @@ export namespace Functions {
                     break;
                 case ValueType.Boolean:
                     result += (args[i] as BooleanValue).value
-                        ? "TRUE"
-                        : "FALSE";
+                        ? BOOLEAN_TRUE
+                        : BOOLEAN_FALSE;
                     break;
                 case ValueType.String:
                     result += (args[i] as StringValue).value;

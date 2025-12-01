@@ -1,3 +1,4 @@
+import { BOOLEAN_FALSE, BOOLEAN_TRUE } from "@/engine/constants";
 import {
     BooleanValue,
     CategoricalCoordValue,
@@ -8,8 +9,8 @@ import {
     ValueType,
 } from "@/engine/runtime/runtime.model";
 import { CSSProperties } from "react";
-import { Cell, CellCoords, CellId } from "./spreadsheet.model";
 import { CELL_FORMULA_DIVIDER } from "./spreadsheet.constants";
+import { Cell, CellCoords, CellId } from "./spreadsheet.model";
 
 export namespace SpreadsheetUtils {
     export const colIndexToText = (index: number): string => {
@@ -223,7 +224,9 @@ export namespace SpreadsheetUtils {
             case ValueType.String:
                 return (value as StringValue).value;
             case ValueType.Boolean:
-                return (value as BooleanValue).value ? "TRUE" : "FALSE";
+                return (value as BooleanValue).value
+                    ? BOOLEAN_TRUE
+                    : BOOLEAN_FALSE;
             case ValueType.Point:
                 const point = value as PointValue;
                 return `POINT(${point.value.x}, ${point.value.y})`;

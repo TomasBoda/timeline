@@ -8,7 +8,7 @@ export const GraphMenu = () => {
         <MenubarMenu>
             <MenubarTrigger
                 className="hover:bg-muted px-2 font-normal transition-all"
-                onClick={rightSidebar.toggle}
+                onClick={() => rightSidebar.toggle("graph")}
             >
                 Graph
             </MenubarTrigger>

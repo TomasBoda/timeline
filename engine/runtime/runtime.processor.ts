@@ -14,6 +14,7 @@ import {
     StringLiteral,
     UnaryExpression,
 } from "../parser";
+import { Processor } from "../processor";
 import {
     BooleanValue,
     NumberValue,
@@ -23,7 +24,6 @@ import {
     Value,
     ValueType,
 } from "./runtime.model";
-import { Processor } from "../processor";
 
 export class Runtime {
     private timelapse: Timelapse;
@@ -475,10 +475,10 @@ export class Runtime {
         const values = this.timelapse.get(cellId);
 
         switch (state) {
-            case "constant":
+            case Processor.CellState.Constant:
                 return values.get(1) ?? values.get(0);
-            case "stateless":
-            case "stateful":
+            case Processor.CellState.Stateless:
+            case Processor.CellState.Stateful:
                 return values.get(step);
         }
     }

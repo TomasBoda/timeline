@@ -1,6 +1,5 @@
 "use client";
 
-import { Logo } from "@/components/logo.component";
 import { Button } from "@/components/ui/button";
 import {
     Field,
@@ -11,6 +10,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { getClientSupabase } from "@/utils/supabase/client";
+import { ChartNoAxesGantt } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -46,7 +46,15 @@ export const SignInScreen = () => {
                     <form>
                         <FieldGroup className="gap-3">
                             <div className="mb-4 flex flex-col items-center gap-2 text-center">
-                                <Logo className="size-8" />
+                                {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+                                <a href="/" className="cursor-default">
+                                    <ChartNoAxesGantt
+                                        className="text-primary mb-3 size-8"
+                                        strokeWidth={2}
+                                        color="var(--selection-border)"
+                                        fill="var(--selection-bg)"
+                                    />
+                                </a>
 
                                 <h1 className="text-3xl font-medium">
                                     Welcome back

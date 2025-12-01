@@ -6,6 +6,7 @@ export namespace Model {
         id: ID;
         name: string;
         email: string;
+        role: string;
         created_at: Timestamp;
     }
 

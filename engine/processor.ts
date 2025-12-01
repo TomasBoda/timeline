@@ -371,7 +371,12 @@ export namespace Processor {
         return isConstant;
     };
 
-    type CellState = "constant" | "stateless" | "stateful";
+    export enum CellState {
+        Constant = "Constant",
+        Stateless = "Stateless",
+        Stateful = "Stateful",
+    }
+
     type StateMap = Map<CellId, CellState>;
 
     const getCellStateMap = (cells: ParsedCell[], step: number) => {
@@ -390,11 +395,14 @@ export namespace Processor {
                     : cell?.primary.expression;
 
             if (expression && isCellConstant(expression)) {
-                stateMap.set(cellId, "constant");
+                stateMap.set(cellId, CellState.Constant);
                 continue;
             }
 
-            stateMap.set(cellId, hasTimeReferences ? "stateful" : "stateless");
+            stateMap.set(
+                cellId,
+                hasTimeReferences ? CellState.Stateful : CellState.Stateless,
+            );
         }
 
         return stateMap;
@@ -442,7 +450,7 @@ export namespace Processor {
                     : cell.primary.expression;
 
             switch (state) {
-                case "constant": {
+                case CellState.Constant: {
                     if (step !== 0 && step !== 1) break;
 
                     try {
@@ -464,7 +472,7 @@ export namespace Processor {
 
                     break;
                 }
-                case "stateless": {
+                case CellState.Stateless: {
                     try {
                         const value = runtime.run(
                             expression,
@@ -485,7 +493,7 @@ export namespace Processor {
 
                     break;
                 }
-                case "stateful": {
+                case CellState.Stateful: {
                     try {
                         const value = runtime.run(
                             expression,

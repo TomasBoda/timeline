@@ -24,7 +24,7 @@ export const FileMenu = ({ user, project }: FileMenuProps) => {
 
     return (
         <MenubarMenu>
-            <MenubarTrigger className="hover:bg-muted px-3 font-normal transition-all">
+            <MenubarTrigger className="hover:bg-muted font-normal transition-all">
                 File
             </MenubarTrigger>
 

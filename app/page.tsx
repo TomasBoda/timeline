@@ -2,7 +2,7 @@ import { IndexScreen } from "@/screens/index/index.screen";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-    title: "TimeSheets | Three-dimensional Spreadsheet",
+    title: "The New Era Spreadsheet",
 };
 
 export default function Page() {

@@ -43,10 +43,10 @@ describe("Runtime", () => {
         if (!state) return undefined;
 
         switch (state) {
-            case "constant":
+            case Processor.CellState.Constant:
                 return value.get(1) ?? value.get(0);
-            case "stateless":
-            case "stateful":
+            case Processor.CellState.Stateless:
+            case Processor.CellState.Stateful:
                 return value.get(step);
         }
     };
@@ -263,7 +263,9 @@ describe("Runtime", () => {
             10,
         );
 
-        expect(Processor.getStateMap().get("A1")).toBe("constant");
+        expect(Processor.getStateMap().get("A1")).toBe(
+            Processor.CellState.Constant,
+        );
         expect(timelapse.get("A1").size).toBe(2);
     });
 
@@ -276,7 +278,9 @@ describe("Runtime", () => {
             10,
         );
 
-        expect(Processor.getStateMap().get("A2")).toBe("stateless");
+        expect(Processor.getStateMap().get("A2")).toBe(
+            Processor.CellState.Stateless,
+        );
         expect(timelapse.get("A2").size).toBe(1);
     });
 
@@ -288,7 +292,9 @@ describe("Runtime", () => {
             10,
         );
 
-        expect(Processor.getStateMap().get("A1")).toBe("stateful");
+        expect(Processor.getStateMap().get("A1")).toBe(
+            Processor.CellState.Stateful,
+        );
         expect(timelapse.get("A1").size).toBe(10);
     });
 
@@ -307,13 +313,19 @@ describe("Runtime", () => {
             },
         );
 
-        expect(Processor.getStateMap().get("A1")).toBe("constant");
+        expect(Processor.getStateMap().get("A1")).toBe(
+            Processor.CellState.Constant,
+        );
         expect(timelapse.get("A1").size).toBe(2);
 
-        expect(Processor.getStateMap().get("A2")).toBe("stateless");
+        expect(Processor.getStateMap().get("A2")).toBe(
+            Processor.CellState.Stateless,
+        );
         expect(timelapse.get("A2").size).toBe(1);
 
-        expect(Processor.getStateMap().get("A3")).toBe("stateful");
+        expect(Processor.getStateMap().get("A3")).toBe(
+            Processor.CellState.Stateful,
+        );
         expect(timelapse.get("A3").size).toBe(10);
     });
 

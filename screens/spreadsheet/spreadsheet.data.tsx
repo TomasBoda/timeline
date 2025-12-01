@@ -10,6 +10,15 @@ export class SpreadsheetData {
         this.emit(data);
     }
 
+    public static getData() {
+        return this.data;
+    }
+
+    public static setData(data: SpreadsheetDataType): void {
+        this.data = data;
+        this.emit(data);
+    }
+
     public static get(cellId: CellId): Cell {
         return this.data[cellId] ?? GENERIC_CELL;
     }

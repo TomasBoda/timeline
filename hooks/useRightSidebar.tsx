@@ -1,48 +1,62 @@
 "use client";
 
+import { Model } from "@/api/model";
+import { ChatSidebar } from "@/components/sidebars/chat.sidebar";
+import { GraphSidebar } from "@/components/sidebars/graph.sidebar";
 import {
     createContext,
     ReactNode,
+    useCallback,
     useContext,
     useState,
-    useCallback,
 } from "react";
+
+export type RightSidebarType = "graph" | "chat";
 
 type RightSidebarContextType = {
     isOpen: boolean;
-    toggle: () => void;
-    open: () => void;
+    toggle: (type: RightSidebarType) => void;
     close: () => void;
 };
 
 const RightSidebarContext = createContext<RightSidebarContextType | undefined>(
     undefined,
 );
+interface RightSidebarProviderProps {
+    user?: Model.User;
+    content: ReactNode;
+    defaultOpen?: boolean;
+}
 
 export function RightSidebarProvider({
+    user,
     content,
-    sidebar,
     defaultOpen = false,
-}: {
-    content: ReactNode;
-    sidebar: ReactNode;
-    defaultOpen?: boolean;
-}) {
+}: RightSidebarProviderProps) {
     const [isOpen, setIsOpen] = useState(defaultOpen);
+    const [type, setType] = useState<RightSidebarType>("graph");
 
-    const toggle = useCallback(() => {
-        setIsOpen((prev) => !prev);
-    }, []);
-
-    const open = useCallback(() => {
-        setIsOpen(true);
-    }, []);
+    const toggle = useCallback(
+        (sidebarType: RightSidebarType) => {
+            if (isOpen) {
+                if (sidebarType === type) {
+                    setIsOpen(false);
+                } else {
+                    setType(sidebarType);
+                }
+            } else {
+                setType(sidebarType);
+                setIsOpen(true);
+            }
+        },
+        [isOpen, type],
+    );
 
     const close = useCallback(() => {
         setIsOpen(false);
     }, []);
 
-    const value = { isOpen, toggle, open, close };
+    const value = { isOpen, toggle, close };
 
     return (
         <RightSidebarContext.Provider value={value}>
@@ -58,7 +72,10 @@ export function RightSidebarProvider({
                 </div>
 
                 <div className="bg-background w-full shrink-0 overflow-auto border-l transition-all duration-300 ease-in-out">
-                    {sidebar}
+                    {type === "graph" && <GraphSidebar />}
+                    {type === "chat" && user?.role === "admin" && (
+                        <ChatSidebar />
+                    )}
                 </div>
             </div>
         </RightSidebarContext.Provider>

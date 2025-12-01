@@ -186,7 +186,10 @@ export const compost = {
             if (container) {
                 // Optionally set some test data attribute for verification
                 container.setAttribute("data-rendered", "true");
-                container.setAttribute("data-graph-value", JSON.stringify(graphValue));
+                container.setAttribute(
+                    "data-graph-value",
+                    JSON.stringify(graphValue),
+                );
             }
         }
     },
@@ -209,4 +212,3 @@ export const scale = {
         });
     },
 };
-

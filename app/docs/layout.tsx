@@ -108,7 +108,7 @@ export default function DocsLayout({ children }: DocsLayoutProps) {
     return (
         <div className="grid w-full grid-cols-[300px_1fr]">
             <div className="bg-sidebar sticky top-0 flex h-screen w-full flex-col items-start border-r p-10">
-                <Logo className="mb-3 ml-2 size-6" />
+                <Logo className="mb-8 ml-2" />
 
                 <Heading4 className="p-2">Getting started</Heading4>
                 <Separator className="mx-2 my-1" />

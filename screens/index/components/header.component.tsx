@@ -5,7 +5,7 @@ export const Header = () => {
     return (
         <div className="fixed top-0 left-0 z-100 flex w-screen flex-row items-center justify-center pt-6">
             <div className="glass flex flex-row items-center rounded-full border bg-white p-1">
-                <Logo className="ml-2 size-7" />
+                <Logo className="ml-4" />
 
                 <div className="mx-5 flex flex-row items-center">
                     <Button variant="ghost" className="rounded-full px-3">

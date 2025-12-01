@@ -1,5 +1,4 @@
 import { Model } from "@/api/model";
-import { GraphSidebar } from "@/components/sidebars/graph.sidebar";
 import { ClipboardProvider } from "@/hooks/useClipboard";
 import { CommandProvider } from "@/hooks/useCommand";
 import { ContainerRefProvider } from "@/hooks/useContainerRef";
@@ -18,9 +17,9 @@ import { Spreadsheet } from "./spreadsheet.component";
 import { Toolbar } from "./toolbar/toolbar.component";
 
 interface SpreadsheetScreenProps {
-    user: Model.User;
+    user?: Model.User;
     project?: Model.Project;
-    projects: Model.Project[];
+    projects?: Model.Project[];
 }
 
 export const SpreadsheetScreen = ({
@@ -46,6 +45,7 @@ export const SpreadsheetScreen = ({
                                                             project={project}
                                                         >
                                                             <RightSidebarProvider
+                                                                user={user}
                                                                 content={
                                                                     <>
                                                                         <Toolbar
@@ -59,7 +59,9 @@ export const SpreadsheetScreen = ({
                                                                                 projects
                                                                             }
                                                                         />
+
                                                                         <Formula />
+
                                                                         <Spreadsheet
                                                                             user={
                                                                                 user
@@ -72,9 +74,6 @@ export const SpreadsheetScreen = ({
                                                                             }
                                                                         />
                                                                     </>
-                                                                }
-                                                                sidebar={
-                                                                    <GraphSidebar />
                                                                 }
                                                             />
                                                         </CommandProvider>

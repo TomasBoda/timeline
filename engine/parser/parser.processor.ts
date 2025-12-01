@@ -1,6 +1,7 @@
 import { Lexer, Token, TokenType } from "@/engine/lexer";
 import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
 import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
+import { BOOLEAN_TRUE } from "../constants";
 import {
     BinaryExpression,
     BooleanLiteral,
@@ -158,7 +159,7 @@ export class Parser {
 
     private parseBooleanLiteral(): Expression {
         const value = this.expect(TokenType.Boolean).value;
-        const booleanValue = value.toUpperCase() === "TRUE";
+        const booleanValue = value.toUpperCase() === BOOLEAN_TRUE;
         return this.createBooleanLiteral(booleanValue);
     }
 

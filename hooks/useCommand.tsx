@@ -22,7 +22,7 @@ type CommandContextType = {
 const CommandContext = createContext<CommandContextType | undefined>(undefined);
 
 interface CommandProviderProps {
-    user: Model.User;
+    user?: Model.User;
     project?: Model.Project;
     children: ReactNode;
 }

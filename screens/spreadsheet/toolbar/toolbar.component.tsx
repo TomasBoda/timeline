@@ -3,9 +3,9 @@ import { Menu } from "./menu.component";
 import { Options } from "./options.component";
 
 interface ToolbarProps {
-    user: Model.User;
+    user?: Model.User;
     project?: Model.Project;
-    projects: Model.Project[];
+    projects?: Model.Project[];
 }
 
 export const Toolbar = ({ user, project, projects }: ToolbarProps) => {

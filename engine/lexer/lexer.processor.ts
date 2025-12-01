@@ -1,5 +1,6 @@
-import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
 import { Token, TokenType } from "@/engine/lexer";
+import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
+import { BOOLEAN_FALSE, BOOLEAN_TRUE } from "../constants";
 
 export class Lexer {
     private formula: string[] = [];
@@ -7,7 +8,7 @@ export class Lexer {
 
     private index: number = 0;
 
-    private singleCharacterTokens: Record<string, TokenType> = {
+    private readonly singleCharacterTokens: Record<string, TokenType> = {
         "(": TokenType.OpenParen,
         ")": TokenType.CloseParen,
         "[": TokenType.OpenBracket,
@@ -35,13 +36,14 @@ export class Lexer {
                 continue;
             }
 
-            // single character tokens
+            // single-character tokens
             if (this.singleCharacterTokens[value]) {
                 this.token(this.singleCharacterTokens[value], value);
                 this.next();
                 continue;
             }
 
+            // multi-character tokens
             switch (value) {
                 case "=": {
                     this.next();
@@ -118,7 +120,7 @@ export class Lexer {
 
         identifier = identifier.toUpperCase();
 
-        if (["TRUE", "FALSE"].includes(identifier)) {
+        if ([BOOLEAN_TRUE, BOOLEAN_FALSE].includes(identifier)) {
             return this.token(TokenType.Boolean, identifier);
         }
 
