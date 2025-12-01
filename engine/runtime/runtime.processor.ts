@@ -469,6 +469,8 @@ export class Runtime {
     private getTimelapseValue(cellId: CellId, step: number) {
         if (!this.timelapse.has(cellId)) return undefined;
 
+        if (step < 0) return this.createNumber(0);
+
         const state = Processor.getStateMap().get(cellId);
         if (!state) return undefined;
 
