@@ -29,9 +29,11 @@ export const SignInDialog = ({}: SignInDialogProps) => {
                     </Button>
                 </DialogClose>
 
-                <Button variant="default" className="rounded-full">
-                    Sign in
-                </Button>
+                <a href="/auth/sign-in">
+                    <Button variant="default" className="rounded-full">
+                        Sign in
+                    </Button>
+                </a>
             </DialogFooter>
         </>
     );
