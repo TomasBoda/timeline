@@ -616,8 +616,10 @@ export namespace GraphFunctions {
     // LINE (...POINT)
     export const line = ({ args }: FuncProps): Value => {
         const parsedPoints = parseArgs(args);
+        const points = parsedPoints
+            .filter((value) => value.type === ValueType.Point)
+            .map((value) => value as PointValue);
 
-        const points = parsedPoints.map((_, i) => expectPoint(parsedPoints, i));
         const compostPoints = points.map((point) => [
             point.value.x,
             point.value.y,

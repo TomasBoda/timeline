@@ -8,7 +8,9 @@ import {
     TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useDialog } from "@/hooks/useDialog";
+import { useSimulation } from "@/hooks/useSimulation";
 import { useStepper } from "@/hooks/useStepper";
+import { useTimelapse } from "@/hooks/useTimelapse";
 import {
     ArrowLeft,
     ArrowRight,
@@ -17,11 +19,24 @@ import {
     RotateCcw,
     Settings,
     Square,
+    Zap,
+    ZapOff,
 } from "lucide-react";
+import { useMemo } from "react";
 
 export const SimulationOptions = () => {
     const stepper = useStepper();
     const dialog = useDialog();
+    const simulation = useSimulation();
+    const timelapse = useTimelapse();
+
+    const togglePowerMode = () => {
+        if (simulation.powerMode && stepper.step > 0) {
+            stepper.setStep(0);
+        }
+
+        simulation.setPowerMode(!simulation.powerMode);
+    };
 
     const prevStep = () => {
         stepper.prev();
@@ -51,11 +66,37 @@ export const SimulationOptions = () => {
         dialog.open("simulation-dialog");
     };
 
+    const memoryUsageInBytes = useMemo(() => {
+        const object = {};
+
+        for (const [cellId, steps] of timelapse.timelapse.entries()) {
+            const data = {};
+            for (const [step, value] of steps.entries()) data[step] = value;
+            object[cellId] = data;
+        }
+
+        const bytes = JSON.stringify(object).length * 2;
+        return bytes;
+    }, [timelapse.timelapse]);
+
+    const memoryUsage = useMemo(() => {
+        if (memoryUsageInBytes < 1024) return `${memoryUsageInBytes} B`;
+        const kilobytes = memoryUsageInBytes / 1024;
+        if (kilobytes < 1024) return `${kilobytes.toFixed(2)} KB`;
+        const megabytes = kilobytes / 1024;
+        return `${megabytes.toFixed(2)} MB`;
+    }, [memoryUsageInBytes]);
+
     return (
         <>
             <Tooltip delayDuration={500}>
                 <TooltipTrigger asChild>
-                    <Button variant="ghost" size="icon-sm" onClick={prevStep}>
+                    <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        onClick={prevStep}
+                        disabled={simulation.powerMode}
+                    >
                         <ArrowLeft />
                     </Button>
                 </TooltipTrigger>
@@ -106,7 +147,12 @@ export const SimulationOptions = () => {
 
             <Tooltip delayDuration={500}>
                 <TooltipTrigger asChild>
-                    <Button variant="ghost" size="icon-sm" onClick={pause}>
+                    <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        onClick={pause}
+                        disabled={!stepper.isPlaying}
+                    >
                         <Pause />
                     </Button>
                 </TooltipTrigger>
@@ -115,11 +161,31 @@ export const SimulationOptions = () => {
 
             <Tooltip delayDuration={500}>
                 <TooltipTrigger asChild>
-                    <Button variant="ghost" size="icon-sm" onClick={stop}>
+                    <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        onClick={stop}
+                        disabled={!stepper.isPlaying}
+                    >
                         <Square />
                     </Button>
                 </TooltipTrigger>
                 <TooltipContent>Stop</TooltipContent>
+            </Tooltip>
+
+            <Separator orientation="vertical" className="mx-2 h-5!" />
+
+            <Tooltip delayDuration={500}>
+                <TooltipTrigger asChild>
+                    <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        onClick={togglePowerMode}
+                    >
+                        {simulation.powerMode ? <Zap /> : <ZapOff />}
+                    </Button>
+                </TooltipTrigger>
+                <TooltipContent>Power Mode</TooltipContent>
             </Tooltip>
 
             <Tooltip delayDuration={500}>
@@ -133,6 +199,21 @@ export const SimulationOptions = () => {
                     </Button>
                 </TooltipTrigger>
                 <TooltipContent>Options</TooltipContent>
+            </Tooltip>
+
+            <Separator orientation="vertical" className="mx-2 h-5!" />
+
+            <Tooltip delayDuration={500}>
+                <TooltipTrigger asChild>
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        className="font-mono font-normal"
+                    >
+                        {memoryUsage}
+                    </Button>
+                </TooltipTrigger>
+                <TooltipContent>Memory usage</TooltipContent>
             </Tooltip>
         </>
     );

@@ -1,4 +1,10 @@
-import { Runtime, Timelapse, Value, ValueType } from "@/engine/runtime";
+import {
+    NumberValue,
+    Runtime,
+    Timelapse,
+    Value,
+    ValueType,
+} from "@/engine/runtime";
 import { SpreadsheetData } from "@/screens/spreadsheet/spreadsheet.data";
 import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
 import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
@@ -11,6 +17,7 @@ import {
     NodeType,
     Parser,
     RelationalExpression,
+    TimeReference,
     UnaryExpression,
 } from "./parser";
 
@@ -204,7 +211,7 @@ export namespace Processor {
     interface CellTimeReference {
         cellId: CellId;
         expression: Expression;
-        time?: boolean;
+        time?: TimeReference;
     }
 
     type ReferenceMap = Map<CellId, CellTimeReference[]>;
@@ -246,7 +253,7 @@ export namespace Processor {
                     references.push({
                         cellId: cellLiteral.value.id,
                         expression: cellLiteral,
-                        time: !!cellLiteral.time,
+                        time: cellLiteral.time,
                     });
                     break;
                 }
@@ -265,7 +272,7 @@ export namespace Processor {
                             references.push({
                                 cellId,
                                 expression: cellRangeLiteral,
-                                time: !!cellRangeLiteral.time,
+                                time: cellRangeLiteral.time,
                             });
                         }
                     }
@@ -278,7 +285,7 @@ export namespace Processor {
         return references;
     };
 
-    const getCellReferenceMap = (cells: ParsedCell[], step: number) => {
+    const getCellReferenceMap = (cells: ParsedCell[], step?: number) => {
         const referenceMap: ReferenceMap = new Map();
 
         for (const cell of cells) {
@@ -385,7 +392,7 @@ export namespace Processor {
 
         for (const [cellId, references] of referenceMap.entries()) {
             const hasTimeReferences = references.some(
-                (reference) => reference.time,
+                (reference) => !!reference.time,
             );
 
             const cell = cells.find((cell) => cell.cellId === cellId);
@@ -408,10 +415,57 @@ export namespace Processor {
         return stateMap;
     };
 
+    type PrevMap = Map<CellId, number>;
+
+    const getCellPrevMap = (cells: ParsedCell[]) => {
+        const referenceMap = getCellReferenceMap(cells);
+        const prevMap: PrevMap = new Map();
+
+        const runtime = new Runtime();
+
+        for (const [cellId, references] of referenceMap.entries()) {
+            let prevs = [];
+
+            for (const reference of references) {
+                if (!reference.time) continue;
+                const time = reference.time.end ?? reference.time.start;
+                if (!time) continue;
+
+                if (!isCellConstant(time)) {
+                    prevs.push(Infinity);
+                    break;
+                }
+
+                try {
+                    const value = runtime.run(time, 0, new Map());
+                    if (value.type !== ValueType.Number) {
+                        prevs.push(Infinity);
+                        break;
+                    }
+
+                    const numberValue = value as NumberValue;
+                    prevs.push(numberValue.value);
+                } catch (error) {
+                    prevs.push(Infinity);
+                    break;
+                }
+            }
+
+            prevs = prevs.map((prev) => Math.abs(prev));
+            prevs = prevs.length === 0 ? [0] : prevs;
+            const maxPrev = Math.max(...prevs);
+
+            prevMap.set(cellId, maxPrev);
+        }
+
+        return prevMap;
+    };
+
     // evaluation
 
     let spreadsheetCells: ParsedCell[] = [];
     let stateMap: StateMap = new Map();
+    let prevMap: PrevMap = new Map();
 
     export const getStateMap = () => {
         return stateMap;
@@ -421,6 +475,7 @@ export namespace Processor {
         cells: CellId[],
         timelapse: Timelapse,
         step: number,
+        powerMode: boolean,
         key?: string,
     ) => {
         if (step === 0) {
@@ -428,6 +483,7 @@ export namespace Processor {
             errorCells = [];
             spreadsheetCells = [];
             stateMap = new Map();
+            prevMap = new Map();
         }
 
         // parse and sort only in first and second step (default and primary formulas)
@@ -436,6 +492,7 @@ export namespace Processor {
             const sortedCells = getSortedCells(parsedCells, step);
             spreadsheetCells = [...sortedCells];
             stateMap = getCellStateMap(spreadsheetCells, step);
+            prevMap = powerMode ? getCellPrevMap(spreadsheetCells) : new Map();
         }
 
         const runtime = new Runtime();
@@ -501,7 +558,15 @@ export namespace Processor {
                             timelapse,
                             key,
                         );
+
                         previous.set(step, value);
+
+                        if (powerMode && step > prevMap.get(cell.cellId)) {
+                            previous.delete(
+                                step - prevMap.get(cell.cellId) - 1,
+                            );
+                        }
+
                         timelapse.set(cell.cellId, previous);
                     } catch (error) {
                         errorCells.push({

@@ -8,6 +8,8 @@ type SimulationContextType = {
     setResetCondition: (resetCondition?: string | undefined) => void;
     stopCondition?: string;
     setStopCondition: (stopCondition?: string | undefined) => void;
+    powerMode: boolean;
+    setPowerMode: (powerMode: boolean) => void;
 };
 
 const SimulationContext = createContext<SimulationContextType | undefined>(
@@ -30,11 +32,15 @@ export const SimulationProvider = ({
         project?.data?.config?.stopCondition,
     );
 
+    const [powerMode, setPowerMode] = useState<boolean>(false);
+
     const values = {
         resetCondition,
         setResetCondition,
         stopCondition,
         setStopCondition,
+        powerMode,
+        setPowerMode,
     };
 
     return (
