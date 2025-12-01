@@ -90,7 +90,9 @@ export const FunctionsDialog = ({}: FunctionsDialogProps) => {
 
             <DialogFooter>
                 <DialogClose asChild>
-                    <Button variant="outline">Cancel</Button>
+                    <Button variant="outline" className="rounded-full">
+                        Cancel
+                    </Button>
                 </DialogClose>
             </DialogFooter>
         </>

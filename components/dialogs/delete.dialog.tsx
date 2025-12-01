@@ -49,10 +49,16 @@ export const DeleteDialog = ({ project }: DeleteDialogProps) => {
 
             <DialogFooter>
                 <DialogClose asChild>
-                    <Button variant="outline">Cancel</Button>
+                    <Button variant="outline" className="rounded-full">
+                        Cancel
+                    </Button>
                 </DialogClose>
 
-                <Button onClick={deleteProject} disabled={loading}>
+                <Button
+                    onClick={deleteProject}
+                    disabled={loading}
+                    className="rounded-full"
+                >
                     {loading && <Spinner />}
                     Delete
                 </Button>

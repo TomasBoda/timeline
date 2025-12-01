@@ -16,7 +16,7 @@ export default function Page() {
             <Spacing />
 
             <Paragraph>
-                The core innovation of TimeSheets is the integration of built-in
+                The core innovation of TIMELINE is the integration of built-in
                 discrete time as the third dimension of the spreadsheet. The
                 user can step through individual time steps and observe the
                 spreadsheet cell values change over time.
@@ -33,7 +33,7 @@ export default function Page() {
             <Spacing />
 
             <Paragraph>
-                In TimeSheets, a cell can reference its own previous value based
+                In TIMELINE, a cell can reference its own previous value based
                 on which it calculates its new value. However, a time-aware cell
                 needs an initial value to start with. For this purpose, we
                 introduce the dual-assignment syntax that allows cells to have
@@ -131,7 +131,7 @@ export default function Page() {
 
             <Paragraph>
                 Traditional spreadsheets offer the ability to select a range of
-                cells on the spreadsheet. TimeSheets builds upon this idea by
+                cells on the spreadsheet. TIMELINE builds upon this idea by
                 allowing the user to select a range of previous values. What if
                 we combine these two ranges into a three-dimensional object in
                 time and space?

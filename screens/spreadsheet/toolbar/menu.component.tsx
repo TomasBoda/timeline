@@ -12,6 +12,7 @@ import {
 import { useDialog } from "@/hooks/useDialog";
 import {
     ChartNoAxesGantt,
+    ChevronDown,
     LogOut,
     Settings,
     Trash2,

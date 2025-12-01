@@ -27,7 +27,7 @@ export const ChatSidebar = () => {
         const openaiPrompt = `
             You are an assistant that helps with updating a spreadsheet.
 
-            The spreadsheet is called TimeSheets and is a special type of spreadsheets that has built-in time as the third dimension.
+            The spreadsheet is called TIMELINE and is a special type of spreadsheets that has built-in time as the third dimension.
             Cell can now self-reference its own previous value and the user can step through time steps and see the cell values change over time.
 
             To reference the previous value of B2, we use B2[-1]. To reference the previous 5 values of B2, we use B2[-5]. The index can also be dynamic, e.g. B2[5 + 10 - RANDBETWEEN(2, 5)].
@@ -86,7 +86,7 @@ export const ChatSidebar = () => {
                 Chat
                 <div className="flex-1" />
                 <Button
-                    variant="outline"
+                    variant="ghost"
                     size="icon-sm"
                     onClick={rightSidebar.close}
                 >
@@ -143,7 +143,12 @@ export const ChatSidebar = () => {
                     className="h-[100px] bg-white"
                 />
 
-                <Button variant="default" onClick={onSubmit} disabled={loading}>
+                <Button
+                    variant="default"
+                    onClick={onSubmit}
+                    disabled={loading}
+                    className="rounded-full"
+                >
                     {loading ? <Spinner /> : "Send message"}
                 </Button>
             </div>

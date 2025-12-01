@@ -8,7 +8,7 @@ export const FormulaOptions = () => {
     const dialog = useDialog();
 
     const onFunctionsClick = () => {
-        dialog.open("functions-dialog");
+        //dialog.open("functions-dialog");
     };
 
     return (

@@ -21,7 +21,7 @@ export const SignOutDialog = ({}: SignOutDialogProps) => {
         setLoading(true);
         const supabase = getClientSupabase();
         await supabase.auth.signOut();
-        window.location.reload();
+        window.location.href = "/auth/sign-in";
     };
 
     return (
@@ -36,10 +36,16 @@ export const SignOutDialog = ({}: SignOutDialogProps) => {
 
             <DialogFooter>
                 <DialogClose asChild>
-                    <Button variant="outline">Cancel</Button>
+                    <Button variant="outline" className="rounded-full">
+                        Cancel
+                    </Button>
                 </DialogClose>
 
-                <Button onClick={signOut} disabled={loading}>
+                <Button
+                    onClick={signOut}
+                    disabled={loading}
+                    className="rounded-full"
+                >
                     {loading && <Spinner />}
                     Sign out
                 </Button>

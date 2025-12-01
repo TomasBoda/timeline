@@ -1,3 +1,3 @@
-# TimeSheets
+# TIMELINE
 
-Official repository for the TimeSheets project.
+Official repository for the TIMELINE project.

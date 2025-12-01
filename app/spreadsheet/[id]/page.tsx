@@ -8,14 +8,18 @@ export const metadata: Metadata = {
     title: "Spreadsheet | TimeSheets",
 };
 
-export default async function Page({ params }) {
-    const { id } = await params;
+interface UserData {
+    user: Model.User;
+    project?: Model.Project;
+    projects: Model.Project[];
+}
 
+const fetchUserData = async (id: string): Promise<UserData | undefined> => {
     const supabase = await getServerSupabase();
     const response = await supabase.auth.getUser();
 
-    if (response.error) {
-        return redirect("/auth/sign-in");
+    if (response.error || !response.data.user.id) {
+        return undefined;
     }
 
     const getUserResponse = await supabase
@@ -29,10 +33,22 @@ export default async function Page({ params }) {
         !getUserResponse.data ||
         getUserResponse.data.length !== 1
     ) {
-        return redirect("/auth/sign-in");
+        return undefined;
     }
 
     const user = getUserResponse.data[0];
+
+    const getProjectsResponse = await supabase
+        .from("projects")
+        .select("*")
+        .eq("user_id", response.data.user.id)
+        .overrideTypes<Model.Project[]>();
+
+    if (getProjectsResponse.error) {
+        return undefined;
+    }
+
+    const projects = getProjectsResponse.data ?? [];
 
     const getProjectResponse = await supabase
         .from("projects")
@@ -50,21 +66,20 @@ export default async function Page({ params }) {
 
     const project = getProjectResponse.data[0];
 
-    if (project.user_id !== user.id && !project.public) {
+    return { user, projects, project };
+};
+
+export default async function Page({ params }) {
+    const { id } = await params;
+    const userData = await fetchUserData(id);
+
+    const user = userData?.user;
+    const project = userData?.project;
+    const projects = userData?.projects;
+
+    if (!project) {
         return redirect("/spreadsheet");
     }
-
-    const getProjectsResponse = await supabase
-        .from("projects")
-        .select("*")
-        .eq("user_id", response.data.user.id)
-        .overrideTypes<Model.Project[]>();
-
-    if (getProjectsResponse.error) {
-        return redirect("/auth/sign-in");
-    }
-
-    const projects = getProjectsResponse.data ?? [];
 
     return (
         <SpreadsheetScreen user={user} project={project} projects={projects} />

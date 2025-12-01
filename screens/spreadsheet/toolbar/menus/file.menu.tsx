@@ -11,7 +11,7 @@ import { useDialog } from "@/hooks/useDialog";
 import { Download, Plus, Save, Upload } from "lucide-react";
 
 interface FileMenuProps {
-    user: Model.User;
+    user?: Model.User;
     project?: Model.Project;
 }
 
@@ -38,11 +38,13 @@ export const FileMenu = ({ user, project }: FileMenuProps) => {
                     </MenubarItem>
                 </a>
 
-                <MenubarItem onClick={onSaveClick}>
-                    <Save />
-                    Save
-                    <MenubarShortcut>⌘S</MenubarShortcut>
-                </MenubarItem>
+                {user && (
+                    <MenubarItem onClick={onSaveClick}>
+                        <Save />
+                        Save
+                        <MenubarShortcut>⌘S</MenubarShortcut>
+                    </MenubarItem>
+                )}
 
                 <MenubarSeparator />
 

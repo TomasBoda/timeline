@@ -186,10 +186,16 @@ export const SaveDialog = ({ user, project }: SaveDialogProps) => {
 
             <DialogFooter>
                 <DialogClose asChild>
-                    <Button variant="outline">Cancel</Button>
+                    <Button variant="outline" className="rounded-full">
+                        Cancel
+                    </Button>
                 </DialogClose>
 
-                <Button onClick={onSaveClick} disabled={loading}>
+                <Button
+                    onClick={onSaveClick}
+                    disabled={loading}
+                    className="rounded-full"
+                >
                     {loading && <Spinner />}
                     Save
                 </Button>

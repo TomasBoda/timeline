@@ -176,6 +176,7 @@ export const Spreadsheet = ({ user, project, projects }: SpreadsheetProps) => {
     const cellData = useCellData();
     const timelapse = useTimelapse();
     const simulation = useSimulation();
+    const dialog = useDialog();
 
     const { containerRef } = useContainerRef();
 
@@ -183,6 +184,12 @@ export const Spreadsheet = ({ user, project, projects }: SpreadsheetProps) => {
 
     const [isChangingCell, setIsChangingCell] = useState<boolean>(false);
     const [isEvaluating, setIsEvaluating] = useState<boolean>(true);
+
+    useEffect(() => {
+        if (user) return;
+
+        dialog.open("sign-in-dialog");
+    }, [user, dialog]);
 
     useEffect(() => {
         if (!project || !spreadsheet.initialized) return;

@@ -166,10 +166,14 @@ export const SimulationDialog = ({
 
             <DialogFooter>
                 <DialogClose asChild>
-                    <Button variant="outline">Cancel</Button>
+                    <Button variant="outline" className="rounded-full">
+                        Cancel
+                    </Button>
                 </DialogClose>
 
-                <Button onClick={save}>Save</Button>
+                <Button onClick={save} className="rounded-full">
+                    Save
+                </Button>
             </DialogFooter>
         </>
     );

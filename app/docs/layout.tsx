@@ -5,7 +5,7 @@ import { Utils } from "@/utils/utils";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-    title: "Documentation | TimeSheets",
+    title: "Documentation | TIMELINE",
 };
 
 interface TypographyProps {

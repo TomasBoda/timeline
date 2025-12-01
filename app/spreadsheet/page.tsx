@@ -4,7 +4,7 @@ import { getServerSupabase } from "@/utils/supabase/server";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-    title: "Spreadsheet | TimeSheets",
+    title: "Spreadsheet | TIMELINE",
 };
 
 interface UserData {

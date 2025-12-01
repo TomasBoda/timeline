@@ -8,8 +8,8 @@ export default function Page() {
             <Spacing />
 
             <Paragraph>
-                Welcome to the TimeSheets docs. Here you can find all the
-                information you need to get started with TimeSheets.
+                Welcome to the TIMELINE docs. Here you can find all the
+                information you need to get started with TIMELINE.
             </Paragraph>
         </div>
     );

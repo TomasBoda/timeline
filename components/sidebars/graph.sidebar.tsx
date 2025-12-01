@@ -81,16 +81,19 @@ export const GraphSidebar = () => {
                     </Badge>
                 )}
                 <div className="flex-1" />
-                <Button variant="outline" size="icon-sm" onClick={pin}>
-                    {!!pinnedCell ? <PinOff /> : <Pin />}
-                </Button>
-                <Button
-                    variant="outline"
-                    size="icon-sm"
-                    onClick={rightSidebar.close}
-                >
-                    <X size={20} />
-                </Button>
+                <div className="flex flex-row items-center">
+                    <Button variant="ghost" size="icon-sm" onClick={pin}>
+                        {!!pinnedCell ? <PinOff /> : <Pin />}
+                    </Button>
+
+                    <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        onClick={rightSidebar.close}
+                    >
+                        <X size={20} />
+                    </Button>
+                </div>
             </h2>
 
             <p className="text-muted-foreground mt-1 mb-3 text-sm font-normal">

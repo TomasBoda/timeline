@@ -4,6 +4,7 @@ import { Model } from "@/api/model";
 import { DeleteDialog } from "@/components/dialogs/delete.dialog";
 import { FunctionsDialog } from "@/components/dialogs/functions.dialog";
 import { SaveDialog } from "@/components/dialogs/save.dialog";
+import { SignInDialog } from "@/components/dialogs/sign-in.dialog";
 import { SignOutDialog } from "@/components/dialogs/sign-out.dialog";
 import { SimulationDialog } from "@/components/dialogs/simulation.dialog";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
@@ -36,6 +37,10 @@ export type DialogDefinitions = {
         component: ComponentType;
         props: undefined;
     };
+    "sign-in-dialog": {
+        component: ComponentType;
+        props: undefined;
+    };
 };
 
 export const dialogRegistry: {
@@ -46,6 +51,7 @@ export const dialogRegistry: {
     "functions-dialog": FunctionsDialog,
     "delete-dialog": DeleteDialog,
     "simulation-dialog": SimulationDialog,
+    "sign-in-dialog": SignInDialog,
 };
 
 type DialogKey = keyof DialogDefinitions;
