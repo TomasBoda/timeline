@@ -1,8 +1,7 @@
 "use client";
 
 import { Model } from "@/api/model";
-import { Processor } from "@/engine/processor";
-import { ErrorValue, Value, ValueType } from "@/engine/runtime/runtime.model";
+import { ErrorValue, ValueType } from "@/engine/runtime/runtime.model";
 import { useClipboard } from "@/hooks/useClipboard";
 import { useContainerRef } from "@/hooks/useContainerRef";
 import { useDialog } from "@/hooks/useDialog";
@@ -18,83 +17,8 @@ import { useSelection } from "../../hooks/useSelection";
 import { SpreadsheetWrapper } from "./engine/spreadsheet.wrapper";
 import { COLS, ROWS } from "./spreadsheet.constants";
 import { SpreadsheetData } from "./spreadsheet.data";
-import { Cell, CellId } from "./spreadsheet.model";
+import { CellId } from "./spreadsheet.model";
 import { SpreadsheetUtils } from "./spreadsheet.utils";
-
-export interface CellData {
-    ri: number;
-    ci: number;
-    value: string;
-    isError: boolean;
-    isEditing: boolean;
-    data: Cell;
-}
-
-const useCellData = (): CellData[] => {
-    const spreadsheet = useSpreadsheet();
-    const formula = useFormula();
-    const selection = useSelection();
-    const timelapse = useTimelapse();
-    const stepper = useStepper();
-
-    const firstSelectedCell = useMemo(() => {
-        if (!selection.selection?.start) return undefined;
-        return SpreadsheetUtils.cellIdToCoords(selection.selection.start);
-    }, [selection]);
-
-    const cellData: CellData[] = useMemo(() => {
-        return Object.entries(spreadsheet.data).map(([key, data]) => {
-            const cellId = key as CellId;
-            const { ri, ci } = SpreadsheetUtils.cellIdToCoords(cellId);
-
-            const formulaValue = data?.formula ?? undefined;
-
-            const state = Processor.getStateMap().get(cellId);
-            const values = timelapse.timelapse.get(cellId);
-            let timelapseValue: Value;
-
-            switch (state) {
-                case Processor.CellState.Constant:
-                    timelapseValue = values?.get(1) ?? values?.get(0);
-                    break;
-                case Processor.CellState.Stateless:
-                case Processor.CellState.Stateful:
-                    timelapseValue = values?.get(stepper.step);
-                    break;
-            }
-
-            const formattedValue = !formulaValue.trim().startsWith("=")
-                ? formulaValue
-                : SpreadsheetUtils.getFormattedCellValue(
-                      timelapseValue ?? {
-                          type: ValueType.Error,
-                          value: "#ERROR",
-                      },
-                  );
-
-            const isError = timelapseValue?.type === ValueType.Error;
-
-            const isEditing =
-                formula.isFocused &&
-                ri == firstSelectedCell?.ri &&
-                ci == firstSelectedCell?.ci;
-
-            const value = isEditing
-                ? formulaValue
-                : (formattedValue ?? formulaValue ?? "");
-
-            return { ri, ci, value, isError, isEditing, data };
-        });
-    }, [
-        spreadsheet.data,
-        timelapse.timelapse,
-        stepper.step,
-        formula.isFocused,
-        firstSelectedCell,
-    ]);
-
-    return cellData;
-};
 
 interface UseSpreadsheetKeyboardProps {
     user?: Model.User;
@@ -171,7 +95,6 @@ export const Spreadsheet = ({ user, project, projects }: SpreadsheetProps) => {
     const clipboard = useClipboard();
     const stepper = useStepper();
     const engine = useEngine();
-    const cellData = useCellData();
     const timelapse = useTimelapse();
     const dialog = useDialog();
 
@@ -582,7 +505,6 @@ export const Spreadsheet = ({ user, project, projects }: SpreadsheetProps) => {
 
     return (
         <SpreadsheetWrapper
-            data={cellData}
             onKeyDown={onKeyDown}
             onClick={onClick}
             onReferenceClick={onReferenceClick}

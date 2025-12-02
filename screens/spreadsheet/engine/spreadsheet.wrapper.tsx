@@ -6,10 +6,16 @@ import { useMetaKey } from "@/hooks/useMetaKey";
 import { useReference } from "@/hooks/useReference";
 import { useSelection } from "@/hooks/useSelection";
 import { VirtualizedSpreadsheet } from "@/screens/spreadsheet/engine/spreadsheet.virtualized";
-import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
+import { Cell, CellId } from "@/screens/spreadsheet/spreadsheet.model";
 import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
-import { KeyboardEvent, useCallback, useEffect, useRef, useState } from "react";
-import { CellData } from "../spreadsheet.component";
+import {
+    KeyboardEvent,
+    useCallback,
+    useEffect,
+    useMemo,
+    useRef,
+    useState,
+} from "react";
 import {
     CELL_HEIGHT,
     CELL_WIDTH,
@@ -20,9 +26,88 @@ import {
     ROW_INDICATOR_CELLS,
     ROWS,
 } from "../spreadsheet.constants";
+import { useSpreadsheet } from "@/hooks/useSpreadsheet";
+import { useTimelapse } from "@/hooks/useTimelapse";
+import { useStepper } from "@/hooks/useStepper";
+import { Processor } from "@/engine/processor";
+import { Value, ValueType } from "@/engine/runtime";
+
+export interface CellData {
+    ri: number;
+    ci: number;
+    value: string;
+    isError: boolean;
+    isEditing: boolean;
+    data: Cell;
+}
+
+const useCellData = (): CellData[] => {
+    const spreadsheet = useSpreadsheet();
+    const formula = useFormula();
+    const selection = useSelection();
+    const timelapse = useTimelapse();
+    const stepper = useStepper();
+
+    const firstSelectedCell = useMemo(() => {
+        if (!selection.selection?.start) return undefined;
+        return SpreadsheetUtils.cellIdToCoords(selection.selection.start);
+    }, [selection]);
+
+    const cellData: CellData[] = useMemo(() => {
+        return Object.entries(spreadsheet.data).map(([key, data]) => {
+            const cellId = key as CellId;
+            const { ri, ci } = SpreadsheetUtils.cellIdToCoords(cellId);
+
+            const formulaValue = data?.formula ?? undefined;
+
+            const state = Processor.getStateMap().get(cellId);
+            const values = timelapse.timelapse.get(cellId);
+            let timelapseValue: Value;
+
+            switch (state) {
+                case Processor.CellState.Constant:
+                    timelapseValue = values?.get(1) ?? values?.get(0);
+                    break;
+                case Processor.CellState.Stateless:
+                case Processor.CellState.Stateful:
+                    timelapseValue = values?.get(stepper.step);
+                    break;
+            }
+
+            const formattedValue = !formulaValue.trim().startsWith("=")
+                ? formulaValue
+                : SpreadsheetUtils.getFormattedCellValue(
+                      timelapseValue ?? {
+                          type: ValueType.Error,
+                          value: "#ERROR",
+                      },
+                  );
+
+            const isError = timelapseValue?.type === ValueType.Error;
+
+            const isEditing =
+                formula.isFocused &&
+                ri == firstSelectedCell?.ri &&
+                ci == firstSelectedCell?.ci;
+
+            const value = isEditing
+                ? formulaValue
+                : (formattedValue ?? formulaValue ?? "");
+
+            return { ri, ci, value, isError, isEditing, data };
+        });
+    }, [
+        spreadsheet.data,
+        timelapse.timelapse,
+        stepper.step,
+        formula.isFocused,
+        firstSelectedCell,
+    ]);
+
+    return cellData;
+};
 
 interface SpreadsheetWrapperProps {
-    data: CellData[];
     onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => void;
     onClick: (cellId: CellId) => void;
     onReferenceClick: (cellId: CellId) => void;
@@ -30,14 +115,17 @@ interface SpreadsheetWrapperProps {
 }
 
 export const SpreadsheetWrapper = ({
-    data,
     onKeyDown,
     onClick,
     onReferenceClick,
     onDragRelease,
 }: SpreadsheetWrapperProps) => {
-    const { isMetaKeyDown } = useMetaKey();
+    const selection = useSelection();
+    const reference = useReference();
     const formula = useFormula();
+
+    const data = useCellData();
+    const { isMetaKeyDown } = useMetaKey();
 
     const isReferencing = isMetaKeyDown && formula.isFocused;
 
@@ -45,9 +133,6 @@ export const SpreadsheetWrapper = ({
     const topIndicatorRef = useRef<HTMLDivElement>(null);
 
     const { containerRef, spreadsheetRef } = useContainerRef();
-
-    const selection = useSelection();
-    const reference = useReference();
 
     const [scrollTop, setScrollTop] = useState(0);
     const [scrollLeft, setScrollLeft] = useState(0);

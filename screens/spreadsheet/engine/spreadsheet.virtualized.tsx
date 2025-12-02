@@ -13,7 +13,7 @@ import {
     useMemo,
     useState,
 } from "react";
-import { CellData } from "../spreadsheet.component";
+import { CellData } from "./spreadsheet.wrapper";
 import {
     CANVAS_COLS,
     CANVAS_HEIGHT,

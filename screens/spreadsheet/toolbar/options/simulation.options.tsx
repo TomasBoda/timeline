@@ -27,7 +27,7 @@ export const SimulationOptions = () => {
     const timelapse = useTimelapse();
 
     const togglePowerMode = () => {
-        if (simulation.powerMode && stepper.step > 0) {
+        if (stepper.step > 0) {
             stepper.setStep(0);
         }
 

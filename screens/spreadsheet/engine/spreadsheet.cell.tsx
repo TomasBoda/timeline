@@ -1,4 +1,4 @@
-import { CellData } from "../spreadsheet.component";
+import { CellData } from "./spreadsheet.wrapper";
 import { CELL_HEIGHT, CELL_WIDTH } from "../spreadsheet.constants";
 
 export const SpreadsheetCell = ({
