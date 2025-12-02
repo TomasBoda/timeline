@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Button } from "../ui/button";
 import {
     DialogClose,
+    DialogContent,
     DialogDescription,
     DialogFooter,
     DialogHeader,
@@ -43,7 +44,7 @@ export const FunctionsDialog = ({}: FunctionsDialogProps) => {
     });
 
     return (
-        <>
+        <DialogContent className="max-h-[500px] w-[1000px] overflow-hidden">
             <DialogHeader>
                 <DialogTitle>Functions</DialogTitle>
 
@@ -95,6 +96,6 @@ export const FunctionsDialog = ({}: FunctionsDialogProps) => {
                     </Button>
                 </DialogClose>
             </DialogFooter>
-        </>
+        </DialogContent>
     );
 };

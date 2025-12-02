@@ -7,6 +7,7 @@ import { useState } from "react";
 import { Button } from "../ui/button";
 import {
     DialogClose,
+    DialogContent,
     DialogDescription,
     DialogFooter,
     DialogHeader,
@@ -132,7 +133,7 @@ export const SaveDialog = ({ user, project }: SaveDialogProps) => {
         : "Create a new spreadsheet project.";
 
     return (
-        <>
+        <DialogContent className="max-h-[500px] w-[1000px] overflow-hidden">
             <DialogHeader>
                 <DialogTitle>{modalTitle}</DialogTitle>
 
@@ -204,6 +205,6 @@ export const SaveDialog = ({ user, project }: SaveDialogProps) => {
                     Save
                 </Button>
             </DialogFooter>
-        </>
+        </DialogContent>
     );
 };

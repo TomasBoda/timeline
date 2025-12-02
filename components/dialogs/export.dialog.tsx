@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Button } from "../ui/button";
 import {
     DialogClose,
+    DialogContent,
     DialogDescription,
     DialogFooter,
     DialogHeader,
@@ -50,7 +51,7 @@ export const ExportDialog = ({ onClose }: ExportDialogProps) => {
     };
 
     return (
-        <>
+        <DialogContent className="max-h-[500px] w-[1000px] overflow-hidden">
             <DialogHeader>
                 <DialogTitle>Export</DialogTitle>
 
@@ -88,6 +89,6 @@ export const ExportDialog = ({ onClose }: ExportDialogProps) => {
                     Export
                 </Button>
             </DialogFooter>
-        </>
+        </DialogContent>
     );
 };

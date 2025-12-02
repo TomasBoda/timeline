@@ -6,10 +6,11 @@ import { ExportDialog } from "@/components/dialogs/export.dialog";
 import { FunctionsDialog } from "@/components/dialogs/functions.dialog";
 import { ImportDialog } from "@/components/dialogs/import.dialog";
 import { SaveDialog } from "@/components/dialogs/save.dialog";
+import { SettingsDialog } from "@/components/dialogs/settings.dialog";
 import { SignInDialog } from "@/components/dialogs/sign-in.dialog";
 import { SignOutDialog } from "@/components/dialogs/sign-out.dialog";
 import { SimulationDialog } from "@/components/dialogs/simulation.dialog";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog } from "@/components/ui/dialog";
 import {
     ComponentType,
     createContext,
@@ -19,6 +20,10 @@ import {
 } from "react";
 
 export type DialogDefinitions = {
+    "settings-dialog": {
+        component: ComponentType<{ user: Model.User }>;
+        props: { user: Model.User };
+    };
     "save-dialog": {
         component: ComponentType<{ user: Model.User; project?: Model.Project }>;
         props: { user: Model.User; project?: Model.Project };
@@ -56,6 +61,7 @@ export type DialogDefinitions = {
 export const dialogRegistry: {
     [K in keyof DialogDefinitions]: DialogDefinitions[K]["component"];
 } = {
+    "settings-dialog": SettingsDialog,
     "save-dialog": SaveDialog,
     "sign-in-dialog": SignInDialog,
     "sign-out-dialog": SignOutDialog,
@@ -108,25 +114,20 @@ export function DialogProvider({
         setTimeout(() => setDialog(null), 200);
     };
 
-    const value = { open, close };
-
     const ActiveDialog =
         dialog?.key && registry[dialog.key as DialogKey]
             ? registry[dialog.key as DialogKey]
             : null;
 
+    const value = { open, close };
+
     return (
         <DialogContext.Provider value={value}>
             {children}
             <Dialog open={isOpen} onOpenChange={setIsOpen}>
-                <DialogContent className="max-h-[500px] w-[1000px] overflow-hidden">
-                    {ActiveDialog && (
-                        <ActiveDialog
-                            {...(dialog!.props as any)}
-                            onClose={close}
-                        />
-                    )}
-                </DialogContent>
+                {ActiveDialog && (
+                    <ActiveDialog {...(dialog!.props as any)} onClose={close} />
+                )}
             </Dialog>
         </DialogContext.Provider>
     );

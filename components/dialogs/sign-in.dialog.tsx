@@ -1,6 +1,7 @@
 import { Button } from "../ui/button";
 import {
     DialogClose,
+    DialogContent,
     DialogDescription,
     DialogFooter,
     DialogHeader,
@@ -13,7 +14,7 @@ interface SignInDialogProps {
 
 export const SignInDialog = ({}: SignInDialogProps) => {
     return (
-        <>
+        <DialogContent className="max-h-[500px] w-[1000px] overflow-hidden">
             <DialogHeader>
                 <DialogTitle>Sign in</DialogTitle>
 
@@ -35,6 +36,6 @@ export const SignInDialog = ({}: SignInDialogProps) => {
                     </Button>
                 </a>
             </DialogFooter>
-        </>
+        </DialogContent>
     );
 };

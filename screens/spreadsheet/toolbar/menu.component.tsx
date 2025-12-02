@@ -1,7 +1,6 @@
 "use client";
 
 import { Model } from "@/api/model";
-import { SettingsDialog } from "@/components/dialogs/settings.dialog";
 import { Button } from "@/components/ui/button";
 import { Menubar } from "@/components/ui/menubar";
 import {
@@ -12,7 +11,6 @@ import {
 import { useDialog } from "@/hooks/useDialog";
 import {
     ChartNoAxesGantt,
-    ChevronDown,
     LogOut,
     Settings,
     Trash2,
@@ -40,6 +38,10 @@ export const Menu = ({ user, project, projects }: MenuProps) => {
 
     const onDeleteClick = () => {
         dialog.open("delete-dialog", { project });
+    };
+
+    const onSettingsClick = () => {
+        dialog.open("settings-dialog", { user });
     };
 
     return (
@@ -114,14 +116,18 @@ export const Menu = ({ user, project, projects }: MenuProps) => {
                     </Tooltip>
                 )}
 
-                <SettingsDialog
-                    trigger={
-                        <Button size="icon-sm" variant="ghost">
+                <Tooltip delayDuration={500}>
+                    <TooltipTrigger asChild>
+                        <Button
+                            size="icon-sm"
+                            variant="ghost"
+                            onClick={onSettingsClick}
+                        >
                             <Settings />
                         </Button>
-                    }
-                    user={user}
-                />
+                    </TooltipTrigger>
+                    <TooltipContent>Settings</TooltipContent>
+                </Tooltip>
             </div>
         </div>
     );

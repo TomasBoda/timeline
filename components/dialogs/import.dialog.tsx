@@ -7,6 +7,7 @@ import { Files } from "lucide-react";
 import { Button } from "../ui/button";
 import {
     DialogClose,
+    DialogContent,
     DialogDescription,
     DialogFooter,
     DialogHeader,
@@ -118,7 +119,7 @@ export const ImportDialog = ({ onClose }: ImportDialogProps) => {
     };
 
     return (
-        <>
+        <DialogContent className="max-h-[500px] w-[1000px] overflow-hidden">
             <DialogHeader>
                 <DialogTitle>Import</DialogTitle>
 
@@ -149,6 +150,6 @@ export const ImportDialog = ({ onClose }: ImportDialogProps) => {
                     </Button>
                 </DialogClose>
             </DialogFooter>
-        </>
+        </DialogContent>
     );
 };

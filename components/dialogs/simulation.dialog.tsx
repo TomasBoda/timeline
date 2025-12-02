@@ -1,4 +1,3 @@
-import { Model } from "@/api/model";
 import { Parser } from "@/engine/parser";
 import { useSimulation } from "@/hooks/useSimulation";
 import { useSyntaxHighlighting } from "@/hooks/useSyntaxHighlighting";
@@ -8,6 +7,7 @@ import { useState } from "react";
 import { Button } from "../ui/button";
 import {
     DialogClose,
+    DialogContent,
     DialogDescription,
     DialogFooter,
     DialogHeader,
@@ -87,7 +87,7 @@ export const SimulationDialog = ({ onClose }: SimulationDialogProps) => {
     };
 
     return (
-        <>
+        <DialogContent className="max-h-[500px] w-[1000px] overflow-hidden">
             <DialogHeader>
                 <DialogTitle>Simulation</DialogTitle>
 
@@ -173,6 +173,6 @@ export const SimulationDialog = ({ onClose }: SimulationDialogProps) => {
                     Save
                 </Button>
             </DialogFooter>
-        </>
+        </DialogContent>
     );
 };

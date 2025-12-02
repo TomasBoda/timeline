@@ -1,16 +1,17 @@
+import { Model } from "@/api/model";
 import { getClientSupabase } from "@/utils/supabase/client";
 import { useState } from "react";
+import { toast } from "sonner";
 import { Button } from "../ui/button";
 import {
     DialogClose,
+    DialogContent,
     DialogDescription,
     DialogFooter,
     DialogHeader,
     DialogTitle,
 } from "../ui/dialog";
 import { Spinner } from "../ui/spinner";
-import { Model } from "@/api/model";
-import { toast } from "sonner";
 
 interface DeleteDialogProps {
     project: Model.Project;
@@ -38,7 +39,7 @@ export const DeleteDialog = ({ project }: DeleteDialogProps) => {
     };
 
     return (
-        <>
+        <DialogContent className="max-h-[500px] w-[1000px] overflow-hidden">
             <DialogHeader>
                 <DialogTitle>Delete project</DialogTitle>
 
@@ -63,6 +64,6 @@ export const DeleteDialog = ({ project }: DeleteDialogProps) => {
                     Delete
                 </Button>
             </DialogFooter>
-        </>
+        </DialogContent>
     );
 };

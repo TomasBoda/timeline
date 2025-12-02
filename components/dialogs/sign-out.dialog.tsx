@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Button } from "../ui/button";
 import {
     DialogClose,
+    DialogContent,
     DialogDescription,
     DialogFooter,
     DialogHeader,
@@ -25,7 +26,7 @@ export const SignOutDialog = ({}: SignOutDialogProps) => {
     };
 
     return (
-        <>
+        <DialogContent className="max-h-[500px] w-[1000px] overflow-hidden">
             <DialogHeader>
                 <DialogTitle>Sign out</DialogTitle>
 
@@ -50,6 +51,6 @@ export const SignOutDialog = ({}: SignOutDialogProps) => {
                     Sign out
                 </Button>
             </DialogFooter>
-        </>
+        </DialogContent>
     );
 };

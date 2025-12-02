@@ -14,11 +14,9 @@ import {
 
 import { Model } from "@/api/model";
 import {
-    Dialog,
     DialogContent,
     DialogDescription,
     DialogTitle,
-    DialogTrigger,
 } from "@/components/ui/dialog";
 import {
     Sidebar,
@@ -32,13 +30,12 @@ import {
     SidebarProvider,
 } from "@/components/ui/sidebar";
 import { getClientSupabase } from "@/utils/supabase/client";
-import { MouseEvent, ReactNode, useState } from "react";
+import { MouseEvent, useState } from "react";
 import { Checkbox } from "../ui/checkbox";
 import { Field, FieldContent, FieldGroup, FieldLabel } from "../ui/field";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 import { Spinner } from "../ui/spinner";
-import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 
 const GeneralTab = () => {
     return (
@@ -72,6 +69,7 @@ const PrivacyTab = () => {
         </div>
     );
 };
+
 const AppearanceTab = () => {
     const [theme, setTheme] = useState("light");
 
@@ -151,6 +149,7 @@ const LanguageTab = () => {
         </div>
     );
 };
+
 interface AccountTabProps {
     user: Model.User;
 }
@@ -191,12 +190,11 @@ const AccountTab = ({ user }: AccountTabProps) => {
 };
 
 interface SettingsDialogProps {
-    trigger: ReactNode;
     user: Model.User;
+    onClose: () => void;
 }
 
-export const SettingsDialog = ({ trigger, user }: SettingsDialogProps) => {
-    const [open, setOpen] = useState(false);
+export const SettingsDialog = ({ user }: SettingsDialogProps) => {
     const [tab, setTab] = useState("appearance");
     const [loading, setLoading] = useState(false);
 
@@ -210,90 +208,29 @@ export const SettingsDialog = ({ trigger, user }: SettingsDialogProps) => {
     };
 
     return (
-        <Dialog open={open} onOpenChange={setOpen}>
-            <Tooltip delayDuration={500}>
-                <TooltipTrigger asChild>
-                    <DialogTrigger asChild>{trigger}</DialogTrigger>
-                </TooltipTrigger>
-                <TooltipContent>Settings</TooltipContent>
-            </Tooltip>
+        <DialogContent className="overflow-hidden p-0 md:max-h-[500px] md:max-w-[700px] lg:max-w-[800px]">
+            <DialogTitle className="sr-only">Settings</DialogTitle>
+            <DialogDescription className="sr-only">
+                Customize your settings here.
+            </DialogDescription>
 
-            <DialogContent className="overflow-hidden p-0 md:max-h-[500px] md:max-w-[700px] lg:max-w-[800px]">
-                <DialogTitle className="sr-only">Settings</DialogTitle>
-                <DialogDescription className="sr-only">
-                    Customize your settings here.
-                </DialogDescription>
-
-                <SidebarProvider className="items-start">
-                    <Sidebar
-                        collapsible="none"
-                        className="hidden border-r md:flex"
-                    >
-                        <SidebarContent className="gap-0">
-                            <SidebarGroup>
-                                <SidebarGroupLabel>General</SidebarGroupLabel>
-                                <SidebarGroupContent>
-                                    <SidebarMenu>
-                                        <SidebarMenuItem>
-                                            <SidebarMenuButton asChild>
-                                                <div
-                                                    className="cursor-default"
-                                                    onClick={() =>
-                                                        setTab("general")
-                                                    }
-                                                >
-                                                    <HomeIcon />
-                                                    <span>General</span>
-                                                </div>
-                                            </SidebarMenuButton>
-                                        </SidebarMenuItem>
-
-                                        <SidebarMenuItem>
-                                            <SidebarMenuButton asChild>
-                                                <div
-                                                    className="cursor-default"
-                                                    onClick={() =>
-                                                        setTab("accessibility")
-                                                    }
-                                                >
-                                                    <Keyboard />
-                                                    <span>Accessibility</span>
-                                                </div>
-                                            </SidebarMenuButton>
-                                        </SidebarMenuItem>
-
-                                        <SidebarMenuItem>
-                                            <SidebarMenuButton asChild>
-                                                <div
-                                                    className="cursor-default"
-                                                    onClick={() =>
-                                                        setTab("privacy")
-                                                    }
-                                                >
-                                                    <Lock />
-                                                    <span>Privacy</span>
-                                                </div>
-                                            </SidebarMenuButton>
-                                        </SidebarMenuItem>
-                                    </SidebarMenu>
-                                </SidebarGroupContent>
-                            </SidebarGroup>
-
-                            <SidebarGroup>
-                                <SidebarGroupLabel>
-                                    Personalise
-                                </SidebarGroupLabel>
-                                <SidebarGroupContent>
+            <SidebarProvider className="items-start">
+                <Sidebar collapsible="none" className="hidden border-r md:flex">
+                    <SidebarContent className="gap-0">
+                        <SidebarGroup>
+                            <SidebarGroupLabel>General</SidebarGroupLabel>
+                            <SidebarGroupContent>
+                                <SidebarMenu>
                                     <SidebarMenuItem>
                                         <SidebarMenuButton asChild>
                                             <div
                                                 className="cursor-default"
                                                 onClick={() =>
-                                                    setTab("appearance")
+                                                    setTab("general")
                                                 }
                                             >
-                                                <Paintbrush />
-                                                <span>Appearance</span>
+                                                <HomeIcon />
+                                                <span>General</span>
                                             </div>
                                         </SidebarMenuButton>
                                     </SidebarMenuItem>
@@ -303,67 +240,104 @@ export const SettingsDialog = ({ trigger, user }: SettingsDialogProps) => {
                                             <div
                                                 className="cursor-default"
                                                 onClick={() =>
-                                                    setTab("language")
+                                                    setTab("accessibility")
                                                 }
                                             >
-                                                <Globe />
-                                                <span>Language</span>
+                                                <Keyboard />
+                                                <span>Accessibility</span>
                                             </div>
                                         </SidebarMenuButton>
                                     </SidebarMenuItem>
-                                </SidebarGroupContent>
-                            </SidebarGroup>
 
-                            <SidebarGroup>
-                                <SidebarGroupLabel>Account</SidebarGroupLabel>
-                                <SidebarGroupContent>
                                     <SidebarMenuItem>
                                         <SidebarMenuButton asChild>
                                             <div
                                                 className="cursor-default"
                                                 onClick={() =>
-                                                    setTab("account")
+                                                    setTab("privacy")
                                                 }
                                             >
-                                                <UserRound />
-                                                <span>Account</span>
+                                                <Lock />
+                                                <span>Privacy</span>
                                             </div>
                                         </SidebarMenuButton>
                                     </SidebarMenuItem>
+                                </SidebarMenu>
+                            </SidebarGroupContent>
+                        </SidebarGroup>
 
-                                    <SidebarMenuItem>
-                                        <SidebarMenuButton
-                                            asChild
-                                            disabled={loading}
+                        <SidebarGroup>
+                            <SidebarGroupLabel>Personalise</SidebarGroupLabel>
+                            <SidebarGroupContent>
+                                <SidebarMenuItem>
+                                    <SidebarMenuButton asChild>
+                                        <div
+                                            className="cursor-default"
+                                            onClick={() => setTab("appearance")}
                                         >
-                                            <div
-                                                className="cursor-default"
-                                                onClick={signOut}
-                                            >
-                                                {loading ? (
-                                                    <Spinner />
-                                                ) : (
-                                                    <LogOut />
-                                                )}
-                                                <span>Sign out</span>
-                                            </div>
-                                        </SidebarMenuButton>
-                                    </SidebarMenuItem>
-                                </SidebarGroupContent>
-                            </SidebarGroup>
-                        </SidebarContent>
-                    </Sidebar>
+                                            <Paintbrush />
+                                            <span>Appearance</span>
+                                        </div>
+                                    </SidebarMenuButton>
+                                </SidebarMenuItem>
 
-                    <div className="h-full w-full px-6 py-5">
-                        {tab === "general" && <GeneralTab />}
-                        {tab === "accessibility" && <AccessibilityTab />}
-                        {tab === "privacy" && <PrivacyTab />}
-                        {tab === "appearance" && <AppearanceTab />}
-                        {tab === "account" && <AccountTab user={user} />}
-                        {tab === "language" && <LanguageTab />}
-                    </div>
-                </SidebarProvider>
-            </DialogContent>
-        </Dialog>
+                                <SidebarMenuItem>
+                                    <SidebarMenuButton asChild>
+                                        <div
+                                            className="cursor-default"
+                                            onClick={() => setTab("language")}
+                                        >
+                                            <Globe />
+                                            <span>Language</span>
+                                        </div>
+                                    </SidebarMenuButton>
+                                </SidebarMenuItem>
+                            </SidebarGroupContent>
+                        </SidebarGroup>
+
+                        <SidebarGroup>
+                            <SidebarGroupLabel>Account</SidebarGroupLabel>
+                            <SidebarGroupContent>
+                                <SidebarMenuItem>
+                                    <SidebarMenuButton asChild>
+                                        <div
+                                            className="cursor-default"
+                                            onClick={() => setTab("account")}
+                                        >
+                                            <UserRound />
+                                            <span>Account</span>
+                                        </div>
+                                    </SidebarMenuButton>
+                                </SidebarMenuItem>
+
+                                <SidebarMenuItem>
+                                    <SidebarMenuButton
+                                        asChild
+                                        disabled={loading}
+                                    >
+                                        <div
+                                            className="cursor-default"
+                                            onClick={signOut}
+                                        >
+                                            {loading ? <Spinner /> : <LogOut />}
+                                            <span>Sign out</span>
+                                        </div>
+                                    </SidebarMenuButton>
+                                </SidebarMenuItem>
+                            </SidebarGroupContent>
+                        </SidebarGroup>
+                    </SidebarContent>
+                </Sidebar>
+
+                <div className="h-full w-full px-6 py-5">
+                    {tab === "general" && <GeneralTab />}
+                    {tab === "accessibility" && <AccessibilityTab />}
+                    {tab === "privacy" && <PrivacyTab />}
+                    {tab === "appearance" && <AppearanceTab />}
+                    {tab === "account" && <AccountTab user={user} />}
+                    {tab === "language" && <LanguageTab />}
+                </div>
+            </SidebarProvider>
+        </DialogContent>
     );
 };
