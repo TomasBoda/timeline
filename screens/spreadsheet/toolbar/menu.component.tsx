@@ -17,6 +17,7 @@ import { EditMenu } from "./menus/edit.menu";
 import { FileMenu } from "./menus/file.menu";
 import { GraphMenu } from "./menus/graph.menu";
 import { HelpMenu } from "./menus/help.menu";
+import { ProjectMenu } from "./menus/project.menu";
 import { ProjectsMenu } from "./menus/projects.menu";
 
 interface MenuProps {
@@ -60,6 +61,10 @@ export const Menu = ({ user, project, projects }: MenuProps) => {
 
                 {projects && (
                     <ProjectsMenu project={project} projects={projects} />
+                )}
+
+                {project && user && (
+                    <ProjectMenu user={user} project={project} />
                 )}
 
                 <GraphMenu />
