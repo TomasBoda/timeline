@@ -29,7 +29,7 @@ import {
     SidebarMenuItem,
     SidebarProvider,
 } from "@/components/ui/sidebar";
-import { getClientSupabase } from "@/utils/supabase/client";
+import { useDialog } from "@/hooks/useDialog";
 import { MouseEvent, useState } from "react";
 import { Checkbox } from "../ui/checkbox";
 import { Field, FieldContent, FieldGroup, FieldLabel } from "../ui/field";
@@ -194,17 +194,19 @@ interface SettingsDialogProps {
     onClose: () => void;
 }
 
-export const SettingsDialog = ({ user }: SettingsDialogProps) => {
+export const SettingsDialog = ({ user, onClose }: SettingsDialogProps) => {
+    const dialog = useDialog();
+
     const [tab, setTab] = useState("appearance");
     const [loading, setLoading] = useState(false);
 
-    const signOut = async (event: MouseEvent<HTMLDivElement>) => {
+    const onSignOutClick = async (event: MouseEvent<HTMLDivElement>) => {
         event.preventDefault();
+        onClose();
 
-        setLoading(true);
-        const supabase = getClientSupabase();
-        await supabase.auth.signOut();
-        window.location.reload();
+        setTimeout(() => {
+            dialog.open("sign-out-dialog");
+        }, 250);
     };
 
     return (
@@ -317,7 +319,7 @@ export const SettingsDialog = ({ user }: SettingsDialogProps) => {
                                     >
                                         <div
                                             className="cursor-default"
-                                            onClick={signOut}
+                                            onClick={onSignOutClick}
                                         >
                                             {loading ? <Spinner /> : <LogOut />}
                                             <span>Sign out</span>
