@@ -1,0 +1,93 @@
+import { useGraph } from "@/hooks/useGraph";
+import { useSimulation } from "@/hooks/useSimulation";
+import { useSpreadsheet } from "@/hooks/useSpreadsheet";
+import { SpreadsheetProjectType } from "@/screens/spreadsheet/spreadsheet.model";
+import { useState } from "react";
+import { Button } from "../ui/button";
+import {
+    DialogClose,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from "../ui/dialog";
+import { Field, FieldLabel } from "../ui/field";
+import { Input } from "../ui/input";
+
+interface ExportDialogProps {
+    onClose: () => void;
+}
+
+export const ExportDialog = ({ onClose }: ExportDialogProps) => {
+    const spreadsheet = useSpreadsheet();
+    const simulation = useSimulation();
+    const graph = useGraph();
+
+    const [filename, setFilename] = useState("");
+
+    const download = (data: SpreadsheetProjectType) => {
+        const blob = new Blob([JSON.stringify(data)], {
+            type: "application/json",
+        });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename.trim();
+        a.click();
+    };
+
+    const onExportClick = () => {
+        const { pinnedCell } = graph;
+        const { resetCondition, stopCondition } = simulation;
+
+        const data: SpreadsheetProjectType = {
+            config: { resetCondition, stopCondition, pinnedCell },
+            data: spreadsheet.data,
+        };
+
+        download(data);
+        onClose();
+    };
+
+    return (
+        <>
+            <DialogHeader>
+                <DialogTitle>Export</DialogTitle>
+
+                <DialogDescription>
+                    Save your spreadsheet locally to your device.
+                </DialogDescription>
+            </DialogHeader>
+
+            <div className="flex w-full flex-col">
+                <Field className="gap-2">
+                    <FieldLabel>Filename</FieldLabel>
+
+                    <Input
+                        type="text"
+                        placeholder="Enter filename..."
+                        value={filename}
+                        onChange={(e) => setFilename(e.target.value)}
+                    />
+                </Field>
+            </div>
+
+            <DialogFooter>
+                <DialogClose asChild>
+                    <Button variant="outline" className="rounded-full">
+                        Cancel
+                    </Button>
+                </DialogClose>
+
+                <Button
+                    variant="default"
+                    className="rounded-full"
+                    onClick={onExportClick}
+                    disabled={filename.trim() === ""}
+                >
+                    Export
+                </Button>
+            </DialogFooter>
+        </>
+    );
+};

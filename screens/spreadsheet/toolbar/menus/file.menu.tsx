@@ -22,6 +22,14 @@ export const FileMenu = ({ user, project }: FileMenuProps) => {
         dialog.open("save-dialog", { user, project });
     };
 
+    const onImportClick = () => {
+        dialog.open("import-dialog");
+    };
+
+    const onExportClick = () => {
+        dialog.open("export-dialog");
+    };
+
     return (
         <MenubarMenu>
             <MenubarTrigger className="hover:bg-muted font-normal transition-all">
@@ -34,7 +42,6 @@ export const FileMenu = ({ user, project }: FileMenuProps) => {
                     <MenubarItem>
                         <Plus />
                         New
-                        <MenubarShortcut>⌘B</MenubarShortcut>
                     </MenubarItem>
                 </a>
 
@@ -48,13 +55,13 @@ export const FileMenu = ({ user, project }: FileMenuProps) => {
 
                 <MenubarSeparator />
 
-                <MenubarItem>
+                <MenubarItem onClick={onImportClick}>
                     <Download />
                     Import
                     <MenubarShortcut>⌘I</MenubarShortcut>
                 </MenubarItem>
 
-                <MenubarItem>
+                <MenubarItem onClick={onExportClick}>
                     <Upload />
                     Export
                     <MenubarShortcut>⌘E</MenubarShortcut>

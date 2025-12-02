@@ -125,9 +125,15 @@ const useSpreadsheetKeyboard = ({
                     return;
                 }
 
-                if (event.key === "b") {
+                if (event.key === "e") {
                     event.preventDefault();
-                    window.location.href = "/spreadsheet";
+                    dialog.open("export-dialog");
+                    return;
+                }
+
+                if (event.key === "i") {
+                    event.preventDefault();
+                    dialog.open("import-dialog");
                     return;
                 }
 
