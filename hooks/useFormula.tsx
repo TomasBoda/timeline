@@ -13,7 +13,7 @@ type FormulaContextType = {
     value: string;
     setValue: (value: string) => void;
     focus: () => void;
-    ref: RefObject<HTMLInputElement>;
+    ref: RefObject<HTMLInputElement | null>;
     isFocused: boolean;
     setIsFocused: (isFocused: boolean) => void;
 };

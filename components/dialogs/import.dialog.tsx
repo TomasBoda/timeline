@@ -22,7 +22,7 @@ import {
 } from "../ui/empty";
 
 interface ImportDialogProps {
-    onClose: () => void;
+    onClose?: () => void;
 }
 
 export const ImportDialog = ({ onClose }: ImportDialogProps) => {
@@ -114,7 +114,7 @@ export const ImportDialog = ({ onClose }: ImportDialogProps) => {
                 SpreadsheetData.update(cellId, data);
             }
 
-            onClose();
+            onClose?.();
         });
     };
 

@@ -16,7 +16,7 @@ import { Field, FieldLabel } from "../ui/field";
 import { Input } from "../ui/input";
 
 interface ExportDialogProps {
-    onClose: () => void;
+    onClose?: () => void;
 }
 
 export const ExportDialog = ({ onClose }: ExportDialogProps) => {
@@ -47,7 +47,7 @@ export const ExportDialog = ({ onClose }: ExportDialogProps) => {
         };
 
         download(data);
-        onClose();
+        onClose?.();
     };
 
     return (

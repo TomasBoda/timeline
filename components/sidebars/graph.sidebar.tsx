@@ -13,6 +13,7 @@ import { useRightSidebar } from "@/hooks/useRightSidebar";
 import { useSelection } from "@/hooks/useSelection";
 import { useStepper } from "@/hooks/useStepper";
 import { useTimelapse } from "@/hooks/useTimelapse";
+// @ts-ignore
 import { compost } from "compostjs";
 import { ChartColumn, Pin, PinOff, X } from "lucide-react";
 import { useEffect, useMemo } from "react";
@@ -44,6 +45,7 @@ export const GraphSidebar = () => {
     }, [graph.pinnedCell, selection.selectedCell]);
 
     const graphValue = useMemo(() => {
+        if (!graphCell) return undefined;
         const value = timelapse.timelapse.get(graphCell)?.get(stepper.step);
         if (!value || value.type !== ValueType.Graph) return undefined;
         return (value as GraphValue).value;
@@ -56,8 +58,6 @@ export const GraphSidebar = () => {
             const container = document.getElementById(CANVAS_ID);
             if (!container) return;
             container.innerHTML = "";
-
-            console.warn("log:", error.toString());
         }
     }, [graphValue]);
 

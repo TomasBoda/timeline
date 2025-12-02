@@ -62,7 +62,7 @@ const useCellData = (): CellData[] => {
 
             const state = Processor.getStateMap().get(cellId);
             const values = timelapse.timelapse.get(cellId);
-            let timelapseValue: Value;
+            let timelapseValue: Value | undefined;
 
             switch (state) {
                 case Processor.CellState.Constant:
@@ -256,7 +256,8 @@ export const SpreadsheetWrapper = ({
                             style={{
                                 width: CELL_WIDTH / 3,
                                 height: CELL_HEIGHT,
-                                borderBottom: index === ROWS && "none",
+                                borderBottom:
+                                    index === ROWS ? "none" : undefined,
                             }}
                         >
                             {index}
@@ -291,7 +292,8 @@ export const SpreadsheetWrapper = ({
                                         ? CELL_WIDTH / 3 + 0.5
                                         : CELL_WIDTH,
                                 height: CELL_HEIGHT,
-                                borderRight: index === COLS && "none",
+                                borderRight:
+                                    index === COLS ? "none" : undefined,
                             }}
                         >
                             {SpreadsheetUtils.colIndexToText(index - 1)}

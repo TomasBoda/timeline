@@ -21,6 +21,7 @@ import {
     Value,
     ValueType,
 } from "@/engine/runtime";
+// @ts-ignore
 import { compost as c, scale as s } from "compostjs";
 import { BOOLEAN_FALSE, BOOLEAN_TRUE } from "./constants";
 
@@ -427,7 +428,7 @@ export namespace Functions {
                 : Math.min(acc, numberValue.value);
         }, undefined);
 
-        return createNumber(min);
+        return createNumber(min ?? 0);
     };
 
     // MAX (RANGE)
@@ -440,7 +441,7 @@ export namespace Functions {
             return acc === undefined ? value.value : Math.max(acc, value.value);
         }, undefined);
 
-        return createNumber(max);
+        return createNumber(max ?? 0);
     };
 
     // SUM (RANGE)

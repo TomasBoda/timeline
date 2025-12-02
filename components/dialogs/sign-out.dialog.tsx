@@ -11,11 +11,7 @@ import {
 } from "../ui/dialog";
 import { Spinner } from "../ui/spinner";
 
-interface SignOutDialogProps {
-    onClose: () => void;
-}
-
-export const SignOutDialog = ({}: SignOutDialogProps) => {
+export const SignOutDialog = () => {
     const [loading, setLoading] = useState(false);
 
     const signOut = async () => {

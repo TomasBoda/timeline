@@ -17,7 +17,7 @@ import { Field, FieldDescription, FieldError, FieldLabel } from "../ui/field";
 import { Input } from "../ui/input";
 
 interface SimulationDialogProps {
-    onClose: () => void;
+    onClose?: () => void;
 }
 
 export const SimulationDialog = ({ onClose }: SimulationDialogProps) => {
@@ -49,10 +49,18 @@ export const SimulationDialog = ({ onClose }: SimulationDialogProps) => {
             return "Cannot have default formula";
         }
 
+        if (!formula.primary) {
+            return "Primary formula is required";
+        }
+
         try {
             new Parser().parse(formula.primary);
         } catch (error) {
-            return error.message;
+            if (error instanceof Error) {
+                return error.message;
+            }
+
+            return "Error";
         }
 
         return undefined;
@@ -83,7 +91,7 @@ export const SimulationDialog = ({ onClose }: SimulationDialogProps) => {
             stopCondition.trim() === "" ? undefined : stopCondition,
         );
 
-        onClose();
+        onClose?.();
     };
 
     return (

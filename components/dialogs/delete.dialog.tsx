@@ -15,7 +15,6 @@ import { Spinner } from "../ui/spinner";
 
 interface DeleteDialogProps {
     project: Model.Project;
-    onClose: () => void;
 }
 
 export const DeleteDialog = ({ project }: DeleteDialogProps) => {

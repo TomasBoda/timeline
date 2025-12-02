@@ -19,7 +19,9 @@ export const GraphProvider = ({
     defaultPinnedCell,
     children,
 }: GraphProviderProps) => {
-    const [pinnedCell, setPinnedCell] = useState<CellId>(defaultPinnedCell);
+    const [pinnedCell, setPinnedCell] = useState<CellId | undefined>(
+        defaultPinnedCell,
+    );
 
     const values = {
         pinnedCell,

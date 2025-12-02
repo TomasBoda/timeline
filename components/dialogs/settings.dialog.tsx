@@ -190,7 +190,7 @@ const AccountTab = ({ user }: AccountTabProps) => {
 
 interface SettingsDialogProps {
     user?: Model.User;
-    onClose: () => void;
+    onClose?: () => void;
 }
 
 export const SettingsDialog = ({ user, onClose }: SettingsDialogProps) => {
@@ -200,7 +200,7 @@ export const SettingsDialog = ({ user, onClose }: SettingsDialogProps) => {
 
     const onSignOutClick = async (event: MouseEvent<HTMLDivElement>) => {
         event.preventDefault();
-        onClose();
+        onClose?.();
 
         setTimeout(() => {
             dialog.open("sign-out-dialog");

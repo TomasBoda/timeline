@@ -79,7 +79,11 @@ export namespace Processor {
                     },
                 };
             } catch (error) {
-                errorCells.push({ cellId, error: error.message });
+                if (error instanceof Error) {
+                    errorCells.push({ cellId, error: error.message });
+                } else {
+                    errorCells.push({ cellId, error: "Unknown error" });
+                }
                 continue;
             }
 
@@ -105,7 +109,11 @@ export namespace Processor {
                     prevDependencies: new Set(result.prevDependencies),
                 };
             } catch (error) {
-                errorCells.push({ cellId, error: error.message });
+                if (error instanceof Error) {
+                    errorCells.push({ cellId, error: error.message });
+                } else {
+                    errorCells.push({ cellId, error: "Unknown error" });
+                }
                 continue;
             }
 
@@ -201,9 +209,9 @@ export namespace Processor {
         const dependencyGraph = getDependencyGraph(parsedCells, step);
         const sortedCells = topologicalSort(dependencyGraph);
 
-        return sortedCells.map((cellId) =>
-            parsedCells.find((cell) => cell.cellId === cellId),
-        );
+        return sortedCells
+            .map((cellId) => parsedCells.find((cell) => cell.cellId === cellId))
+            .filter((cell) => cell !== undefined);
     };
 
     // references
@@ -520,10 +528,18 @@ export namespace Processor {
                         previous.set(step, value);
                         timelapse.set(cell.cellId, previous);
                     } catch (error) {
-                        errorCells.push({
-                            cellId: cell.cellId,
-                            error: error.message,
-                        });
+                        if (error instanceof Error) {
+                            errorCells.push({
+                                cellId: cell.cellId,
+                                error: error.message,
+                            });
+                        } else {
+                            errorCells.push({
+                                cellId: cell.cellId,
+                                error: "Unknown error",
+                            });
+                        }
+
                         break;
                     }
 
@@ -541,10 +557,18 @@ export namespace Processor {
                         previous.set(step, value);
                         timelapse.set(cell.cellId, previous);
                     } catch (error) {
-                        errorCells.push({
-                            cellId: cell.cellId,
-                            error: error.message,
-                        });
+                        if (error instanceof Error) {
+                            errorCells.push({
+                                cellId: cell.cellId,
+                                error: error.message,
+                            });
+                        } else {
+                            errorCells.push({
+                                cellId: cell.cellId,
+                                error: "Unknown error",
+                            });
+                        }
+
                         break;
                     }
 
@@ -561,18 +585,26 @@ export namespace Processor {
 
                         previous.set(step, value);
 
-                        if (powerMode && step > prevMap.get(cell.cellId)) {
+                        if (powerMode && step > prevMap.get(cell.cellId)!) {
                             previous.delete(
-                                step - prevMap.get(cell.cellId) - 1,
+                                step - prevMap.get(cell.cellId)! - 1,
                             );
                         }
 
                         timelapse.set(cell.cellId, previous);
                     } catch (error) {
-                        errorCells.push({
-                            cellId: cell.cellId,
-                            error: error.message,
-                        });
+                        if (error instanceof Error) {
+                            errorCells.push({
+                                cellId: cell.cellId,
+                                error: error.message,
+                            });
+                        } else {
+                            errorCells.push({
+                                cellId: cell.cellId,
+                                error: "Unknown error",
+                            });
+                        }
+
                         break;
                     }
 

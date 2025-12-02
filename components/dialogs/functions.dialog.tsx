@@ -13,11 +13,7 @@ import {
 import { Input } from "../ui/input";
 import { ScrollArea } from "../ui/scroll-area";
 
-interface FunctionsDialogProps {
-    onClose: () => void;
-}
-
-export const FunctionsDialog = ({}: FunctionsDialogProps) => {
+export const FunctionsDialog = () => {
     const [search, setSearch] = useState<string>("");
     const [selectedFunctionIndex, setSelectedFunctionIndex] =
         useState<number>(0);

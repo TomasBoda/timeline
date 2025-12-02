@@ -116,10 +116,12 @@ export namespace SpreadsheetUtils {
             const [, startRef, endRef] = match;
 
             const startCell = SpreadsheetUtils.parseCellLiteral(startRef);
+            if (!startCell) continue;
             const startCellId = SpreadsheetUtils.cellCoordsToId(startCell);
 
             if (endRef) {
                 const endCell = SpreadsheetUtils.parseCellLiteral(endRef);
+                if (!endCell) continue;
                 const endCellId = SpreadsheetUtils.cellCoordsToId(endCell);
                 references.push(`${startCellId}:${endCellId}`);
             } else {

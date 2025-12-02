@@ -26,7 +26,7 @@ export const SignUpScreen = () => {
             password,
         });
 
-        if (signUpResponse.error) {
+        if (signUpResponse.error || !signUpResponse.data.user) {
             setLoading(false);
             toast.error("Error signing up");
             return;

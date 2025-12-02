@@ -62,10 +62,11 @@ export const useSyntaxHighlighting = ({
     const isCell = (element: Element) => element.classList.contains("cell");
     const isRange = (element: Element) => element.classList.contains("range");
 
-    const getPureCellId = (cellId: string): CellId => {
-        return SpreadsheetUtils.cellCoordsToId(
-            SpreadsheetUtils.parseCellLiteral(cellId),
-        );
+    const getPureCellId = (cellId: string): CellId | undefined => {
+        const cellCoords = SpreadsheetUtils.parseCellLiteral(cellId);
+        if (!cellCoords) return undefined;
+
+        return SpreadsheetUtils.cellCoordsToId(cellCoords);
     };
 
     const getPureCellRangeId = (cellRangeId: string): string => {
@@ -84,9 +85,10 @@ export const useSyntaxHighlighting = ({
         for (const element of elements) {
             if (isCell(element)) {
                 const cellId = getPureCellId(element.textContent);
+                if (!cellId) continue;
 
                 if (references.has(cellId)) {
-                    setElementColor(element, references.get(cellId));
+                    setElementColor(element, references.get(cellId)!);
                 }
 
                 continue;
@@ -96,7 +98,7 @@ export const useSyntaxHighlighting = ({
                 const cellRangeId = getPureCellRangeId(element.textContent);
 
                 if (references.has(cellRangeId)) {
-                    setElementColor(element, references.get(cellRangeId));
+                    setElementColor(element, references.get(cellRangeId)!);
                 }
 
                 continue;

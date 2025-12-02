@@ -126,6 +126,7 @@ export const Spreadsheet = ({ user, project, projects }: SpreadsheetProps) => {
             if (!formula.ref.current) return;
 
             const { selectionStart, selectionEnd } = formula.ref.current;
+            if (!selectionStart || !selectionEnd) return;
 
             const leftPart = formula.value.substring(0, selectionStart);
             const rightPart = formula.value.substring(selectionEnd);
@@ -144,7 +145,7 @@ export const Spreadsheet = ({ user, project, projects }: SpreadsheetProps) => {
                 formula.focus();
 
                 // set correct selection range (right after the inserted cell ID)
-                formula.ref.current.setSelectionRange(
+                formula.ref.current?.setSelectionRange(
                     leftPart.length + cellText.length,
                     leftPart.length + cellText.length,
                 );
@@ -344,6 +345,8 @@ export const Spreadsheet = ({ user, project, projects }: SpreadsheetProps) => {
     );
 
     const onAnyKey = useCallback(() => {
+        if (!firstSelectedCell) return;
+
         const cellFormula =
             SpreadsheetData.get(
                 SpreadsheetUtils.cellCoordsToId(firstSelectedCell),

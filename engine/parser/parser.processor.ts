@@ -265,6 +265,10 @@ export class Parser {
                 const value = this.parseExpression();
                 return this.createUnaryExpression(value, operator);
             }
+            default:
+                throw new Error(
+                    `Unknown token '${this.at().type}' during parsing`,
+                );
         }
     }
 
@@ -373,7 +377,7 @@ export class Parser {
     }
 
     private createTimeReference(
-        start: Expression,
+        start?: Expression,
         end?: Expression,
     ): TimeReference {
         return { start, end };

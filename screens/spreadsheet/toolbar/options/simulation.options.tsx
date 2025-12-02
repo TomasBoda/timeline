@@ -3,6 +3,7 @@
 import { Hint } from "@/components/hint.component";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import { Value } from "@/engine/runtime";
 import { useDialog } from "@/hooks/useDialog";
 import { useSimulation } from "@/hooks/useSimulation";
 import { useStepper } from "@/hooks/useStepper";
@@ -63,10 +64,10 @@ export const SimulationOptions = () => {
     };
 
     const memoryUsageInBytes = useMemo(() => {
-        const object = {};
+        const object: { [key: string]: any } = {};
 
         for (const [cellId, steps] of timelapse.timelapse.entries()) {
-            const data = {};
+            const data: { [key: number]: Value } = {};
             for (const [step, value] of steps.entries()) data[step] = value;
             object[cellId] = data;
         }

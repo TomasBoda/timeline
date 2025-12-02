@@ -8,11 +8,7 @@ import {
     DialogTitle,
 } from "../ui/dialog";
 
-interface SignInDialogProps {
-    onClose: () => void;
-}
-
-export const SignInDialog = ({}: SignInDialogProps) => {
+export const SignInDialog = () => {
     return (
         <DialogContent className="max-h-[500px] w-[1000px] overflow-hidden">
             <DialogHeader>

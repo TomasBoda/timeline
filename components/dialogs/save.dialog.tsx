@@ -25,7 +25,6 @@ import { useGraph } from "@/hooks/useGraph";
 interface SaveDialogProps {
     user: Model.User;
     project?: Model.Project;
-    onClose: () => void;
 }
 
 export const SaveDialog = ({ user, project }: SaveDialogProps) => {

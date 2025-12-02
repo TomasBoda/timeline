@@ -27,10 +27,10 @@ export const SimulationProvider = ({
 }: SimulationProviderProps) => {
     const [powerMode, setPowerMode] = useState<boolean>(false);
 
-    const [resetCondition, setResetCondition] = useState<string>(
+    const [resetCondition, setResetCondition] = useState<string | undefined>(
         project?.data?.config?.resetCondition,
     );
-    const [stopCondition, setStopCondition] = useState<string>(
+    const [stopCondition, setStopCondition] = useState<string | undefined>(
         project?.data?.config?.stopCondition,
     );
 

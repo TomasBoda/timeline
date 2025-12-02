@@ -3,8 +3,8 @@
 import { createContext, ReactNode, RefObject, useContext, useRef } from "react";
 
 type ContainerRefContextType = {
-    containerRef: RefObject<HTMLDivElement>;
-    spreadsheetRef: RefObject<HTMLDivElement>;
+    containerRef: RefObject<HTMLDivElement | null>;
+    spreadsheetRef: RefObject<HTMLDivElement | null>;
 };
 
 const ContainerRefContext = createContext<ContainerRefContextType | undefined>(

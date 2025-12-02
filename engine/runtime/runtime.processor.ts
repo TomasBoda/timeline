@@ -26,8 +26,8 @@ import {
 } from "./runtime.model";
 
 export class Runtime {
-    private timelapse: Timelapse;
-    private step: number;
+    private timelapse: Timelapse = new Map();
+    private step: number = 0;
     private key?: string;
 
     public run(
@@ -306,6 +306,8 @@ export class Runtime {
                 const numberValue = result as NumberValue;
                 return this.createNumber(-numberValue.value);
             }
+            default:
+                throw new Error(`Unsupported unary operator '${operator}'`);
         }
     }
 
@@ -478,10 +480,10 @@ export class Runtime {
 
         switch (state) {
             case Processor.CellState.Constant:
-                return values.get(1) ?? values.get(0);
+                return values?.get(1) ?? values?.get(0);
             case Processor.CellState.Stateless:
             case Processor.CellState.Stateful:
-                return values.get(step);
+                return values?.get(step);
         }
     }
 
