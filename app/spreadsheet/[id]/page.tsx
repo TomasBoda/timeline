@@ -69,7 +69,11 @@ const fetchUserData = async (id: string): Promise<UserData | undefined> => {
     return { user, projects, project };
 };
 
-export default async function Page({ params }: PageProps<"/spreadsheet/[id]">) {
+interface PageProps {
+    params: Promise<{ id: string }>;
+}
+
+export default async function Page({ params }: PageProps) {
     const { id } = await params;
     const userData = await fetchUserData(id);
 
