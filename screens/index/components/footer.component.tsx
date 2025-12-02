@@ -7,7 +7,7 @@ import {
     Twitter,
 } from "lucide-react";
 
-export const FooterView = () => {
+export const Footer = () => {
     return (
         <div className="flex w-screen flex-col items-center bg-[rgb(17,17,17)] p-25 pt-20 pb-15">
             <div className="flex w-full max-w-[1500px] flex-col items-start">

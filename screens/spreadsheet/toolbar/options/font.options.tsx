@@ -1,5 +1,6 @@
 "use client";
 
+import { Hint } from "@/components/hint.component";
 import { Button } from "@/components/ui/button";
 import {
     Select,
@@ -8,11 +9,6 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
-import {
-    Tooltip,
-    TooltipContent,
-    TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { useSelection } from "@/hooks/useSelection";
 import { useSpreadsheet } from "@/hooks/useSpreadsheet";
 import { SpreadsheetData } from "@/screens/spreadsheet/spreadsheet.data";
@@ -125,44 +121,35 @@ export const FontOptions = () => {
                 </SelectContent>
             </Select>
 
-            <Tooltip delayDuration={500}>
-                <TooltipTrigger asChild>
-                    <Button
-                        variant={isBold ? "secondary" : "ghost"}
-                        size="icon-sm"
-                        onClick={onBoldClick}
-                    >
-                        <Bold />
-                    </Button>
-                </TooltipTrigger>
-                <TooltipContent>Bold</TooltipContent>
-            </Tooltip>
+            <Hint label="Bold">
+                <Button
+                    variant={isBold ? "secondary" : "ghost"}
+                    size="icon-sm"
+                    onClick={onBoldClick}
+                >
+                    <Bold />
+                </Button>
+            </Hint>
 
-            <Tooltip delayDuration={500}>
-                <TooltipTrigger asChild>
-                    <Button
-                        variant={isItalic ? "secondary" : "ghost"}
-                        size="icon-sm"
-                        onClick={onItalicClick}
-                    >
-                        <Italic />
-                    </Button>
-                </TooltipTrigger>
-                <TooltipContent>Italic</TooltipContent>
-            </Tooltip>
+            <Hint label="Italic">
+                <Button
+                    variant={isItalic ? "secondary" : "ghost"}
+                    size="icon-sm"
+                    onClick={onItalicClick}
+                >
+                    <Italic />
+                </Button>
+            </Hint>
 
-            <Tooltip delayDuration={500}>
-                <TooltipTrigger asChild>
-                    <Button
-                        variant={isUnderline ? "secondary" : "ghost"}
-                        size="icon-sm"
-                        onClick={onUnderlineClick}
-                    >
-                        <Underline />
-                    </Button>
-                </TooltipTrigger>
-                <TooltipContent>Underline</TooltipContent>
-            </Tooltip>
+            <Hint label="Underline">
+                <Button
+                    variant={isUnderline ? "secondary" : "ghost"}
+                    size="icon-sm"
+                    onClick={onUnderlineClick}
+                >
+                    <Underline />
+                </Button>
+            </Hint>
         </>
     );
 };

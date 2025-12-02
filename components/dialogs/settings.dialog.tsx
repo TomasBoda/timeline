@@ -35,7 +35,6 @@ import { Checkbox } from "../ui/checkbox";
 import { Field, FieldContent, FieldGroup, FieldLabel } from "../ui/field";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
-import { Spinner } from "../ui/spinner";
 
 const GeneralTab = () => {
     return (
@@ -190,7 +189,7 @@ const AccountTab = ({ user }: AccountTabProps) => {
 };
 
 interface SettingsDialogProps {
-    user: Model.User;
+    user?: Model.User;
     onClose: () => void;
 }
 
@@ -198,7 +197,6 @@ export const SettingsDialog = ({ user, onClose }: SettingsDialogProps) => {
     const dialog = useDialog();
 
     const [tab, setTab] = useState("appearance");
-    const [loading, setLoading] = useState(false);
 
     const onSignOutClick = async (event: MouseEvent<HTMLDivElement>) => {
         event.preventDefault();
@@ -297,37 +295,38 @@ export const SettingsDialog = ({ user, onClose }: SettingsDialogProps) => {
                             </SidebarGroupContent>
                         </SidebarGroup>
 
-                        <SidebarGroup>
-                            <SidebarGroupLabel>Account</SidebarGroupLabel>
-                            <SidebarGroupContent>
-                                <SidebarMenuItem>
-                                    <SidebarMenuButton asChild>
-                                        <div
-                                            className="cursor-default"
-                                            onClick={() => setTab("account")}
-                                        >
-                                            <UserRound />
-                                            <span>Account</span>
-                                        </div>
-                                    </SidebarMenuButton>
-                                </SidebarMenuItem>
+                        {user && (
+                            <SidebarGroup>
+                                <SidebarGroupLabel>Account</SidebarGroupLabel>
+                                <SidebarGroupContent>
+                                    <SidebarMenuItem>
+                                        <SidebarMenuButton asChild>
+                                            <div
+                                                className="cursor-default"
+                                                onClick={() =>
+                                                    setTab("account")
+                                                }
+                                            >
+                                                <UserRound />
+                                                <span>Account</span>
+                                            </div>
+                                        </SidebarMenuButton>
+                                    </SidebarMenuItem>
 
-                                <SidebarMenuItem>
-                                    <SidebarMenuButton
-                                        asChild
-                                        disabled={loading}
-                                    >
-                                        <div
-                                            className="cursor-default"
-                                            onClick={onSignOutClick}
-                                        >
-                                            {loading ? <Spinner /> : <LogOut />}
-                                            <span>Sign out</span>
-                                        </div>
-                                    </SidebarMenuButton>
-                                </SidebarMenuItem>
-                            </SidebarGroupContent>
-                        </SidebarGroup>
+                                    <SidebarMenuItem>
+                                        <SidebarMenuButton asChild>
+                                            <div
+                                                className="cursor-default"
+                                                onClick={onSignOutClick}
+                                            >
+                                                <LogOut />
+                                                <span>Sign out</span>
+                                            </div>
+                                        </SidebarMenuButton>
+                                    </SidebarMenuItem>
+                                </SidebarGroupContent>
+                            </SidebarGroup>
+                        )}
                     </SidebarContent>
                 </Sidebar>
 
@@ -336,7 +335,7 @@ export const SettingsDialog = ({ user, onClose }: SettingsDialogProps) => {
                     {tab === "accessibility" && <AccessibilityTab />}
                     {tab === "privacy" && <PrivacyTab />}
                     {tab === "appearance" && <AppearanceTab />}
-                    {tab === "account" && <AccountTab user={user} />}
+                    {tab === "account" && user && <AccountTab user={user} />}
                     {tab === "language" && <LanguageTab />}
                 </div>
             </SidebarProvider>

@@ -21,7 +21,7 @@ import {
 
 export type DialogDefinitions = {
     "settings-dialog": {
-        component: ComponentType<{ user: Model.User }>;
+        component: ComponentType<{ user?: Model.User }>;
         props: { user: Model.User };
     };
     "save-dialog": {

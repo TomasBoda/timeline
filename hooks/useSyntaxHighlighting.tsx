@@ -53,15 +53,6 @@ export const useSyntaxHighlighting = ({
     const selection = useSelection();
     const { references } = useReference();
 
-    const selectedCell = useMemo(() => {
-        if (!selection.selection?.start || !selection.selection?.end)
-            return undefined;
-        if (selection.selection?.start !== selection.selection?.end)
-            return undefined;
-
-        return selection.selection?.start;
-    }, [selection.selection?.start, selection.selection?.end]);
-
     const highlighted = Prism.highlight(
         value,
         Prism.languages.spreadsheet,
@@ -126,7 +117,7 @@ export const useSyntaxHighlighting = ({
 
         return doc.body.innerHTML;
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [highlighted, formula.isFocused, selectedCell, references]);
+    }, [highlighted, formula.isFocused, selection.selectedCell, references]);
 
     if (!value.trim().startsWith("=")) {
         return { highlighted: value };

@@ -1,5 +1,5 @@
+import { Footer } from "./components/footer.component";
 import { Header } from "./components/header.component";
-import { FooterView } from "./views/footer.view";
 import { GetStartedView } from "./views/get-started.view";
 import { HeroView } from "./views/hero.view";
 import { InfoView } from "./views/info.view";
@@ -18,7 +18,7 @@ export const IndexScreen = () => {
                 <PricingView />
                 <ModelsView />
                 <GetStartedView />
-                <FooterView />
+                <Footer />
             </div>
         </div>
     );

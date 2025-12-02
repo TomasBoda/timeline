@@ -34,20 +34,12 @@ export const ReferenceProvider = ({ children }: { children: ReactNode }) => {
 
     const isFormulaFocused = formula.isFocused;
 
-    const selectedCell = useMemo(() => {
-        if (!selection.selection?.start || !selection.selection?.end)
-            return undefined;
-        if (selection.selection?.start !== selection.selection?.end)
-            return undefined;
-        return selection.selection?.start;
-    }, [selection.selection?.start, selection.selection?.end]);
-
     const cellFormula = useMemo(() => {
-        if (!selectedCell) return undefined;
+        if (!selection.selectedCell) return undefined;
         if (!isFormulaFocused) return undefined;
-        if (!spreadsheet.data[selectedCell]) return undefined;
-        return spreadsheet.data[selectedCell].formula;
-    }, [selectedCell, isFormulaFocused, spreadsheet.data]);
+        if (!spreadsheet.data[selection.selectedCell]) return undefined;
+        return spreadsheet.data[selection.selectedCell].formula;
+    }, [selection.selectedCell, isFormulaFocused, spreadsheet.data]);
 
     const isCell = (reference: string) => !reference.includes(":");
     const isRange = (reference: string) => reference.includes(":");
@@ -65,7 +57,7 @@ export const ReferenceProvider = ({ children }: { children: ReactNode }) => {
 
         for (const reference of formulaReferences) {
             if (isCell(reference)) {
-                if (reference === selectedCell) {
+                if (reference === selection.selectedCell) {
                     colorMap.set(reference, "rgb(140, 108, 209)");
                     continue;
                 }
@@ -98,7 +90,7 @@ export const ReferenceProvider = ({ children }: { children: ReactNode }) => {
         }
 
         return colorMap;
-    }, [cellFormula, selectedCell]);
+    }, [cellFormula, selection.selectedCell]);
 
     const getCellReferenceElement = (
         reference: string,
@@ -159,7 +151,7 @@ export const ReferenceProvider = ({ children }: { children: ReactNode }) => {
         return (
             <>
                 {referencesArray.map(({ reference, color }, index) => {
-                    if (reference === selectedCell) return null;
+                    if (reference === selection.selectedCell) return null;
 
                     if (isCell(reference)) {
                         return getCellReferenceElement(reference, color, index);

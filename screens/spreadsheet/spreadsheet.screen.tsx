@@ -1,6 +1,5 @@
 import { Model } from "@/api/model";
 import { ClipboardProvider } from "@/hooks/useClipboard";
-import { CommandProvider } from "@/hooks/useCommand";
 import { ContainerRefProvider } from "@/hooks/useContainerRef";
 import { DialogProvider } from "@/hooks/useDialog";
 import { EngineProvider } from "@/hooks/useEngine";
@@ -17,6 +16,28 @@ import { Formula } from "./formula/formula.component";
 import { Spreadsheet } from "./spreadsheet.component";
 import { Toolbar } from "./toolbar/toolbar.component";
 
+interface SpreadsheetContentProps {
+    user?: Model.User;
+    project?: Model.Project;
+    projects?: Model.Project[];
+}
+
+const SpreadsheetContent = ({
+    user,
+    project,
+    projects,
+}: SpreadsheetContentProps) => {
+    const props = { user, project, projects };
+
+    return (
+        <>
+            <Toolbar {...props} />
+            <Formula />
+            <Spreadsheet {...props} />
+        </>
+    );
+};
+
 interface SpreadsheetScreenProps {
     user?: Model.User;
     project?: Model.Project;
@@ -28,72 +49,48 @@ export const SpreadsheetScreen = ({
     project,
     projects,
 }: SpreadsheetScreenProps) => {
+    const props = { user, project, projects };
+    const defaultPinnedCell = project?.data?.config?.pinnedCell;
+
     return (
         <div className="overscroll-disabled fixed h-full w-full overflow-hidden">
             <ContainerRefProvider>
-                <GraphProvider
-                    defaultPinnedCell={project?.data?.config?.pinnedCell}
-                >
-                    <SimulationProvider project={project}>
+                <SelectionProvider>
+                    <ClipboardProvider>
                         <SpreadsheetProvider>
-                            <FormulaProvider>
-                                <SelectionProvider>
-                                    <ReferenceProvider>
-                                        <StepperProvider>
-                                            <TimelapseProvider>
-                                                <ClipboardProvider>
-                                                    <EngineProvider>
+                            <TimelapseProvider>
+                                <StepperProvider>
+                                    <FormulaProvider>
+                                        <GraphProvider
+                                            defaultPinnedCell={
+                                                defaultPinnedCell
+                                            }
+                                        >
+                                            <SimulationProvider
+                                                project={project}
+                                            >
+                                                <EngineProvider>
+                                                    <ReferenceProvider>
                                                         <DialogProvider>
-                                                            <CommandProvider
+                                                            <RightSidebarProvider
                                                                 user={user}
-                                                                project={
-                                                                    project
+                                                                content={
+                                                                    <SpreadsheetContent
+                                                                        {...props}
+                                                                    />
                                                                 }
-                                                            >
-                                                                <RightSidebarProvider
-                                                                    user={user}
-                                                                    content={
-                                                                        <>
-                                                                            <Toolbar
-                                                                                user={
-                                                                                    user
-                                                                                }
-                                                                                project={
-                                                                                    project
-                                                                                }
-                                                                                projects={
-                                                                                    projects
-                                                                                }
-                                                                            />
-
-                                                                            <Formula />
-
-                                                                            <Spreadsheet
-                                                                                user={
-                                                                                    user
-                                                                                }
-                                                                                project={
-                                                                                    project
-                                                                                }
-                                                                                projects={
-                                                                                    projects
-                                                                                }
-                                                                            />
-                                                                        </>
-                                                                    }
-                                                                />
-                                                            </CommandProvider>
+                                                            />
                                                         </DialogProvider>
-                                                    </EngineProvider>
-                                                </ClipboardProvider>
-                                            </TimelapseProvider>
-                                        </StepperProvider>
-                                    </ReferenceProvider>
-                                </SelectionProvider>
-                            </FormulaProvider>
+                                                    </ReferenceProvider>
+                                                </EngineProvider>
+                                            </SimulationProvider>
+                                        </GraphProvider>
+                                    </FormulaProvider>
+                                </StepperProvider>
+                            </TimelapseProvider>
                         </SpreadsheetProvider>
-                    </SimulationProvider>
-                </GraphProvider>
+                    </ClipboardProvider>
+                </SelectionProvider>
             </ContainerRefProvider>
         </div>
     );

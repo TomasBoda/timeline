@@ -29,11 +29,14 @@ export const FormulaProvider = ({ children }: { children: ReactNode }) => {
         ref.current?.focus();
     };
 
+    const value = formula;
+    const setValue = setFormula;
+
     const values = {
-        value: formula,
-        setValue: setFormula,
-        focus,
         ref,
+        value,
+        setValue,
+        focus,
         isFocused,
         setIsFocused,
     };

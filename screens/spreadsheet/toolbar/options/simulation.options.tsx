@@ -1,12 +1,8 @@
 "use client";
 
+import { Hint } from "@/components/hint.component";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import {
-    Tooltip,
-    TooltipContent,
-    TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { useDialog } from "@/hooks/useDialog";
 import { useSimulation } from "@/hooks/useSimulation";
 import { useStepper } from "@/hooks/useStepper";
@@ -89,132 +85,94 @@ export const SimulationOptions = () => {
 
     return (
         <>
-            <Tooltip delayDuration={500}>
-                <TooltipTrigger asChild>
-                    <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        onClick={prevStep}
-                        disabled={simulation.powerMode}
-                    >
-                        <ArrowLeft />
-                    </Button>
-                </TooltipTrigger>
-                <TooltipContent>Previous step</TooltipContent>
-            </Tooltip>
+            <Hint label="Previous step">
+                <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    onClick={prevStep}
+                    disabled={simulation.powerMode}
+                >
+                    <ArrowLeft />
+                </Button>
+            </Hint>
 
-            <Tooltip delayDuration={500}>
-                <TooltipTrigger asChild>
-                    <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        className="shadow-none"
-                    >
-                        {stepper.step + 1}
-                    </Button>
-                </TooltipTrigger>
-                <TooltipContent>Current step</TooltipContent>
-            </Tooltip>
+            <Hint label="Current step">
+                <Button variant="ghost" size="icon-sm" className="shadow-none">
+                    {stepper.step + 1}
+                </Button>
+            </Hint>
 
-            <Tooltip delayDuration={500}>
-                <TooltipTrigger asChild>
-                    <Button variant="ghost" size="icon-sm" onClick={nextStep}>
-                        <ArrowRight />
-                    </Button>
-                </TooltipTrigger>
-                <TooltipContent>Next step</TooltipContent>
-            </Tooltip>
+            <Hint label="Next step">
+                <Button variant="ghost" size="icon-sm" onClick={nextStep}>
+                    <ArrowRight />
+                </Button>
+            </Hint>
 
-            <Tooltip delayDuration={500}>
-                <TooltipTrigger asChild>
-                    <Button variant="ghost" size="icon-sm" onClick={reset}>
-                        <RotateCcw />
-                    </Button>
-                </TooltipTrigger>
-                <TooltipContent>Reset</TooltipContent>
-            </Tooltip>
+            <Hint label="Reset">
+                <Button variant="ghost" size="icon-sm" onClick={reset}>
+                    <RotateCcw />
+                </Button>
+            </Hint>
 
             <Separator orientation="vertical" className="mx-2 h-5!" />
 
-            <Tooltip delayDuration={500}>
-                <TooltipTrigger asChild>
-                    <Button variant="ghost" size="icon-sm" onClick={play}>
-                        <Play />
-                    </Button>
-                </TooltipTrigger>
-                <TooltipContent>Play</TooltipContent>
-            </Tooltip>
+            <Hint label="Play">
+                <Button variant="ghost" size="icon-sm" onClick={play}>
+                    <Play />
+                </Button>
+            </Hint>
 
-            <Tooltip delayDuration={500}>
-                <TooltipTrigger asChild>
-                    <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        onClick={pause}
-                        disabled={!stepper.isPlaying}
-                    >
-                        <Pause />
-                    </Button>
-                </TooltipTrigger>
-                <TooltipContent>Pause</TooltipContent>
-            </Tooltip>
+            <Hint label="Pause">
+                <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    onClick={pause}
+                    disabled={!stepper.isPlaying}
+                >
+                    <Pause />
+                </Button>
+            </Hint>
 
-            <Tooltip delayDuration={500}>
-                <TooltipTrigger asChild>
-                    <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        onClick={stop}
-                        disabled={!stepper.isPlaying}
-                    >
-                        <Square />
-                    </Button>
-                </TooltipTrigger>
-                <TooltipContent>Stop</TooltipContent>
-            </Tooltip>
+            <Hint label="Stop">
+                <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    onClick={stop}
+                    disabled={!stepper.isPlaying}
+                >
+                    <Square />
+                </Button>
+            </Hint>
 
             <Separator orientation="vertical" className="mx-2 h-5!" />
 
-            <Tooltip delayDuration={500}>
-                <TooltipTrigger asChild>
-                    <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        onClick={togglePowerMode}
-                    >
-                        {simulation.powerMode ? <Zap /> : <ZapOff />}
-                    </Button>
-                </TooltipTrigger>
-                <TooltipContent>Power Mode</TooltipContent>
-            </Tooltip>
+            <Hint label="Power Mode">
+                <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    onClick={togglePowerMode}
+                >
+                    {simulation.powerMode ? <Zap /> : <ZapOff />}
+                </Button>
+            </Hint>
 
-            <Tooltip delayDuration={500}>
-                <TooltipTrigger asChild>
-                    <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        onClick={onOptionsClick}
-                    >
-                        <Settings />
-                    </Button>
-                </TooltipTrigger>
-                <TooltipContent>Options</TooltipContent>
-            </Tooltip>
+            <Hint label="Options">
+                <Button variant="ghost" size="icon-sm" onClick={onOptionsClick}>
+                    <Settings />
+                </Button>
+            </Hint>
 
             <Separator orientation="vertical" className="mx-2 h-5!" />
 
-            <Tooltip delayDuration={500}>
-                <TooltipTrigger asChild>
-                    <Button
-                        variant="ghost"
-                        size="sm"
-                        className="font-mono font-normal"
-                    >
-                        {memoryUsage}
-                    </Button>
-                </TooltipTrigger>
-                <TooltipContent>Memory usage</TooltipContent>
-            </Tooltip>
+            <Hint label="Memory usage">
+                <Button
+                    variant="ghost"
+                    size="sm"
+                    className="font-mono font-normal"
+                >
+                    {memoryUsage}
+                </Button>
+            </Hint>
         </>
     );
 };

@@ -4,13 +4,11 @@ import { Model } from "@/api/model";
 import { Processor } from "@/engine/processor";
 import { ErrorValue, Value, ValueType } from "@/engine/runtime/runtime.model";
 import { useClipboard } from "@/hooks/useClipboard";
-import { useCommand } from "@/hooks/useCommand";
 import { useContainerRef } from "@/hooks/useContainerRef";
 import { useDialog } from "@/hooks/useDialog";
 import { useEngine } from "@/hooks/useEngine";
 import { useFormula } from "@/hooks/useFormula";
 import { useRightSidebar } from "@/hooks/useRightSidebar";
-import { useSimulation } from "@/hooks/useSimulation";
 import { useSpreadsheet } from "@/hooks/useSpreadsheet";
 import { useStepper } from "@/hooks/useStepper";
 import { useTimelapse } from "@/hooks/useTimelapse";
@@ -20,7 +18,7 @@ import { useSelection } from "../../hooks/useSelection";
 import { SpreadsheetWrapper } from "./engine/spreadsheet.wrapper";
 import { COLS, ROWS } from "./spreadsheet.constants";
 import { SpreadsheetData } from "./spreadsheet.data";
-import { Cell, CellId, SpreadsheetProjectType } from "./spreadsheet.model";
+import { Cell, CellId } from "./spreadsheet.model";
 import { SpreadsheetUtils } from "./spreadsheet.utils";
 
 export interface CellData {
@@ -39,7 +37,7 @@ const useCellData = (): CellData[] => {
     const timelapse = useTimelapse();
     const stepper = useStepper();
 
-    const selectedCell = useMemo(() => {
+    const firstSelectedCell = useMemo(() => {
         if (!selection.selection?.start) return undefined;
         return SpreadsheetUtils.cellIdToCoords(selection.selection.start);
     }, [selection]);
@@ -78,8 +76,8 @@ const useCellData = (): CellData[] => {
 
             const isEditing =
                 formula.isFocused &&
-                ri == selectedCell?.ri &&
-                ci == selectedCell?.ci;
+                ri == firstSelectedCell?.ri &&
+                ci == firstSelectedCell?.ci;
 
             const value = isEditing
                 ? formulaValue
@@ -92,7 +90,7 @@ const useCellData = (): CellData[] => {
         timelapse.timelapse,
         stepper.step,
         formula.isFocused,
-        selectedCell,
+        firstSelectedCell,
     ]);
 
     return cellData;
@@ -110,7 +108,6 @@ const useSpreadsheetKeyboard = ({
     projects,
 }: UseSpreadsheetKeyboardProps) => {
     const dialog = useDialog();
-    const command = useCommand();
     const rightSidebar = useRightSidebar();
     const stepper = useStepper();
 
@@ -135,11 +132,6 @@ const useSpreadsheetKeyboard = ({
                     event.preventDefault();
                     dialog.open("import-dialog");
                     return;
-                }
-
-                if (event.key === "k" && projects) {
-                    event.preventDefault();
-                    command.open(projects);
                 }
 
                 if (event.key === "g") {
@@ -181,7 +173,6 @@ export const Spreadsheet = ({ user, project, projects }: SpreadsheetProps) => {
     const engine = useEngine();
     const cellData = useCellData();
     const timelapse = useTimelapse();
-    const simulation = useSimulation();
     const dialog = useDialog();
 
     const { containerRef } = useContainerRef();
@@ -202,7 +193,7 @@ export const Spreadsheet = ({ user, project, projects }: SpreadsheetProps) => {
         SpreadsheetData.init(project.data.data);
     }, [project, spreadsheet.initialized]);
 
-    const selectedCell = useMemo(() => {
+    const firstSelectedCell = useMemo(() => {
         if (!selection.selection?.start) return undefined;
         return SpreadsheetUtils.cellIdToCoords(selection.selection.start);
     }, [selection.selection?.start]);
@@ -217,8 +208,8 @@ export const Spreadsheet = ({ user, project, projects }: SpreadsheetProps) => {
             const rightPart = formula.value.substring(selectionEnd);
 
             const cellText =
-                selectedCell &&
-                SpreadsheetUtils.cellCoordsToId(selectedCell) === cellId
+                firstSelectedCell &&
+                SpreadsheetUtils.cellCoordsToId(firstSelectedCell) === cellId
                     ? `${cellId}[-1]`
                     : cellId;
 
@@ -236,7 +227,7 @@ export const Spreadsheet = ({ user, project, projects }: SpreadsheetProps) => {
                 );
             });
         },
-        [formula, selectedCell],
+        [formula, firstSelectedCell],
     );
 
     const onClick = useCallback(
@@ -343,9 +334,9 @@ export const Spreadsheet = ({ user, project, projects }: SpreadsheetProps) => {
 
     const onArrowKey = useCallback(
         (event: React.KeyboardEvent) => {
-            if (!selectedCell) return;
+            if (!firstSelectedCell) return;
 
-            const { ri, ci } = selectedCell;
+            const { ri, ci } = firstSelectedCell;
 
             let newRi = ri;
             let newCi = ci;
@@ -380,12 +371,12 @@ export const Spreadsheet = ({ user, project, projects }: SpreadsheetProps) => {
             selection.select({ start: newCellId, end: newCellId });
             formula.setValue(SpreadsheetData.get(newCellId).formula);
         },
-        [selectedCell, selection, formula],
+        [firstSelectedCell, selection, formula],
     );
 
     const onShiftArrowKey = useCallback(
         (event: React.KeyboardEvent) => {
-            if (!selectedCell) return;
+            if (!firstSelectedCell) return;
 
             const endCell = selection.selection?.end;
             if (!endCell) return;
@@ -421,18 +412,19 @@ export const Spreadsheet = ({ user, project, projects }: SpreadsheetProps) => {
             setIsChangingCell(true);
 
             selection.select({
-                start: SpreadsheetUtils.cellCoordsToId(selectedCell),
+                start: SpreadsheetUtils.cellCoordsToId(firstSelectedCell),
                 end: newCellId,
             });
             formula.setValue(SpreadsheetData.get(newCellId).formula);
         },
-        [selectedCell, selection, formula],
+        [firstSelectedCell, selection, formula],
     );
 
     const onAnyKey = useCallback(() => {
         const cellFormula =
-            SpreadsheetData.get(SpreadsheetUtils.cellCoordsToId(selectedCell))
-                ?.formula ?? "";
+            SpreadsheetData.get(
+                SpreadsheetUtils.cellCoordsToId(firstSelectedCell),
+            )?.formula ?? "";
 
         formula.focus();
         formula.setValue(cellFormula);
@@ -441,7 +433,7 @@ export const Spreadsheet = ({ user, project, projects }: SpreadsheetProps) => {
             cellFormula.length,
             cellFormula.length,
         );
-    }, [selectedCell, formula]);
+    }, [firstSelectedCell, formula]);
 
     const onKeyDown = useCallback(
         (event: React.KeyboardEvent) => {
@@ -514,15 +506,15 @@ export const Spreadsheet = ({ user, project, projects }: SpreadsheetProps) => {
     );
 
     useEffect(() => {
-        if (!selectedCell) return;
+        if (!firstSelectedCell) return;
         if (isChangingCell) {
             return setIsChangingCell(false);
         }
 
-        const cellId = SpreadsheetUtils.cellCoordsToId(selectedCell);
+        const cellId = SpreadsheetUtils.cellCoordsToId(firstSelectedCell);
         SpreadsheetData.update(cellId, { formula: formula.value });
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [selectedCell, formula.value]);
+    }, [firstSelectedCell, formula.value]);
 
     useEffect(() => {
         if (formula.isFocused) return;

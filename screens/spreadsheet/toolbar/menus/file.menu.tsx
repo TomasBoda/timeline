@@ -8,7 +8,7 @@ import {
     MenubarTrigger,
 } from "@/components/ui/menubar";
 import { useDialog } from "@/hooks/useDialog";
-import { Download, Plus, Save, Upload } from "lucide-react";
+import { Download, Plus, Save, Settings, Upload } from "lucide-react";
 
 interface FileMenuProps {
     user?: Model.User;
@@ -28,6 +28,10 @@ export const FileMenu = ({ user, project }: FileMenuProps) => {
 
     const onExportClick = () => {
         dialog.open("export-dialog");
+    };
+
+    const onSettingsClick = () => {
+        dialog.open("settings-dialog", { user });
     };
 
     return (
@@ -65,6 +69,14 @@ export const FileMenu = ({ user, project }: FileMenuProps) => {
                     <Upload />
                     Export
                     <MenubarShortcut>⌘E</MenubarShortcut>
+                </MenubarItem>
+
+                <MenubarSeparator />
+
+                <MenubarItem onClick={onSettingsClick}>
+                    <Settings />
+                    Settings
+                    <MenubarShortcut>⌘I</MenubarShortcut>
                 </MenubarItem>
             </MenubarContent>
         </MenubarMenu>

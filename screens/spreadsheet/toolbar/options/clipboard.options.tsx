@@ -1,42 +1,29 @@
 "use client";
 
+import { Hint } from "@/components/hint.component";
 import { Button } from "@/components/ui/button";
-import {
-    Tooltip,
-    TooltipContent,
-    TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { Clipboard, Copy, Scissors } from "lucide-react";
 
 export const ClipboardOptions = () => {
     return (
         <>
-            <Tooltip delayDuration={500}>
-                <TooltipTrigger asChild>
-                    <Button variant="ghost" size="icon-sm">
-                        <Clipboard />
-                    </Button>
-                </TooltipTrigger>
-                <TooltipContent>Paste</TooltipContent>
-            </Tooltip>
+            <Hint label="Paste">
+                <Button variant="ghost" size="icon-sm">
+                    <Clipboard />
+                </Button>
+            </Hint>
 
-            <Tooltip delayDuration={500}>
-                <TooltipTrigger asChild>
-                    <Button variant="ghost" size="icon-sm">
-                        <Copy />
-                    </Button>
-                </TooltipTrigger>
-                <TooltipContent>Copy</TooltipContent>
-            </Tooltip>
+            <Hint label="Copy">
+                <Button variant="ghost" size="icon-sm">
+                    <Copy />
+                </Button>
+            </Hint>
 
-            <Tooltip delayDuration={500}>
-                <TooltipTrigger asChild>
-                    <Button variant="ghost" size="icon-sm">
-                        <Scissors className="rotate-270" />
-                    </Button>
-                </TooltipTrigger>
-                <TooltipContent>Cut</TooltipContent>
-            </Tooltip>
+            <Hint label="Cut">
+                <Button variant="ghost" size="icon-sm">
+                    <Scissors className="rotate-270" />
+                </Button>
+            </Hint>
         </>
     );
 };

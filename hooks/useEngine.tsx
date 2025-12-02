@@ -33,6 +33,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
     const simulation = useSimulation();
 
     const [key, setKey] = useState<string>();
+
     const keysDown = useRef<Set<string>>(new Set());
 
     const onKeyDown = useCallback(

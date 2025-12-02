@@ -28,29 +28,20 @@ export const GraphSidebar = () => {
     const selection = useSelection();
     const graph = useGraph();
 
-    const selectedCell = useMemo(() => {
-        if (!selection.selection?.start || !selection.selection?.end)
-            return undefined;
-        if (selection.selection?.start !== selection.selection?.end)
-            return undefined;
-
-        return selection.selection?.start;
-    }, [selection.selection?.start, selection.selection?.end]);
-
     const pin = () => {
-        if (!selectedCell) return;
+        if (!selection.selectedCell) return;
 
         if (!!graph.pinnedCell) {
             graph.setPinnedCell(undefined);
             return;
         }
 
-        graph.setPinnedCell(selectedCell);
+        graph.setPinnedCell(selection.selectedCell);
     };
 
     const graphCell = useMemo(() => {
-        return graph.pinnedCell ?? selectedCell;
-    }, [graph.pinnedCell, selectedCell]);
+        return graph.pinnedCell ?? selection.selectedCell;
+    }, [graph.pinnedCell, selection.selectedCell]);
 
     const graphValue = useMemo(() => {
         const value = timelapse.timelapse.get(graphCell)?.get(stepper.step);

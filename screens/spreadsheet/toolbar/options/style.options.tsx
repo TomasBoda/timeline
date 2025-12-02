@@ -1,5 +1,6 @@
 "use client";
 
+import { Hint } from "@/components/hint.component";
 import { Button } from "@/components/ui/button";
 import {
     DropdownMenu,
@@ -7,11 +8,6 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-    Tooltip,
-    TooltipContent,
-    TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { useSelection } from "@/hooks/useSelection";
 import {
     CELL_BACKGROUNDS,
@@ -54,20 +50,17 @@ export const StyleOptions = () => {
     return (
         <>
             <DropdownMenu>
-                <Tooltip delayDuration={500}>
-                    <TooltipTrigger asChild>
-                        <DropdownMenuTrigger asChild>
-                            <Button
-                                variant="ghost"
-                                size="icon-sm"
-                                className="focus-visible:ring-0"
-                            >
-                                <Type />
-                            </Button>
-                        </DropdownMenuTrigger>
-                    </TooltipTrigger>
-                    <TooltipContent>Text color</TooltipContent>
-                </Tooltip>
+                <Hint label="Text color">
+                    <DropdownMenuTrigger asChild>
+                        <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            className="focus-visible:ring-0"
+                        >
+                            <Type />
+                        </Button>
+                    </DropdownMenuTrigger>
+                </Hint>
 
                 <DropdownMenuContent>
                     {CELL_COLORS.map((color) => (
@@ -91,20 +84,17 @@ export const StyleOptions = () => {
             </DropdownMenu>
 
             <DropdownMenu>
-                <Tooltip delayDuration={500}>
-                    <TooltipTrigger asChild>
-                        <DropdownMenuTrigger asChild>
-                            <Button
-                                variant="ghost"
-                                size="icon-sm"
-                                className="focus-visible:ring-0"
-                            >
-                                <PaintBucket />
-                            </Button>
-                        </DropdownMenuTrigger>
-                    </TooltipTrigger>
-                    <TooltipContent>Cell color</TooltipContent>
-                </Tooltip>
+                <Hint label="Cell color">
+                    <DropdownMenuTrigger asChild>
+                        <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            className="focus-visible:ring-0"
+                        >
+                            <PaintBucket />
+                        </Button>
+                    </DropdownMenuTrigger>
+                </Hint>
 
                 <DropdownMenuContent>
                     {CELL_BACKGROUNDS.map((background) => (

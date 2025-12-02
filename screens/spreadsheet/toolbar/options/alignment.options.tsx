@@ -1,11 +1,7 @@
 "use client";
 
+import { Hint } from "@/components/hint.component";
 import { Button } from "@/components/ui/button";
-import {
-    Tooltip,
-    TooltipContent,
-    TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { useSelection } from "@/hooks/useSelection";
 import { useSpreadsheet } from "@/hooks/useSpreadsheet";
 import { SpreadsheetData } from "@/screens/spreadsheet/spreadsheet.data";
@@ -49,44 +45,35 @@ export const AlignmentOptions = () => {
 
     return (
         <>
-            <Tooltip delayDuration={500}>
-                <TooltipTrigger asChild>
-                    <Button
-                        variant={alignment === "left" ? "secondary" : "ghost"}
-                        size="icon-sm"
-                        onClick={() => onAlignmentChange("left")}
-                    >
-                        <TextAlignStart />
-                    </Button>
-                </TooltipTrigger>
-                <TooltipContent>Align left</TooltipContent>
-            </Tooltip>
+            <Hint label="Align left">
+                <Button
+                    variant={alignment === "left" ? "secondary" : "ghost"}
+                    size="icon-sm"
+                    onClick={() => onAlignmentChange("left")}
+                >
+                    <TextAlignStart />
+                </Button>
+            </Hint>
 
-            <Tooltip delayDuration={500}>
-                <TooltipTrigger asChild>
-                    <Button
-                        variant={alignment === "center" ? "secondary" : "ghost"}
-                        size="icon-sm"
-                        onClick={() => onAlignmentChange("center")}
-                    >
-                        <TextAlignCenter />
-                    </Button>
-                </TooltipTrigger>
-                <TooltipContent>Align center</TooltipContent>
-            </Tooltip>
+            <Hint label="Align center">
+                <Button
+                    variant={alignment === "center" ? "secondary" : "ghost"}
+                    size="icon-sm"
+                    onClick={() => onAlignmentChange("center")}
+                >
+                    <TextAlignCenter />
+                </Button>
+            </Hint>
 
-            <Tooltip delayDuration={500}>
-                <TooltipTrigger asChild>
-                    <Button
-                        variant={alignment === "right" ? "secondary" : "ghost"}
-                        size="icon-sm"
-                        onClick={() => onAlignmentChange("right")}
-                    >
-                        <TextAlignEnd />
-                    </Button>
-                </TooltipTrigger>
-                <TooltipContent>Align right</TooltipContent>
-            </Tooltip>
+            <Hint label="Align right">
+                <Button
+                    variant={alignment === "right" ? "secondary" : "ghost"}
+                    size="icon-sm"
+                    onClick={() => onAlignmentChange("right")}
+                >
+                    <TextAlignEnd />
+                </Button>
+            </Hint>
         </>
     );
 };

@@ -2,7 +2,7 @@
 
 import { CellCoords, CellId } from "@/screens/spreadsheet/spreadsheet.model";
 import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
-import { createContext, ReactNode, useContext, useState } from "react";
+import { createContext, ReactNode, useContext, useMemo, useState } from "react";
 import {
     CELL_HEIGHT,
     CELL_WIDTH,
@@ -16,6 +16,7 @@ type Selection = {
 type SelectionContextType = {
     selection?: Selection;
     normalized?: Selection;
+    selectedCell?: CellId;
     select: (selection: Selection) => void;
     Selection: () => ReactNode;
     isSelecting: boolean;
@@ -131,9 +132,20 @@ export const SelectionProvider = ({ children }: { children: ReactNode }) => {
         );
     };
 
+    const normalized = selection
+        ? getNormalizedSelection(selection)
+        : undefined;
+
+    const selectedCell = useMemo(() => {
+        if (!selection?.start || !selection?.end) return undefined;
+        if (selection.start !== selection.end) return undefined;
+        return selection.start;
+    }, [selection?.start, selection?.end]);
+
     const values = {
         selection,
-        normalized: selection ? getNormalizedSelection(selection) : undefined,
+        normalized,
+        selectedCell,
         select,
         Selection,
         isSelecting,
