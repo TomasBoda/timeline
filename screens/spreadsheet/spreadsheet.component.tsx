@@ -19,6 +19,7 @@ import { COLS, ROWS } from "./spreadsheet.constants";
 import { SpreadsheetData } from "./spreadsheet.data";
 import { CellId } from "./spreadsheet.model";
 import { SpreadsheetUtils } from "./spreadsheet.utils";
+import { Check, X } from "lucide-react";
 
 interface UseSpreadsheetKeyboardProps {
     user?: Model.User;
@@ -166,13 +167,9 @@ export const Spreadsheet = ({ user, project, projects }: SpreadsheetProps) => {
 
             const errorValue = value as ErrorValue;
 
-            toast.warning(errorValue.value, {
-                className: "text-red-200",
-                style: {
-                    color: "rgb(141, 94, 35)",
-                    backgroundColor: "rgb(249, 229, 199)",
-                    borderColor: "rgba(141, 94, 35, 0.2)",
-                },
+            toast.error(errorValue.value, {
+                style: { borderRadius: "1000px" },
+                icon: <X className="size-4 text-[#d44e3d]" />,
             });
         },
         [

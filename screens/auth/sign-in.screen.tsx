@@ -8,6 +8,7 @@ import { getClientSupabase } from "@/utils/supabase/client";
 import { useState } from "react";
 import { toast } from "sonner";
 import { AuthForm } from "./auth.form";
+import { X } from "lucide-react";
 
 export const SignInScreen = () => {
     const [email, setEmail] = useState("");
@@ -27,7 +28,12 @@ export const SignInScreen = () => {
 
         if (signInResponse.error) {
             setLoading(false);
-            toast.error("Error signing in");
+
+            toast.error("Error signing in", {
+                style: { borderRadius: "1000px" },
+                icon: <X className="size-4 text-[#d44e3d]" />,
+            });
+
             return;
         }
 

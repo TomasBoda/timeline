@@ -21,6 +21,7 @@ import { useSimulation } from "@/hooks/useSimulation";
 import { SpreadsheetProjectType } from "@/screens/spreadsheet/spreadsheet.model";
 import { toast } from "sonner";
 import { useGraph } from "@/hooks/useGraph";
+import { X } from "lucide-react";
 
 interface SaveDialogProps {
     user: Model.User;
@@ -65,7 +66,12 @@ export const SaveDialog = ({ user, project }: SaveDialogProps) => {
 
         if (response.error || !response.data || response.data.length !== 1) {
             setLoading(false);
-            toast.error("Error saving project");
+
+            toast.error("Error saving project", {
+                style: { borderRadius: "1000px" },
+                icon: <X className="size-4 text-[#d44e3d]" />,
+            });
+
             return;
         }
 
@@ -101,7 +107,12 @@ export const SaveDialog = ({ user, project }: SaveDialogProps) => {
 
         if (response.error) {
             setLoading(false);
-            toast.error("Error updating project");
+
+            toast.error("Error updating project", {
+                style: { borderRadius: "1000px" },
+                icon: <X className="size-4 text-[#d44e3d]" />,
+            });
+
             return;
         }
 

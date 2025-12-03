@@ -14,10 +14,12 @@ export const HelpMenu = () => {
             </MenubarTrigger>
 
             <MenubarContent>
-                <MenubarItem>
-                    <GraduationCap />
-                    Docs
-                </MenubarItem>
+                <a href="/docs" target="_blank">
+                    <MenubarItem>
+                        <GraduationCap />
+                        Docs
+                    </MenubarItem>
+                </a>
 
                 <MenubarItem>
                     <Sigma />

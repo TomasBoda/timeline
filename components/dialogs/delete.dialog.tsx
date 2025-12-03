@@ -12,6 +12,7 @@ import {
     DialogTitle,
 } from "../ui/dialog";
 import { Spinner } from "../ui/spinner";
+import { X } from "lucide-react";
 
 interface DeleteDialogProps {
     project: Model.Project;
@@ -30,7 +31,11 @@ export const DeleteDialog = ({ project }: DeleteDialogProps) => {
 
         if (response.error) {
             setLoading(false);
-            toast.error("Could not delete project");
+
+            toast.error("Could not delete project", {
+                style: { borderRadius: "1000px" },
+                icon: <X className="size-4 text-[#d44e3d]" />,
+            });
             return;
         }
 

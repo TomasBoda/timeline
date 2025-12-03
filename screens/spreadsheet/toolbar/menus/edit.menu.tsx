@@ -5,9 +5,74 @@ import {
     MenubarSeparator,
     MenubarTrigger,
 } from "@/components/ui/menubar";
-import { Clipboard, Copy, RotateCcw, Scissors } from "lucide-react";
+import { useClipboard } from "@/hooks/useClipboard";
+import { useFormula } from "@/hooks/useFormula";
+import { useSelection } from "@/hooks/useSelection";
+import { Check, Clipboard, Copy, RotateCcw } from "lucide-react";
+import { useCallback } from "react";
+import { toast } from "sonner";
+import { SpreadsheetData } from "../../spreadsheet.data";
+import { CellId } from "../../spreadsheet.model";
+import { SpreadsheetUtils } from "../../spreadsheet.utils";
 
 export const EditMenu = () => {
+    const selection = useSelection();
+    const clipboard = useClipboard();
+    const formula = useFormula();
+
+    const onCopyClick = useCallback(() => {
+        if (!selection.normalized?.start || !selection.normalized?.end) return;
+
+        const start = SpreadsheetUtils.cellIdToCoords(
+            selection.normalized.start,
+        );
+        const end = SpreadsheetUtils.cellIdToCoords(selection.normalized.end);
+
+        const cells: CellId[] = [];
+
+        for (let ri = start.ri; ri <= end.ri; ri++) {
+            for (let ci = start.ci; ci <= end.ci; ci++) {
+                cells.push(SpreadsheetUtils.cellCoordsToId({ ri, ci }));
+            }
+        }
+
+        clipboard.copy(cells);
+
+        toast.success("Copied to clipboard", {
+            style: { borderRadius: "1000px" },
+            icon: <Check className="size-4 text-[#539641]" />,
+        });
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [selection.normalized]);
+
+    const onPasteClick = useCallback(() => {
+        if (!selection.normalized?.start) return;
+        const cellId = selection.normalized.start;
+        clipboard.paste(cellId);
+        formula.setValue(SpreadsheetData.get(cellId).formula ?? "");
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [selection.normalized?.start]);
+
+    const onClearClick = useCallback(() => {
+        if (!selection.normalized?.start || !selection.normalized?.end) return;
+
+        const startCellCoords = SpreadsheetUtils.cellIdToCoords(
+            selection.normalized.start,
+        );
+        const endCellCoords = SpreadsheetUtils.cellIdToCoords(
+            selection.normalized.end,
+        );
+
+        for (let ri = startCellCoords.ri; ri <= endCellCoords.ri; ri++) {
+            for (let ci = startCellCoords.ci; ci <= endCellCoords.ci; ci++) {
+                SpreadsheetData.update(
+                    SpreadsheetUtils.cellCoordsToId({ ri, ci }),
+                    { formula: "" },
+                );
+            }
+        }
+    }, [selection.normalized?.start, selection.normalized?.end]);
+
     return (
         <MenubarMenu>
             <MenubarTrigger className="hover:bg-muted px-2 font-normal transition-all">
@@ -15,24 +80,19 @@ export const EditMenu = () => {
             </MenubarTrigger>
 
             <MenubarContent>
-                <MenubarItem>
-                    <Scissors />
-                    Cut
-                </MenubarItem>
-
-                <MenubarItem>
+                <MenubarItem onClick={onCopyClick}>
                     <Copy />
                     Copy
                 </MenubarItem>
 
-                <MenubarItem>
+                <MenubarItem onClick={onPasteClick}>
                     <Clipboard />
                     Paste
                 </MenubarItem>
 
                 <MenubarSeparator />
 
-                <MenubarItem>
+                <MenubarItem onClick={onClearClick}>
                     <RotateCcw />
                     Clear
                 </MenubarItem>

@@ -5,6 +5,7 @@ import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { getClientSupabase } from "@/utils/supabase/client";
+import { X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { AuthForm } from "./auth.form";
@@ -28,7 +29,12 @@ export const SignUpScreen = () => {
 
         if (signUpResponse.error || !signUpResponse.data.user) {
             setLoading(false);
-            toast.error("Error signing up");
+
+            toast.error("Error signing up", {
+                style: { borderRadius: "1000px" },
+                icon: <X className="size-4 text-[#d44e3d]" />,
+            });
+
             return;
         }
 
@@ -38,7 +44,12 @@ export const SignUpScreen = () => {
 
         if (response.error) {
             setLoading(false);
-            toast.error("Error creating user");
+
+            toast.error("Error creating user", {
+                style: { borderRadius: "1000px" },
+                icon: <X className="size-4 text-[#d44e3d]" />,
+            });
+
             return;
         }
 

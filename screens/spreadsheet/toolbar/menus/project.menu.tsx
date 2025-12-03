@@ -8,7 +8,7 @@ import {
     MenubarTrigger,
 } from "@/components/ui/menubar";
 import { useDialog } from "@/hooks/useDialog";
-import { Lock, LockOpen, Settings2, Share2, Trash2 } from "lucide-react";
+import { Check, Lock, LockOpen, Settings2, Share2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 interface ProjectMenuProps {
@@ -32,7 +32,10 @@ export const ProjectMenu = ({ user, project }: ProjectMenuProps) => {
             `${window.location.origin}/spreadsheet/${project.id}`,
         );
 
-        toast.success("Link copied to clipboard");
+        toast.success("Link copied to clipboard", {
+            style: { borderRadius: "1000px" },
+            icon: <Check className="size-4 text-[#539641]" />,
+        });
     };
 
     const onDeleteClick = () => {
