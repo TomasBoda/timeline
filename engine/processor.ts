@@ -48,6 +48,8 @@ export namespace Processor {
     const getParsedCells = (cells: CellId[]): ParsedCell[] => {
         const parsedCells: ParsedCell[] = [];
 
+        const parser = new Parser();
+
         for (const cellId of cells) {
             const { formula } = SpreadsheetData.get(cellId);
             const { default: defaultFormula, primary: primaryFormula } =
@@ -64,7 +66,6 @@ export namespace Processor {
                 continue;
             }
 
-            const parser = new Parser();
             let parsedCell: ParsedCell;
 
             try {
@@ -209,8 +210,10 @@ export namespace Processor {
         const dependencyGraph = getDependencyGraph(parsedCells, step);
         const sortedCells = topologicalSort(dependencyGraph);
 
+        const lookupMap = new Map(parsedCells.map((c) => [c.cellId, c]));
+
         return sortedCells
-            .map((cellId) => parsedCells.find((cell) => cell.cellId === cellId))
+            .map((cellId) => lookupMap.get(cellId))
             .filter((cell) => cell !== undefined);
     };
 

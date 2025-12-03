@@ -3,7 +3,7 @@ import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
 import { BOOLEAN_FALSE, BOOLEAN_TRUE } from "../constants";
 
 export class Lexer {
-    private formula: string[] = [];
+    private formula: string = "";
     private tokens: Token[] = [];
 
     private index: number = 0;
@@ -24,7 +24,7 @@ export class Lexer {
     };
 
     public tokenize(formula: string): Token[] {
-        this.formula = formula.split("");
+        this.formula = formula;
         this.tokens = [];
         this.index = 0;
 
@@ -181,7 +181,10 @@ export class Lexer {
     // char utilities
 
     private isAlpha(value: string): boolean {
-        return /^[A-Za-z]+$/.test(value);
+        const code = value.charCodeAt(0);
+        const isLowerCaseAlpha = code >= 97 && code <= 122;
+        const isUpperCaseAlpha = code >= 65 && code <= 90;
+        return isLowerCaseAlpha || isUpperCaseAlpha;
     }
 
     private isNumber(value: string): boolean {
