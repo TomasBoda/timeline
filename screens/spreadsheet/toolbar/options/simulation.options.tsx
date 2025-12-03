@@ -3,11 +3,9 @@
 import { Hint } from "@/components/hint.component";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { Value } from "@/engine/runtime";
 import { useDialog } from "@/hooks/useDialog";
 import { useSimulation } from "@/hooks/useSimulation";
 import { useStepper } from "@/hooks/useStepper";
-import { useTimelapse } from "@/hooks/useTimelapse";
 import {
     ArrowLeft,
     ArrowRight,
@@ -19,13 +17,11 @@ import {
     Zap,
     ZapOff,
 } from "lucide-react";
-import { useMemo } from "react";
 
 export const SimulationOptions = () => {
     const stepper = useStepper();
     const dialog = useDialog();
     const simulation = useSimulation();
-    const timelapse = useTimelapse();
 
     const togglePowerMode = () => {
         if (stepper.step > 0) {
@@ -62,27 +58,6 @@ export const SimulationOptions = () => {
     const onOptionsClick = () => {
         dialog.open("simulation-dialog");
     };
-
-    const memoryUsageInBytes = useMemo(() => {
-        const object: { [key: string]: any } = {};
-
-        for (const [cellId, steps] of timelapse.timelapse.entries()) {
-            const data: { [key: number]: Value } = {};
-            for (const [step, value] of steps.entries()) data[step] = value;
-            object[cellId] = data;
-        }
-
-        const bytes = JSON.stringify(object).length * 2;
-        return bytes;
-    }, [timelapse.timelapse]);
-
-    const memoryUsage = useMemo(() => {
-        if (memoryUsageInBytes < 1024) return `${memoryUsageInBytes} B`;
-        const kilobytes = memoryUsageInBytes / 1024;
-        if (kilobytes < 1024) return `${kilobytes.toFixed(2)} KB`;
-        const megabytes = kilobytes / 1024;
-        return `${megabytes.toFixed(2)} MB`;
-    }, [memoryUsageInBytes]);
 
     return (
         <>
@@ -160,18 +135,6 @@ export const SimulationOptions = () => {
             <Hint label="Options">
                 <Button variant="ghost" size="icon-sm" onClick={onOptionsClick}>
                     <Settings />
-                </Button>
-            </Hint>
-
-            <Separator orientation="vertical" className="mx-2 h-5!" />
-
-            <Hint label="Memory usage">
-                <Button
-                    variant="ghost"
-                    size="sm"
-                    className="font-mono font-normal"
-                >
-                    {memoryUsage}
                 </Button>
             </Hint>
         </>

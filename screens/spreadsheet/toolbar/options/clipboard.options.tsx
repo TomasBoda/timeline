@@ -2,7 +2,7 @@
 
 import { Hint } from "@/components/hint.component";
 import { Button } from "@/components/ui/button";
-import { Clipboard, Copy, Scissors } from "lucide-react";
+import { Clipboard, Copy } from "lucide-react";
 
 export const ClipboardOptions = () => {
     return (
@@ -16,12 +16,6 @@ export const ClipboardOptions = () => {
             <Hint label="Copy">
                 <Button variant="ghost" size="icon-sm">
                     <Copy />
-                </Button>
-            </Hint>
-
-            <Hint label="Cut">
-                <Button variant="ghost" size="icon-sm">
-                    <Scissors className="rotate-270" />
                 </Button>
             </Hint>
         </>

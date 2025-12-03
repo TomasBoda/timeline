@@ -3,17 +3,17 @@ import { Fragment } from "react";
 import { AlignmentOptions } from "./options/alignment.options";
 import { ClipboardOptions } from "./options/clipboard.options";
 import { FontOptions } from "./options/font.options";
-import { FormulaOptions } from "./options/formula.options";
 import { SimulationOptions } from "./options/simulation.options";
+import { SpreadsheetOptions } from "./options/spreadsheet.options";
 import { StyleOptions } from "./options/style.options";
 
 export const Options = () => {
     const options = [
-        FormulaOptions,
         ClipboardOptions,
         FontOptions,
         StyleOptions,
         AlignmentOptions,
+        SpreadsheetOptions,
         SimulationOptions,
     ];
 

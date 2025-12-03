@@ -1,5 +1,5 @@
-import { CellData } from "./spreadsheet.wrapper";
 import { CELL_HEIGHT, CELL_WIDTH } from "../spreadsheet.constants";
+import { CellData } from "./spreadsheet.wrapper";
 
 export const SpreadsheetCell = ({
     ri,
@@ -45,6 +45,7 @@ export const SpreadsheetCell = ({
                         fontWeight: isBold ? "bold" : "normal",
                         fontStyle: isItalic ? "italic" : "normal",
                         textDecoration: isUnderline ? "underline" : "none",
+                        textUnderlineOffset: isUnderline ? "2px" : "0px",
                         fontSize,
                         textAlign: align,
                     }}

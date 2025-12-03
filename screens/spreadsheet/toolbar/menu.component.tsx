@@ -5,17 +5,10 @@ import { Hint } from "@/components/hint.component";
 import { Button } from "@/components/ui/button";
 import { Menubar } from "@/components/ui/menubar";
 import { useDialog } from "@/hooks/useDialog";
-import {
-    ChartNoAxesGantt,
-    LogOut,
-    Settings,
-    Trash2,
-    UserRound,
-} from "lucide-react";
-import { ChatMenu } from "./menus/chat.menu";
+import { useRightSidebar } from "@/hooks/useRightSidebar";
+import { ChartNoAxesGantt, LogOut, Settings, UserRound } from "lucide-react";
 import { EditMenu } from "./menus/edit.menu";
 import { FileMenu } from "./menus/file.menu";
-import { GraphMenu } from "./menus/graph.menu";
 import { HelpMenu } from "./menus/help.menu";
 import { ProjectMenu } from "./menus/project.menu";
 import { ProjectsMenu } from "./menus/projects.menu";
@@ -28,14 +21,10 @@ interface MenuProps {
 
 export const Menu = ({ user, project, projects }: MenuProps) => {
     const dialog = useDialog();
+    const rightSidebar = useRightSidebar();
 
     const onSignOutClick = async () => {
         dialog.open("sign-out-dialog");
-    };
-
-    const onDeleteClick = () => {
-        if (!project) return;
-        dialog.open("delete-dialog", { project });
     };
 
     const onSettingsClick = () => {
@@ -43,52 +32,37 @@ export const Menu = ({ user, project, projects }: MenuProps) => {
     };
 
     return (
-        <div className="flex w-full flex-row items-center gap-2 border-b p-2">
-            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-            <a href="/" className="cursor-default">
-                <ChartNoAxesGantt
-                    className="text-primary mr-1 ml-1 size-5"
-                    strokeWidth={2}
-                    color="var(--selection-border)"
-                    fill="var(--selection-bg)"
-                />
-            </a>
+        <div
+            className="grid w-full grid-cols-[1fr_auto] items-center gap-2 border-b p-2"
+            style={project ? { gridTemplateColumns: "1fr auto 1fr" } : {}}
+        >
+            <div className="flex flex-row items-center gap-2">
+                {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+                <a href="/" className="cursor-default">
+                    <ChartNoAxesGantt
+                        className="text-primary mr-1 ml-1 size-5"
+                        strokeWidth={2}
+                        color="var(--selection-border)"
+                        fill="var(--selection-bg)"
+                    />
+                </a>
 
-            <Menubar className="h-auto border-none p-0! shadow-none">
-                <FileMenu user={user} project={project} />
+                <Menubar className="h-auto border-none p-0! shadow-none">
+                    <FileMenu user={user} project={project} />
 
-                <EditMenu />
+                    <EditMenu />
 
-                {projects && (
-                    <ProjectsMenu project={project} projects={projects} />
-                )}
+                    {projects && (
+                        <ProjectsMenu project={project} projects={projects} />
+                    )}
 
-                {project && user && (
-                    <ProjectMenu user={user} project={project} />
-                )}
+                    <HelpMenu />
+                </Menubar>
+            </div>
 
-                <GraphMenu />
+            {project && user && <ProjectMenu user={user} project={project} />}
 
-                {user?.role === "admin" && <ChatMenu />}
-
-                <HelpMenu />
-            </Menubar>
-
-            <div className="flex-1" />
-
-            <div className="flex flex-row items-center">
-                {project && (
-                    <Hint label="Delete project">
-                        <Button
-                            size="icon-sm"
-                            variant="ghost"
-                            onClick={onDeleteClick}
-                        >
-                            <Trash2 />
-                        </Button>
-                    </Hint>
-                )}
-
+            <div className="flex flex-row items-center justify-end">
                 {user ? (
                     <Hint label="Sign out">
                         <Button

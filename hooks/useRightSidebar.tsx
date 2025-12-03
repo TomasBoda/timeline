@@ -1,7 +1,6 @@
 "use client";
 
 import { Model } from "@/api/model";
-import { ChatSidebar } from "@/components/sidebars/chat.sidebar";
 import { GraphSidebar } from "@/components/sidebars/graph.sidebar";
 import {
     createContext,
@@ -11,7 +10,7 @@ import {
     useState,
 } from "react";
 
-export type RightSidebarType = "graph" | "chat";
+export type RightSidebarType = "graph";
 
 type RightSidebarContextType = {
     isOpen: boolean;
@@ -73,9 +72,6 @@ export function RightSidebarProvider({
 
                 <div className="bg-background w-full shrink-0 overflow-auto border-l transition-all duration-300 ease-in-out">
                     {type === "graph" && <GraphSidebar />}
-                    {type === "chat" && user?.role === "admin" && (
-                        <ChatSidebar />
-                    )}
                 </div>
             </div>
         </RightSidebarContext.Provider>

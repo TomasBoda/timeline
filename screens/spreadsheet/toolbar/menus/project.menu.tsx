@@ -1,5 +1,6 @@
 import { Model } from "@/api/model";
 import {
+    Menubar,
     MenubarContent,
     MenubarItem,
     MenubarMenu,
@@ -7,14 +8,7 @@ import {
     MenubarTrigger,
 } from "@/components/ui/menubar";
 import { useDialog } from "@/hooks/useDialog";
-import {
-    ChevronRight,
-    Lock,
-    LockOpen,
-    Settings2,
-    Share2,
-    Trash2,
-} from "lucide-react";
+import { Lock, LockOpen, Settings2, Share2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 interface ProjectMenuProps {
@@ -46,11 +40,9 @@ export const ProjectMenu = ({ user, project }: ProjectMenuProps) => {
     };
 
     return (
-        <>
-            <ChevronRight className="size-4 opacity-25" />
-
+        <Menubar className="h-auto border-none p-0! shadow-none">
             <MenubarMenu>
-                <MenubarTrigger className="hover:bg-muted px-2 font-normal transition-all">
+                <MenubarTrigger className="hover:bg-muted font-semibold transition-all">
                     {project.title}
                 </MenubarTrigger>
 
@@ -81,6 +73,6 @@ export const ProjectMenu = ({ user, project }: ProjectMenuProps) => {
                     </MenubarItem>
                 </MenubarContent>
             </MenubarMenu>
-        </>
+        </Menubar>
     );
 };

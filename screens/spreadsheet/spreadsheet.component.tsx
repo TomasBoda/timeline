@@ -62,11 +62,6 @@ const useSpreadsheetKeyboard = ({
                     event.preventDefault();
                     rightSidebar.toggle("graph");
                 }
-
-                if (event.key === "l" && user?.role === "admin") {
-                    event.preventDefault();
-                    rightSidebar.toggle("chat");
-                }
             }
         },
         // eslint-disable-next-line react-hooks/exhaustive-deps
