@@ -1,3 +1,3 @@
-# TIMELINE
+# Timeline
 
-Official repository for the TIMELINE project.
+Official repository for the Timeline project.

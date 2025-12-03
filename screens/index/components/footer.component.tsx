@@ -80,7 +80,7 @@ export const Footer = () => {
 
                 <div className="flex w-full flex-row items-center gap-5">
                     <div className="text-primary-foreground/60 text-md cursor-default">
-                        © 2025 TIMELINE. All rights reserved.
+                        © 2025 Timeline. All rights reserved.
                     </div>
 
                     <div className="flex-1" />

@@ -3,6 +3,7 @@ import {
     MenubarItem,
     MenubarMenu,
     MenubarSeparator,
+    MenubarShortcut,
     MenubarTrigger,
 } from "@/components/ui/menubar";
 import { useClipboard } from "@/hooks/useClipboard";
@@ -83,11 +84,13 @@ export const EditMenu = () => {
                 <MenubarItem onClick={onCopyClick}>
                     <Copy />
                     Copy
+                    <MenubarShortcut>⌘C</MenubarShortcut>
                 </MenubarItem>
 
                 <MenubarItem onClick={onPasteClick}>
                     <Clipboard />
                     Paste
+                    <MenubarShortcut>⌘V</MenubarShortcut>
                 </MenubarItem>
 
                 <MenubarSeparator />

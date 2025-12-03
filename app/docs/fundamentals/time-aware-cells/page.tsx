@@ -58,7 +58,7 @@ export default function Page() {
             <Spacing />
 
             <Paragraph>
-                There are three types of cells in TIMELINE - <b>stateful</b>,
+                There are three types of cells in Timeline - <b>stateful</b>,
                 <b>stateless</b> and <b>constant</b> cells. This type defines
                 how a cell is treated in terms of its calculation and storage of
                 previous values.

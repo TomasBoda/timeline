@@ -5,13 +5,14 @@ import { Hint } from "@/components/hint.component";
 import { Button } from "@/components/ui/button";
 import { Menubar } from "@/components/ui/menubar";
 import { useDialog } from "@/hooks/useDialog";
-import { useRightSidebar } from "@/hooks/useRightSidebar";
 import { ChartNoAxesGantt, LogOut, Settings, UserRound } from "lucide-react";
 import { EditMenu } from "./menus/edit.menu";
 import { FileMenu } from "./menus/file.menu";
+import { FormatMenu } from "./menus/format.menu";
 import { HelpMenu } from "./menus/help.menu";
 import { ProjectMenu } from "./menus/project.menu";
 import { ProjectsMenu } from "./menus/projects.menu";
+import { ViewMenu } from "./menus/view.menu";
 
 interface MenuProps {
     user?: Model.User;
@@ -21,7 +22,6 @@ interface MenuProps {
 
 export const Menu = ({ user, project, projects }: MenuProps) => {
     const dialog = useDialog();
-    const rightSidebar = useRightSidebar();
 
     const onSignOutClick = async () => {
         dialog.open("sign-out-dialog");
@@ -49,8 +49,9 @@ export const Menu = ({ user, project, projects }: MenuProps) => {
 
                 <Menubar className="h-auto border-none p-0! shadow-none">
                     <FileMenu user={user} project={project} />
-
                     <EditMenu />
+                    <ViewMenu />
+                    <FormatMenu />
 
                     {projects && (
                         <ProjectsMenu project={project} projects={projects} />

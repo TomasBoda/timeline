@@ -77,7 +77,6 @@ export const FileMenu = ({ user, project }: FileMenuProps) => {
                 <MenubarItem onClick={onSettingsClick}>
                     <Settings />
                     Settings
-                    <MenubarShortcut>⌘I</MenubarShortcut>
                 </MenubarItem>
             </MenubarContent>
         </MenubarMenu>

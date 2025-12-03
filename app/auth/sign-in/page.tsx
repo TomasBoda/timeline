@@ -2,7 +2,7 @@ import { SignInScreen } from "@/screens/auth/sign-in.screen";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-    title: "Sign In | TIMELINE",
+    title: "Sign In | Timeline",
 };
 
 export default function Page() {
