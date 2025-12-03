@@ -3,6 +3,8 @@ import {
     BooleanValue,
     CategoricalCoord,
     CategoricalCoordValue,
+    ErrorType,
+    ErrorValue,
     FuncCall,
     FuncProps,
     GraphType,
@@ -39,6 +41,11 @@ const createBoolean = (value: BooleanType): BooleanValue => ({
 
 const createString = (value: StringType): StringValue => ({
     type: ValueType.String,
+    value,
+});
+
+const createError = (value: ErrorType): ErrorValue => ({
+    type: ValueType.Error,
     value,
 });
 
@@ -282,6 +289,11 @@ export namespace Functions {
     export const sqrt = ({ args }: FuncProps): Value => {
         const value = expectNumber(args, 0);
         const result = Math.sqrt(value.value);
+
+        if (isNaN(result)) {
+            return createError("Invalid SQRT input");
+        }
+
         return createNumber(result);
     };
 
@@ -446,9 +458,11 @@ export namespace Functions {
 
     // SUM (RANGE)
     export const sum = ({ args }: FuncProps): Value => {
-        const range = expectRange(args, 0);
+        const values = parseArgs(args).filter(
+            (value) => value.type === ValueType.Number,
+        ) as NumberValue[];
 
-        const sum = range.value.reduce<number>((acc, value) => {
+        const sum = values.reduce<number>((acc, value) => {
             if (value.type !== ValueType.Number) {
                 return acc;
             }
@@ -462,9 +476,11 @@ export namespace Functions {
 
     // PRODUCT (RANGE)
     export const product = ({ args }: FuncProps): Value => {
-        const range = expectRange(args, 0);
+        const values = parseArgs(args).filter(
+            (value) => value.type === ValueType.Number,
+        ) as NumberValue[];
 
-        const sum = range.value.reduce<number>((acc, value) => {
+        const sum = values.reduce<number>((acc, value) => {
             if (value.type !== ValueType.Number) {
                 return acc;
             }
@@ -478,9 +494,11 @@ export namespace Functions {
 
     // AVERAGE (RANGE)
     export const average = ({ args }: FuncProps): Value => {
-        const range = expectRange(args, 0);
+        const values = parseArgs(args).filter(
+            (value) => value.type === ValueType.Number,
+        ) as NumberValue[];
 
-        const sum = range.value.reduce<[number, number]>(
+        const sum = values.reduce<[number, number]>(
             (acc, value) => {
                 if (value.type !== ValueType.Number) {
                     return acc;
@@ -503,9 +521,11 @@ export namespace Functions {
 
     // COUNT (RANGE)
     export const count = ({ args }: FuncProps): Value => {
-        const range = expectRange(args, 0);
+        const values = parseArgs(args).filter(
+            (value) => value.type === ValueType.Number,
+        ) as NumberValue[];
 
-        const count = range.value.reduce<number>((acc, value) => {
+        const count = values.reduce<number>((acc, value) => {
             if (value.type !== ValueType.Number) {
                 return acc;
             }
