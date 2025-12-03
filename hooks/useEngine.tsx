@@ -32,7 +32,8 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
     const timelapse = useTimelapse();
     const simulation = useSimulation();
 
-    const [key, setKey] = useState<string>();
+    const [keyPress, setKeyPress] = useState<string>();
+    const [keyHold, setKeyHold] = useState<string>();
 
     const keysDown = useRef<Set<string>>(new Set());
 
@@ -49,7 +50,8 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
             keysDown.current.add(pressedKey);
             event.preventDefault();
             event.stopPropagation();
-            setKey(pressedKey);
+            setKeyPress(pressedKey);
+            setKeyHold(pressedKey);
         },
         [stepper.isPlaying],
     );
@@ -61,11 +63,15 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
             const releasedKey = event.key;
             keysDown.current.delete(releasedKey);
 
-            if (key === releasedKey) {
-                setKey(undefined);
+            if (keyPress === releasedKey) {
+                setKeyPress(undefined);
+            }
+
+            if (keyHold === releasedKey) {
+                setKeyHold(undefined);
             }
         },
-        [stepper.isPlaying, key],
+        [stepper.isPlaying, keyPress, keyHold],
     );
 
     useEffect(() => {
@@ -77,22 +83,6 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
             document.removeEventListener("keyup", onKeyUp);
         };
     }, [onKeyDown, onKeyUp]);
-
-    const reevaluate = () => {
-        const cells = Object.keys(spreadsheet.data) as CellId[];
-
-        const newTimelapse = Processor.process(
-            cells,
-            new Map(),
-            0,
-            simulation.powerMode,
-        );
-
-        if (!newTimelapse) return;
-
-        timelapse.setTimelapse(newTimelapse);
-        stepper.setStep(0);
-    };
 
     const checkResetCondition = () => {
         const { resetCondition } = simulation;
@@ -153,16 +143,16 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
     const evaluate = (step: number) => {
         const cells = Object.keys(spreadsheet.data) as CellId[];
 
-        const currentKey = key;
-        setKey(undefined);
-
-        const newTimelapse = Processor.process(
+        const newTimelapse = Processor.process({
             cells,
-            timelapse.timelapse,
+            timelapse: timelapse.timelapse,
             step,
-            simulation.powerMode,
-            currentKey,
-        );
+            powerMode: simulation.powerMode,
+            keyPress,
+            keyHold,
+        });
+
+        setKeyPress(undefined);
 
         if (!newTimelapse) return;
 
@@ -170,6 +160,22 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
 
         checkResetCondition();
         checkStopCondition();
+    };
+
+    const reevaluate = () => {
+        const cells = Object.keys(spreadsheet.data) as CellId[];
+
+        const newTimelapse = Processor.process({
+            cells,
+            timelapse: new Map(),
+            step: 0,
+            powerMode: simulation.powerMode,
+        });
+
+        if (!newTimelapse) return;
+
+        timelapse.setTimelapse(newTimelapse);
+        stepper.setStep(0);
     };
 
     const values = { reevaluate, evaluate };

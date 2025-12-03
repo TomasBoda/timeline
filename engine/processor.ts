@@ -482,13 +482,23 @@ export namespace Processor {
         return stateMap;
     };
 
-    export const process = (
-        cells: CellId[],
-        timelapse: Timelapse,
-        step: number,
-        powerMode: boolean,
-        key?: string,
-    ) => {
+    interface ProcessProps {
+        cells: CellId[];
+        timelapse: Timelapse;
+        step: number;
+        powerMode: boolean;
+        keyPress?: string;
+        keyHold?: string;
+    }
+
+    export const process = ({
+        cells,
+        timelapse,
+        step,
+        powerMode,
+        keyPress,
+        keyHold,
+    }: ProcessProps) => {
         if (step === 0) {
             timelapse.clear();
             errorCells = [];
@@ -526,7 +536,8 @@ export namespace Processor {
                             expression,
                             step,
                             timelapse,
-                            key,
+                            keyPress,
+                            keyHold,
                         );
                         previous.set(step, value);
                         timelapse.set(cell.cellId, previous);
@@ -554,7 +565,8 @@ export namespace Processor {
                             expression,
                             step,
                             timelapse,
-                            key,
+                            keyPress,
+                            keyHold,
                         );
                         previous.clear();
                         previous.set(step, value);
@@ -583,7 +595,8 @@ export namespace Processor {
                             expression,
                             step,
                             timelapse,
-                            key,
+                            keyPress,
+                            keyHold,
                         );
 
                         previous.set(step, value);

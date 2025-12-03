@@ -28,17 +28,20 @@ import {
 export class Runtime {
     private timelapse: Timelapse = new Map();
     private step: number = 0;
-    private key?: string;
+    private keyPress?: string;
+    private keyHold?: string;
 
     public run(
         expression: Expression,
         step: number,
         timelapse: Timelapse,
-        key?: string,
+        keyPress?: string,
+        keyHold?: string,
     ): Value {
         this.step = step;
         this.timelapse = timelapse;
-        this.key = key;
+        this.keyPress = keyPress;
+        this.keyHold = keyHold;
 
         return this.runFormula(expression);
     }
@@ -462,7 +465,8 @@ export class Runtime {
             args,
             timelapse: this.timelapse,
             step: this.step,
-            key: this.key,
+            keyPress: this.keyPress,
+            keyHold: this.keyHold,
         });
     }
 

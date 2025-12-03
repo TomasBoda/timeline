@@ -30,13 +30,14 @@ describe("Runtime", () => {
         }
 
         for (let step = 0; step < steps; step++) {
-            timelapse = Processor.process(
+            timelapse = Processor.process({
                 cells,
                 timelapse,
                 step,
-                false,
-                undefined,
-            );
+                powerMode: false,
+                keyPress: undefined,
+                keyHold: undefined,
+            });
             callback?.(step);
         }
     };

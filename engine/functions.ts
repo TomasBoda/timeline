@@ -150,11 +150,19 @@ const parseArgs = (args: Value[]): Value[] => {
 };
 
 export namespace Functions {
-    // KEY (STRING)
-    export const key = ({ args, key }: FuncProps): Value => {
+    // KEYPRESS (STRING)
+    export const keypress = ({ args, keyPress }: FuncProps): Value => {
         const pressedKey = expectString(args, 0);
         return createBoolean(
-            key?.toUpperCase() === pressedKey.value.toUpperCase(),
+            keyPress?.toUpperCase() === pressedKey.value.toUpperCase(),
+        );
+    };
+
+    // KEYHOLD (STRING)
+    export const keyhold = ({ args, keyHold }: FuncProps): Value => {
+        const pressedKey = expectString(args, 0);
+        return createBoolean(
+            keyHold?.toUpperCase() === pressedKey.value.toUpperCase(),
         );
     };
 
@@ -862,7 +870,8 @@ export namespace GraphFunctions {
 }
 
 export const SUPPORTED_FUNCTIONS = [
-    "KEY",
+    "KEYPRESS",
+    "KEYHOLD",
 
     "ABS",
     "FLOOR",
@@ -946,10 +955,15 @@ export const FUNCTIONS_INFO: {
         example: string;
     };
 } = {
-    KEY: {
-        name: "KEY",
+    KEYPRESS: {
+        name: "KEYPRESS",
         description: "Returns if the key is pressed",
-        example: '= KEY("Space")',
+        example: '= KEYPRESS("Space")',
+    },
+    KEYHOLD: {
+        name: "KEYHOLD",
+        description: "Returns if the key is pressed continuously",
+        example: '= KEYHOLD("Space")',
     },
     ABS: {
         name: "ABS",
@@ -1251,7 +1265,8 @@ export const FUNCTIONS_INFO_LIST = Object.values(FUNCTIONS_INFO) as {
 }[];
 
 export const FUNCTIONS: { [key in FunctionName]: FuncCall } = {
-    KEY: Functions.key,
+    KEYPRESS: Functions.keypress,
+    KEYHOLD: Functions.keyhold,
 
     ABS: Functions.abs,
     FLOOR: Functions.floor,
