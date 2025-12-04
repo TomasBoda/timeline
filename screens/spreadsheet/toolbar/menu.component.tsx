@@ -1,6 +1,7 @@
 "use client";
 
 import { Model } from "@/api/model";
+import { Debug } from "@/components/debug.component";
 import { Hint } from "@/components/hint.component";
 import { Button } from "@/components/ui/button";
 import { Menubar } from "@/components/ui/menubar";
@@ -64,6 +65,8 @@ export const Menu = ({ user, project, projects }: MenuProps) => {
             {project && user && <ProjectMenu user={user} project={project} />}
 
             <div className="flex flex-row items-center justify-end">
+                <Debug />
+
                 {user ? (
                     <Hint label="Sign out">
                         <Button

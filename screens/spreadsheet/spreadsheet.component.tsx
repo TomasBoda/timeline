@@ -11,6 +11,7 @@ import { useRightSidebar } from "@/hooks/useRightSidebar";
 import { useSpreadsheet } from "@/hooks/useSpreadsheet";
 import { useStepper } from "@/hooks/useStepper";
 import { useTimelapse } from "@/hooks/useTimelapse";
+import { X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { useSelection } from "../../hooks/useSelection";
@@ -19,7 +20,6 @@ import { COLS, ROWS } from "./spreadsheet.constants";
 import { SpreadsheetData } from "./spreadsheet.data";
 import { CellId } from "./spreadsheet.model";
 import { SpreadsheetUtils } from "./spreadsheet.utils";
-import { Check, X } from "lucide-react";
 
 interface UseSpreadsheetKeyboardProps {
     user?: Model.User;

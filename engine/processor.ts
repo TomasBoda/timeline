@@ -8,6 +8,7 @@ import {
 import { SpreadsheetData } from "@/screens/spreadsheet/spreadsheet.data";
 import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
 import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
+import { Analyzer } from "./analyzer";
 import {
     BinaryExpression,
     CallExpression,
@@ -514,6 +515,8 @@ export namespace Processor {
             spreadsheetCells = [...sortedCells];
             stateMap = getCellStateMap(spreadsheetCells, step);
             prevMap = powerMode ? getCellPrevMap(spreadsheetCells) : new Map();
+
+            Analyzer.analyze(cells, step);
         }
 
         const runtime = new Runtime();
