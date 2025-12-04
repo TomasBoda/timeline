@@ -6,6 +6,8 @@ import {
     MenubarShortcut,
     MenubarTrigger,
 } from "@/components/ui/menubar";
+import { useAlignment } from "@/hooks/useAlignment";
+import { useFont } from "@/hooks/useFont";
 import { useRightSidebar } from "@/hooks/useRightSidebar";
 import {
     Bold,
@@ -18,7 +20,8 @@ import {
 } from "lucide-react";
 
 export const FormatMenu = () => {
-    const rightSidebar = useRightSidebar();
+    const font = useFont();
+    const alignment = useAlignment();
 
     return (
         <MenubarMenu>
@@ -27,34 +30,43 @@ export const FormatMenu = () => {
             </MenubarTrigger>
 
             <MenubarContent>
-                <MenubarItem>
+                <MenubarItem onClick={font.onBoldClick}>
                     <Bold />
                     Bold
+                    <MenubarShortcut>⌘B</MenubarShortcut>
                 </MenubarItem>
 
-                <MenubarItem>
+                <MenubarItem onClick={font.onItalicClick}>
                     <Italic />
                     Italic
+                    <MenubarShortcut>⌘I</MenubarShortcut>
                 </MenubarItem>
 
-                <MenubarItem>
+                <MenubarItem onClick={font.onUnderlineClick}>
                     <Underline />
                     Underline
+                    <MenubarShortcut>⌘U</MenubarShortcut>
                 </MenubarItem>
 
                 <MenubarSeparator />
 
-                <MenubarItem>
+                <MenubarItem
+                    onClick={() => alignment.onAlignmentChange("left")}
+                >
                     <TextAlignStart />
                     Align left
                 </MenubarItem>
 
-                <MenubarItem>
+                <MenubarItem
+                    onClick={() => alignment.onAlignmentChange("center")}
+                >
                     <TextAlignCenter />
                     Align center
                 </MenubarItem>
 
-                <MenubarItem>
+                <MenubarItem
+                    onClick={() => alignment.onAlignmentChange("right")}
+                >
                     <TextAlignEnd />
                     Align right
                 </MenubarItem>

@@ -102,3 +102,5 @@ export const REFERENCE_COLORS = [
     "#66b397",
     "#66d9cd",
 ];
+
+export const FONT_SIZES = [10, 12, 14, 16, 18, 20, 22, 24];

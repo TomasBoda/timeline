@@ -63,13 +63,11 @@ export const FileMenu = ({ user, project }: FileMenuProps) => {
                 <MenubarItem onClick={onImportClick}>
                     <Download />
                     Import
-                    <MenubarShortcut>⌘I</MenubarShortcut>
                 </MenubarItem>
 
                 <MenubarItem onClick={onExportClick}>
                     <Upload />
                     Export
-                    <MenubarShortcut>⌘E</MenubarShortcut>
                 </MenubarItem>
 
                 <MenubarSeparator />

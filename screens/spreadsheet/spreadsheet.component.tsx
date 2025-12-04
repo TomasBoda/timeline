@@ -20,6 +20,7 @@ import { COLS, ROWS } from "./spreadsheet.constants";
 import { SpreadsheetData } from "./spreadsheet.data";
 import { CellId } from "./spreadsheet.model";
 import { SpreadsheetUtils } from "./spreadsheet.utils";
+import { useFont } from "@/hooks/useFont";
 
 interface UseSpreadsheetKeyboardProps {
     user?: Model.User;
@@ -35,6 +36,7 @@ const useSpreadsheetKeyboard = ({
     const dialog = useDialog();
     const rightSidebar = useRightSidebar();
     const stepper = useStepper();
+    const font = useFont();
 
     const onKeyDown = useCallback(
         (event: KeyboardEvent) => {
@@ -47,26 +49,29 @@ const useSpreadsheetKeyboard = ({
                     return;
                 }
 
-                if (event.key === "e") {
-                    event.preventDefault();
-                    dialog.open("export-dialog");
-                    return;
-                }
-
-                if (event.key === "i") {
-                    event.preventDefault();
-                    dialog.open("import-dialog");
-                    return;
-                }
-
                 if (event.key === "g") {
                     event.preventDefault();
                     rightSidebar.toggle("graph");
                 }
+
+                if (event.key === "b") {
+                    event.preventDefault();
+                    font.onBoldClick();
+                }
+
+                if (event.key === "i") {
+                    event.preventDefault();
+                    font.onItalicClick();
+                }
+
+                if (event.key === "u") {
+                    event.preventDefault();
+                    font.onUnderlineClick();
+                }
             }
         },
         // eslint-disable-next-line react-hooks/exhaustive-deps
-        [stepper.isPlaying, rightSidebar, user, project, projects],
+        [stepper.isPlaying, rightSidebar, user, project, projects, font],
     );
 
     useEffect(() => {

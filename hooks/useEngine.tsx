@@ -85,6 +85,8 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
     }, [onKeyDown, onKeyUp]);
 
     const checkResetCondition = () => {
+        if (!stepper.isPlaying) return;
+
         const { resetCondition } = simulation;
         if (!resetCondition || resetCondition.trim() === "") return;
 
@@ -114,6 +116,8 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
     };
 
     const checkStopCondition = () => {
+        if (!stepper.isPlaying) return;
+
         const { stopCondition } = simulation;
         if (!stopCondition || stopCondition.trim() === "") return;
 
