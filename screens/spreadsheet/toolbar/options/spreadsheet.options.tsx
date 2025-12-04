@@ -11,7 +11,7 @@ export const SpreadsheetOptions = () => {
     const rightSidebar = useRightSidebar();
 
     const onFunctionsClick = () => {
-        //dialog.open("functions-dialog");
+        dialog.open("functions-dialog");
     };
 
     const onGraphClick = () => {

@@ -1,97 +1,107 @@
-import { FUNCTIONS_INFO_LIST } from "@/engine/functions";
-import { useSyntaxHighlighting } from "@/hooks/useSyntaxHighlighting";
-import { useEffect, useMemo, useState } from "react";
-import { Button } from "../ui/button";
+"use client";
+
+import { DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import {
-    DialogClose,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-} from "../ui/dialog";
+    Sidebar,
+    SidebarContent,
+    SidebarGroup,
+    SidebarGroupContent,
+    SidebarGroupLabel,
+    SidebarMenu,
+    SidebarMenuButton,
+    SidebarMenuItem,
+    SidebarProvider,
+} from "@/components/ui/sidebar";
+import { FunctionInfo, FUNCTIONS_INFO_LIST } from "@/engine/functions";
+import { Utils } from "@/utils/utils";
+import { useMemo, useState } from "react";
+import { Badge } from "../ui/badge";
 import { Input } from "../ui/input";
-import { ScrollArea } from "../ui/scroll-area";
 
 export const FunctionsDialog = () => {
-    const [search, setSearch] = useState<string>("");
-    const [selectedFunctionIndex, setSelectedFunctionIndex] =
-        useState<number>(0);
-
-    useEffect(() => {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        setSelectedFunctionIndex(0);
-    }, [search]);
-
-    const filteredFunctions = FUNCTIONS_INFO_LIST.sort((a, b) =>
-        a.name.localeCompare(b.name),
-    ).filter(
-        (item) =>
-            item.name.toLowerCase().includes(search.toLowerCase()) ||
-            item.description.toLowerCase().includes(search.toLowerCase()),
+    const [query, setQuery] = useState("");
+    const [selectedFunction, setSelectedFunction] = useState<FunctionInfo>(
+        FUNCTIONS_INFO_LIST[0],
     );
 
-    const selectedFunction = useMemo(() => {
-        return filteredFunctions[selectedFunctionIndex];
-    }, [filteredFunctions, selectedFunctionIndex]);
-
-    const { highlighted } = useSyntaxHighlighting({
-        value: selectedFunction?.example || "",
-    });
+    const filteredFunctions = useMemo(() => {
+        return FUNCTIONS_INFO_LIST.filter(
+            (item) =>
+                item.name.toLowerCase().includes(query.toLowerCase()) ||
+                item.category.toLowerCase().includes(query.toLowerCase()),
+        );
+    }, [query]);
 
     return (
-        <DialogContent className="max-h-[500px] w-[1000px] overflow-hidden">
-            <DialogHeader>
-                <DialogTitle>Functions</DialogTitle>
+        <DialogContent className="overflow-hidden p-0 md:max-h-[500px] md:max-w-[700px] lg:max-w-[800px]">
+            <DialogTitle className="sr-only">Functions</DialogTitle>
 
-                <DialogDescription>
-                    Explore the available functions and their usage.
-                </DialogDescription>
-            </DialogHeader>
+            <SidebarProvider className="items-start">
+                <Sidebar
+                    collapsible="none"
+                    className="hidden w-[400px] border-r md:flex"
+                >
+                    <SidebarContent className="gap-0">
+                        <SidebarGroup>
+                            <SidebarGroupLabel className="text-primary text-md font-medium">
+                                Functions
+                            </SidebarGroupLabel>
 
-            <div className="flex flex-col gap-2">
-                <Input
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Search for a function"
-                />
+                            <Input
+                                placeholder="Search functions"
+                                value={query}
+                                onChange={(e) => setQuery(e.target.value)}
+                                className="my-2 w-full bg-white"
+                            />
 
-                {selectedFunction && (
-                    <div className="w-full rounded-md border p-3">
-                        <h3 className="text-sm font-semibold">
-                            {selectedFunction.name}
-                        </h3>
-                        <p className="text-muted-foreground text-xs">
-                            {selectedFunction.description}
-                        </p>
+                            <SidebarGroupContent>
+                                <ScrollArea className="h-[400px]">
+                                    <SidebarMenu className="gap-0">
+                                        {filteredFunctions.map((item) => (
+                                            <SidebarMenuItem
+                                                key={item.name}
+                                                onClick={() =>
+                                                    setSelectedFunction(item)
+                                                }
+                                            >
+                                                <SidebarMenuButton
+                                                    asChild
+                                                    className="py-4.5"
+                                                >
+                                                    <div className="flex cursor-default flex-row items-center justify-between">
+                                                        <span>{item.name}</span>
+                                                        <Badge variant="outline">
+                                                            {item.category}
+                                                        </Badge>
+                                                    </div>
+                                                </SidebarMenuButton>
+                                            </SidebarMenuItem>
+                                        ))}
+                                    </SidebarMenu>
+                                </ScrollArea>
+                            </SidebarGroupContent>
+                        </SidebarGroup>
+                    </SidebarContent>
+                </Sidebar>
 
-                        <div
-                            className="bg-muted mt-2 rounded-sm border px-3 py-2 font-mono text-sm font-medium"
-                            dangerouslySetInnerHTML={{ __html: highlighted }}
-                        />
-                    </div>
-                )}
+                <div className="h-full w-full px-6 py-5">
+                    <h3 className="text-lg font-medium">
+                        {selectedFunction.name}
+                    </h3>
 
-                <ScrollArea className="h-[150px] rounded-md border">
-                    {filteredFunctions.map((item, index) => (
-                        <div
-                            className={`hover:bg-muted p-3 ${selectedFunctionIndex === index ? "bg-muted" : ""}`}
-                            onClick={() => setSelectedFunctionIndex(index)}
-                            key={item.name}
-                        >
-                            <h3 className="text-sm font-medium">{item.name}</h3>
-                        </div>
-                    ))}
-                </ScrollArea>
-            </div>
+                    <p className="text-muted-foreground mt-1 text-sm">
+                        {selectedFunction.description}
+                    </p>
 
-            <DialogFooter>
-                <DialogClose asChild>
-                    <Button variant="outline" className="rounded-full">
-                        Cancel
-                    </Button>
-                </DialogClose>
-            </DialogFooter>
+                    <div
+                        className="bg-muted mt-3 w-full rounded-sm border p-2 font-mono text-sm font-medium"
+                        dangerouslySetInnerHTML={{
+                            __html: Utils.highlight(selectedFunction.example),
+                        }}
+                    />
+                </div>
+            </SidebarProvider>
         </DialogContent>
     );
 };

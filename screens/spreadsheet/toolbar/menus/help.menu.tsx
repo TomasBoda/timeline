@@ -4,9 +4,16 @@ import {
     MenubarMenu,
     MenubarTrigger,
 } from "@/components/ui/menubar";
+import { useDialog } from "@/hooks/useDialog";
 import { Github, GraduationCap, Sigma } from "lucide-react";
 
 export const HelpMenu = () => {
+    const dialog = useDialog();
+
+    const onFunctionsClick = () => {
+        dialog.open("functions-dialog");
+    };
+
     return (
         <MenubarMenu>
             <MenubarTrigger className="hover:bg-muted px-2 font-normal transition-all">
@@ -21,7 +28,7 @@ export const HelpMenu = () => {
                     </MenubarItem>
                 </a>
 
-                <MenubarItem>
+                <MenubarItem onClick={onFunctionsClick}>
                     <Sigma />
                     Functions
                 </MenubarItem>

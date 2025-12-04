@@ -846,8 +846,8 @@ export namespace GraphFunctions {
         return createPoint({ x: x, y: y });
     };
 
-    // CATEGORICALCOORD (STRING | NUMBER, NUMBER | STRING)
-    export const categoricalCoord = ({ args }: FuncProps): Value => {
+    // COORD (STRING | NUMBER, NUMBER | STRING)
+    export const coord = ({ args }: FuncProps): Value => {
         if (args[0].type === ValueType.String) {
             return createCategoricalCoord([
                 expectString(args, 0).value,
@@ -915,8 +915,8 @@ export const SUPPORTED_FUNCTIONS = [
 
     "STEP",
 
-    "SCALECONTINUOUS",
-    "SCALECATEGORICAL",
+    "CONTINUOUS",
+    "CATEGORICAL",
 
     "TEXT",
     "BUBBLE",
@@ -941,328 +941,479 @@ export const SUPPORTED_FUNCTIONS = [
     "AXES",
 
     "POINT",
-    "CATEGORICALCOORD",
+    "COORD",
 
     "RENDER",
 ] as const;
 
 export type FunctionName = (typeof SUPPORTED_FUNCTIONS)[number];
 
+type FunctionCategory =
+    | "Math"
+    | "Special"
+    | "Range"
+    | "Graph"
+    | "Text"
+    | "Logical"
+    | "Simulation";
+export interface FunctionInfo {
+    name: string;
+    description: string;
+    example: string;
+    category: FunctionCategory;
+}
+
 export const FUNCTIONS_INFO: {
-    [key in FunctionName]: {
-        name: string;
-        description: string;
-        example: string;
-    };
+    [key in FunctionName]: FunctionInfo;
 } = {
     KEYPRESS: {
         name: "KEYPRESS",
-        description: "Returns if the key is pressed",
-        example: '= KEYPRESS("Space")',
+        description:
+            "This function is used for user interaction using the keyboard while the simulation is running. Returns true if the provided key is pressed. This function returns true only in the step it was pressed in and its subsequent press required to release it first.",
+        example: '= KEYPRESS("A")',
+        category: "Special",
     },
     KEYHOLD: {
         name: "KEYHOLD",
-        description: "Returns if the key is pressed continuously",
-        example: '= KEYHOLD("Space")',
+        description:
+            "This function is used for user interaction using the keyboard while the simulation is running. Returns true if the provided key is pressed. This function returns true until the key is released.",
+        example: '= KEYHOLD("A")',
+        category: "Special",
     },
     ABS: {
         name: "ABS",
-        description: "Returns the absolute value of a number",
+        description:
+            "This function returns the absolute value of the provided numeric value.",
         example: "= ABS(-12.5)",
+        category: "Math",
     },
     FLOOR: {
         name: "FLOOR",
-        description: "Returns the floor value of a number",
+        description:
+            "This function returns the largest integer less than or equal to the provided numeric value.",
         example: "= FLOOR(10.8)",
+        category: "Math",
     },
     CEILING: {
         name: "CEILING",
-        description: "Returns the ceiling value of a number",
+        description:
+            "This function returns the smallest integer greater than or equal to the provided numeric value.",
         example: "= CEILING(6.2)",
+        category: "Math",
     },
     POWER: {
         name: "POWER",
-        description: "Returns the power of a number",
+        description:
+            "This function returns the result of raising the first argument to the power of the second argument.",
         example: "= POWER(2, 3)",
+        category: "Math",
     },
     PI: {
         name: "PI",
-        description: "Returns the value of pi",
+        description: "This function returns the value of pi.",
         example: "= PI()",
+        category: "Math",
     },
     SIN: {
         name: "SIN",
-        description: "Returns the sine of a number",
+        description:
+            "This function returns the sine of the provided numeric value.",
         example: "= SIN(45)",
+        category: "Math",
     },
     COS: {
         name: "COS",
-        description: "Returns the cosine of a number",
+        description:
+            "This function returns the cosine of the provided numeric value.",
         example: "= COS(45)",
+        category: "Math",
     },
     TAN: {
         name: "TAN",
-        description: "Returns the tangent of a number",
+        description:
+            "This function returns the tangent of the provided numeric value.",
         example: "= TAN(45)",
+        category: "Math",
     },
     RADIANS: {
         name: "RADIANS",
-        description: "Returns the value of pi",
+        description:
+            "This function converts the provided angle in degrees to radians.",
         example: "= RADIANS(180)",
+        category: "Math",
     },
     LOG: {
         name: "LOG",
-        description: "Returns the logarithm of a number",
+        description:
+            "This function returns the natural logarithm of the provided numeric value.",
         example: "= LOG(15)",
+        category: "Math",
     },
     EXP: {
         name: "EXP",
-        description: "Returns the exponential of a number",
+        description:
+            "This function returns the result of raising e to the power of the provided numeric value.",
         example: "= EXP(12)",
+        category: "Math",
     },
     SQRT: {
         name: "SQRT",
-        description: "Returns the square root of a number",
+        description:
+            "This function returns the square root of the provided numeric value.",
         example: "= SQRT(9)",
+        category: "Math",
     },
     ROUND: {
         name: "ROUND",
-        description: "Returns the rounded value of a number",
+        description:
+            "This function returns the provided numeric value rounded to the specified number of decimal places.",
         example: "= ROUND(10.583, 2)",
+        category: "Math",
     },
     NORM: {
         name: "NORM",
-        description: "Returns the normal distribution value of a number",
+        description:
+            "This function returns a random number from a normal distribution with a mean of 0 and a standard deviation of 1.",
         example: "= NORM()",
+        category: "Math",
     },
     RAND: {
         name: "RAND",
-        description: "Returns a random number between 0 and 1",
+        description:
+            "This function returns a random floating point number between 0 and 1.",
         example: "= RAND()",
+        category: "Math",
     },
     RANDBETWEEN: {
         name: "RANDBETWEEN",
-        description: "Returns a random number between two numbers",
+        description:
+            "This function returns a random integer between the two provided values. The first argument is the minimum value and the second argument is the maximum value.",
         example: "= RANDBETWEEN(5, 12)",
+        category: "Math",
     },
     CHOICE: {
         name: "CHOICE",
-        description: "Returns a random value from a list of values",
+        description:
+            "This function returns a random value from the provided list of values.",
         example: "= CHOICE(10, 20, 30)",
+        category: "Math",
     },
     MIN: {
         name: "MIN",
-        description: "Returns the minimum value of a list of numbers",
+        description:
+            "This function returns the minimum value from the provided list of numeric values.",
         example: "= MIN(A2:A5)",
+        category: "Math",
     },
     MAX: {
         name: "MAX",
-        description: "Returns the maximum value of a list of numbers",
+        description:
+            "This function returns the maximum value from the provided list of numeric values.",
         example: "= MAX(A2:A5)",
+        category: "Math",
     },
     SUM: {
         name: "SUM",
-        description: "Returns the sum of a list of numbers",
+        description:
+            "This function returns the sum of the provided list of numeric values.",
         example: "= SUM(A2:A5)",
+        category: "Math",
     },
     PRODUCT: {
         name: "PRODUCT",
-        description: "Returns the product of a list of numbers",
+        description:
+            "This function returns the product of the provided list of numeric values.",
         example: "= PRODUCT(A2:A5)",
+        category: "Math",
     },
     AVERAGE: {
         name: "AVERAGE",
-        description: "Returns the average of a list of numbers",
+        description:
+            "This function returns the average of the provided list of numeric values.",
         example: "= AVERAGE(A2:A5)",
+        category: "Math",
     },
     COUNT: {
         name: "COUNT",
-        description: "Returns the number of values in a list",
+        description:
+            "This function returns the number of numeric values in the provided list.",
         example: "= COUNT(A2:A5)",
+        category: "Range",
     },
     COUNTIF: {
         name: "COUNTIF",
         description:
-            "Returns the number of values in a list that meet a condition",
+            "This function returns the number of values in the provided list that meet the provided condition.",
         example: "= COUNTIF(A2:A5, TRUE)",
+        category: "Range",
     },
     IF: {
         name: "IF",
-        description: "Returns a value based on a condition",
-        example: "= IF(10 > 20, 'Yes', 'No')",
+        description:
+            "This function returns one of two values based on the provided condition. If the condition is true, the first argument is returned. Otherwise, the second argument is returned.",
+        example: '= IF(10 > 20, "Yes", "No")',
+        category: "Logical",
     },
     AND: {
         name: "AND",
-        description: "Returns a value based on a condition",
+        description:
+            "This function returns true if all of the provided arguments are true. Otherwise, it returns false.",
         example: "= AND(10 > 20, TRUE)",
+        category: "Logical",
     },
     OR: {
         name: "OR",
-        description: "Returns a value based on a condition",
+        description:
+            "This function returns true if at least one of the provided arguments is true. Otherwise, it returns false.",
         example: "= OR(10 > 20, FALSE)",
+        category: "Logical",
     },
     INDEX: {
         name: "INDEX",
-        description: "Returns the index of a value in a list",
+        description:
+            "This function returns the value at the provided index in the provided list.",
         example: "= INDEX(A2:A5, 2)",
+        category: "Range",
     },
     MATCH: {
         name: "MATCH",
-        description: "Returns the index of a value in a list",
+        description:
+            "This function returns the index of the provided value in the provided list. If the value is not found, it returns -1.",
         example: '= MATCH("ID", A2:A5)',
+        category: "Range",
     },
     CONCAT: {
         name: "CONCAT",
-        description: "Returns a concatenated string of a list of values",
+        description:
+            "This function returns a concatenated string of the provided list of values.",
         example: '= CONCAT("Hello", "World", "!")',
+        category: "Text",
     },
     LEFT: {
         name: "LEFT",
-        description: "Returns the left part of a string",
+        description:
+            "This function returns the left part of the provided string. The first argument is the string and the second argument is the number of characters to return.",
         example: '= LEFT("Hello", 5)',
+        category: "Text",
     },
     RIGHT: {
         name: "RIGHT",
-        description: "Returns the right part of a string",
+        description:
+            "This function returns the right part of the provided string. The first argument is the string and the second argument is the number of characters to return.",
         example: '= RIGHT("Hello", 5)',
+        category: "Text",
     },
     MID: {
         name: "MID",
-        description: "Returns the middle part of a string",
+        description:
+            "This function returns the middle part of the provided string. The first argument is the string, the second argument is the starting index, and the third argument is the number of characters to return.",
         example: '= MID("Hello", 1, 5)',
+        category: "Text",
     },
     LEN: {
         name: "LEN",
-        description: "Returns the length of a string",
+        description: "This function returns the length of the provided string.",
         example: '= LEN("Hello")',
+        category: "Text",
     },
     STEP: {
         name: "STEP",
-        description: "Returns the current step of a simulation",
+        description:
+            "This function returns the current step of the simulation.",
         example: "= STEP()",
+        category: "Simulation",
     },
-    SCALECONTINUOUS: {
-        name: "SCALECONTINUOUS",
-        description: "Returns a continuous scale",
-        example: "= SCALECONTINUOUS(10, 20)",
+    CONTINUOUS: {
+        name: "CONTINUOUS",
+        description:
+            "This function returns a continuous scale. The first argument is the minimum value and the second argument is the maximum value.",
+        example: "= CONTINUOUS(10, 20)",
+        category: "Graph",
     },
-    SCALECATEGORICAL: {
-        name: "SCALECATEGORICAL",
-        description: "Returns a categorical scale",
-        example: "= SCALECATEGORICAL(10, 20)",
+    CATEGORICAL: {
+        name: "CATEGORICAL",
+        description:
+            "This function returns a categorical scale. The first argument is the minimum value and the second argument is the maximum value.",
+        example: "= CATEGORICAL(10, 20)",
+        category: "Graph",
     },
     TEXT: {
         name: "TEXT",
-        description: "Returns a text value",
+        description:
+            "This function returns the provided value as a text string.",
         example: '= TEXT("Hello")',
+        category: "Graph",
     },
     BUBBLE: {
         name: "BUBBLE",
-        description: "Returns a bubble chart",
+        description:
+            "This function returns a bubble chart. The first argument is the x value, the second argument is the y value, and the third argument is the size value.",
         example: "= BUBBLE(10, 20, 30)",
+        category: "Graph",
     },
     SHAPE: {
         name: "SHAPE",
-        description: "Returns a shape",
+        description:
+            "This function returns a shape. The first argument is the x value, the second argument is the y value, and the third argument is the size value.",
         example: "= SHAPE(10, 20, 30)",
+        category: "Graph",
     },
     LINE: {
         name: "LINE",
-        description: "Returns a line",
+        description:
+            "This function returns a line. The first argument is the x value, the second argument is the y value, and the third argument is the size value.",
         example: "= LINE(10, 20, 30)",
+        category: "Graph",
     },
     COLUMN: {
         name: "COLUMN",
-        description: "Returns a column",
+        description:
+            "This function returns a column. The first argument is the x value, the second argument is the y value, and the third argument is the size value.",
         example: "= COLUMN(10, 20, 30)",
+        category: "Graph",
     },
     BAR: {
         name: "BAR",
-        description: "Returns a bar",
+        description:
+            "This function returns a bar. The first argument is the x value, the second argument is the y value, and the third argument is the size value.",
         example: "= BAR(10, 20, 30)",
+        category: "Graph",
     },
     FILLCOLOR: {
         name: "FILLCOLOR",
-        description: "Returns a fill color",
+        description:
+            "This function returns a fill color. The first argument is the color name.",
         example: '= FILLCOLOR("red")',
+        category: "Graph",
     },
     STROKECOLOR: {
         name: "STROKECOLOR",
-        description: "Returns a stroke color",
+        description:
+            "This function returns a stroke color. The first argument is the color name.",
         example: '= STROKECOLOR("red")',
+        category: "Graph",
     },
     FONT: {
         name: "FONT",
-        description: "Returns a font",
+        description:
+            "This function returns a font. The first argument is the font name.",
         example: '= FONT("Arial")',
+        category: "Graph",
     },
     NEST: {
         name: "NEST",
-        description: "Returns a nest",
+        description:
+            "This function returns a nest. The first argument is the x value, the second argument is the y value, and the third argument is the size value.",
         example: "= NEST(10, 20, 30)",
+        category: "Graph",
     },
     NESTX: {
         name: "NESTX",
-        description: "Returns a nest x",
+        description:
+            "This function returns a nest x. The first argument is the x value, the second argument is the y value, and the third argument is the size value.",
         example: "= NESTX(10, 20, 30)",
+        category: "Graph",
     },
     NESTY: {
         name: "NESTY",
-        description: "Returns a nest y",
+        description:
+            "This function returns a nest y. The first argument is the x value, the second argument is the y value, and the third argument is the size value.",
         example: "= NESTY(10, 20, 30)",
+        category: "Graph",
     },
     SCALE: {
         name: "SCALE",
-        description: "Returns a scale",
+        description:
+            "This function returns a scale. The first argument is the x value, the second argument is the y value, and the third argument is the size value.",
         example: "= SCALE(10, 20, 30)",
+        category: "Graph",
     },
     SCALEX: {
         name: "SCALEX",
-        description: "Returns a scale x",
+        description:
+            "This function returns a scale x. The first argument is the x value, the second argument is the y value, and the third argument is the size value.",
         example: "= SCALEX(10, 20, 30)",
+        category: "Graph",
     },
     SCALEY: {
         name: "SCALEY",
-        description: "Returns a scale y",
+        description:
+            "This function returns a scale y. The first argument is the x value, the second argument is the y value, and the third argument is the size value.",
         example: "= SCALEY(10, 20, 30)",
+        category: "Graph",
     },
     PADDING: {
         name: "PADDING",
-        description: "Returns a padding",
+        description:
+            "This function returns a padding. The first argument is the top padding, the second argument is the right padding, the third argument is the bottom padding, and the fourth argument is the left padding.",
         example: "= PADDING(10, 20, 30, 40)",
+        category: "Graph",
     },
     OVERLAY: {
         name: "OVERLAY",
-        description: "Returns an overlay",
+        description:
+            "This function returns an overlay. The first argument is the x value, the second argument is the y value, and the third argument is the size value.",
         example: "= OVERLAY(10, 20, 30)",
+        category: "Graph",
     },
     AXES: {
         name: "AXES",
-        description: "Returns an axes",
+        description:
+            "This function returns an axes. The first argument is the x value, the second argument is the y value, and the third argument is the size value.",
         example: '= AXES("x", "y")',
+        category: "Graph",
     },
     POINT: {
         name: "POINT",
-        description: "Returns a point",
+        description:
+            "This function returns a point. The first argument is the x value, the second argument is the y value, and the third argument is the size value.",
         example: "= POINT(10, 20)",
+        category: "Graph",
     },
-    CATEGORICALCOORD: {
-        name: "CATEGORICALCOORD",
-        description: "Returns a categorical coord",
-        example: '= CATEGORICALCOORD("x", 10)',
+    COORD: {
+        name: "COORD",
+        description:
+            "This function returns a categorical coord. The first argument is the x value, the second argument is the y value, and the third argument is the size value.",
+        example: '= COORD("x", 10)',
+        category: "Graph",
     },
     RENDER: {
         name: "RENDER",
-        description: "Returns a render",
+        description:
+            "This function returns a render. The first argument is the value to render.",
         example: "= RENDER(A2)",
+        category: "Graph",
     },
 };
 
-export const FUNCTIONS_INFO_LIST = Object.values(FUNCTIONS_INFO) as {
-    name: string;
-    description: string;
-    example: string;
-}[];
+const CATEGORY_ORDER: FunctionCategory[] = [
+    "Math",
+    "Logical",
+    "Range",
+    "Text",
+    "Special",
+    "Simulation",
+    "Graph",
+];
+
+export const FUNCTIONS_INFO_LIST = (
+    Object.values(FUNCTIONS_INFO) as FunctionInfo[]
+).sort((a, b) => {
+    const categoryOrderA = CATEGORY_ORDER.indexOf(
+        a.category as (typeof CATEGORY_ORDER)[number],
+    );
+    const categoryOrderB = CATEGORY_ORDER.indexOf(
+        b.category as (typeof CATEGORY_ORDER)[number],
+    );
+
+    if (categoryOrderA !== categoryOrderB) {
+        if (categoryOrderA === -1) return 1;
+        if (categoryOrderB === -1) return -1;
+        return categoryOrderA - categoryOrderB;
+    }
+
+    return a.name.localeCompare(b.name);
+});
 
 export const FUNCTIONS: { [key in FunctionName]: FuncCall } = {
     KEYPRESS: Functions.keypress,
@@ -1310,8 +1461,8 @@ export const FUNCTIONS: { [key in FunctionName]: FuncCall } = {
 
     STEP: Functions.step,
 
-    SCALECONTINUOUS: GraphFunctions.scaleContinuous,
-    SCALECATEGORICAL: GraphFunctions.scaleCategorical,
+    CONTINUOUS: GraphFunctions.scaleContinuous,
+    CATEGORICAL: GraphFunctions.scaleCategorical,
 
     TEXT: GraphFunctions.text,
     BUBBLE: GraphFunctions.bubble,
@@ -1336,7 +1487,7 @@ export const FUNCTIONS: { [key in FunctionName]: FuncCall } = {
     AXES: GraphFunctions.axes,
 
     POINT: GraphFunctions.point,
-    CATEGORICALCOORD: GraphFunctions.categoricalCoord,
+    COORD: GraphFunctions.coord,
 
     RENDER: GraphFunctions.render,
 };
