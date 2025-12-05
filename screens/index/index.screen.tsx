@@ -1,10 +1,6 @@
 import { Footer } from "./components/footer.component";
 import { Header } from "./components/header.component";
-import { GetStartedView } from "./views/get-started.view";
 import { HeroView } from "./views/hero.view";
-import { InfoView } from "./views/info.view";
-import { ModelsView } from "./views/models.view";
-import { PricingView } from "./views/pricing.view";
 
 export const IndexScreen = () => {
     return (
@@ -14,10 +10,10 @@ export const IndexScreen = () => {
             <div className="z-25">
                 <Header />
                 <HeroView />
-                <InfoView />
+                {/* <InfoView />
                 <PricingView />
                 <ModelsView />
-                <GetStartedView />
+                <GetStartedView /> */}
                 <Footer />
             </div>
         </div>

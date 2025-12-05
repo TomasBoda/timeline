@@ -475,12 +475,12 @@ export class Runtime {
     private getTimelapseValue(cellId: CellId, step: number) {
         if (!this.timelapse.has(cellId)) return undefined;
 
-        if (step < 0) return this.createNumber(0);
-
         const state = Processor.getStateMap().get(cellId);
         if (!state) return undefined;
 
         const values = this.timelapse.get(cellId);
+
+        step = Math.max(0, step);
 
         switch (state) {
             case Processor.CellState.Constant:

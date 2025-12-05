@@ -45,7 +45,7 @@ export const ProjectMenu = ({ user, project }: ProjectMenuProps) => {
     return (
         <Menubar className="h-auto border-none p-0! shadow-none">
             <MenubarMenu>
-                <MenubarTrigger className="hover:bg-muted font-semibold transition-all">
+                <MenubarTrigger className="bg-(--selection-bg)! font-semibold text-(--selection-border)! transition-all">
                     {project.title}
                 </MenubarTrigger>
 

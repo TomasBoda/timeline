@@ -3,10 +3,10 @@ import {
     MenubarContent,
     MenubarItem,
     MenubarMenu,
-    MenubarShortcut,
     MenubarTrigger,
 } from "@/components/ui/menubar";
-import { Check, FolderClosed } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { FolderClosed } from "lucide-react";
 
 interface ProjectsMenuProps {
     project?: Model.Project;
@@ -25,15 +25,22 @@ export const ProjectsMenu = ({ project, projects }: ProjectsMenuProps) => {
             <MenubarContent>
                 {projects.map((item) => (
                     <a href={`/spreadsheet/${item.id}`} key={item.id}>
-                        <MenubarItem>
-                            <FolderClosed />
-                            {item.title}
-
-                            {item.id === project?.id && (
-                                <MenubarShortcut>
-                                    <Check />
-                                </MenubarShortcut>
+                        <MenubarItem
+                            className={cn(
+                                item.id === project?.id
+                                    ? "bg-(--selection-bg)! font-medium text-(--selection-border)!"
+                                    : "",
                             )}
+                        >
+                            <FolderClosed
+                                color={
+                                    item.id === project?.id
+                                        ? "var(--selection-border)"
+                                        : undefined
+                                }
+                            />
+
+                            {item.title}
                         </MenubarItem>
                     </a>
                 ))}

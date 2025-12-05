@@ -1,10 +1,15 @@
 "use client";
 
+import { Processor } from "@/engine/processor";
+import { Value, ValueType } from "@/engine/runtime";
 import { useContainerRef } from "@/hooks/useContainerRef";
 import { useFormula } from "@/hooks/useFormula";
 import { useMetaKey } from "@/hooks/useMetaKey";
 import { useReference } from "@/hooks/useReference";
 import { useSelection } from "@/hooks/useSelection";
+import { useSpreadsheet } from "@/hooks/useSpreadsheet";
+import { useStepper } from "@/hooks/useStepper";
+import { useTimelapse } from "@/hooks/useTimelapse";
 import { VirtualizedSpreadsheet } from "@/screens/spreadsheet/engine/spreadsheet.virtualized";
 import { Cell, CellId } from "@/screens/spreadsheet/spreadsheet.model";
 import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
@@ -26,16 +31,12 @@ import {
     ROW_INDICATOR_CELLS,
     ROWS,
 } from "../spreadsheet.constants";
-import { useSpreadsheet } from "@/hooks/useSpreadsheet";
-import { useTimelapse } from "@/hooks/useTimelapse";
-import { useStepper } from "@/hooks/useStepper";
-import { Processor } from "@/engine/processor";
-import { Value, ValueType } from "@/engine/runtime";
 
 export interface CellData {
     ri: number;
     ci: number;
     value: string;
+    runtimeValue?: Value;
     isError: boolean;
     isEditing: boolean;
     data: Cell;
@@ -94,7 +95,15 @@ const useCellData = (): CellData[] => {
                 ? formulaValue
                 : (formattedValue ?? formulaValue ?? "");
 
-            return { ri, ci, value, isError, isEditing, data };
+            return {
+                ri,
+                ci,
+                value,
+                runtimeValue: timelapseValue,
+                isError,
+                isEditing,
+                data,
+            };
         });
     }, [
         spreadsheet.data,

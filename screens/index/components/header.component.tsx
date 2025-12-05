@@ -9,15 +9,15 @@ export const Header = () => {
 
                 <div className="mx-5 flex flex-row items-center">
                     <Button variant="ghost" className="rounded-full px-3">
-                        Features
+                        Solutions
+                    </Button>
+
+                    <Button variant="ghost" className="rounded-full px-3">
+                        Use Cases
                     </Button>
 
                     <Button variant="ghost" className="rounded-full px-3">
                         Pricing
-                    </Button>
-
-                    <Button variant="ghost" className="rounded-full px-3">
-                        Models
                     </Button>
 
                     <a href="/docs">

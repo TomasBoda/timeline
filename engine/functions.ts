@@ -274,6 +274,30 @@ export namespace Functions {
         return createNumber(result);
     };
 
+    // STDDEV (RANGE)
+    export const stddev = ({ args }: FuncProps): Value => {
+        const values = parseArgs(args).filter(
+            (value) => value.type === ValueType.Number,
+        ) as NumberValue[];
+
+        const n = values.length;
+        const mean = values.reduce((a, b) => a + b.value, 0) / n;
+        const result = Math.sqrt(
+            values
+                .map((value) => Math.pow(value.value - mean, 2))
+                .reduce((a, b) => a + b) / n,
+        );
+
+        return createNumber(result);
+    };
+
+    // SIGN (NUMBER)
+    export const sign = ({ args }: FuncProps): Value => {
+        const value = expectNumber(args, 0);
+        const result = value.value > 0 ? 1 : value.value < 0 ? -1 : 0;
+        return createNumber(result);
+    };
+
     // PI ()
     export const pi = (): Value => {
         return createNumber(Math.PI);
@@ -887,6 +911,8 @@ export const SUPPORTED_FUNCTIONS = [
     "SQRT",
     "ROUND",
     "NORM",
+    "STDDEV",
+    "SIGN",
 
     "RAND",
     "RANDBETWEEN",
@@ -917,18 +943,15 @@ export const SUPPORTED_FUNCTIONS = [
 
     "CONTINUOUS",
     "CATEGORICAL",
-
     "TEXT",
     "BUBBLE",
     "SHAPE",
     "LINE",
     "COLUMN",
     "BAR",
-
     "FILLCOLOR",
     "STROKECOLOR",
     "FONT",
-
     "NEST",
     "NESTX",
     "NESTY",
@@ -1075,6 +1098,20 @@ export const FUNCTIONS_INFO: {
         description:
             "This function returns a random number from a normal distribution with a mean of 0 and a standard deviation of 1.",
         example: "= NORM()",
+        category: "Math",
+    },
+    STDDEV: {
+        name: "STDDEV",
+        description:
+            "This function returns the standard deviation of the provided list of numeric values.",
+        example: "= STDDEV(A2:A5)",
+        category: "Math",
+    },
+    SIGN: {
+        name: "SIGN",
+        description:
+            "This function returns the sign of the provided numeric value. Returns 1 if the value is positive, -1 if the value is negative, and 0 if the value is zero.",
+        example: "= SIGN(10)",
         category: "Math",
     },
     RAND: {
@@ -1433,6 +1470,8 @@ export const FUNCTIONS: { [key in FunctionName]: FuncCall } = {
     SQRT: Functions.sqrt,
     ROUND: Functions.round,
     NORM: Functions.norm,
+    STDDEV: Functions.stddev,
+    SIGN: Functions.sign,
 
     RAND: Functions.rand,
     RANDBETWEEN: Functions.randbetween,

@@ -1,3 +1,6 @@
+import { Badge } from "@/components/ui/badge";
+import { ValueType } from "@/engine/runtime";
+import { cn } from "@/lib/utils";
 import { CELL_HEIGHT, CELL_WIDTH } from "../spreadsheet.constants";
 import { CellData } from "./spreadsheet.wrapper";
 
@@ -5,6 +8,7 @@ export const SpreadsheetCell = ({
     ri,
     ci,
     value,
+    runtimeValue,
     isEditing,
     data,
 }: CellData) => {
@@ -21,9 +25,35 @@ export const SpreadsheetCell = ({
     const color = data.color ?? "#000000";
     const background = data.background ?? "transparent";
 
+    const showBadge =
+        runtimeValue &&
+        [
+            ValueType.Point,
+            ValueType.CategoricalCoord,
+            ValueType.Scale,
+            ValueType.Shape,
+            ValueType.Graph,
+        ].includes(runtimeValue?.type);
+
+    const BadgeValue = () => {
+        return (
+            <Badge variant="outline" className="px-1.5 py-0 text-[10px]">
+                {runtimeValue?.type === ValueType.Point && "Point"}
+                {runtimeValue?.type === ValueType.CategoricalCoord &&
+                    "CategoricalCoord"}
+                {runtimeValue?.type === ValueType.Scale && "Scale"}
+                {runtimeValue?.type === ValueType.Shape && "Shape"}
+                {runtimeValue?.type === ValueType.Graph && "Graph"}
+            </Badge>
+        );
+    };
+
     return (
         <div
-            className="text-primary absolute z-10 flex items-center bg-transparent p-0 px-2 font-normal outline-none select-none"
+            className={cn(
+                "text-primary absolute z-10 flex items-center bg-transparent p-0 px-2 font-normal outline-none select-none",
+                showBadge && "px-0.5",
+            )}
             style={{
                 left: `${left}px`,
                 top: `${top}px`,
@@ -39,19 +69,29 @@ export const SpreadsheetCell = ({
                     {value}
                 </span>
             ) : (
-                <span
-                    className="line-clamp-1 w-full truncate"
-                    style={{
-                        fontWeight: isBold ? "bold" : "normal",
-                        fontStyle: isItalic ? "italic" : "normal",
-                        textDecoration: isUnderline ? "underline" : "none",
-                        textUnderlineOffset: isUnderline ? "2px" : "0px",
-                        fontSize,
-                        textAlign: align,
-                    }}
-                >
-                    {value}
-                </span>
+                <>
+                    {showBadge ? (
+                        <BadgeValue />
+                    ) : (
+                        <span
+                            className="line-clamp-1 w-full truncate"
+                            style={{
+                                fontWeight: isBold ? "bold" : "normal",
+                                fontStyle: isItalic ? "italic" : "normal",
+                                textDecoration: isUnderline
+                                    ? "underline"
+                                    : "none",
+                                textUnderlineOffset: isUnderline
+                                    ? "2px"
+                                    : "0px",
+                                fontSize,
+                                textAlign: align,
+                            }}
+                        >
+                            {value}
+                        </span>
+                    )}
+                </>
             )}
         </div>
     );
