@@ -561,10 +561,7 @@ export namespace Processor {
         // parse and sort only in first and second step (default and primary formulas)
         if (step === 0 || step === 1) {
             const parsedCells = getParsedCells(cells);
-
             spreadsheetCells = getSortedCells(parsedCells, step);
-
-            console.log("log:", spreadsheetCells, errorCells);
 
             stateMap = getCellStateMap(spreadsheetCells, step);
             prevMap = powerMode ? getCellPrevMap(spreadsheetCells) : new Map();
