@@ -124,6 +124,10 @@ export class Lexer {
             return this.token(TokenType.Boolean, identifier);
         }
 
+        if (identifier === "NULL") {
+            return this.token(TokenType.NullLiteral, "NULL");
+        }
+
         if (!!SpreadsheetUtils.parseCellLiteral(identifier)) {
             return this.token(TokenType.CellLiteral, identifier);
         }

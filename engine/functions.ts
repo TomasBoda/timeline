@@ -9,6 +9,7 @@ import {
     FuncProps,
     GraphType,
     GraphValue,
+    NullValue,
     NumberType,
     NumberValue,
     PointType,
@@ -42,6 +43,11 @@ const createBoolean = (value: BooleanType): BooleanValue => ({
 const createString = (value: StringType): StringValue => ({
     type: ValueType.String,
     value,
+});
+
+const createNull = (): NullValue => ({
+    type: ValueType.Null,
+    value: null,
 });
 
 const createError = (value: ErrorType): ErrorValue => ({
@@ -178,7 +184,7 @@ export namespace Functions {
         const datasetValue = dataset[step];
 
         if (datasetValue === undefined) {
-            return createError("Dataset value not found");
+            return createNull();
         }
 
         if (typeof datasetValue === "number") {
@@ -191,7 +197,7 @@ export namespace Functions {
             return createBoolean(datasetValue);
         }
 
-        return createError("Dataset value type not supported");
+        return createNull();
     };
 
     // IF (BOOLEAN, ANY, ANY)

@@ -5,13 +5,13 @@
     --token-operator: var(--primary);
     --token-string: rgb(198, 76, 70);
     --token-boolean: rgb(198, 76, 70);
+    --token-null: rgb(24, 123, 199);
     --token-whitespace: transparent;
 }
 
 .token.function {
     color: var(--token-function);
 }
-
 .token.cell {
     color: var(--token-cell);
 }
@@ -34,6 +34,10 @@
 
 .token.boolean {
     color: var(--token-boolean);
+}
+
+.token.null {
+    color: var(--token-null);
 }
 
 .token.whitespace {

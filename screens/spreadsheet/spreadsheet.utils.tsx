@@ -223,12 +223,14 @@ export namespace SpreadsheetUtils {
 
                 return numberValue.value.toFixed(2);
             }
-            case ValueType.String:
-                return (value as StringValue).value;
             case ValueType.Boolean:
                 return (value as BooleanValue).value
                     ? BOOLEAN_TRUE
                     : BOOLEAN_FALSE;
+            case ValueType.String:
+                return (value as StringValue).value;
+            case ValueType.Null:
+                return "NULL";
             case ValueType.Point:
                 const point = value as PointValue;
                 return `POINT(${point.value.x}, ${point.value.y})`;

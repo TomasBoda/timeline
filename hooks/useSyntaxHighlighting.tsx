@@ -34,6 +34,10 @@ Prism.languages.spreadsheet = {
         pattern: /\b(?:TRUE|FALSE)\b/i,
         greedy: true,
     },
+    null: {
+        pattern: /\bNULL\b/i,
+        greedy: true,
+    },
     operator: /[+\-*/^&=<>]/g,
     paren: /[()]/g,
     punctuation: /[,;]/g,

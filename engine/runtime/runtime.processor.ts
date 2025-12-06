@@ -18,6 +18,7 @@ import {
 import { Processor } from "../processor";
 import {
     BooleanValue,
+    NullValue,
     NumberValue,
     RangeValue,
     StringValue,
@@ -69,6 +70,8 @@ export class Runtime {
                 return this.runBooleanLiteral(expression as BooleanLiteral);
             case NodeType.StringLiteral:
                 return this.runStringLiteral(expression as StringLiteral);
+            case NodeType.NullLiteral:
+                return this.runNullLiteral();
             case NodeType.BinaryExpression:
                 return this.runBinaryExpression(expression as BinaryExpression);
             case NodeType.UnaryExpression:
@@ -263,6 +266,10 @@ export class Runtime {
         return this.createString(value);
     }
 
+    private runNullLiteral(): NullValue {
+        return this.createNull();
+    }
+
     private runBinaryExpression(expression: BinaryExpression): NumberValue {
         const { left, right, operator } = expression;
 
@@ -412,6 +419,13 @@ export class Runtime {
                 }
             }
 
+            if (
+                leftValue.type === ValueType.Null &&
+                rightValue.type === ValueType.Null
+            ) {
+                return this.createBoolean(true);
+            }
+
             throw new Error(
                 `Unsupported relational expression operands '${leftValue.type} ${operator} ${rightValue.type}'`,
             );
@@ -511,6 +525,10 @@ export class Runtime {
 
     private createString(value: string): StringValue {
         return { type: ValueType.String, value };
+    }
+
+    private createNull(): NullValue {
+        return { type: ValueType.Null, value: null };
     }
 
     private createRange(values: Value[]): RangeValue {

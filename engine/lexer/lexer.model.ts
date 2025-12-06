@@ -1,6 +1,7 @@
 export enum TokenType {
     Identifier = "Identifier",
     CellLiteral = "CellLiteral",
+    NullLiteral = "NullLiteral",
 
     Number = "Number",
     Boolean = "Boolean",

@@ -12,6 +12,7 @@ import {
     Expression,
     Identifier,
     NodeType,
+    NullLiteral,
     NumericLiteral,
     RelationalExpression,
     StringLiteral,
@@ -139,6 +140,8 @@ export class Parser {
                 return this.parseBooleanLiteral();
             case TokenType.String:
                 return this.parseStringLiteral();
+            case TokenType.NullLiteral:
+                return this.parseNullLiteral();
             case TokenType.BinOp:
             case TokenType.UnOp:
                 return this.parseUnaryExpression();
@@ -166,6 +169,11 @@ export class Parser {
     private parseStringLiteral(): Expression {
         const value = this.expect(TokenType.String).value;
         return this.createStringLiteral(value);
+    }
+
+    private parseNullLiteral(): Expression {
+        this.expect(TokenType.NullLiteral);
+        return this.createNullLiteral();
     }
 
     private parseIdentifier(): CellLiteral | Identifier {
@@ -432,6 +440,13 @@ export class Parser {
         return {
             type: NodeType.StringLiteral,
             value,
+        };
+    }
+
+    private createNullLiteral(): NullLiteral {
+        return {
+            type: NodeType.NullLiteral,
+            value: null,
         };
     }
 

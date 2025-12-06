@@ -13,6 +13,7 @@ export enum ValueType {
     Shape = "Shape",
     Graph = "Graph",
 
+    Null = "Null",
     Error = "Error",
 }
 
@@ -37,6 +38,8 @@ export type ScaleType = any;
 
 export type GraphType = ShapeType;
 
+export type NullType = null;
+
 export type ErrorType = string;
 
 export interface Value {
@@ -51,6 +54,7 @@ export interface Value {
         | ShapeType
         | ScaleType
         | GraphType
+        | NullType
         | ErrorType;
 }
 
@@ -99,6 +103,11 @@ export interface ScaleValue extends Value {
 export interface GraphValue extends Value {
     type: ValueType.Graph;
     value: GraphType;
+}
+
+export interface NullValue extends Value {
+    type: ValueType.Null;
+    value: NullType;
 }
 
 export interface ErrorValue extends Value {

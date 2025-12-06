@@ -8,6 +8,7 @@ export enum NodeType {
     NumericLiteral = "NumericLiteral",
     BooleanLiteral = "BooleanLiteral",
     StringLiteral = "StringLiteral",
+    NullLiteral = "NullLiteral",
 
     RelationalExpression = "RelationalExpression",
     BinaryExpression = "BinaryExpression",
@@ -61,6 +62,11 @@ export interface BooleanLiteral extends Expression {
 export interface StringLiteral extends Expression {
     type: NodeType.StringLiteral;
     value: string;
+}
+
+export interface NullLiteral extends Expression {
+    type: NodeType.NullLiteral;
+    value: null;
 }
 
 export interface BinaryExpression extends Expression {
