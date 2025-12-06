@@ -100,7 +100,7 @@ export const GraphSidebar = () => {
                 <div className="flex h-full w-full flex-col items-center justify-center">
                     <Empty>
                         <EmptyHeader>
-                            <EmptyMedia variant="icon">
+                            <EmptyMedia variant="icon" className="border">
                                 <ChartColumn />
                             </EmptyMedia>
                             <EmptyTitle>No graph data</EmptyTitle>

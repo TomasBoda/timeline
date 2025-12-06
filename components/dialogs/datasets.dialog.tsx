@@ -12,13 +12,18 @@ import { Database, Plus, Trash2 } from "lucide-react";
 import { Hint } from "../hint.component";
 import { Button } from "../ui/button";
 import {
-    DialogClose,
     DialogContent,
     DialogDescription,
-    DialogFooter,
     DialogHeader,
     DialogTitle,
 } from "../ui/dialog";
+import {
+    Empty,
+    EmptyDescription,
+    EmptyHeader,
+    EmptyMedia,
+    EmptyTitle,
+} from "../ui/empty";
 
 interface DatasetsDialogProps {
     user: Model.User;
@@ -70,48 +75,62 @@ export const DatasetsDialog = ({
                 </DialogDescription>
             </DialogHeader>
 
-            <div className="mb-3 w-full">
-                <Table className="cursor-default">
-                    <TableHeader>
-                        <TableRow>
-                            <TableHead>Title</TableHead>
-                            <TableHead>Key</TableHead>
-                            <TableHead className="text-right">
-                                Actions
-                            </TableHead>
-                        </TableRow>
-                    </TableHeader>
-
-                    <TableBody>
-                        {datasets.map((dataset) => (
-                            <TableRow key={dataset.id}>
-                                <TableCell className="font-medium">
-                                    {dataset.title}
-                                </TableCell>
-
-                                <TableCell>{dataset.key}</TableCell>
-
-                                <TableCell>
-                                    <div className="flex flex-row justify-end gap-1">
-                                        <Hint label="Delete">
-                                            <Button
-                                                variant="outline"
-                                                size="icon-sm"
-                                                onClick={() =>
-                                                    onDeleteDatasetClick(
-                                                        dataset,
-                                                    )
-                                                }
-                                            >
-                                                <Trash2 />
-                                            </Button>
-                                        </Hint>
-                                    </div>
-                                </TableCell>
+            <div className="w-full">
+                {datasets.length !== 0 ? (
+                    <Table className="cursor-default">
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>Title</TableHead>
+                                <TableHead>Key</TableHead>
+                                <TableHead className="text-right">
+                                    Actions
+                                </TableHead>
                             </TableRow>
-                        ))}
-                    </TableBody>
-                </Table>
+                        </TableHeader>
+
+                        <TableBody>
+                            {datasets.map((dataset) => (
+                                <TableRow key={dataset.id}>
+                                    <TableCell className="font-medium">
+                                        {dataset.title}
+                                    </TableCell>
+
+                                    <TableCell>{dataset.key}</TableCell>
+
+                                    <TableCell>
+                                        <div className="flex flex-row justify-end gap-1">
+                                            <Hint label="Delete">
+                                                <Button
+                                                    variant="outline"
+                                                    size="icon-sm"
+                                                    onClick={() =>
+                                                        onDeleteDatasetClick(
+                                                            dataset,
+                                                        )
+                                                    }
+                                                >
+                                                    <Trash2 />
+                                                </Button>
+                                            </Hint>
+                                        </div>
+                                    </TableCell>
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
+                ) : (
+                    <Empty className="bg-sidebar cursor-default border border-solid py-8! transition-colors">
+                        <EmptyHeader>
+                            <EmptyMedia variant="icon" className="border">
+                                <Database />
+                            </EmptyMedia>
+                            <EmptyTitle>No datasets</EmptyTitle>
+                            <EmptyDescription>
+                                There are no datasets in your spreadsheet yet.
+                            </EmptyDescription>
+                        </EmptyHeader>
+                    </Empty>
+                )}
 
                 <Button
                     variant="outline"
@@ -122,14 +141,6 @@ export const DatasetsDialog = ({
                     New dataset
                 </Button>
             </div>
-
-            <DialogFooter>
-                <DialogClose asChild>
-                    <Button variant="outline" className="rounded-full">
-                        Cancel
-                    </Button>
-                </DialogClose>
-            </DialogFooter>
         </DialogContent>
     );
 };

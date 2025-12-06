@@ -29,7 +29,7 @@ interface NewDatasetDialogProps {
     onClose?: () => void;
 }
 
-export const NewDatasetDialog = ({ user, project }: NewDatasetDialogProps) => {
+export const NewDatasetDialog = ({ project }: NewDatasetDialogProps) => {
     const [filename, setFilename] = useState<string | undefined>(undefined);
     const [data, setData] = useState<any[] | undefined>(undefined);
 
@@ -142,7 +142,7 @@ export const NewDatasetDialog = ({ user, project }: NewDatasetDialogProps) => {
             <div className="mb-3 w-full">
                 {!filename ? (
                     <Empty
-                        className="bg-sidebar hover:bg-muted border py-8! transition-colors hover:cursor-copy"
+                        className="bg-sidebar cursor-copy border border-solid py-8! transition-colors"
                         onClick={onUploadClick}
                     >
                         <EmptyHeader>

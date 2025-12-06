@@ -129,11 +129,11 @@ export const ImportDialog = ({ onClose }: ImportDialogProps) => {
             </DialogHeader>
 
             <Empty
-                className="bg-sidebar hover:bg-muted border py-8! transition-colors hover:cursor-copy"
+                className="bg-sidebar cursor-copy border border-solid py-8! transition-colors"
                 onClick={onImportClick}
             >
                 <EmptyHeader>
-                    <EmptyMedia variant="icon">
+                    <EmptyMedia variant="icon" className="border">
                         <Files />
                     </EmptyMedia>
                     <EmptyTitle>Add files</EmptyTitle>
