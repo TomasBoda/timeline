@@ -215,11 +215,13 @@ export namespace Processor {
         return sorted;
     };
 
-    const getSortedCells = (parsedCells: ParsedCell[], step: number) => {
+    const getSortedCells = (
+        parsedCells: ParsedCell[],
+        step: number,
+    ): ParsedCell[] => {
         let cells: ParsedCell[] = [...parsedCells];
 
         let successCells: CellId[] = [];
-        let errorCells: ErrorCell[] = [];
 
         let success = false;
         let iterations = 0;
@@ -252,13 +254,7 @@ export namespace Processor {
         }
 
         if (iterations >= maxIterations) {
-            return {
-                sortedCells: [],
-                errorCells: parsedCells.map((cell) => ({
-                    cellId: cell.cellId,
-                    error: "Max topological sort iterations reached",
-                })),
-            };
+            return [];
         }
 
         const lookupMap = new Map(parsedCells.map((c) => [c.cellId, c]));
@@ -267,7 +263,7 @@ export namespace Processor {
             .map((cellId) => lookupMap.get(cellId))
             .filter((cell) => cell !== undefined);
 
-        return { sortedCells, errorCells };
+        return sortedCells;
     };
 
     // references
@@ -566,14 +562,17 @@ export namespace Processor {
         if (step === 0 || step === 1) {
             const parsedCells = getParsedCells(cells);
 
-            const sortedCells = getSortedCells(parsedCells, step);
-            spreadsheetCells = [...sortedCells.sortedCells];
-            errorCells = [...sortedCells.errorCells];
+            spreadsheetCells = getSortedCells(parsedCells, step);
+
+            console.log("log:", spreadsheetCells, errorCells);
 
             stateMap = getCellStateMap(spreadsheetCells, step);
             prevMap = powerMode ? getCellPrevMap(spreadsheetCells) : new Map();
 
-            Analyzer.analyze(cells, step);
+            Analyzer.analyze(
+                spreadsheetCells.map((cell) => cell.cellId),
+                step,
+            );
         }
 
         const runtime = new Runtime(datasets);
