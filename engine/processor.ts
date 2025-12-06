@@ -23,6 +23,16 @@ import {
     UnaryExpression,
 } from "./parser";
 
+class TopologyError extends Error {
+    public cellId: CellId;
+
+    constructor(message: string, cellId: CellId) {
+        super(message);
+        this.name = "TopologyError";
+        this.cellId = cellId;
+    }
+}
+
 export namespace Processor {
     // error cells
     interface ErrorCell {
@@ -175,7 +185,7 @@ export namespace Processor {
             if (visited.has(node)) return;
 
             if (visiting.has(node)) {
-                throw new Error(`Cycle detected in ${node}`, { cause: node });
+                throw new TopologyError(`Cycle detected in ${node}`, node);
             }
 
             visiting.add(node);
@@ -205,18 +215,59 @@ export namespace Processor {
         return sorted;
     };
 
-    const getSortedCells = (
-        parsedCells: ParsedCell[],
-        step: number,
-    ): ParsedCell[] => {
-        const dependencyGraph = getDependencyGraph(parsedCells, step);
-        const sortedCells = topologicalSort(dependencyGraph);
+    const getSortedCells = (parsedCells: ParsedCell[], step: number) => {
+        let cells: ParsedCell[] = [...parsedCells];
+
+        let successCells: CellId[] = [];
+        let errorCells: ErrorCell[] = [];
+
+        let success = false;
+        let iterations = 0;
+        let maxIterations = 5;
+
+        while (!success) {
+            if (iterations >= maxIterations) break;
+
+            const dependencyGraph = getDependencyGraph(cells, step);
+
+            try {
+                successCells = topologicalSort(dependencyGraph);
+                success = true;
+            } catch (error) {
+                if (error instanceof TopologyError) {
+                    errorCells.push({
+                        cellId: error.cellId,
+                        error: "Cycle detected in the dependency graph",
+                    });
+
+                    cells = cells.filter(
+                        (cell) => cell.cellId !== error.cellId,
+                    );
+                    success = false;
+                    iterations++;
+                } else {
+                    throw error;
+                }
+            }
+        }
+
+        if (iterations >= maxIterations) {
+            return {
+                sortedCells: [],
+                errorCells: parsedCells.map((cell) => ({
+                    cellId: cell.cellId,
+                    error: "Max topological sort iterations reached",
+                })),
+            };
+        }
 
         const lookupMap = new Map(parsedCells.map((c) => [c.cellId, c]));
 
-        return sortedCells
+        const sortedCells = successCells
             .map((cellId) => lookupMap.get(cellId))
             .filter((cell) => cell !== undefined);
+
+        return { sortedCells, errorCells };
     };
 
     // references
@@ -514,8 +565,11 @@ export namespace Processor {
         // parse and sort only in first and second step (default and primary formulas)
         if (step === 0 || step === 1) {
             const parsedCells = getParsedCells(cells);
+
             const sortedCells = getSortedCells(parsedCells, step);
-            spreadsheetCells = [...sortedCells];
+            spreadsheetCells = [...sortedCells.sortedCells];
+            errorCells = [...sortedCells.errorCells];
+
             stateMap = getCellStateMap(spreadsheetCells, step);
             prevMap = powerMode ? getCellPrevMap(spreadsheetCells) : new Map();
 
