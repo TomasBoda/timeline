@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Menubar } from "@/components/ui/menubar";
 import { useDialog } from "@/hooks/useDialog";
 import { ChartNoAxesGantt, LogOut, Settings, UserRound } from "lucide-react";
+import { DataMenu } from "./menus/data.menu";
 import { EditMenu } from "./menus/edit.menu";
 import { FileMenu } from "./menus/file.menu";
 import { FormatMenu } from "./menus/format.menu";
@@ -19,9 +20,10 @@ interface MenuProps {
     user?: Model.User;
     project?: Model.Project;
     projects?: Model.Project[];
+    datasets?: Model.Dataset[];
 }
 
-export const Menu = ({ user, project, projects }: MenuProps) => {
+export const Menu = ({ user, project, projects, datasets }: MenuProps) => {
     const dialog = useDialog();
 
     const onSignOutClick = async () => {
@@ -53,6 +55,14 @@ export const Menu = ({ user, project, projects }: MenuProps) => {
                     <EditMenu />
                     <ViewMenu />
                     <FormatMenu />
+
+                    {user && project && datasets && (
+                        <DataMenu
+                            user={user}
+                            project={project}
+                            datasets={datasets}
+                        />
+                    )}
 
                     {projects && (
                         <ProjectsMenu project={project} projects={projects} />

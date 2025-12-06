@@ -12,6 +12,7 @@ interface UserData {
     user: Model.User;
     project?: Model.Project;
     projects: Model.Project[];
+    datasets?: Model.Dataset[];
 }
 
 const fetchUserData = async (id: string): Promise<UserData | undefined> => {
@@ -66,7 +67,19 @@ const fetchUserData = async (id: string): Promise<UserData | undefined> => {
 
     const project = getProjectResponse.data[0];
 
-    return { user, projects, project };
+    const getDatasetsResponse = await supabase
+        .from("datasets")
+        .select("*")
+        .eq("project_id", project.id)
+        .overrideTypes<Model.Dataset[]>();
+
+    if (getDatasetsResponse.error || !getDatasetsResponse.data) {
+        return undefined;
+    }
+
+    const datasets = getDatasetsResponse.data ?? [];
+
+    return { user, projects, project, datasets };
 };
 
 interface PageProps {
@@ -80,12 +93,18 @@ export default async function Page({ params }: PageProps) {
     const user = userData?.user;
     const project = userData?.project;
     const projects = userData?.projects;
+    const datasets = userData?.datasets;
 
     if (!project) {
         return redirect("/spreadsheet");
     }
 
     return (
-        <SpreadsheetScreen user={user} project={project} projects={projects} />
+        <SpreadsheetScreen
+            user={user}
+            project={project}
+            projects={projects}
+            datasets={datasets}
+        />
     );
 }

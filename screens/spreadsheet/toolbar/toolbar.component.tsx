@@ -6,12 +6,23 @@ interface ToolbarProps {
     user?: Model.User;
     project?: Model.Project;
     projects?: Model.Project[];
+    datasets?: Model.Dataset[];
 }
 
-export const Toolbar = ({ user, project, projects }: ToolbarProps) => {
+export const Toolbar = ({
+    user,
+    project,
+    projects,
+    datasets,
+}: ToolbarProps) => {
     return (
         <div className="flex w-full flex-col items-start border-b">
-            <Menu user={user} project={project} projects={projects} />
+            <Menu
+                user={user}
+                project={project}
+                projects={projects}
+                datasets={datasets}
+            />
             <Options />
         </div>
     );

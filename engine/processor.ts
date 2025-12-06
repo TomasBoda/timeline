@@ -5,6 +5,7 @@ import {
     Value,
     ValueType,
 } from "@/engine/runtime";
+import { Datasets } from "@/hooks/useDatasets";
 import { SpreadsheetData } from "@/screens/spreadsheet/spreadsheet.data";
 import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
 import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
@@ -487,6 +488,7 @@ export namespace Processor {
         cells: CellId[];
         timelapse: Timelapse;
         step: number;
+        datasets: Datasets;
         powerMode: boolean;
         keyPress?: string;
         keyHold?: string;
@@ -496,6 +498,7 @@ export namespace Processor {
         cells,
         timelapse,
         step,
+        datasets,
         powerMode,
         keyPress,
         keyHold,
@@ -519,7 +522,7 @@ export namespace Processor {
             Analyzer.analyze(cells, step);
         }
 
-        const runtime = new Runtime();
+        const runtime = new Runtime(datasets);
 
         for (const cell of spreadsheetCells) {
             const state = stateMap.get(cell.cellId);

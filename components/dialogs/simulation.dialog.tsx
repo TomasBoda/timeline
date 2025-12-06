@@ -2,7 +2,6 @@ import { Parser } from "@/engine/parser";
 import { useSimulation } from "@/hooks/useSimulation";
 import { useSyntaxHighlighting } from "@/hooks/useSyntaxHighlighting";
 import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
-import { Ban, RotateCcw } from "lucide-react";
 import { useState } from "react";
 import { Button } from "../ui/button";
 import {
@@ -106,10 +105,7 @@ export const SimulationDialog = ({ onClose }: SimulationDialogProps) => {
 
             <div className="flex w-full flex-col gap-5">
                 <Field className="gap-2">
-                    <FieldLabel>
-                        <RotateCcw size={14} />
-                        Reset condition
-                    </FieldLabel>
+                    <FieldLabel>Reset condition</FieldLabel>
                     <FieldDescription>
                         Resets the step to 0 and continues to run.
                     </FieldDescription>
@@ -138,10 +134,7 @@ export const SimulationDialog = ({ onClose }: SimulationDialogProps) => {
                 </Field>
 
                 <Field className="gap-2">
-                    <FieldLabel>
-                        <Ban size={14} />
-                        Stop condition
-                    </FieldLabel>
+                    <FieldLabel>Stop condition</FieldLabel>
                     <FieldDescription>
                         Resets the step to 0 and stops the simulation.
                     </FieldDescription>

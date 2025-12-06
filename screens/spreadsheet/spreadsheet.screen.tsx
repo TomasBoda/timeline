@@ -1,6 +1,7 @@
 import { Model } from "@/api/model";
 import { ClipboardProvider } from "@/hooks/useClipboard";
 import { ContainerRefProvider } from "@/hooks/useContainerRef";
+import { DatasetsProvider } from "@/hooks/useDatasets";
 import { DialogProvider } from "@/hooks/useDialog";
 import { EngineProvider } from "@/hooks/useEngine";
 import { FormulaProvider } from "@/hooks/useFormula";
@@ -20,14 +21,16 @@ interface SpreadsheetContentProps {
     user?: Model.User;
     project?: Model.Project;
     projects?: Model.Project[];
+    datasets?: Model.Dataset[];
 }
 
 const SpreadsheetContent = ({
     user,
     project,
     projects,
+    datasets,
 }: SpreadsheetContentProps) => {
-    const props = { user, project, projects };
+    const props = { user, project, projects, datasets };
 
     return (
         <>
@@ -42,14 +45,16 @@ interface SpreadsheetScreenProps {
     user?: Model.User;
     project?: Model.Project;
     projects?: Model.Project[];
+    datasets?: Model.Dataset[];
 }
 
 export const SpreadsheetScreen = ({
     user,
     project,
     projects,
+    datasets,
 }: SpreadsheetScreenProps) => {
-    const props = { user, project, projects };
+    const props = { user, project, projects, datasets };
     const defaultPinnedCell = project?.data?.config?.pinnedCell;
 
     return (
@@ -66,24 +71,28 @@ export const SpreadsheetScreen = ({
                                                 defaultPinnedCell
                                             }
                                         >
-                                            <SimulationProvider
-                                                project={project}
+                                            <DatasetsProvider
+                                                datasets={datasets}
                                             >
-                                                <EngineProvider>
-                                                    <ReferenceProvider>
-                                                        <DialogProvider>
-                                                            <RightSidebarProvider
-                                                                user={user}
-                                                                content={
-                                                                    <SpreadsheetContent
-                                                                        {...props}
-                                                                    />
-                                                                }
-                                                            />
-                                                        </DialogProvider>
-                                                    </ReferenceProvider>
-                                                </EngineProvider>
-                                            </SimulationProvider>
+                                                <SimulationProvider
+                                                    project={project}
+                                                >
+                                                    <EngineProvider>
+                                                        <ReferenceProvider>
+                                                            <DialogProvider>
+                                                                <RightSidebarProvider
+                                                                    user={user}
+                                                                    content={
+                                                                        <SpreadsheetContent
+                                                                            {...props}
+                                                                        />
+                                                                    }
+                                                                />
+                                                            </DialogProvider>
+                                                        </ReferenceProvider>
+                                                    </EngineProvider>
+                                                </SimulationProvider>
+                                            </DatasetsProvider>
                                         </GraphProvider>
                                     </FormulaProvider>
                                 </StepperProvider>

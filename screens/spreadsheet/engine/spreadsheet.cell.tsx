@@ -35,24 +35,11 @@ export const SpreadsheetCell = ({
             ValueType.Graph,
         ].includes(runtimeValue?.type);
 
-    const BadgeValue = () => {
-        return (
-            <Badge variant="outline" className="px-1.5 py-0 text-[10px]">
-                {runtimeValue?.type === ValueType.Point && "Point"}
-                {runtimeValue?.type === ValueType.CategoricalCoord &&
-                    "CategoricalCoord"}
-                {runtimeValue?.type === ValueType.Scale && "Scale"}
-                {runtimeValue?.type === ValueType.Shape && "Shape"}
-                {runtimeValue?.type === ValueType.Graph && "Graph"}
-            </Badge>
-        );
-    };
-
     return (
         <div
             className={cn(
                 "text-primary absolute z-10 flex items-center bg-transparent p-0 px-2 font-normal outline-none select-none",
-                showBadge && "px-0.5",
+                showBadge && !isEditing && "px-0.5",
             )}
             style={{
                 left: `${left}px`,
@@ -71,7 +58,18 @@ export const SpreadsheetCell = ({
             ) : (
                 <>
                     {showBadge ? (
-                        <BadgeValue />
+                        <Badge
+                            variant="outline"
+                            className="px-1.5 py-0 text-[10px]"
+                        >
+                            {runtimeValue?.type === ValueType.Point && "Point"}
+                            {runtimeValue?.type ===
+                                ValueType.CategoricalCoord &&
+                                "CategoricalCoord"}
+                            {runtimeValue?.type === ValueType.Scale && "Scale"}
+                            {runtimeValue?.type === ValueType.Shape && "Shape"}
+                            {runtimeValue?.type === ValueType.Graph && "Graph"}
+                        </Badge>
                     ) : (
                         <span
                             className="line-clamp-1 w-full truncate"

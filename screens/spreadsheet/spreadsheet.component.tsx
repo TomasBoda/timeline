@@ -6,6 +6,7 @@ import { useClipboard } from "@/hooks/useClipboard";
 import { useContainerRef } from "@/hooks/useContainerRef";
 import { useDialog } from "@/hooks/useDialog";
 import { useEngine } from "@/hooks/useEngine";
+import { useFont } from "@/hooks/useFont";
 import { useFormula } from "@/hooks/useFormula";
 import { useRightSidebar } from "@/hooks/useRightSidebar";
 import { useSpreadsheet } from "@/hooks/useSpreadsheet";
@@ -20,7 +21,6 @@ import { COLS, ROWS } from "./spreadsheet.constants";
 import { SpreadsheetData } from "./spreadsheet.data";
 import { CellId } from "./spreadsheet.model";
 import { SpreadsheetUtils } from "./spreadsheet.utils";
-import { useFont } from "@/hooks/useFont";
 
 interface UseSpreadsheetKeyboardProps {
     user?: Model.User;
@@ -87,6 +87,7 @@ interface SpreadsheetProps {
     user?: Model.User;
     project?: Model.Project;
     projects?: Model.Project[];
+    datasets?: Model.Dataset[];
 }
 
 export const Spreadsheet = ({ user, project, projects }: SpreadsheetProps) => {

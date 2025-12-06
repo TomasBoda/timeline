@@ -21,4 +21,13 @@ export namespace Model {
         public: boolean;
         created_at: Timestamp;
     }
+
+    export interface Dataset {
+        id: ID;
+        project_id: ID;
+        title: string;
+        key: string;
+        data: any[];
+        created_at: Timestamp;
+    }
 }

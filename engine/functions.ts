@@ -166,6 +166,34 @@ export namespace Functions {
         );
     };
 
+    // DATASET (STRING)
+    export const dataset = ({ args, step, datasets }: FuncProps): Value => {
+        const key = expectString(args, 0);
+        const dataset = datasets.get(key.value);
+
+        if (!dataset) {
+            return createError("Dataset not found");
+        }
+
+        const datasetValue = dataset[step];
+
+        if (datasetValue === undefined) {
+            return createError("Dataset value not found");
+        }
+
+        if (typeof datasetValue === "number") {
+            return createNumber(datasetValue);
+        }
+        if (typeof datasetValue === "string") {
+            return createString(datasetValue);
+        }
+        if (typeof datasetValue === "boolean") {
+            return createBoolean(datasetValue);
+        }
+
+        return createError("Dataset value type not supported");
+    };
+
     // IF (BOOLEAN, ANY, ANY)
     export const conditional = ({ args }: FuncProps): Value => {
         const condition = expectBoolean(args, 0);
@@ -897,6 +925,8 @@ export const SUPPORTED_FUNCTIONS = [
     "KEYPRESS",
     "KEYHOLD",
 
+    "DATASET",
+
     "ABS",
     "FLOOR",
     "CEILING",
@@ -1001,6 +1031,12 @@ export const FUNCTIONS_INFO: {
         description:
             "This function is used for user interaction using the keyboard while the simulation is running. Returns true if the provided key is pressed. This function returns true until the key is released.",
         example: '= KEYHOLD("A")',
+        category: "Special",
+    },
+    DATASET: {
+        name: "DATASET",
+        description: "This function retrieves a dataset by key.",
+        example: '= DATASET("bitcoin)',
         category: "Special",
     },
     ABS: {
@@ -1455,6 +1491,7 @@ export const FUNCTIONS_INFO_LIST = (
 export const FUNCTIONS: { [key in FunctionName]: FuncCall } = {
     KEYPRESS: Functions.keypress,
     KEYHOLD: Functions.keyhold,
+    DATASET: Functions.dataset,
 
     ABS: Functions.abs,
     FLOOR: Functions.floor,

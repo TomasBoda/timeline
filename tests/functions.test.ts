@@ -34,6 +34,7 @@ describe("Functions", () => {
                 cells,
                 timelapse,
                 step,
+                datasets: new Map(),
                 powerMode: false,
                 keyPress: undefined,
                 keyHold: undefined,

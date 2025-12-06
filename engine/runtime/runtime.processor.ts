@@ -1,4 +1,5 @@
 import { FunctionName, FUNCTIONS } from "@/engine/functions";
+import { Datasets } from "@/hooks/useDatasets";
 import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
 import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
 import {
@@ -30,6 +31,12 @@ export class Runtime {
     private step: number = 0;
     private keyPress?: string;
     private keyHold?: string;
+
+    private datasets: Datasets;
+
+    constructor(datasets = new Map<string, any[]>()) {
+        this.datasets = datasets;
+    }
 
     public run(
         expression: Expression,
@@ -465,6 +472,7 @@ export class Runtime {
             args,
             timelapse: this.timelapse,
             step: this.step,
+            datasets: this.datasets,
             keyPress: this.keyPress,
             keyHold: this.keyHold,
         });

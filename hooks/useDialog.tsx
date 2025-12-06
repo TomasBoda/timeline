@@ -1,10 +1,13 @@
 "use client";
 
 import { Model } from "@/api/model";
+import { DatasetsDialog } from "@/components/dialogs/datasets.dialog";
+import { DeleteDatasetDialog } from "@/components/dialogs/delete-dataset.dialog";
 import { DeleteDialog } from "@/components/dialogs/delete.dialog";
 import { ExportDialog } from "@/components/dialogs/export.dialog";
 import { FunctionsDialog } from "@/components/dialogs/functions.dialog";
 import { ImportDialog } from "@/components/dialogs/import.dialog";
+import { NewDatasetDialog } from "@/components/dialogs/new-dataset.dialog";
 import { SaveDialog } from "@/components/dialogs/save.dialog";
 import { SettingsDialog } from "@/components/dialogs/settings.dialog";
 import { SignInDialog } from "@/components/dialogs/sign-in.dialog";
@@ -56,6 +59,32 @@ export type DialogDefinitions = {
         component: ComponentType;
         props: undefined;
     };
+    "datasets-dialog": {
+        component: ComponentType<{
+            user: Model.User;
+            project: Model.Project;
+            datasets: Model.Dataset[];
+        }>;
+        props: {
+            user: Model.User;
+            project: Model.Project;
+            datasets: Model.Dataset[];
+        };
+    };
+    "new-dataset-dialog": {
+        component: ComponentType<{
+            user: Model.User;
+            project: Model.Project;
+        }>;
+        props: {
+            user: Model.User;
+            project: Model.Project;
+        };
+    };
+    "delete-dataset-dialog": {
+        component: ComponentType<{ dataset: Model.Dataset }>;
+        props: { dataset: Model.Dataset };
+    };
 };
 
 export const dialogRegistry: {
@@ -70,6 +99,9 @@ export const dialogRegistry: {
     "simulation-dialog": SimulationDialog,
     "export-dialog": ExportDialog,
     "import-dialog": ImportDialog,
+    "datasets-dialog": DatasetsDialog,
+    "new-dataset-dialog": NewDatasetDialog,
+    "delete-dataset-dialog": DeleteDatasetDialog,
 };
 
 type DialogKey = keyof DialogDefinitions;
