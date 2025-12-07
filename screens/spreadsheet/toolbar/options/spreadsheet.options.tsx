@@ -4,7 +4,7 @@ import { Hint } from "@/components/hint.component";
 import { Button } from "@/components/ui/button";
 import { useDialog } from "@/hooks/useDialog";
 import { useRightSidebar } from "@/hooks/useRightSidebar";
-import { ChartColumn, Sigma } from "lucide-react";
+import { AtSign, ChartColumn, Sigma } from "lucide-react";
 
 export const SpreadsheetOptions = () => {
     const dialog = useDialog();
@@ -16,6 +16,10 @@ export const SpreadsheetOptions = () => {
 
     const onGraphClick = () => {
         rightSidebar.toggle("graph");
+    };
+
+    const onNewAliasClick = () => {
+        dialog.open("aliases-dialog");
     };
 
     return (
@@ -33,6 +37,16 @@ export const SpreadsheetOptions = () => {
             <Hint label="Graph">
                 <Button variant="ghost" size="icon-sm" onClick={onGraphClick}>
                     <ChartColumn />
+                </Button>
+            </Hint>
+
+            <Hint label="Aliases">
+                <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    onClick={onNewAliasClick}
+                >
+                    <AtSign />
                 </Button>
             </Hint>
         </>

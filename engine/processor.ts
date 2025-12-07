@@ -5,6 +5,7 @@ import {
     Value,
     ValueType,
 } from "@/engine/runtime";
+import { Aliases } from "@/hooks/useAliases";
 import { Datasets } from "@/hooks/useDatasets";
 import { SpreadsheetData } from "@/screens/spreadsheet/spreadsheet.data";
 import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
@@ -34,6 +35,8 @@ class TopologyError extends Error {
 }
 
 export namespace Processor {
+    let aliases: Aliases = new Map();
+
     // error cells
     interface ErrorCell {
         cellId: CellId;
@@ -60,7 +63,7 @@ export namespace Processor {
     const getParsedCells = (cells: CellId[]): ParsedCell[] => {
         const parsedCells: ParsedCell[] = [];
 
-        const parser = new Parser();
+        const parser = new Parser(aliases);
 
         for (const cellId of cells) {
             const { formula } = SpreadsheetData.get(cellId);
@@ -536,6 +539,7 @@ export namespace Processor {
         timelapse: Timelapse;
         step: number;
         datasets: Datasets;
+        aliases: Aliases;
         powerMode: boolean;
         keyPress?: string;
         keyHold?: string;
@@ -546,10 +550,13 @@ export namespace Processor {
         timelapse,
         step,
         datasets,
+        aliases: cellAliases,
         powerMode,
         keyPress,
         keyHold,
     }: ProcessProps) => {
+        aliases = new Map(cellAliases);
+
         if (step === 0) {
             timelapse.clear();
             errorCells = [];
@@ -569,6 +576,7 @@ export namespace Processor {
             Analyzer.analyze(
                 spreadsheetCells.map((cell) => cell.cellId),
                 step,
+                aliases,
             );
         }
 

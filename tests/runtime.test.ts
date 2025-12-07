@@ -35,6 +35,7 @@ describe("Runtime", () => {
                 timelapse,
                 step,
                 datasets: new Map(),
+                aliases: new Map(),
                 powerMode: false,
                 keyPress: undefined,
                 keyHold: undefined,

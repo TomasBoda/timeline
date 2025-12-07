@@ -1,4 +1,5 @@
 import { Lexer, Token, TokenType } from "@/engine/lexer";
+import { Aliases } from "@/hooks/useAliases";
 import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
 import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
 import { BOOLEAN_TRUE } from "../constants";
@@ -28,6 +29,12 @@ export class Parser {
 
     private currDependencies = new Set<CellId>();
     private prevDependencies = new Set<CellId>();
+
+    private aliases: Aliases;
+
+    constructor(aliases: Aliases = new Map()) {
+        this.aliases = aliases;
+    }
 
     public parse(formula: string): {
         expression: Expression;
@@ -176,17 +183,52 @@ export class Parser {
         return this.createNullLiteral();
     }
 
-    private parseIdentifier(): CellLiteral | Identifier {
+    private parseIdentifier(): CellLiteral | CellRangeLiteral | Identifier {
         const value = this.expect(TokenType.Identifier).value;
-        return this.createIdentifier(value);
+
+        if (this.at().type === TokenType.OpenParen) {
+            return this.createIdentifier(value);
+        }
+
+        const alias = this.aliases.get(value);
+
+        if (!alias) {
+            throw new Error(`Unknown alias '${value}'`);
+        }
+
+        const cellReference = this.parseCellReference(alias);
+        this.generateDependencies(cellReference);
+        return cellReference;
     }
 
-    private parseCellReference(): CellLiteral | CellRangeLiteral {
-        const startCell = this.expect(TokenType.CellLiteral).value;
+    private getAliasedCellReference(): string {
+        if (this.at().type === TokenType.Identifier) {
+            const identifier = this.expect(TokenType.Identifier).value;
+            const alias = this.aliases.get(identifier);
+
+            if (!alias) {
+                throw new Error(`Unknown alias '${identifier}'`);
+            }
+
+            return alias;
+        }
+
+        if (this.at().type === TokenType.CellLiteral) {
+            return this.expect(TokenType.CellLiteral).value;
+        }
+
+        throw new Error("Invalid cell reference");
+    }
+
+    private parseCellReference(
+        aliasedCellReference?: string,
+    ): CellLiteral | CellRangeLiteral {
+        const startCell =
+            aliasedCellReference ?? this.expect(TokenType.CellLiteral).value;
 
         if (this.at().type === TokenType.Colon) {
             this.expect(TokenType.Colon);
-            const endCell = this.expect(TokenType.CellLiteral).value;
+            const endCell = this.getAliasedCellReference();
 
             if (this.at().type === TokenType.OpenBracket) {
                 this.expect(TokenType.OpenBracket);

@@ -14,6 +14,7 @@ import {
     useRef,
     useState,
 } from "react";
+import { useAliases } from "./useAliases";
 import { useDatasets } from "./useDatasets";
 import { useSimulation } from "./useSimulation";
 import { useSpreadsheet } from "./useSpreadsheet";
@@ -33,6 +34,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
     const timelapse = useTimelapse();
     const simulation = useSimulation();
     const datasets = useDatasets();
+    const aliases = useAliases();
 
     const [keyPress, setKeyPress] = useState<string>();
     const [keyHold, setKeyHold] = useState<string>();
@@ -98,7 +100,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
         let expression: Expression;
 
         try {
-            expression = new Parser().parse(formula).expression;
+            expression = new Parser(aliases.aliases).parse(formula).expression;
         } catch (error) {
             console.warn(error);
             return;
@@ -129,7 +131,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
         let expression: Expression;
 
         try {
-            expression = new Parser().parse(formula).expression;
+            expression = new Parser(aliases.aliases).parse(formula).expression;
         } catch (error) {
             console.warn(error);
             return;
@@ -154,6 +156,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
             timelapse: timelapse.timelapse,
             step,
             datasets: datasets.datasets,
+            aliases: aliases.aliases,
             powerMode: simulation.powerMode,
             keyPress,
             keyHold,
@@ -177,6 +180,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
             timelapse: new Map(),
             step: 0,
             datasets: datasets.datasets,
+            aliases: aliases.aliases,
             powerMode: simulation.powerMode,
         });
 

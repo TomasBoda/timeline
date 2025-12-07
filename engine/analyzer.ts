@@ -1,3 +1,4 @@
+import { Aliases } from "@/hooks/useAliases";
 import { SpreadsheetData } from "@/screens/spreadsheet/spreadsheet.data";
 import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
 import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
@@ -15,6 +16,8 @@ import {
 import { NumberValue, Runtime, ValueType } from "./runtime";
 
 export namespace Analyzer {
+    let aliases: Aliases = new Map();
+
     // formula processing
 
     interface ProcessedCell {
@@ -47,7 +50,7 @@ export namespace Analyzer {
             if (!currentFormula)
                 throw new Error("Analyzer: formula is required");
 
-            const { expression } = new Parser().parse(currentFormula);
+            const { expression } = new Parser(aliases).parse(currentFormula);
 
             processedCells.push({ cellId, expression });
         }
@@ -373,7 +376,13 @@ export namespace Analyzer {
         }
     };
 
-    export const analyze = (cells: CellId[], step: number): void => {
+    export const analyze = (
+        cells: CellId[],
+        step: number,
+        cellAliases: Aliases,
+    ): void => {
+        aliases = new Map(cellAliases);
+
         timeMap.clear();
 
         const processedCells = getProcessedCells(cells, step);

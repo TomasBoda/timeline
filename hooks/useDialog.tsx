@@ -1,12 +1,14 @@
 "use client";
 
 import { Model } from "@/api/model";
+import { AliasesDialog } from "@/components/dialogs/aliases.dialog";
 import { DatasetsDialog } from "@/components/dialogs/datasets.dialog";
 import { DeleteDatasetDialog } from "@/components/dialogs/delete-dataset.dialog";
 import { DeleteDialog } from "@/components/dialogs/delete.dialog";
 import { ExportDialog } from "@/components/dialogs/export.dialog";
 import { FunctionsDialog } from "@/components/dialogs/functions.dialog";
 import { ImportDialog } from "@/components/dialogs/import.dialog";
+import { NewAliasDialog } from "@/components/dialogs/new-alias.dialog";
 import { NewDatasetDialog } from "@/components/dialogs/new-dataset.dialog";
 import { SaveDialog } from "@/components/dialogs/save.dialog";
 import { SettingsDialog } from "@/components/dialogs/settings.dialog";
@@ -85,6 +87,14 @@ export type DialogDefinitions = {
         component: ComponentType<{ dataset: Model.Dataset }>;
         props: { dataset: Model.Dataset };
     };
+    "aliases-dialog": {
+        component: ComponentType;
+        props: undefined;
+    };
+    "new-alias-dialog": {
+        component: ComponentType;
+        props: undefined;
+    };
 };
 
 export const dialogRegistry: {
@@ -102,6 +112,8 @@ export const dialogRegistry: {
     "datasets-dialog": DatasetsDialog,
     "new-dataset-dialog": NewDatasetDialog,
     "delete-dataset-dialog": DeleteDatasetDialog,
+    "aliases-dialog": AliasesDialog,
+    "new-alias-dialog": NewAliasDialog,
 };
 
 type DialogKey = keyof DialogDefinitions;

@@ -22,6 +22,7 @@ export type SpreadsheetConfigType = {
     resetCondition?: string;
     stopCondition?: string;
     pinnedCell?: CellId;
+    aliases?: { [alias: string]: CellId };
 };
 
 export type SpreadsheetProjectType = {

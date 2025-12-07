@@ -1,4 +1,5 @@
 import { Model } from "@/api/model";
+import { AliasesProvider } from "@/hooks/useAliases";
 import { ClipboardProvider } from "@/hooks/useClipboard";
 import { ContainerRefProvider } from "@/hooks/useContainerRef";
 import { DatasetsProvider } from "@/hooks/useDatasets";
@@ -56,6 +57,7 @@ export const SpreadsheetScreen = ({
 }: SpreadsheetScreenProps) => {
     const props = { user, project, projects, datasets };
     const defaultPinnedCell = project?.data?.config?.pinnedCell;
+    const defaultAliases = project?.data?.config?.aliases;
 
     return (
         <div className="overscroll-disabled fixed h-full w-full overflow-hidden">
@@ -66,34 +68,40 @@ export const SpreadsheetScreen = ({
                             <TimelapseProvider>
                                 <StepperProvider>
                                     <FormulaProvider>
-                                        <GraphProvider
-                                            defaultPinnedCell={
-                                                defaultPinnedCell
-                                            }
+                                        <AliasesProvider
+                                            aliases={defaultAliases}
                                         >
-                                            <DatasetsProvider
-                                                datasets={datasets}
+                                            <GraphProvider
+                                                defaultPinnedCell={
+                                                    defaultPinnedCell
+                                                }
                                             >
-                                                <SimulationProvider
-                                                    project={project}
+                                                <DatasetsProvider
+                                                    datasets={datasets}
                                                 >
-                                                    <EngineProvider>
-                                                        <ReferenceProvider>
-                                                            <DialogProvider>
-                                                                <RightSidebarProvider
-                                                                    user={user}
-                                                                    content={
-                                                                        <SpreadsheetContent
-                                                                            {...props}
-                                                                        />
-                                                                    }
-                                                                />
-                                                            </DialogProvider>
-                                                        </ReferenceProvider>
-                                                    </EngineProvider>
-                                                </SimulationProvider>
-                                            </DatasetsProvider>
-                                        </GraphProvider>
+                                                    <SimulationProvider
+                                                        project={project}
+                                                    >
+                                                        <EngineProvider>
+                                                            <ReferenceProvider>
+                                                                <DialogProvider>
+                                                                    <RightSidebarProvider
+                                                                        user={
+                                                                            user
+                                                                        }
+                                                                        content={
+                                                                            <SpreadsheetContent
+                                                                                {...props}
+                                                                            />
+                                                                        }
+                                                                    />
+                                                                </DialogProvider>
+                                                            </ReferenceProvider>
+                                                        </EngineProvider>
+                                                    </SimulationProvider>
+                                                </DatasetsProvider>
+                                            </GraphProvider>
+                                        </AliasesProvider>
                                     </FormulaProvider>
                                 </StepperProvider>
                             </TimelapseProvider>

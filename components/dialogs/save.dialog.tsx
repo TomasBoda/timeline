@@ -22,6 +22,7 @@ import { SpreadsheetProjectType } from "@/screens/spreadsheet/spreadsheet.model"
 import { toast } from "sonner";
 import { useGraph } from "@/hooks/useGraph";
 import { X } from "lucide-react";
+import { useAliases } from "@/hooks/useAliases";
 
 interface SaveDialogProps {
     user: Model.User;
@@ -31,6 +32,7 @@ interface SaveDialogProps {
 export const SaveDialog = ({ user, project }: SaveDialogProps) => {
     const spreadsheet = useSpreadsheet();
     const simulation = useSimulation();
+    const aliases = useAliases();
     const graph = useGraph();
 
     const [title, setTitle] = useState(project?.title ?? "");
@@ -48,7 +50,12 @@ export const SaveDialog = ({ user, project }: SaveDialogProps) => {
         const { resetCondition, stopCondition } = simulation;
 
         const data: SpreadsheetProjectType = {
-            config: { resetCondition, stopCondition, pinnedCell },
+            config: {
+                resetCondition,
+                stopCondition,
+                pinnedCell,
+                aliases: Object.fromEntries(aliases.aliases),
+            },
             data: spreadsheet.data,
         };
 
@@ -90,7 +97,12 @@ export const SaveDialog = ({ user, project }: SaveDialogProps) => {
         const { resetCondition, stopCondition } = simulation;
 
         const data: SpreadsheetProjectType = {
-            config: { resetCondition, stopCondition, pinnedCell },
+            config: {
+                resetCondition,
+                stopCondition,
+                pinnedCell,
+                aliases: Object.fromEntries(aliases.aliases),
+            },
             data: spreadsheet.data,
         };
 
