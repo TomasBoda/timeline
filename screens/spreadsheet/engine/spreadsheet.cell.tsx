@@ -1,8 +1,8 @@
 import { Badge } from "@/components/ui/badge";
 import { ValueType } from "@/engine/runtime";
+import { CellData } from "@/hooks/useCellData";
 import { cn } from "@/lib/utils";
 import { CELL_HEIGHT, CELL_WIDTH } from "../spreadsheet.constants";
-import { CellData } from "./spreadsheet.wrapper";
 
 export const SpreadsheetCell = ({
     ri,

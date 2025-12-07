@@ -1,5 +1,6 @@
 "use client";
 
+import { CellData } from "@/hooks/useCellData";
 import { useContainerRef } from "@/hooks/useContainerRef";
 import {
     Canvas,
@@ -13,7 +14,6 @@ import {
     useMemo,
     useState,
 } from "react";
-import { CellData } from "./spreadsheet.wrapper";
 import {
     CANVAS_COLS,
     CANVAS_HEIGHT,

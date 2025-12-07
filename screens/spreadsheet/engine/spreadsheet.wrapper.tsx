@@ -1,23 +1,18 @@
 "use client";
 
-import { Processor } from "@/engine/processor";
-import { Value, ValueType } from "@/engine/runtime";
+import { useCellData } from "@/hooks/useCellData";
 import { useContainerRef } from "@/hooks/useContainerRef";
 import { useFormula } from "@/hooks/useFormula";
 import { useMetaKey } from "@/hooks/useMetaKey";
 import { useReference } from "@/hooks/useReference";
 import { useSelection } from "@/hooks/useSelection";
-import { useSpreadsheet } from "@/hooks/useSpreadsheet";
-import { useStepper } from "@/hooks/useStepper";
-import { useTimelapse } from "@/hooks/useTimelapse";
 import { VirtualizedSpreadsheet } from "@/screens/spreadsheet/engine/spreadsheet.virtualized";
-import { Cell, CellId } from "@/screens/spreadsheet/spreadsheet.model";
+import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
 import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
-import {
+import React, {
     KeyboardEvent,
     useCallback,
     useEffect,
-    useMemo,
     useRef,
     useState,
 } from "react";
@@ -32,89 +27,100 @@ import {
     ROWS,
 } from "../spreadsheet.constants";
 
-export interface CellData {
-    ri: number;
-    ci: number;
-    value: string;
-    runtimeValue?: Value;
-    isError: boolean;
-    isEditing: boolean;
-    data: Cell;
+const EmptyIndicatorCell = React.memo(() => {
+    return (
+        <div
+            className="bg-muted absolute top-0 left-0 z-10 border-r border-b"
+            style={{ width: CELL_WIDTH / 3, height: CELL_HEIGHT }}
+        />
+    );
+});
+
+EmptyIndicatorCell.displayName = "EmptyIndicatorCell";
+
+interface RowIndicatorCellsProps {
+    ref: React.RefObject<HTMLDivElement | null>;
 }
 
-const useCellData = (): CellData[] => {
-    const spreadsheet = useSpreadsheet();
-    const formula = useFormula();
-    const selection = useSelection();
-    const timelapse = useTimelapse();
-    const stepper = useStepper();
+const RowIndicatorCells = React.memo(({ ref }: RowIndicatorCellsProps) => {
+    return (
+        <div
+            ref={ref}
+            className="absolute h-full overflow-hidden"
+            style={{
+                left: 0,
+                top: 0,
+                width: CELL_WIDTH / 3,
+            }}
+        >
+            <div
+                style={{
+                    width: CELL_WIDTH / 3,
+                    height: CONTAINER_HEIGHT + CELL_HEIGHT,
+                }}
+            >
+                {ROW_INDICATOR_CELLS.map((index) => (
+                    <div
+                        key={index}
+                        className="bg-muted text-primary/80 flex flex-col items-center justify-center border-r border-b text-xs select-none"
+                        style={{
+                            width: CELL_WIDTH / 3,
+                            height: CELL_HEIGHT,
+                            borderBottom: index === ROWS ? "none" : undefined,
+                        }}
+                    >
+                        {index}
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+});
 
-    const firstSelectedCell = useMemo(() => {
-        if (!selection.selection?.start) return undefined;
-        return SpreadsheetUtils.cellIdToCoords(selection.selection.start);
-    }, [selection]);
+RowIndicatorCells.displayName = "RowIndicatorCells";
 
-    const cellData: CellData[] = useMemo(() => {
-        return Object.entries(spreadsheet.data).map(([key, data]) => {
-            const cellId = key as CellId;
-            const { ri, ci } = SpreadsheetUtils.cellIdToCoords(cellId);
+interface ColIndicatorCellsProps {
+    ref: React.RefObject<HTMLDivElement | null>;
+}
 
-            const formulaValue = data?.formula ?? undefined;
+const ColIndicatorCells = React.memo(({ ref }: ColIndicatorCellsProps) => {
+    return (
+        <div
+            ref={ref}
+            className="absolute w-full overflow-hidden"
+            style={{
+                left: 0,
+                top: 0,
+                height: CELL_HEIGHT,
+            }}
+        >
+            <div
+                className="flex flex-row"
+                style={{
+                    width: CONTAINER_WIDTH + CELL_WIDTH / 3 + 0.5,
+                    height: CELL_HEIGHT,
+                }}
+            >
+                {COL_INDICATOR_CELLS.map((index) => (
+                    <div
+                        key={index}
+                        className="bg-muted text-primary/80 flex flex-col items-center justify-center border-r border-b text-xs select-none"
+                        style={{
+                            width:
+                                index === 0 ? CELL_WIDTH / 3 + 0.5 : CELL_WIDTH,
+                            height: CELL_HEIGHT,
+                            borderRight: index === COLS ? "none" : undefined,
+                        }}
+                    >
+                        {SpreadsheetUtils.colIndexToText(index - 1)}
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+});
 
-            const state = Processor.getStateMap().get(cellId);
-            const values = timelapse.timelapse.get(cellId);
-            let timelapseValue: Value | undefined;
-
-            switch (state) {
-                case Processor.CellState.Constant:
-                    timelapseValue = values?.get(1) ?? values?.get(0);
-                    break;
-                case Processor.CellState.Stateless:
-                case Processor.CellState.Stateful:
-                    timelapseValue = values?.get(stepper.step);
-                    break;
-            }
-
-            const formattedValue = !formulaValue.trim().startsWith("=")
-                ? formulaValue
-                : SpreadsheetUtils.getFormattedCellValue(
-                      timelapseValue ?? {
-                          type: ValueType.Error,
-                          value: "#ERROR",
-                      },
-                  );
-
-            const isError = timelapseValue?.type === ValueType.Error;
-
-            const isEditing =
-                formula.isFocused &&
-                ri == firstSelectedCell?.ri &&
-                ci == firstSelectedCell?.ci;
-
-            const value = isEditing
-                ? formulaValue
-                : (formattedValue ?? formulaValue ?? "");
-
-            return {
-                ri,
-                ci,
-                value,
-                runtimeValue: timelapseValue,
-                isError,
-                isEditing,
-                data,
-            };
-        });
-    }, [
-        spreadsheet.data,
-        timelapse.timelapse,
-        stepper.step,
-        formula.isFocused,
-        firstSelectedCell,
-    ]);
-
-    return cellData;
-};
+ColIndicatorCells.displayName = "ColIndicatorCells";
 
 interface SpreadsheetWrapperProps {
     onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => void;
@@ -134,14 +140,13 @@ export const SpreadsheetWrapper = ({
     const formula = useFormula();
 
     const data = useCellData();
+    const { containerRef, spreadsheetRef } = useContainerRef();
     const { isMetaKeyDown } = useMetaKey();
 
     const isReferencing = isMetaKeyDown && formula.isFocused;
 
     const leftIndicatorRef = useRef<HTMLDivElement>(null);
     const topIndicatorRef = useRef<HTMLDivElement>(null);
-
-    const { containerRef, spreadsheetRef } = useContainerRef();
 
     const [scrollTop, setScrollTop] = useState(0);
     const [scrollLeft, setScrollLeft] = useState(0);
@@ -238,78 +243,9 @@ export const SpreadsheetWrapper = ({
             tabIndex={-1}
             ref={containerRef}
         >
-            <div
-                className="bg-muted absolute top-0 left-0 z-10 border-r border-b"
-                style={{ width: CELL_WIDTH / 3, height: CELL_HEIGHT }}
-            />
-
-            <div
-                ref={leftIndicatorRef}
-                className="absolute h-full overflow-hidden"
-                style={{
-                    left: 0,
-                    top: 0,
-                    width: CELL_WIDTH / 3,
-                }}
-            >
-                <div
-                    style={{
-                        width: CELL_WIDTH / 3,
-                        height: CONTAINER_HEIGHT + CELL_HEIGHT,
-                    }}
-                >
-                    {ROW_INDICATOR_CELLS.map((index) => (
-                        <div
-                            key={index}
-                            className="bg-muted text-primary/80 flex flex-col items-center justify-center border-r border-b text-xs select-none"
-                            style={{
-                                width: CELL_WIDTH / 3,
-                                height: CELL_HEIGHT,
-                                borderBottom:
-                                    index === ROWS ? "none" : undefined,
-                            }}
-                        >
-                            {index}
-                        </div>
-                    ))}
-                </div>
-            </div>
-
-            <div
-                ref={topIndicatorRef}
-                className="absolute w-full overflow-hidden"
-                style={{
-                    left: 0,
-                    top: 0,
-                    height: CELL_HEIGHT,
-                }}
-            >
-                <div
-                    className="flex flex-row"
-                    style={{
-                        width: CONTAINER_WIDTH + CELL_WIDTH / 3 + 0.5,
-                        height: CELL_HEIGHT,
-                    }}
-                >
-                    {COL_INDICATOR_CELLS.map((index) => (
-                        <div
-                            key={index}
-                            className="bg-muted text-primary/80 flex flex-col items-center justify-center border-r border-b text-xs select-none"
-                            style={{
-                                width:
-                                    index === 0
-                                        ? CELL_WIDTH / 3 + 0.5
-                                        : CELL_WIDTH,
-                                height: CELL_HEIGHT,
-                                borderRight:
-                                    index === COLS ? "none" : undefined,
-                            }}
-                        >
-                            {SpreadsheetUtils.colIndexToText(index - 1)}
-                        </div>
-                    ))}
-                </div>
-            </div>
+            <EmptyIndicatorCell />
+            <RowIndicatorCells ref={leftIndicatorRef} />
+            <ColIndicatorCells ref={topIndicatorRef} />
 
             <VirtualizedSpreadsheet
                 data={data}
