@@ -1,4 +1,3 @@
-import { Model } from "@/api/model";
 import {
     Table,
     TableBody,
@@ -7,6 +6,7 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table";
+import { useAliases } from "@/hooks/useAliases";
 import { useDialog } from "@/hooks/useDialog";
 import { AtSign, Database, Plus, Trash2 } from "lucide-react";
 import { Hint } from "../hint.component";
@@ -24,7 +24,6 @@ import {
     EmptyMedia,
     EmptyTitle,
 } from "../ui/empty";
-import { useAliases } from "@/hooks/useAliases";
 
 interface AliasesDialogProps {
     onClose?: () => void;
@@ -71,47 +70,49 @@ export const AliasesDialog = ({ onClose }: AliasesDialogProps) => {
 
             <div className="w-full">
                 {aliasList.length !== 0 ? (
-                    <Table className="cursor-default">
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead>Cell ID</TableHead>
-                                <TableHead>Alias</TableHead>
-                                <TableHead className="text-right">
-                                    Actions
-                                </TableHead>
-                            </TableRow>
-                        </TableHeader>
-
-                        <TableBody>
-                            {aliasList.map((alias) => (
-                                <TableRow key={alias.alias}>
-                                    <TableCell className="font-medium">
-                                        {alias.cellId}
-                                    </TableCell>
-
-                                    <TableCell>{alias.alias}</TableCell>
-
-                                    <TableCell>
-                                        <div className="flex flex-row justify-end gap-1">
-                                            <Hint label="Delete">
-                                                <Button
-                                                    variant="outline"
-                                                    size="icon-sm"
-                                                    onClick={() =>
-                                                        onDeleteAliasClick(
-                                                            alias.alias,
-                                                        )
-                                                    }
-                                                >
-                                                    <Trash2 />
-                                                </Button>
-                                            </Hint>
-                                        </div>
-                                    </TableCell>
+                    <div className="max-h-[300px] overflow-y-auto">
+                        <Table className="cursor-default">
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>Cell ID</TableHead>
+                                    <TableHead>Alias</TableHead>
+                                    <TableHead className="text-right">
+                                        Actions
+                                    </TableHead>
                                 </TableRow>
-                            ))}
-                        </TableBody>
-                    </Table>
+                            </TableHeader>
+
+                            <TableBody>
+                                {aliasList.map((alias) => (
+                                    <TableRow key={alias.alias}>
+                                        <TableCell className="font-medium">
+                                            {alias.cellId}
+                                        </TableCell>
+
+                                        <TableCell>{alias.alias}</TableCell>
+
+                                        <TableCell>
+                                            <div className="flex flex-row justify-end gap-1">
+                                                <Hint label="Delete">
+                                                    <Button
+                                                        variant="outline"
+                                                        size="icon-sm"
+                                                        onClick={() =>
+                                                            onDeleteAliasClick(
+                                                                alias.alias,
+                                                            )
+                                                        }
+                                                    >
+                                                        <Trash2 />
+                                                    </Button>
+                                                </Hint>
+                                            </div>
+                                        </TableCell>
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
+                    </div>
                 ) : (
                     <Empty className="bg-sidebar cursor-default border border-solid py-8! transition-colors">
                         <EmptyHeader>

@@ -8,7 +8,15 @@ import {
     MenubarTrigger,
 } from "@/components/ui/menubar";
 import { useDialog } from "@/hooks/useDialog";
-import { Check, Lock, LockOpen, Settings2, Share2, Trash2 } from "lucide-react";
+import {
+    Check,
+    CopyPlus,
+    Lock,
+    LockOpen,
+    Settings2,
+    Share2,
+    Trash2,
+} from "lucide-react";
 import { toast } from "sonner";
 
 interface ProjectMenuProps {
@@ -21,6 +29,10 @@ export const ProjectMenu = ({ user, project }: ProjectMenuProps) => {
 
     const onRenameClick = () => {
         dialog.open("save-dialog", { user, project });
+    };
+
+    const onDuplicateClick = () => {
+        dialog.open("duplicate-dialog", { user, project });
     };
 
     const onVisibilityClick = () => {
@@ -53,6 +65,11 @@ export const ProjectMenu = ({ user, project }: ProjectMenuProps) => {
                     <MenubarItem onClick={onRenameClick}>
                         <Settings2 />
                         Rename
+                    </MenubarItem>
+
+                    <MenubarItem onClick={onDuplicateClick}>
+                        <CopyPlus />
+                        Duplicate
                     </MenubarItem>
 
                     <MenubarItem onClick={onVisibilityClick}>

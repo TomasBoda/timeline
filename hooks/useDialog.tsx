@@ -5,6 +5,7 @@ import { AliasesDialog } from "@/components/dialogs/aliases.dialog";
 import { DatasetsDialog } from "@/components/dialogs/datasets.dialog";
 import { DeleteDatasetDialog } from "@/components/dialogs/delete-dataset.dialog";
 import { DeleteDialog } from "@/components/dialogs/delete.dialog";
+import { DuplicateDialog } from "@/components/dialogs/duplicate.dialog";
 import { ExportDialog } from "@/components/dialogs/export.dialog";
 import { FunctionsDialog } from "@/components/dialogs/functions.dialog";
 import { ImportDialog } from "@/components/dialogs/import.dialog";
@@ -32,6 +33,10 @@ export type DialogDefinitions = {
     "save-dialog": {
         component: ComponentType<{ user: Model.User; project?: Model.Project }>;
         props: { user: Model.User; project?: Model.Project };
+    };
+    "duplicate-dialog": {
+        component: ComponentType<{ user: Model.User; project: Model.Project }>;
+        props: { user: Model.User; project: Model.Project };
     };
     "sign-in-dialog": {
         component: ComponentType;
@@ -102,6 +107,7 @@ export const dialogRegistry: {
 } = {
     "settings-dialog": SettingsDialog,
     "save-dialog": SaveDialog,
+    "duplicate-dialog": DuplicateDialog,
     "sign-in-dialog": SignInDialog,
     "sign-out-dialog": SignOutDialog,
     "functions-dialog": FunctionsDialog,
