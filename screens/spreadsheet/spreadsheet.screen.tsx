@@ -2,7 +2,6 @@ import { Model } from "@/api/model";
 import { AliasesProvider } from "@/hooks/useAliases";
 import { ClipboardProvider } from "@/hooks/useClipboard";
 import { ContainerRefProvider } from "@/hooks/useContainerRef";
-import { DatasetsProvider } from "@/hooks/useDatasets";
 import { DialogProvider } from "@/hooks/useDialog";
 import { EngineProvider } from "@/hooks/useEngine";
 import { FormulaProvider } from "@/hooks/useFormula";
@@ -76,30 +75,24 @@ export const SpreadsheetScreen = ({
                                                     defaultPinnedCell
                                                 }
                                             >
-                                                <DatasetsProvider
-                                                    datasets={datasets}
+                                                <SimulationProvider
+                                                    project={project}
                                                 >
-                                                    <SimulationProvider
-                                                        project={project}
-                                                    >
-                                                        <EngineProvider>
-                                                            <ReferenceProvider>
-                                                                <DialogProvider>
-                                                                    <RightSidebarProvider
-                                                                        user={
-                                                                            user
-                                                                        }
-                                                                        content={
-                                                                            <SpreadsheetContent
-                                                                                {...props}
-                                                                            />
-                                                                        }
-                                                                    />
-                                                                </DialogProvider>
-                                                            </ReferenceProvider>
-                                                        </EngineProvider>
-                                                    </SimulationProvider>
-                                                </DatasetsProvider>
+                                                    <EngineProvider>
+                                                        <ReferenceProvider>
+                                                            <DialogProvider>
+                                                                <RightSidebarProvider
+                                                                    user={user}
+                                                                    content={
+                                                                        <SpreadsheetContent
+                                                                            {...props}
+                                                                        />
+                                                                    }
+                                                                />
+                                                            </DialogProvider>
+                                                        </ReferenceProvider>
+                                                    </EngineProvider>
+                                                </SimulationProvider>
                                             </GraphProvider>
                                         </AliasesProvider>
                                     </FormulaProvider>

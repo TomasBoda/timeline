@@ -27,6 +27,7 @@ import {
 // @ts-ignore
 import { compost as c, scale as s } from "compostjs";
 import { BOOLEAN_FALSE, BOOLEAN_TRUE } from "./constants";
+import { DATASETS } from "./datasets";
 
 // utils
 
@@ -173,9 +174,9 @@ export namespace Functions {
     };
 
     // DATASET (STRING)
-    export const dataset = ({ args, step, datasets }: FuncProps): Value => {
+    export const dataset = ({ args, step }: FuncProps): Value => {
         const key = expectString(args, 0);
-        const dataset = datasets.get(key.value);
+        const dataset = DATASETS.get(key.value);
 
         if (!dataset) {
             return createError("Dataset not found");

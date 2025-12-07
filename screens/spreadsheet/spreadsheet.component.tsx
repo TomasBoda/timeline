@@ -1,6 +1,7 @@
 "use client";
 
 import { Model } from "@/api/model";
+import { DATASETS } from "@/engine/datasets";
 import { ErrorValue, ValueType } from "@/engine/runtime/runtime.model";
 import { useClipboard } from "@/hooks/useClipboard";
 import { useContainerRef } from "@/hooks/useContainerRef";
@@ -90,7 +91,12 @@ interface SpreadsheetProps {
     datasets?: Model.Dataset[];
 }
 
-export const Spreadsheet = ({ user, project, projects }: SpreadsheetProps) => {
+export const Spreadsheet = ({
+    user,
+    project,
+    projects,
+    datasets,
+}: SpreadsheetProps) => {
     const spreadsheet = useSpreadsheet();
     const formula = useFormula();
     const selection = useSelection();
@@ -106,6 +112,17 @@ export const Spreadsheet = ({ user, project, projects }: SpreadsheetProps) => {
 
     const [isChangingCell, setIsChangingCell] = useState<boolean>(false);
     const [isEvaluating, setIsEvaluating] = useState<boolean>(true);
+
+    // store datasets in global state
+    useEffect(() => {
+        if (!datasets) return;
+
+        DATASETS.clear();
+
+        datasets.forEach((dataset) => {
+            DATASETS.set(dataset.key, dataset.data);
+        });
+    }, [datasets]);
 
     useEffect(() => {
         if (user) return;

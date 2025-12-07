@@ -1,6 +1,6 @@
 import { Cell } from "./spreadsheet.model";
 
-export const ROWS = 400;
+export const ROWS = 200;
 export const COLS = 100;
 
 export const CANVAS_ROWS = 40;

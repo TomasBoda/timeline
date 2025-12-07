@@ -15,7 +15,6 @@ import {
     useState,
 } from "react";
 import { useAliases } from "./useAliases";
-import { useDatasets } from "./useDatasets";
 import { useSimulation } from "./useSimulation";
 import { useSpreadsheet } from "./useSpreadsheet";
 import { useStepper } from "./useStepper";
@@ -33,7 +32,6 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
     const stepper = useStepper();
     const timelapse = useTimelapse();
     const simulation = useSimulation();
-    const datasets = useDatasets();
     const aliases = useAliases();
 
     const [keyPress, setKeyPress] = useState<string>();
@@ -155,7 +153,6 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
             cells,
             timelapse: timelapse.timelapse,
             step,
-            datasets: datasets.datasets,
             aliases: aliases.aliases,
             powerMode: simulation.powerMode,
             keyPress,
@@ -179,7 +176,6 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
             cells,
             timelapse: new Map(),
             step: 0,
-            datasets: datasets.datasets,
             aliases: aliases.aliases,
             powerMode: simulation.powerMode,
         });

@@ -1,4 +1,3 @@
-import { Datasets } from "@/hooks/useDatasets";
 import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
 
 export enum ValueType {
@@ -119,7 +118,6 @@ export type FuncProps = {
     args: Value[];
     timelapse: Timelapse;
     step: number;
-    datasets: Datasets;
     keyPress?: string;
     keyHold?: string;
 };

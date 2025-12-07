@@ -52,6 +52,8 @@ export const GraphSidebar = () => {
     }, [graphCell, stepper.step, timelapse.timelapse]);
 
     useEffect(() => {
+        if (!graphValue) return;
+
         try {
             compost.render(CANVAS_ID, graphValue);
         } catch (error) {
