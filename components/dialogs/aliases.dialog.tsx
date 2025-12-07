@@ -74,7 +74,7 @@ export const AliasesDialog = ({ onClose }: AliasesDialogProps) => {
                         <Table className="cursor-default">
                             <TableHeader>
                                 <TableRow>
-                                    <TableHead>Cell ID</TableHead>
+                                    <TableHead>Cell</TableHead>
                                     <TableHead>Alias</TableHead>
                                     <TableHead className="text-right">
                                         Actions

@@ -70,8 +70,13 @@ export const FunctionsDialog = () => {
                                                     className="py-4.5"
                                                 >
                                                     <div className="flex cursor-default flex-row items-center justify-between">
-                                                        <span>{item.name}</span>
-                                                        <Badge variant="outline">
+                                                        <span className="font-medium">
+                                                            {item.name}
+                                                        </span>
+                                                        <Badge
+                                                            variant="outline"
+                                                            className="font-normal"
+                                                        >
                                                             {item.category}
                                                         </Badge>
                                                     </div>
