@@ -5,7 +5,7 @@ import { Options } from "./options.component";
 interface ToolbarProps {
     user?: Model.User;
     project?: Model.Project;
-    projects?: Model.Project[];
+    projects?: Model.ProjectPartial[];
     datasets?: Model.Dataset[];
 }
 

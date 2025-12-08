@@ -25,7 +25,7 @@ export type SpreadsheetConfigType = {
     aliases?: { [alias: string]: CellId };
 };
 
-export type SpreadsheetProjectType = {
+export type ProjectData = {
     data: SpreadsheetDataType;
     config: SpreadsheetConfigType;
 };

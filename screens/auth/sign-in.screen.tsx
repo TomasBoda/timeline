@@ -5,10 +5,10 @@ import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { getClientSupabase } from "@/utils/supabase/client";
+import { X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { AuthForm } from "./auth.form";
-import { X } from "lucide-react";
 
 export const SignInScreen = () => {
     const [email, setEmail] = useState("");

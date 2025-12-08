@@ -26,7 +26,7 @@ import { SpreadsheetUtils } from "./spreadsheet.utils";
 interface UseSpreadsheetKeyboardProps {
     user?: Model.User;
     project?: Model.Project;
-    projects?: Model.Project[];
+    projects?: Model.ProjectPartial[];
 }
 
 const useSpreadsheetKeyboard = ({
@@ -87,7 +87,7 @@ const useSpreadsheetKeyboard = ({
 interface SpreadsheetProps {
     user?: Model.User;
     project?: Model.Project;
-    projects?: Model.Project[];
+    projects?: Model.ProjectPartial[];
     datasets?: Model.Dataset[];
 }
 

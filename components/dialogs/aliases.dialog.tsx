@@ -10,6 +10,7 @@ import { useAliases } from "@/hooks/useAliases";
 import { useDialog } from "@/hooks/useDialog";
 import { AtSign, Database, Plus, Trash2 } from "lucide-react";
 import { Hint } from "../hint.component";
+import { List } from "../list.component";
 import { Button } from "../ui/button";
 import {
     DialogContent,
@@ -83,33 +84,36 @@ export const AliasesDialog = ({ onClose }: AliasesDialogProps) => {
                             </TableHeader>
 
                             <TableBody>
-                                {aliasList.map((alias) => (
-                                    <TableRow key={alias.alias}>
-                                        <TableCell className="font-medium">
-                                            {alias.cellId}
-                                        </TableCell>
+                                <List
+                                    items={aliasList}
+                                    render={(alias) => (
+                                        <TableRow key={alias.alias}>
+                                            <TableCell className="font-medium">
+                                                {alias.cellId}
+                                            </TableCell>
 
-                                        <TableCell>{alias.alias}</TableCell>
+                                            <TableCell>{alias.alias}</TableCell>
 
-                                        <TableCell>
-                                            <div className="flex flex-row justify-end gap-1">
-                                                <Hint label="Delete">
-                                                    <Button
-                                                        variant="outline"
-                                                        size="icon-sm"
-                                                        onClick={() =>
-                                                            onDeleteAliasClick(
-                                                                alias.alias,
-                                                            )
-                                                        }
-                                                    >
-                                                        <Trash2 />
-                                                    </Button>
-                                                </Hint>
-                                            </div>
-                                        </TableCell>
-                                    </TableRow>
-                                ))}
+                                            <TableCell>
+                                                <div className="flex flex-row justify-end gap-1">
+                                                    <Hint label="Delete">
+                                                        <Button
+                                                            variant="outline"
+                                                            size="icon-sm"
+                                                            onClick={() =>
+                                                                onDeleteAliasClick(
+                                                                    alias.alias,
+                                                                )
+                                                            }
+                                                        >
+                                                            <Trash2 />
+                                                        </Button>
+                                                    </Hint>
+                                                </div>
+                                            </TableCell>
+                                        </TableRow>
+                                    )}
+                                />
                             </TableBody>
                         </Table>
                     </div>

@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 interface UserData {
     user: Model.User;
-    projects: Model.Project[];
+    projects: Model.ProjectPartial[];
 }
 
 const fetchUserData = async (): Promise<UserData | undefined> => {
@@ -38,9 +38,9 @@ const fetchUserData = async (): Promise<UserData | undefined> => {
 
     const getProjectsResponse = await supabase
         .from("projects")
-        .select("*")
+        .select("id, user_id, title, description, public, created_at")
         .eq("user_id", response.data.user.id)
-        .overrideTypes<Model.Project[]>();
+        .overrideTypes<Model.ProjectPartial[]>();
 
     if (getProjectsResponse.error) {
         return undefined;

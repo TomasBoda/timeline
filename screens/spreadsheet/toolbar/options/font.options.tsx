@@ -1,6 +1,7 @@
 "use client";
 
 import { Hint } from "@/components/hint.component";
+import { List } from "@/components/list.component";
 import { Button } from "@/components/ui/button";
 import {
     Select,
@@ -33,11 +34,17 @@ export const FontOptions = () => {
                 </SelectTrigger>
 
                 <SelectContent>
-                    {FONT_SIZES.map((fontSize) => (
-                        <SelectItem key={fontSize} value={fontSize.toString()}>
-                            {fontSize}
-                        </SelectItem>
-                    ))}
+                    <List
+                        items={FONT_SIZES}
+                        render={(fontSize) => (
+                            <SelectItem
+                                key={fontSize}
+                                value={fontSize.toString()}
+                            >
+                                {fontSize}
+                            </SelectItem>
+                        )}
+                    />
                 </SelectContent>
             </Select>
 

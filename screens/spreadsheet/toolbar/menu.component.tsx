@@ -19,7 +19,7 @@ import { ViewMenu } from "./menus/view.menu";
 interface MenuProps {
     user?: Model.User;
     project?: Model.Project;
-    projects?: Model.Project[];
+    projects?: Model.ProjectPartial[];
     datasets?: Model.Dataset[];
 }
 
@@ -50,7 +50,7 @@ export const Menu = ({ user, project, projects, datasets }: MenuProps) => {
                     />
                 </a>
 
-                <Menubar className="h-auto border-none p-0! shadow-none">
+                <Menubar className="h-auto border-none bg-transparent! p-0! shadow-none">
                     <FileMenu user={user} project={project} />
                     <EditMenu />
                     <ViewMenu />

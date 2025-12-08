@@ -30,6 +30,7 @@ import {
 } from "../spreadsheet.constants";
 import { SpreadsheetUtils } from "../spreadsheet.utils";
 import { SpreadsheetCell } from "./spreadsheet.cell";
+import { List } from "@/components/list.component";
 
 interface VirtualizedSpreadsheetProps {
     data: CellData[];
@@ -126,11 +127,17 @@ export const VirtualizedSpreadsheet = ({
         return viewportCanvases;
     }, [containerSize, scrollTop, scrollLeft]);
 
-    const canvasElements = useMemo(() => {
-        return visibleCanvases.map((canvas) => (
-            <SpreadsheetCanvas key={canvas.index} {...canvas} />
-        ));
-    }, [visibleCanvases]);
+    const canvasElements = useMemo(
+        () => (
+            <List
+                items={visibleCanvases}
+                render={(canvas) => (
+                    <SpreadsheetCanvas key={canvas.index} {...canvas} />
+                )}
+            />
+        ),
+        [visibleCanvases],
+    );
 
     const visibleRange = useMemo(() => {
         const rowStart = Math.max(
@@ -168,13 +175,19 @@ export const VirtualizedSpreadsheet = ({
         });
     }, [data, visibleRange]);
 
-    const cellElements = useMemo(() => {
-        return visibleCells.map((cell) => {
-            const { ri, ci } = cell;
-            const cellId = SpreadsheetUtils.cellCoordsToId({ ri, ci });
-            return <SpreadsheetCell key={cellId} {...cell} />;
-        });
-    }, [visibleCells]);
+    const cellElements = useMemo(
+        () => (
+            <List
+                items={visibleCells}
+                render={(cell) => {
+                    const { ri, ci } = cell;
+                    const cellId = SpreadsheetUtils.cellCoordsToId({ ri, ci });
+                    return <SpreadsheetCell key={cellId} {...cell} />;
+                }}
+            />
+        ),
+        [visibleCells],
+    );
 
     return (
         <div

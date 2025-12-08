@@ -10,6 +10,7 @@ import {
 import { useDialog } from "@/hooks/useDialog";
 import { Database, Plus, Trash2 } from "lucide-react";
 import { Hint } from "../hint.component";
+import { List } from "../list.component";
 import { Button } from "../ui/button";
 import {
     DialogContent,
@@ -89,33 +90,36 @@ export const DatasetsDialog = ({
                         </TableHeader>
 
                         <TableBody>
-                            {datasets.map((dataset) => (
-                                <TableRow key={dataset.id}>
-                                    <TableCell className="font-medium">
-                                        {dataset.title}
-                                    </TableCell>
+                            <List
+                                items={datasets}
+                                render={(dataset) => (
+                                    <TableRow key={dataset.id}>
+                                        <TableCell className="font-medium">
+                                            {dataset.title}
+                                        </TableCell>
 
-                                    <TableCell>{dataset.key}</TableCell>
+                                        <TableCell>{dataset.key}</TableCell>
 
-                                    <TableCell>
-                                        <div className="flex flex-row justify-end gap-1">
-                                            <Hint label="Delete">
-                                                <Button
-                                                    variant="outline"
-                                                    size="icon-sm"
-                                                    onClick={() =>
-                                                        onDeleteDatasetClick(
-                                                            dataset,
-                                                        )
-                                                    }
-                                                >
-                                                    <Trash2 />
-                                                </Button>
-                                            </Hint>
-                                        </div>
-                                    </TableCell>
-                                </TableRow>
-                            ))}
+                                        <TableCell>
+                                            <div className="flex flex-row justify-end gap-1">
+                                                <Hint label="Delete">
+                                                    <Button
+                                                        variant="outline"
+                                                        size="icon-sm"
+                                                        onClick={() =>
+                                                            onDeleteDatasetClick(
+                                                                dataset,
+                                                            )
+                                                        }
+                                                    >
+                                                        <Trash2 />
+                                                    </Button>
+                                                </Hint>
+                                            </div>
+                                        </TableCell>
+                                    </TableRow>
+                                )}
+                            />
                         </TableBody>
                     </Table>
                 ) : (

@@ -18,7 +18,7 @@ import { Input } from "../ui/input";
 import { Textarea } from "../ui/textarea";
 import { Spinner } from "../ui/spinner";
 import { useSimulation } from "@/hooks/useSimulation";
-import { SpreadsheetProjectType } from "@/screens/spreadsheet/spreadsheet.model";
+import { ProjectData } from "@/screens/spreadsheet/spreadsheet.model";
 import { toast } from "sonner";
 import { useGraph } from "@/hooks/useGraph";
 import { X } from "lucide-react";
@@ -49,7 +49,7 @@ export const SaveDialog = ({ user, project }: SaveDialogProps) => {
         const { pinnedCell } = graph;
         const { resetCondition, stopCondition } = simulation;
 
-        const data: SpreadsheetProjectType = {
+        const data: ProjectData = {
             config: {
                 resetCondition,
                 stopCondition,
@@ -96,7 +96,7 @@ export const SaveDialog = ({ user, project }: SaveDialogProps) => {
         const { pinnedCell } = graph;
         const { resetCondition, stopCondition } = simulation;
 
-        const data: SpreadsheetProjectType = {
+        const data: ProjectData = {
             config: {
                 resetCondition,
                 stopCondition,

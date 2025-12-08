@@ -20,7 +20,7 @@ import { Toolbar } from "./toolbar/toolbar.component";
 interface SpreadsheetContentProps {
     user?: Model.User;
     project?: Model.Project;
-    projects?: Model.Project[];
+    projects?: Model.ProjectPartial[];
     datasets?: Model.Dataset[];
 }
 
@@ -44,7 +44,7 @@ const SpreadsheetContent = ({
 interface SpreadsheetScreenProps {
     user?: Model.User;
     project?: Model.Project;
-    projects?: Model.Project[];
+    projects?: Model.ProjectPartial[];
     datasets?: Model.Dataset[];
 }
 

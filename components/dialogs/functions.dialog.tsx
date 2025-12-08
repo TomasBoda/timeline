@@ -16,6 +16,7 @@ import {
 import { FunctionInfo, FUNCTIONS_INFO_LIST } from "@/engine/functions";
 import { Utils } from "@/utils/utils";
 import { useMemo, useState } from "react";
+import { List } from "../list.component";
 import { Badge } from "../ui/badge";
 import { Input } from "../ui/input";
 
@@ -58,31 +59,36 @@ export const FunctionsDialog = () => {
                             <SidebarGroupContent>
                                 <ScrollArea className="h-[400px]">
                                     <SidebarMenu className="gap-0">
-                                        {filteredFunctions.map((item) => (
-                                            <SidebarMenuItem
-                                                key={item.name}
-                                                onClick={() =>
-                                                    setSelectedFunction(item)
-                                                }
-                                            >
-                                                <SidebarMenuButton
-                                                    asChild
-                                                    className="py-4.5"
+                                        <List
+                                            items={filteredFunctions}
+                                            render={(item) => (
+                                                <SidebarMenuItem
+                                                    key={item.name}
+                                                    onClick={() =>
+                                                        setSelectedFunction(
+                                                            item,
+                                                        )
+                                                    }
                                                 >
-                                                    <div className="flex cursor-default flex-row items-center justify-between">
-                                                        <span className="font-medium">
-                                                            {item.name}
-                                                        </span>
-                                                        <Badge
-                                                            variant="outline"
-                                                            className="font-normal"
-                                                        >
-                                                            {item.category}
-                                                        </Badge>
-                                                    </div>
-                                                </SidebarMenuButton>
-                                            </SidebarMenuItem>
-                                        ))}
+                                                    <SidebarMenuButton
+                                                        asChild
+                                                        className="py-4.5"
+                                                    >
+                                                        <div className="flex cursor-default flex-row items-center justify-between">
+                                                            <span className="font-medium">
+                                                                {item.name}
+                                                            </span>
+                                                            <Badge
+                                                                variant="outline"
+                                                                className="font-normal"
+                                                            >
+                                                                {item.category}
+                                                            </Badge>
+                                                        </div>
+                                                    </SidebarMenuButton>
+                                                </SidebarMenuItem>
+                                            )}
+                                        />
                                     </SidebarMenu>
                                 </ScrollArea>
                             </SidebarGroupContent>

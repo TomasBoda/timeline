@@ -1,7 +1,7 @@
 import { useGraph } from "@/hooks/useGraph";
 import { useSimulation } from "@/hooks/useSimulation";
 import { useSpreadsheet } from "@/hooks/useSpreadsheet";
-import { SpreadsheetProjectType } from "@/screens/spreadsheet/spreadsheet.model";
+import { ProjectData } from "@/screens/spreadsheet/spreadsheet.model";
 import { useState } from "react";
 import { Button } from "../ui/button";
 import {
@@ -28,7 +28,7 @@ export const ExportDialog = ({ onClose }: ExportDialogProps) => {
 
     const [filename, setFilename] = useState("");
 
-    const download = (data: SpreadsheetProjectType) => {
+    const download = (data: ProjectData) => {
         const blob = new Blob([JSON.stringify(data)], {
             type: "application/json",
         });
@@ -43,7 +43,7 @@ export const ExportDialog = ({ onClose }: ExportDialogProps) => {
         const { pinnedCell } = graph;
         const { resetCondition, stopCondition } = simulation;
 
-        const data: SpreadsheetProjectType = {
+        const data: ProjectData = {
             config: {
                 resetCondition,
                 stopCondition,

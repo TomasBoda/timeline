@@ -21,6 +21,7 @@ import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
 import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
 import { Bug } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { List } from "./list.component";
 
 export const Debug = () => {
     const timelapse = useTimelapse();
@@ -76,16 +77,19 @@ export const Debug = () => {
                         </TableHeader>
 
                         <TableBody>
-                            {timeMapArray.map(([cellId, time]) => (
-                                <TableRow key={cellId}>
-                                    <TableCell className="w-[150px] text-xs">
-                                        {cellId}
-                                    </TableCell>
-                                    <TableCell className="w-[150px] text-xs">
-                                        {time === 0 ? "-" : time}
-                                    </TableCell>
-                                </TableRow>
-                            ))}
+                            <List
+                                items={timeMapArray}
+                                render={([cellId, time]) => (
+                                    <TableRow key={cellId}>
+                                        <TableCell className="w-[150px] text-xs">
+                                            {cellId}
+                                        </TableCell>
+                                        <TableCell className="w-[150px] text-xs">
+                                            {time === 0 ? "-" : time}
+                                        </TableCell>
+                                    </TableRow>
+                                )}
+                            />
                         </TableBody>
                     </Table>
                 </div>

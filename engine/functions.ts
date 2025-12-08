@@ -1043,7 +1043,7 @@ export const FUNCTIONS_INFO: {
     DATASET: {
         name: "DATASET",
         description: "This function retrieves a dataset by key.",
-        example: '= DATASET("bitcoin)',
+        example: '= DATASET("bitcoin")',
         category: "Special",
     },
     ABS: {

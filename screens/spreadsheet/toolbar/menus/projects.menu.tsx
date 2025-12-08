@@ -1,4 +1,5 @@
 import { Model } from "@/api/model";
+import { List } from "@/components/list.component";
 import {
     MenubarContent,
     MenubarItem,
@@ -10,7 +11,7 @@ import { FolderClosed } from "lucide-react";
 
 interface ProjectsMenuProps {
     project?: Model.Project;
-    projects: Model.Project[];
+    projects: Model.ProjectPartial[];
 }
 
 export const ProjectsMenu = ({ project, projects }: ProjectsMenuProps) => {
@@ -23,27 +24,30 @@ export const ProjectsMenu = ({ project, projects }: ProjectsMenuProps) => {
             </MenubarTrigger>
 
             <MenubarContent>
-                {projects.map((item) => (
-                    <a href={`/spreadsheet/${item.id}`} key={item.id}>
-                        <MenubarItem
-                            className={cn(
-                                item.id === project?.id
-                                    ? "bg-(--selection-bg)! font-medium text-(--selection-border)!"
-                                    : "",
-                            )}
-                        >
-                            <FolderClosed
-                                color={
+                <List
+                    items={projects}
+                    render={(item) => (
+                        <a href={`/spreadsheet/${item.id}`} key={item.id}>
+                            <MenubarItem
+                                className={cn(
                                     item.id === project?.id
-                                        ? "var(--selection-border)"
-                                        : undefined
-                                }
-                            />
+                                        ? "bg-(--selection-bg)! font-medium text-(--selection-border)!"
+                                        : "",
+                                )}
+                            >
+                                <FolderClosed
+                                    color={
+                                        item.id === project?.id
+                                            ? "var(--selection-border)"
+                                            : undefined
+                                    }
+                                />
 
-                            {item.title}
-                        </MenubarItem>
-                    </a>
-                ))}
+                                {item.title}
+                            </MenubarItem>
+                        </a>
+                    )}
+                />
             </MenubarContent>
         </MenubarMenu>
     );

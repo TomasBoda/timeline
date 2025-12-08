@@ -1,5 +1,6 @@
 "use client";
 
+import { List } from "@/components/list.component";
 import { useCellData } from "@/hooks/useCellData";
 import { useContainerRef } from "@/hooks/useContainerRef";
 import { useFormula } from "@/hooks/useFormula";
@@ -59,19 +60,23 @@ const RowIndicatorCells = React.memo(({ ref }: RowIndicatorCellsProps) => {
                     height: CONTAINER_HEIGHT + CELL_HEIGHT,
                 }}
             >
-                {ROW_INDICATOR_CELLS.map((index) => (
-                    <div
-                        key={index}
-                        className="bg-muted text-primary/80 flex flex-col items-center justify-center border-r border-b text-xs select-none"
-                        style={{
-                            width: CELL_WIDTH / 3,
-                            height: CELL_HEIGHT,
-                            borderBottom: index === ROWS ? "none" : undefined,
-                        }}
-                    >
-                        {index}
-                    </div>
-                ))}
+                <List
+                    items={ROW_INDICATOR_CELLS}
+                    render={(index) => (
+                        <div
+                            key={index}
+                            className="bg-sidebar text-primary/80 flex flex-col items-center justify-center border-r border-b text-xs select-none"
+                            style={{
+                                width: CELL_WIDTH / 3,
+                                height: CELL_HEIGHT,
+                                borderBottom:
+                                    index === ROWS ? "none" : undefined,
+                            }}
+                        >
+                            {index}
+                        </div>
+                    )}
+                />
             </div>
         </div>
     );
@@ -101,20 +106,26 @@ const ColIndicatorCells = React.memo(({ ref }: ColIndicatorCellsProps) => {
                     height: CELL_HEIGHT,
                 }}
             >
-                {COL_INDICATOR_CELLS.map((index) => (
-                    <div
-                        key={index}
-                        className="bg-muted text-primary/80 flex flex-col items-center justify-center border-r border-b text-xs select-none"
-                        style={{
-                            width:
-                                index === 0 ? CELL_WIDTH / 3 + 0.5 : CELL_WIDTH,
-                            height: CELL_HEIGHT,
-                            borderRight: index === COLS ? "none" : undefined,
-                        }}
-                    >
-                        {SpreadsheetUtils.colIndexToText(index - 1)}
-                    </div>
-                ))}
+                <List
+                    items={COL_INDICATOR_CELLS}
+                    render={(index) => (
+                        <div
+                            key={index}
+                            className="bg-sidebar text-primary/80 flex flex-col items-center justify-center border-r border-b text-xs select-none"
+                            style={{
+                                width:
+                                    index === 0
+                                        ? CELL_WIDTH / 3 + 0.5
+                                        : CELL_WIDTH,
+                                height: CELL_HEIGHT,
+                                borderRight:
+                                    index === COLS ? "none" : undefined,
+                            }}
+                        >
+                            {SpreadsheetUtils.colIndexToText(index - 1)}
+                        </div>
+                    )}
+                />
             </div>
         </div>
     );

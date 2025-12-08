@@ -1,4 +1,4 @@
-import { SpreadsheetProjectType } from "@/screens/spreadsheet/spreadsheet.model";
+import { ProjectData } from "@/screens/spreadsheet/spreadsheet.model";
 
 export namespace Model {
     export type ID = string;
@@ -17,10 +17,12 @@ export namespace Model {
         user_id: ID;
         title: string;
         description: string;
-        data: SpreadsheetProjectType;
+        data: ProjectData;
         public: boolean;
         created_at: Timestamp;
     }
+
+    export type ProjectPartial = Omit<Project, "data">;
 
     export interface Dataset {
         id: ID;
