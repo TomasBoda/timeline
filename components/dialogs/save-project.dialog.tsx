@@ -25,12 +25,15 @@ import { Input } from "../ui/input";
 import { Spinner } from "../ui/spinner";
 import { Textarea } from "../ui/textarea";
 
-interface SaveDialogProps {
+interface SaveProjectDialogProps {
     user: Model.User;
     project?: Model.Project;
 }
 
-export const SaveDialog = ({ user, project }: SaveDialogProps) => {
+export const SaveProjectDialog = ({
+    user,
+    project,
+}: SaveProjectDialogProps) => {
     const spreadsheet = useSpreadsheet();
     const simulation = useSimulation();
     const aliases = useAliases();

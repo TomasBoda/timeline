@@ -14,11 +14,11 @@ import {
 } from "../ui/dialog";
 import { Spinner } from "../ui/spinner";
 
-interface DeleteDialogProps {
+interface DeleteProjectDialogProps {
     project: Model.Project;
 }
 
-export const DeleteDialog = ({ project }: DeleteDialogProps) => {
+export const DeleteProjectDialog = ({ project }: DeleteProjectDialogProps) => {
     const [loading, setLoading] = useState(false);
 
     const onDeleteClick = async () => {

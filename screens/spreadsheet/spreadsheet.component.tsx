@@ -47,7 +47,7 @@ const useSpreadsheetKeyboard = ({
             if (event.metaKey) {
                 if (event.key === "s" && user) {
                     event.preventDefault();
-                    dialog.open("save-dialog", { user, project });
+                    dialog.open("save-project-dialog", { user, project });
                     return;
                 }
 

@@ -29,7 +29,7 @@ export const ProjectMenu = ({ user, project }: ProjectMenuProps) => {
 
     const onRenameClick = () => {
         if (!user || user.id !== project.user_id) return;
-        dialog.open("save-dialog", { user, project });
+        dialog.open("save-project-dialog", { user, project });
     };
 
     const onDuplicateClick = () => {
@@ -39,7 +39,7 @@ export const ProjectMenu = ({ user, project }: ProjectMenuProps) => {
 
     const onVisibilityClick = () => {
         if (!user || user.id !== project.user_id) return;
-        dialog.open("save-dialog", { user, project });
+        dialog.open("save-project-dialog", { user, project });
     };
 
     const onCopyLinkClick = () => {
@@ -54,12 +54,12 @@ export const ProjectMenu = ({ user, project }: ProjectMenuProps) => {
     };
 
     const onDeleteClick = () => {
-        dialog.open("delete-dialog", { project });
+        dialog.open("delete-project-dialog", { project });
     };
 
     const onCloneClick = () => {
         if (!user || user.id === project.user_id) return;
-        dialog.open("save-dialog", { user, project });
+        dialog.open("save-project-dialog", { user, project });
     };
 
     return (

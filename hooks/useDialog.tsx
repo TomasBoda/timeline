@@ -4,14 +4,14 @@ import { Model } from "@/api/model";
 import { AliasesDialog } from "@/components/dialogs/aliases.dialog";
 import { DatasetsDialog } from "@/components/dialogs/datasets.dialog";
 import { DeleteDatasetDialog } from "@/components/dialogs/delete-dataset.dialog";
-import { DeleteDialog } from "@/components/dialogs/delete.dialog";
+import { DeleteProjectDialog } from "@/components/dialogs/delete-project.dialog";
 import { DuplicateDialog } from "@/components/dialogs/duplicate.dialog";
 import { ExportDialog } from "@/components/dialogs/export.dialog";
 import { FunctionsDialog } from "@/components/dialogs/functions.dialog";
 import { ImportDialog } from "@/components/dialogs/import.dialog";
 import { NewAliasDialog } from "@/components/dialogs/new-alias.dialog";
 import { NewDatasetDialog } from "@/components/dialogs/new-dataset.dialog";
-import { SaveDialog } from "@/components/dialogs/save.dialog";
+import { SaveProjectDialog } from "@/components/dialogs/save-project.dialog";
 import { SettingsDialog } from "@/components/dialogs/settings.dialog";
 import { SignInDialog } from "@/components/dialogs/sign-in.dialog";
 import { SignOutDialog } from "@/components/dialogs/sign-out.dialog";
@@ -30,7 +30,7 @@ export type DialogDefinitions = {
         component: ComponentType<{ user?: Model.User }>;
         props: { user?: Model.User };
     };
-    "save-dialog": {
+    "save-project-dialog": {
         component: ComponentType<{ user: Model.User; project?: Model.Project }>;
         props: { user: Model.User; project?: Model.Project };
     };
@@ -50,7 +50,7 @@ export type DialogDefinitions = {
         component: ComponentType;
         props: undefined;
     };
-    "delete-dialog": {
+    "delete-project-dialog": {
         component: ComponentType<{ project: Model.Project }>;
         props: { project: Model.Project };
     };
@@ -106,12 +106,12 @@ export const dialogRegistry: {
     [K in keyof DialogDefinitions]: DialogDefinitions[K]["component"];
 } = {
     "settings-dialog": SettingsDialog,
-    "save-dialog": SaveDialog,
+    "save-project-dialog": SaveProjectDialog,
     "duplicate-dialog": DuplicateDialog,
     "sign-in-dialog": SignInDialog,
     "sign-out-dialog": SignOutDialog,
     "functions-dialog": FunctionsDialog,
-    "delete-dialog": DeleteDialog,
+    "delete-project-dialog": DeleteProjectDialog,
     "simulation-dialog": SimulationDialog,
     "export-dialog": ExportDialog,
     "import-dialog": ImportDialog,

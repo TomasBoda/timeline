@@ -20,7 +20,7 @@ export const FileMenu = ({ user, project }: FileMenuProps) => {
 
     const onSaveClick = () => {
         if (!user) return;
-        dialog.open("save-dialog", { user, project });
+        dialog.open("save-project-dialog", { user, project });
     };
 
     const onImportClick = () => {
