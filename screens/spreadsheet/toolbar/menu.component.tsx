@@ -56,7 +56,7 @@ export const Menu = ({ user, project, projects, datasets }: MenuProps) => {
                     <ViewMenu />
                     <FormatMenu />
 
-                    {user && project && datasets && (
+                    {project && datasets && (
                         <DataMenu
                             user={user}
                             project={project}
@@ -72,7 +72,7 @@ export const Menu = ({ user, project, projects, datasets }: MenuProps) => {
                 </Menubar>
             </div>
 
-            {project && user && <ProjectMenu user={user} project={project} />}
+            {project && <ProjectMenu user={user} project={project} />}
 
             <div className="flex flex-row items-center justify-end">
                 <Debug />

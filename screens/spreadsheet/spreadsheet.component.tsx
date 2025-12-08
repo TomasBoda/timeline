@@ -3,6 +3,7 @@
 import { Model } from "@/api/model";
 import { DATASETS } from "@/engine/datasets";
 import { ErrorValue, ValueType } from "@/engine/runtime/runtime.model";
+import { useAliases } from "@/hooks/useAliases";
 import { useClipboard } from "@/hooks/useClipboard";
 import { useContainerRef } from "@/hooks/useContainerRef";
 import { useDialog } from "@/hooks/useDialog";
@@ -105,6 +106,7 @@ export const Spreadsheet = ({
     const engine = useEngine();
     const timelapse = useTimelapse();
     const dialog = useDialog();
+    const aliases = useAliases();
 
     const { containerRef } = useContainerRef();
 
@@ -120,7 +122,7 @@ export const Spreadsheet = ({
         DATASETS.clear();
 
         datasets.forEach((dataset) => {
-            DATASETS.set(dataset.key, dataset.data);
+            DATASETS.set(dataset.key, dataset);
         });
     }, [datasets]);
 
@@ -462,7 +464,7 @@ export const Spreadsheet = ({
         setIsEvaluating(true);
         engine.reevaluate();
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [spreadsheet.data, formula.isFocused]);
+    }, [spreadsheet.data, formula.isFocused, aliases.aliases]);
 
     useEffect(() => {
         if (isEvaluating) {
@@ -471,7 +473,7 @@ export const Spreadsheet = ({
 
         engine.evaluate(stepper.step);
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [stepper.step, isEvaluating]);
+    }, [stepper.step, isEvaluating, aliases.aliases]);
 
     const onDragRelease = useCallback(() => {
         if (

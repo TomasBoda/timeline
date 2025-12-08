@@ -3,7 +3,7 @@ import { MenubarMenu, MenubarTrigger } from "@/components/ui/menubar";
 import { useDialog } from "@/hooks/useDialog";
 
 interface DataMenuProps {
-    user: Model.User;
+    user?: Model.User;
     project: Model.Project;
     datasets: Model.Dataset[];
 }

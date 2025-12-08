@@ -68,12 +68,12 @@ export type DialogDefinitions = {
     };
     "datasets-dialog": {
         component: ComponentType<{
-            user: Model.User;
+            user?: Model.User;
             project: Model.Project;
             datasets: Model.Dataset[];
         }>;
         props: {
-            user: Model.User;
+            user?: Model.User;
             project: Model.Project;
             datasets: Model.Dataset[];
         };

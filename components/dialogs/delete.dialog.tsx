@@ -1,5 +1,6 @@
 import { Model } from "@/api/model";
 import { getClientSupabase } from "@/utils/supabase/client";
+import { X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "../ui/button";
@@ -12,7 +13,6 @@ import {
     DialogTitle,
 } from "../ui/dialog";
 import { Spinner } from "../ui/spinner";
-import { X } from "lucide-react";
 
 interface DeleteDialogProps {
     project: Model.Project;
@@ -21,21 +21,40 @@ interface DeleteDialogProps {
 export const DeleteDialog = ({ project }: DeleteDialogProps) => {
     const [loading, setLoading] = useState(false);
 
-    const deleteProject = async () => {
+    const onDeleteClick = async () => {
         setLoading(true);
+
         const supabase = getClientSupabase();
-        const response = await supabase
+
+        const deleteProjectResponse = await supabase
             .from("projects")
             .delete()
             .eq("id", project.id);
 
-        if (response.error) {
+        if (deleteProjectResponse.error) {
             setLoading(false);
 
             toast.error("Could not delete project", {
                 style: { borderRadius: "1000px" },
                 icon: <X className="size-4 text-[#d44e3d]" />,
             });
+
+            return;
+        }
+
+        const deleteDatasetsResponse = await supabase
+            .from("datasets")
+            .delete()
+            .eq("project_id", project.id);
+
+        if (deleteDatasetsResponse.error) {
+            setLoading(false);
+
+            toast.error("Could not delete datasets", {
+                style: { borderRadius: "1000px" },
+                icon: <X className="size-4 text-[#d44e3d]" />,
+            });
+
             return;
         }
 
@@ -60,7 +79,7 @@ export const DeleteDialog = ({ project }: DeleteDialogProps) => {
                 </DialogClose>
 
                 <Button
-                    onClick={deleteProject}
+                    onClick={onDeleteClick}
                     disabled={loading}
                     className="rounded-full"
                 >

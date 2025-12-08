@@ -32,4 +32,9 @@ export namespace Model {
         data: any[];
         created_at: Timestamp;
     }
+
+    export type DatasetPartial = Omit<
+        Dataset,
+        "id" | "project_id" | "created_at"
+    >;
 }

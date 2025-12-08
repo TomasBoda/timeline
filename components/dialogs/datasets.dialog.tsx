@@ -8,7 +8,7 @@ import {
     TableRow,
 } from "@/components/ui/table";
 import { useDialog } from "@/hooks/useDialog";
-import { Database, Plus, Trash2 } from "lucide-react";
+import { Database, Download, Plus, Trash2 } from "lucide-react";
 import { Hint } from "../hint.component";
 import { List } from "../list.component";
 import { Button } from "../ui/button";
@@ -27,7 +27,7 @@ import {
 } from "../ui/empty";
 
 interface DatasetsDialogProps {
-    user: Model.User;
+    user?: Model.User;
     project: Model.Project;
     datasets: Model.Dataset[];
     onClose?: () => void;
@@ -42,6 +42,7 @@ export const DatasetsDialog = ({
     const dialog = useDialog();
 
     const onNewDatasetClick = () => {
+        if (!user || user.id !== project.user_id) return;
         onClose?.();
 
         setTimeout(() => {
@@ -52,7 +53,22 @@ export const DatasetsDialog = ({
         }, 250);
     };
 
-    const onDeleteDatasetClick = async (dataset: Model.Dataset) => {
+    const download = (filename: string, data: any[]) => {
+        const blob = new Blob([JSON.stringify(data)], {
+            type: "application/json",
+        });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename.trim();
+        a.click();
+    };
+
+    const onDownloadClick = async (dataset: Model.Dataset) => {
+        download(dataset.key, dataset.data);
+    };
+
+    const onDeleteClick = async (dataset: Model.Dataset) => {
         onClose?.();
 
         setTimeout(() => {
@@ -102,14 +118,33 @@ export const DatasetsDialog = ({
 
                                         <TableCell>
                                             <div className="flex flex-row justify-end gap-1">
+                                                <Hint label="Download">
+                                                    <Button
+                                                        variant="outline"
+                                                        size="icon-sm"
+                                                        onClick={() =>
+                                                            onDownloadClick(
+                                                                dataset,
+                                                            )
+                                                        }
+                                                    >
+                                                        <Download />
+                                                    </Button>
+                                                </Hint>
+
                                                 <Hint label="Delete">
                                                     <Button
                                                         variant="outline"
                                                         size="icon-sm"
                                                         onClick={() =>
-                                                            onDeleteDatasetClick(
+                                                            onDeleteClick(
                                                                 dataset,
                                                             )
+                                                        }
+                                                        disabled={
+                                                            !user ||
+                                                            user.id !==
+                                                                project.user_id
                                                         }
                                                     >
                                                         <Trash2 />
@@ -140,6 +175,7 @@ export const DatasetsDialog = ({
                     variant="outline"
                     className="mt-2 w-full"
                     onClick={onNewDatasetClick}
+                    disabled={!user || user.id !== project.user_id}
                 >
                     <Plus />
                     New dataset

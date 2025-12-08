@@ -20,7 +20,7 @@ import {
 import { toast } from "sonner";
 
 interface ProjectMenuProps {
-    user: Model.User;
+    user?: Model.User;
     project: Model.Project;
 }
 
@@ -28,14 +28,17 @@ export const ProjectMenu = ({ user, project }: ProjectMenuProps) => {
     const dialog = useDialog();
 
     const onRenameClick = () => {
+        if (!user || user.id !== project.user_id) return;
         dialog.open("save-dialog", { user, project });
     };
 
     const onDuplicateClick = () => {
+        if (!user || user.id !== project.user_id) return;
         dialog.open("duplicate-dialog", { user, project });
     };
 
     const onVisibilityClick = () => {
+        if (!user || user.id !== project.user_id) return;
         dialog.open("save-dialog", { user, project });
     };
 
@@ -54,6 +57,11 @@ export const ProjectMenu = ({ user, project }: ProjectMenuProps) => {
         dialog.open("delete-dialog", { project });
     };
 
+    const onCloneClick = () => {
+        if (!user || user.id === project.user_id) return;
+        dialog.open("save-dialog", { user, project });
+    };
+
     return (
         <Menubar className="h-auto border-none p-0! shadow-none">
             <MenubarMenu>
@@ -61,37 +69,70 @@ export const ProjectMenu = ({ user, project }: ProjectMenuProps) => {
                     {project.title}
                 </MenubarTrigger>
 
-                <MenubarContent>
-                    <MenubarItem onClick={onRenameClick}>
-                        <Settings2 />
-                        Rename
-                    </MenubarItem>
+                {user ? (
+                    <>
+                        {user.id === project.user_id ? (
+                            <MenubarContent>
+                                <MenubarItem onClick={onRenameClick}>
+                                    <Settings2 />
+                                    Rename
+                                </MenubarItem>
 
-                    <MenubarItem onClick={onDuplicateClick}>
-                        <CopyPlus />
-                        Duplicate
-                    </MenubarItem>
+                                <MenubarItem onClick={onDuplicateClick}>
+                                    <CopyPlus />
+                                    Duplicate
+                                </MenubarItem>
 
-                    <MenubarItem onClick={onVisibilityClick}>
-                        {project.public ? <LockOpen /> : <Lock />}
-                        Visibility
-                    </MenubarItem>
+                                <MenubarItem onClick={onVisibilityClick}>
+                                    {project.public ? <LockOpen /> : <Lock />}
+                                    Visibility
+                                </MenubarItem>
 
-                    <MenubarSeparator />
+                                <MenubarSeparator />
 
-                    <MenubarItem
-                        onClick={onCopyLinkClick}
-                        disabled={!project.public}
-                    >
-                        <Share2 />
-                        Share
-                    </MenubarItem>
+                                <MenubarItem
+                                    onClick={onCopyLinkClick}
+                                    disabled={!project.public}
+                                >
+                                    <Share2 />
+                                    Share
+                                </MenubarItem>
 
-                    <MenubarItem onClick={onDeleteClick}>
-                        <Trash2 />
-                        Delete
-                    </MenubarItem>
-                </MenubarContent>
+                                <MenubarItem onClick={onDeleteClick}>
+                                    <Trash2 />
+                                    Delete
+                                </MenubarItem>
+                            </MenubarContent>
+                        ) : (
+                            <MenubarContent>
+                                <MenubarItem onClick={onCloneClick}>
+                                    <CopyPlus />
+                                    Clone
+                                </MenubarItem>
+
+                                <MenubarSeparator />
+
+                                <MenubarItem
+                                    onClick={onCopyLinkClick}
+                                    disabled={!project.public}
+                                >
+                                    <Share2 />
+                                    Share
+                                </MenubarItem>
+                            </MenubarContent>
+                        )}
+                    </>
+                ) : (
+                    <MenubarContent>
+                        <MenubarItem
+                            onClick={onCopyLinkClick}
+                            disabled={!project.public}
+                        >
+                            <Share2 />
+                            Share
+                        </MenubarItem>
+                    </MenubarContent>
+                )}
             </MenubarMenu>
         </Menubar>
     );

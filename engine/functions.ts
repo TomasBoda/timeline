@@ -182,7 +182,7 @@ export namespace Functions {
             return createError("Dataset not found");
         }
 
-        const datasetValue = dataset[step];
+        const datasetValue = dataset.data[step];
 
         if (datasetValue === undefined) {
             return createNull();

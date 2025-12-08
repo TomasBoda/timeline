@@ -1,9 +1,16 @@
 import { Model } from "@/api/model";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
+import { DATASETS } from "@/engine/datasets";
+import { useAliases } from "@/hooks/useAliases";
+import { useGraph } from "@/hooks/useGraph";
+import { useSimulation } from "@/hooks/useSimulation";
 import { useSpreadsheet } from "@/hooks/useSpreadsheet";
+import { ProjectData } from "@/screens/spreadsheet/spreadsheet.model";
 import { getClientSupabase } from "@/utils/supabase/client";
+import { X } from "lucide-react";
 import { useState } from "react";
+import { toast } from "sonner";
 import { Button } from "../ui/button";
 import {
     DialogClose,
@@ -15,14 +22,8 @@ import {
 } from "../ui/dialog";
 import { Field, FieldContent, FieldGroup, FieldLabel } from "../ui/field";
 import { Input } from "../ui/input";
-import { Textarea } from "../ui/textarea";
 import { Spinner } from "../ui/spinner";
-import { useSimulation } from "@/hooks/useSimulation";
-import { ProjectData } from "@/screens/spreadsheet/spreadsheet.model";
-import { toast } from "sonner";
-import { useGraph } from "@/hooks/useGraph";
-import { X } from "lucide-react";
-import { useAliases } from "@/hooks/useAliases";
+import { Textarea } from "../ui/textarea";
 
 interface SaveDialogProps {
     user: Model.User;
@@ -82,8 +83,31 @@ export const SaveDialog = ({ user, project }: SaveDialogProps) => {
             return;
         }
 
-        const project = response.data[0];
-        window.location.href = `/spreadsheet/${project.id}`;
+        if (project && user.id !== project.user_id) {
+            const createDatasetsRequest = await supabase
+                .from("datasets")
+                .insert(
+                    Array.from(DATASETS.values()).map((dataset) => ({
+                        project_id: response.data[0].id,
+                        title: dataset.title,
+                        key: dataset.key,
+                        data: dataset.data,
+                    })),
+                );
+
+            if (createDatasetsRequest.error) {
+                setLoading(false);
+
+                toast.error("Error cloning datasets", {
+                    style: { borderRadius: "1000px" },
+                    icon: <X className="size-4 text-[#d44e3d]" />,
+                });
+
+                return;
+            }
+        }
+
+        window.location.href = `/spreadsheet/${response.data[0].id}`;
     };
 
     const update = async () => {
