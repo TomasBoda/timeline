@@ -4,9 +4,23 @@ import { getServerSupabase } from "@/utils/supabase/server";
 import { Metadata } from "next";
 import { redirect } from "next/navigation";
 
-export const metadata: Metadata = {
-    title: "Spreadsheet | Timeline",
-};
+interface PageProps {
+    params: Promise<{ id: string }>;
+}
+
+export async function generateMetadata({
+    params,
+}: PageProps): Promise<Metadata> {
+    const { id } = await params;
+
+    const user = await getAuthUser();
+    const project = await getRouteProject(id, user);
+
+    return {
+        title: project?.title ?? "Spreadsheet | Timeline",
+        description: project?.description ?? "The New Era Spreadsheet",
+    };
+}
 
 const getAuthUser = async (): Promise<Model.User | undefined> => {
     const supabase = await getServerSupabase();
@@ -101,10 +115,6 @@ const getDatasets = async (
 
     return getDatasetsResponse.data;
 };
-
-interface PageProps {
-    params: Promise<{ id: string }>;
-}
 
 export default async function Page({ params }: PageProps) {
     const { id } = await params;
