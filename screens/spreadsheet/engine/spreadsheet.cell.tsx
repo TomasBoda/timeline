@@ -32,7 +32,6 @@ export const SpreadsheetCell = ({
             ValueType.CategoricalCoord,
             ValueType.Scale,
             ValueType.Shape,
-            ValueType.Graph,
         ].includes(runtimeValue?.type);
 
     return (
@@ -68,7 +67,6 @@ export const SpreadsheetCell = ({
                                 "CategoricalCoord"}
                             {runtimeValue?.type === ValueType.Scale && "Scale"}
                             {runtimeValue?.type === ValueType.Shape && "Shape"}
-                            {runtimeValue?.type === ValueType.Graph && "Graph"}
                         </Badge>
                     ) : (
                         <span

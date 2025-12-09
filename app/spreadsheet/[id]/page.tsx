@@ -17,7 +17,9 @@ export async function generateMetadata({
     const project = await getRouteProject(id, user);
 
     return {
-        title: project?.title ?? "Spreadsheet | Timeline",
+        title: project?.title
+            ? `${project.title} | Timeline`
+            : "Spreadsheet | Timeline",
         description: project?.description ?? "The New Era Spreadsheet",
     };
 }

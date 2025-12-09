@@ -7,8 +7,6 @@ import {
     ErrorValue,
     FuncCall,
     FuncProps,
-    GraphType,
-    GraphValue,
     NullValue,
     NumberType,
     NumberValue,
@@ -78,11 +76,6 @@ const createScale = (value: ScaleType, label: string): ScaleValue => ({
     type: ValueType.Scale,
     value,
     label,
-});
-
-const createGraph = (value: GraphType): GraphValue => ({
-    type: ValueType.Graph,
-    value,
 });
 
 // expect
@@ -919,13 +912,6 @@ export namespace GraphFunctions {
             ]);
         }
     };
-
-    // RENDER (SHAPE)
-    export const render = ({ args }: FuncProps): Value => {
-        const shape = expectShape(args, 0);
-
-        return createGraph(shape.value);
-    };
 }
 
 export const SUPPORTED_FUNCTIONS = [
@@ -1002,8 +988,6 @@ export const SUPPORTED_FUNCTIONS = [
 
     "POINT",
     "COORD",
-
-    "RENDER",
 ] as const;
 
 export type FunctionName = (typeof SUPPORTED_FUNCTIONS)[number];
@@ -1457,13 +1441,6 @@ export const FUNCTIONS_INFO: {
         example: '= COORD("x", 10)',
         category: "Graph",
     },
-    RENDER: {
-        name: "RENDER",
-        description:
-            "This function returns a render. The first argument is the value to render.",
-        example: "= RENDER(A2)",
-        category: "Graph",
-    },
 };
 
 const CATEGORY_ORDER: FunctionCategory[] = [
@@ -1571,6 +1548,4 @@ export const FUNCTIONS: { [key in FunctionName]: FuncCall } = {
 
     POINT: GraphFunctions.point,
     COORD: GraphFunctions.coord,
-
-    RENDER: GraphFunctions.render,
 };

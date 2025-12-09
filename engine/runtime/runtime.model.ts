@@ -10,7 +10,6 @@ export enum ValueType {
     CategoricalCoord = "CategoricalCoord",
     Scale = "Scale",
     Shape = "Shape",
-    Graph = "Graph",
 
     Null = "Null",
     Error = "Error",
@@ -35,8 +34,6 @@ export type ShapeType = any;
 
 export type ScaleType = any;
 
-export type GraphType = ShapeType;
-
 export type NullType = null;
 
 export type ErrorType = string;
@@ -52,7 +49,6 @@ export interface Value {
         | CategoricalCoord
         | ShapeType
         | ScaleType
-        | GraphType
         | NullType
         | ErrorType;
 }
@@ -97,11 +93,6 @@ export interface ScaleValue extends Value {
     type: ValueType.Scale;
     value: ScaleType;
     label: string;
-}
-
-export interface GraphValue extends Value {
-    type: ValueType.Graph;
-    value: GraphType;
 }
 
 export interface NullValue extends Value {

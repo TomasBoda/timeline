@@ -241,8 +241,6 @@ export namespace SpreadsheetUtils {
                 return `SCALE`;
             case ValueType.Shape:
                 return `SHAPE`;
-            case ValueType.Graph:
-                return `GRAPH`;
             case ValueType.Error:
                 return "#ERROR";
             default:

@@ -7,7 +7,7 @@ import {
     EmptyMedia,
     EmptyTitle,
 } from "@/components/ui/empty";
-import { GraphValue, ValueType } from "@/engine/runtime";
+import { ShapeValue, ValueType } from "@/engine/runtime";
 import { useGraph } from "@/hooks/useGraph";
 import { useRightSidebar } from "@/hooks/useRightSidebar";
 import { useSelection } from "@/hooks/useSelection";
@@ -47,8 +47,13 @@ export const GraphSidebar = () => {
     const graphValue = useMemo(() => {
         if (!graphCell) return undefined;
         const value = timelapse.timelapse.get(graphCell)?.get(stepper.step);
-        if (!value || value.type !== ValueType.Graph) return undefined;
-        return (value as GraphValue).value;
+        if (!value) return undefined;
+
+        if (value.type === ValueType.Shape) {
+            return (value as ShapeValue).value;
+        }
+
+        return undefined;
     }, [graphCell, stepper.step, timelapse.timelapse]);
 
     useEffect(() => {
