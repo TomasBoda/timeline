@@ -30,9 +30,9 @@ export type PointType = {
 
 export type CategoricalCoord = [string, number] | [number, string];
 
-export type ShapeType = any;
-
 export type ScaleType = any;
+
+export type ShapeType = any;
 
 export type NullType = null;
 
@@ -47,8 +47,8 @@ export interface Value {
         | RangeType
         | PointType
         | CategoricalCoord
-        | ShapeType
         | ScaleType
+        | ShapeType
         | NullType
         | ErrorType;
 }
@@ -83,16 +83,16 @@ export interface CategoricalCoordValue extends Value {
     value: CategoricalCoord;
 }
 
-export interface ShapeValue extends Value {
-    type: ValueType.Shape;
-    value: ShapeType;
-    label: string;
-}
-
 export interface ScaleValue extends Value {
     type: ValueType.Scale;
     value: ScaleType;
     label: string;
+}
+export interface ShapeValue extends Value {
+    type: ValueType.Shape;
+    value: ShapeType;
+    label: string;
+    isGraph?: boolean;
 }
 
 export interface NullValue extends Value {

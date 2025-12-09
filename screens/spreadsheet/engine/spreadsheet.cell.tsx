@@ -1,8 +1,10 @@
-import { Badge } from "@/components/ui/badge";
-import { ValueType } from "@/engine/runtime";
+import { ShapeType, ShapeValue, ValueType } from "@/engine/runtime";
 import { CellData } from "@/hooks/useCellData";
 import { cn } from "@/lib/utils";
+import { useEffect } from "react";
 import { CELL_HEIGHT, CELL_WIDTH } from "../spreadsheet.constants";
+// @ts-ignore
+import { compost } from "compostjs";
 
 export const SpreadsheetCell = ({
     ri,
@@ -25,20 +27,35 @@ export const SpreadsheetCell = ({
     const color = data.color ?? "#000000";
     const background = data.background ?? "transparent";
 
-    const showBadge =
-        runtimeValue &&
-        [
-            ValueType.Point,
-            ValueType.CategoricalCoord,
-            ValueType.Scale,
-            ValueType.Shape,
-        ].includes(runtimeValue?.type);
+    const canvasId = `graph-canvas-${ri}-${ci}`;
+    const isGraph =
+        runtimeValue?.type === ValueType.Shape &&
+        !!(runtimeValue as ShapeValue).isGraph;
+
+    useEffect(() => {
+        if (!isGraph) return;
+        if (
+            runtimeValue?.type !== ValueType.Shape ||
+            !(runtimeValue as ShapeValue).isGraph
+        )
+            return;
+
+        const shape = runtimeValue.value as ShapeType;
+
+        try {
+            compost.render(canvasId, shape);
+        } catch (error) {
+            const container = document.getElementById(canvasId);
+            if (!container) return;
+            container.innerHTML = "";
+        }
+    }, [isGraph, canvasId, runtimeValue]);
 
     return (
         <div
             className={cn(
                 "text-primary absolute z-10 flex items-center bg-transparent p-0 px-2 font-normal outline-none select-none",
-                showBadge && !isEditing && "px-0.5",
+                isGraph && "px-0",
             )}
             style={{
                 left: `${left}px`,
@@ -56,18 +73,8 @@ export const SpreadsheetCell = ({
                 </span>
             ) : (
                 <>
-                    {showBadge ? (
-                        <Badge
-                            variant="outline"
-                            className="px-1.5 py-0 text-[10px]"
-                        >
-                            {runtimeValue?.type === ValueType.Point && "Point"}
-                            {runtimeValue?.type ===
-                                ValueType.CategoricalCoord &&
-                                "CategoricalCoord"}
-                            {runtimeValue?.type === ValueType.Scale && "Scale"}
-                            {runtimeValue?.type === ValueType.Shape && "Shape"}
-                        </Badge>
+                    {isGraph ? (
+                        <div className="h-full w-full" id={canvasId} />
                     ) : (
                         <span
                             className="line-clamp-1 w-full truncate"

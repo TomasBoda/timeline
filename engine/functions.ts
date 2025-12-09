@@ -66,16 +66,21 @@ const createCategoricalCoord = (
     value,
 });
 
-const createShape = (value: ShapeType, label: string): ShapeValue => ({
-    type: ValueType.Shape,
-    value,
-    label,
-});
-
 const createScale = (value: ScaleType, label: string): ScaleValue => ({
     type: ValueType.Scale,
     value,
     label,
+});
+
+const createShape = (
+    value: ShapeType,
+    label: string,
+    isGraph?: boolean,
+): ShapeValue => ({
+    type: ValueType.Shape,
+    value,
+    label,
+    isGraph,
 });
 
 // expect
@@ -912,6 +917,12 @@ export namespace GraphFunctions {
             ]);
         }
     };
+
+    // GRAPH (SHAPE)
+    export const graph = ({ args }: FuncProps): Value => {
+        const shape = expectShape(args, 0);
+        return createShape(shape.value, shape.label, true);
+    };
 }
 
 export const SUPPORTED_FUNCTIONS = [
@@ -988,6 +999,8 @@ export const SUPPORTED_FUNCTIONS = [
 
     "POINT",
     "COORD",
+
+    "GRAPH",
 ] as const;
 
 export type FunctionName = (typeof SUPPORTED_FUNCTIONS)[number];
@@ -1441,6 +1454,13 @@ export const FUNCTIONS_INFO: {
         example: '= COORD("x", 10)',
         category: "Graph",
     },
+    GRAPH: {
+        name: "GRAPH",
+        description:
+            "This function returns a graph. The first argument is the value to render.",
+        example: "= GRAPH(A2)",
+        category: "Graph",
+    },
 };
 
 const CATEGORY_ORDER: FunctionCategory[] = [
@@ -1548,4 +1568,6 @@ export const FUNCTIONS: { [key in FunctionName]: FuncCall } = {
 
     POINT: GraphFunctions.point,
     COORD: GraphFunctions.coord,
+
+    GRAPH: GraphFunctions.graph,
 };

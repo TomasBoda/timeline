@@ -1,9 +1,7 @@
 import { BOOLEAN_FALSE, BOOLEAN_TRUE } from "@/engine/constants";
 import {
     BooleanValue,
-    CategoricalCoordValue,
     NumberValue,
-    PointValue,
     StringValue,
     Value,
     ValueType,
@@ -232,11 +230,9 @@ export namespace SpreadsheetUtils {
             case ValueType.Null:
                 return "NULL";
             case ValueType.Point:
-                const point = value as PointValue;
-                return `POINT(${point.value.x}, ${point.value.y})`;
+                return `POINT`;
             case ValueType.CategoricalCoord:
-                const categoricalCoord = value as CategoricalCoordValue;
-                return `CATEGORICALCOORD(${categoricalCoord.value[0]}, ${categoricalCoord.value[1]})`;
+                return `COORD`;
             case ValueType.Scale:
                 return `SCALE`;
             case ValueType.Shape:
