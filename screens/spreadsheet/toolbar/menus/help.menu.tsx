@@ -33,10 +33,7 @@ export const HelpMenu = () => {
                     Functions
                 </MenubarItem>
 
-                <a
-                    href="https://github.com/TomasBoda/timesheets"
-                    target="_blank"
-                >
+                <a href="https://github.com/TomasBoda/timeline" target="_blank">
                     <MenubarItem>
                         <Github />
                         GitHub
