@@ -113,7 +113,8 @@ export class Lexer {
             !!this.at() &&
             (this.isAlpha(this.at()) ||
                 this.isNumber(this.at()) ||
-                this.at() === "$")
+                this.at() === "$" ||
+                this.at() === "_")
         ) {
             identifier += this.next();
         }

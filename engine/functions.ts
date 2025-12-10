@@ -158,6 +158,7 @@ export namespace Functions {
     // KEYPRESS (STRING)
     export const keypress = ({ args, keyPress }: FuncProps): Value => {
         const pressedKey = expectString(args, 0);
+
         return createBoolean(
             keyPress?.toUpperCase() === pressedKey.value.toUpperCase(),
         );
@@ -166,6 +167,7 @@ export namespace Functions {
     // KEYHOLD (STRING)
     export const keyhold = ({ args, keyHold }: FuncProps): Value => {
         const pressedKey = expectString(args, 0);
+
         return createBoolean(
             keyHold?.toUpperCase() === pressedKey.value.toUpperCase(),
         );
@@ -210,19 +212,21 @@ export namespace Functions {
 
     // AND (...BOOLEAN)
     export const and = ({ args }: FuncProps): Value => {
-        const values = args.map((_, i) => expectBoolean(args, i));
-        const falseValues = values.filter((value) => !value.value);
-        const result = falseValues.length === 0;
+        const values = parseArgs(args).filter(
+            (value) => value.type === ValueType.Boolean,
+        ) as BooleanValue[];
 
+        const result = values.find((value) => !value.value) === undefined;
         return createBoolean(result);
     };
 
     // OR (...BOOLEAN)
     export const or = ({ args }: FuncProps): Value => {
-        const values = args.map((_, i) => expectBoolean(args, i));
-        const trueValues = values.filter((value) => value.value);
-        const result = trueValues.length !== 0;
+        const values = parseArgs(args).filter(
+            (value) => value.type === ValueType.Boolean,
+        ) as BooleanValue[];
 
+        const result = values.find((value) => value.value) !== undefined;
         return createBoolean(result);
     };
 
@@ -230,7 +234,6 @@ export namespace Functions {
     export const abs = ({ args }: FuncProps): Value => {
         const value = expectNumber(args, 0);
         const result = Math.abs(value.value);
-
         return createNumber(result);
     };
 
@@ -238,7 +241,6 @@ export namespace Functions {
     export const floor = ({ args }: FuncProps): Value => {
         const value = expectNumber(args, 0);
         const result = Math.floor(value.value);
-
         return createNumber(result);
     };
 
@@ -246,7 +248,6 @@ export namespace Functions {
     export const ceiling = ({ args }: FuncProps): Value => {
         const value = expectNumber(args, 0);
         const result = Math.ceil(value.value);
-
         return createNumber(result);
     };
 
@@ -255,7 +256,6 @@ export namespace Functions {
         const value = expectNumber(args, 0);
         const power = expectNumber(args, 1);
         const result = Math.pow(value.value, power.value);
-
         return createNumber(result);
     };
 
@@ -263,7 +263,6 @@ export namespace Functions {
     export const radians = ({ args }: FuncProps): Value => {
         const value = expectNumber(args, 0);
         const result = (value.value / 180) * Math.PI;
-
         return createNumber(result);
     };
 
@@ -271,7 +270,6 @@ export namespace Functions {
     export const sin = ({ args }: FuncProps): Value => {
         const value = expectNumber(args, 0);
         const result = Math.sin(value.value);
-
         return createNumber(result);
     };
 
@@ -279,7 +277,6 @@ export namespace Functions {
     export const cos = ({ args }: FuncProps): Value => {
         const value = expectNumber(args, 0);
         const result = Math.cos(value.value);
-
         return createNumber(result);
     };
 
@@ -287,7 +284,6 @@ export namespace Functions {
     export const tan = ({ args }: FuncProps): Value => {
         const value = expectNumber(args, 0);
         const result = Math.tan(value.value);
-
         return createNumber(result);
     };
 
@@ -374,34 +370,32 @@ export namespace Functions {
         const max = expectNumber(args, 1);
         const result =
             Math.floor(Math.random() * (max.value - min.value + 1)) + min.value;
-
         return createNumber(result);
     };
 
     // CHOICE (...ANY)
     export const choice = ({ args }: FuncProps): Value => {
+        if (args.length === 0) return createNull();
         const index = Math.floor(Math.random() * args.length);
-        const result = expectArg(args, index);
-
-        return result;
+        return expectArg(args, index);
     };
 
     // CONCAT (...ANY)
     export const concat = ({ args }: FuncProps): Value => {
         let result = "";
 
-        for (let i = 0; i < args.length; i++) {
-            switch (args[i].type) {
+        for (const arg of args) {
+            switch (arg.type) {
                 case ValueType.Number:
-                    result += (args[i] as NumberValue).value;
+                    result += (arg as NumberValue).value;
                     break;
                 case ValueType.Boolean:
-                    result += (args[i] as BooleanValue).value
+                    result += (arg as BooleanValue).value
                         ? BOOLEAN_TRUE
                         : BOOLEAN_FALSE;
                     break;
                 case ValueType.String:
-                    result += (args[i] as StringValue).value;
+                    result += (arg as StringValue).value;
                     break;
             }
         }
@@ -413,7 +407,6 @@ export namespace Functions {
     export const left = ({ args }: FuncProps): Value => {
         const value = expectString(args, 0);
         const offset = expectNumber(args, 1);
-
         const result = value.value.substring(0, offset.value);
         return createString(result);
     };
@@ -422,7 +415,6 @@ export namespace Functions {
     export const right = ({ args }: FuncProps): Value => {
         const value = expectString(args, 0);
         const offset = expectNumber(args, 1);
-
         const result = value.value.substring(value.value.length - offset.value);
         return createString(result);
     };
@@ -444,10 +436,9 @@ export namespace Functions {
         return createString(result);
     };
 
-    // ROUND (STRING)
+    // LEN (NUMBER)
     export const len = ({ args }: FuncProps): Value => {
         const value = expectString(args, 0);
-
         const result = value.value.length;
         return createNumber(result);
     };
@@ -456,7 +447,6 @@ export namespace Functions {
     export const round = ({ args }: FuncProps): Value => {
         const value = expectNumber(args, 0);
         const decimals = expectNumber(args, 1);
-
         const result = Number(value.value.toFixed(Math.max(decimals.value, 0)));
         return createNumber(result);
     };
@@ -467,7 +457,7 @@ export namespace Functions {
         const index = expectNumber(args, 1);
 
         if (index.value < 0 || index.value > lookupRange.value.length - 1) {
-            return createNumber(-1);
+            return createNull();
         }
 
         return lookupRange.value[index.value];
@@ -483,6 +473,10 @@ export namespace Functions {
                 value.type === lookupValue.type &&
                 value.value === lookupValue.value,
         );
+
+        if (index === -1) {
+            return createNull();
+        }
 
         return createNumber(index);
     };
