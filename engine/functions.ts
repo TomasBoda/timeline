@@ -676,7 +676,7 @@ export namespace GraphFunctions {
         const point = expectPoint(args, 0).value;
         const height = expectNumber(args, 1).value;
         const width = expectNumber(args, 2).value;
-        const graph = c.bubble(point, height, width) as ShapeType;
+        const graph = c.bubble(point.x, point.y, height, width) as ShapeType;
         return createShape(graph, "BUBBLE");
     };
 
