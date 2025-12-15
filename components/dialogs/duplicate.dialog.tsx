@@ -22,9 +22,14 @@ import { Textarea } from "../ui/textarea";
 interface DuplicateDialogProps {
     user: Model.User;
     project: Model.Project;
+    datasets: Model.Dataset[];
 }
 
-export const DuplicateDialog = ({ user, project }: DuplicateDialogProps) => {
+export const DuplicateDialog = ({
+    user,
+    project,
+    datasets,
+}: DuplicateDialogProps) => {
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
     const [isPublic, setIsPublic] = useState(true);
@@ -36,7 +41,7 @@ export const DuplicateDialog = ({ user, project }: DuplicateDialogProps) => {
 
         const supabase = getClientSupabase();
 
-        const response = await supabase
+        const duplicateProjectRequest = await supabase
             .from("projects")
             .insert({
                 user_id: user.id,
@@ -48,7 +53,11 @@ export const DuplicateDialog = ({ user, project }: DuplicateDialogProps) => {
             .select()
             .overrideTypes<Model.Project[]>();
 
-        if (response.error || !response.data || response.data.length !== 1) {
+        if (
+            duplicateProjectRequest.error ||
+            !duplicateProjectRequest.data ||
+            duplicateProjectRequest.data.length !== 1
+        ) {
             setLoading(false);
 
             toast.error("Error duplicating project", {
@@ -59,7 +68,28 @@ export const DuplicateDialog = ({ user, project }: DuplicateDialogProps) => {
             return;
         }
 
-        const duplicatedProject = response.data[0];
+        const duplicatedProject = duplicateProjectRequest.data[0];
+
+        const duplicateDatasetsRequest = await supabase.from("datasets").insert(
+            datasets.map((dataset) => ({
+                project_id: duplicatedProject.id,
+                title: dataset.title,
+                key: dataset.key,
+                data: dataset.data,
+            })),
+        );
+
+        if (duplicateDatasetsRequest.error) {
+            setLoading(false);
+
+            toast.error("Error duplicating datasets", {
+                style: { borderRadius: "1000px" },
+                icon: <X className="size-4 text-[#d44e3d]" />,
+            });
+
+            return;
+        }
+
         window.location.href = `/spreadsheet/${duplicatedProject.id}`;
     };
 

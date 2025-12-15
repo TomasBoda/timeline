@@ -22,9 +22,10 @@ import { toast } from "sonner";
 interface ProjectMenuProps {
     user?: Model.User;
     project: Model.Project;
+    datasets: Model.Dataset[];
 }
 
-export const ProjectMenu = ({ user, project }: ProjectMenuProps) => {
+export const ProjectMenu = ({ user, project, datasets }: ProjectMenuProps) => {
     const dialog = useDialog();
 
     const onRenameClick = () => {
@@ -34,7 +35,7 @@ export const ProjectMenu = ({ user, project }: ProjectMenuProps) => {
 
     const onDuplicateClick = () => {
         if (!user || user.id !== project.user_id) return;
-        dialog.open("duplicate-dialog", { user, project });
+        dialog.open("duplicate-dialog", { user, project, datasets });
     };
 
     const onVisibilityClick = () => {

@@ -72,7 +72,13 @@ export const Menu = ({ user, project, projects, datasets }: MenuProps) => {
                 </Menubar>
             </div>
 
-            {project && <ProjectMenu user={user} project={project} />}
+            {project && (
+                <ProjectMenu
+                    user={user}
+                    project={project}
+                    datasets={datasets ?? []}
+                />
+            )}
 
             <div className="flex flex-row items-center justify-end">
                 <Debug />

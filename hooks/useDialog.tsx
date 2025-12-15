@@ -35,8 +35,16 @@ export type DialogDefinitions = {
         props: { user: Model.User; project?: Model.Project };
     };
     "duplicate-dialog": {
-        component: ComponentType<{ user: Model.User; project: Model.Project }>;
-        props: { user: Model.User; project: Model.Project };
+        component: ComponentType<{
+            user: Model.User;
+            project: Model.Project;
+            datasets: Model.Dataset[];
+        }>;
+        props: {
+            user: Model.User;
+            project: Model.Project;
+            datasets: Model.Dataset[];
+        };
     };
     "sign-in-dialog": {
         component: ComponentType;
