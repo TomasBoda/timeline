@@ -16,8 +16,10 @@ export interface Cell {
     align: "left" | "center" | "right";
 }
 
+// type representing the cell data of a spreadsheet project
 export type SpreadsheetDataType = Record<CellId, Cell>;
 
+// type representing the configuration object of a spreadsheet project
 export type SpreadsheetConfigType = {
     resetCondition?: string;
     stopCondition?: string;
@@ -25,6 +27,7 @@ export type SpreadsheetConfigType = {
     aliases?: { [alias: string]: CellId };
 };
 
+// type representing a spreadsheet project contents
 export type ProjectData = {
     data: SpreadsheetDataType;
     config: SpreadsheetConfigType;

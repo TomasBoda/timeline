@@ -6,6 +6,9 @@ import { CELL_HEIGHT, CELL_WIDTH } from "../spreadsheet.constants";
 // @ts-ignore
 import { compost } from "compostjs";
 
+/**
+ * Renders the provided spreadsheet cell and its contents
+ */
 export const SpreadsheetCell = ({
     ri,
     ci,

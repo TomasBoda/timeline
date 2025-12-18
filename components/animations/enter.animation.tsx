@@ -9,6 +9,9 @@ interface EnterAnimationProps {
     delay?: number;
 }
 
+/**
+ * Renders an enter animation of the provided `children`
+ */
 export const EnterAnimation = ({
     className,
     children,

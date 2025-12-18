@@ -6,29 +6,24 @@ import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { getClientSupabase } from "@/utils/supabase/client";
 import { X } from "lucide-react";
-import { useState } from "react";
 import { toast } from "sonner";
-import { AuthForm } from "./auth.form";
+import { AuthForm, useAuthForm } from "./auth.form";
 
 export const SignUpScreen = () => {
-    const [name, setName] = useState("");
-    const [email, setEmail] = useState("");
-    const [password, setPassword] = useState("");
-
-    const [loading, setLoading] = useState(false);
+    const auth = useAuthForm();
 
     const signUp = async () => {
-        setLoading(true);
+        auth.loading.set(true);
 
         const supabase = getClientSupabase();
 
         const signUpResponse = await supabase.auth.signUp({
-            email,
-            password,
+            email: auth.email.value.trim(),
+            password: auth.password.value.trim(),
         });
 
         if (signUpResponse.error || !signUpResponse.data.user) {
-            setLoading(false);
+            auth.loading.set(false);
 
             toast.error("Error signing up", {
                 style: { borderRadius: "1000px" },
@@ -38,12 +33,14 @@ export const SignUpScreen = () => {
             return;
         }
 
-        const response = await supabase
-            .from("users")
-            .insert({ id: signUpResponse.data.user.id, name, email });
+        const response = await supabase.from("users").insert({
+            id: signUpResponse.data.user.id,
+            name: auth.name.value.trim(),
+            email: auth.email.value.trim(),
+        });
 
         if (response.error) {
-            setLoading(false);
+            auth.loading.set(false);
 
             toast.error("Error creating user", {
                 style: { borderRadius: "1000px" },
@@ -74,8 +71,8 @@ export const SignUpScreen = () => {
                         type="text"
                         placeholder="Full name"
                         required
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
+                        value={auth.name.value}
+                        onChange={(e) => auth.name.set(e.target.value)}
                     />
                 </Field>
 
@@ -87,8 +84,8 @@ export const SignUpScreen = () => {
                         type="email"
                         placeholder="E-mail"
                         required
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
+                        value={auth.email.value}
+                        onChange={(e) => auth.email.set(e.target.value)}
                     />
                 </Field>
 
@@ -100,8 +97,8 @@ export const SignUpScreen = () => {
                         type="password"
                         placeholder="Password"
                         required
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
+                        value={auth.password.value}
+                        onChange={(e) => auth.password.set(e.target.value)}
                     />
                 </Field>
 
@@ -109,11 +106,11 @@ export const SignUpScreen = () => {
                     <Button
                         type="submit"
                         onClick={signUp}
-                        disabled={loading}
+                        disabled={auth.loading.value}
                         className="rounded-full"
                         size="lg"
                     >
-                        {loading && <Spinner />}
+                        {auth.loading.value && <Spinner />}
                         Sign up
                     </Button>
                 </Field>

@@ -3,7 +3,21 @@
 import { FieldDescription } from "@/components/ui/field";
 import { ChartNoAxesGantt } from "lucide-react";
 
-import { ReactNode } from "react";
+import { ReactNode, useState } from "react";
+
+export const useAuthForm = () => {
+    const [name, setName] = useState("");
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");
+    const [loading, setLoading] = useState(false);
+
+    return {
+        name: { value: name, set: setName },
+        email: { value: email, set: setEmail },
+        password: { value: password, set: setPassword },
+        loading: { value: loading, set: setLoading },
+    };
+};
 
 interface AuthFormProps {
     title: ReactNode;

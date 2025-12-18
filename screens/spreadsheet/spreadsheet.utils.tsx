@@ -7,10 +7,13 @@ import {
     ValueType,
 } from "@/engine/runtime/runtime.model";
 import { CSSProperties } from "react";
-import { CELL_FORMULA_DIVIDER } from "./spreadsheet.constants";
+import { CELL_FORMULA_DIVIDER, NUMBER_DECIMALS } from "./spreadsheet.constants";
 import { Cell, CellCoords, CellId } from "./spreadsheet.model";
 
 export namespace SpreadsheetUtils {
+    /**
+     * Converts a column index to its textual representation
+     */
     export const colIndexToText = (index: number): string => {
         let column = "";
         index += 1;
@@ -25,6 +28,9 @@ export namespace SpreadsheetUtils {
         return column;
     };
 
+    /**
+     * Converts a column's textual representation into column index
+     */
     export const colTextToIndex = (text: string): number => {
         let index = 0;
 
@@ -35,12 +41,18 @@ export namespace SpreadsheetUtils {
         return index - 1;
     };
 
+    /**
+     * Converts cell coordinates to cell ID
+     */
     export const cellCoordsToId = ({ ri, ci }: CellCoords): CellId => {
         const col = SpreadsheetUtils.colIndexToText(ci);
         const row = ri + 1;
         return `${col}${row}`;
     };
 
+    /**
+     * Converts cell ID to cell coordinates
+     */
     export const cellIdToCoords = (cellId: CellId): CellCoords => {
         const match = cellId.match(/(\D+)(\d+)$/);
 
@@ -57,6 +69,10 @@ export namespace SpreadsheetUtils {
         return { ri, ci };
     };
 
+    /**
+     * Returns an array of cell IDS contained in a selection range
+     * specified by the start cell and the end cell
+     */
     export const getSelectedCells = (
         start: CellCoords,
         end: CellCoords,
@@ -72,12 +88,15 @@ export namespace SpreadsheetUtils {
         return cells;
     };
 
+    /**
+     * Parses cell formula as a raw string into the default formula and primary formula
+     */
     export const parseFormula = (
         formula: string,
     ): { default?: string; primary?: string } => {
         const rawFormula = (formula ?? "").trim();
 
-        // static value
+        // if formula doesn't start with "=", it is not a formula
         if (!rawFormula.startsWith("=")) {
             return { default: undefined, primary: undefined };
         }
@@ -85,7 +104,7 @@ export namespace SpreadsheetUtils {
         const expression = rawFormula.replace(/^\s*=\s*/, "").trim();
         const arrowIndex = expression.indexOf(CELL_FORMULA_DIVIDER);
 
-        // default and primary formula
+        // formula contains both the default formula and the primary formula
         if (arrowIndex !== -1) {
             const left = expression.slice(0, arrowIndex).trim();
             const right = expression.slice(arrowIndex + 2).trim();
@@ -96,15 +115,18 @@ export namespace SpreadsheetUtils {
             };
         }
 
-        // primary formula only
+        // formula contains only the primary formula
         return {
             default: undefined,
             primary: expression || undefined,
         };
     };
 
+    /**
+     * Returns all cell references from a formula (both single and range references)
+     */
     export const getCellReferences = (formula: string): string[] => {
-        // Match either a range (A1:B2) or a single cell (A1)
+        // match either a range (A1:B2) or a single cell (A1)
         const referenceRegex =
             /(\$?[A-Z]{1,4}\$?\d+)(?::(\$?[A-Z]{1,4}\$?\d+))?/g;
 
@@ -142,7 +164,6 @@ export namespace SpreadsheetUtils {
         const ci = SpreadsheetUtils.colTextToIndex(col);
 
         const rf = rowFixed === "$";
-
         const cf = colFixed === "$";
 
         return { ri, ci };
@@ -208,18 +229,22 @@ export namespace SpreadsheetUtils {
         return `${colDollar}${newColLetters}${rowDollar}${newRowNumber}`;
     };
 
+    /**
+     * Returns a formatted string representation of a runtime value
+     */
     export const getFormattedCellValue = (value: Value): string => {
         switch (value.type) {
             case ValueType.Number: {
                 const numberValue = value as NumberValue;
 
                 if (
-                    Number(numberValue.value.toFixed(2)) === numberValue.value
+                    Number(numberValue.value.toFixed(NUMBER_DECIMALS)) ===
+                    numberValue.value
                 ) {
                     return numberValue.value.toString();
                 }
 
-                return numberValue.value.toFixed(2);
+                return numberValue.value.toFixed(NUMBER_DECIMALS);
             }
             case ValueType.Boolean:
                 return (value as BooleanValue).value

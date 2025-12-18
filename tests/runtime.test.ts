@@ -1,86 +1,10 @@
 import { Processor } from "@/engine/processor";
-import { Timelapse, ValueType } from "@/engine/runtime";
-import { SpreadsheetData } from "@/screens/spreadsheet/spreadsheet.data";
-import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
+import { ValueType } from "@/engine/runtime";
+import { useRuntimeTestContext } from "./utils";
 
 describe("Runtime", () => {
-    type SpreadsheetState = Record<CellId, string>;
-
-    let cells: CellId[] = [];
-    let timelapse: Timelapse = new Map();
-
-    const reset = () => {
-        cells = [];
-        timelapse = new Map();
-        SpreadsheetData.reset();
-    };
-
-    const initAndRun = (
-        state: SpreadsheetState,
-        steps = 1,
-        callback?: (step: number) => void,
-    ) => {
-        reset();
-
-        for (const [key, value] of Object.entries(state)) {
-            const cellId = key as CellId;
-            const formula = value as string;
-            SpreadsheetData.update(cellId, { formula });
-            cells.push(cellId);
-        }
-
-        for (let step = 0; step < steps; step++) {
-            timelapse = Processor.process({
-                cells,
-                timelapse,
-                step,
-                aliases: new Map(),
-                powerMode: false,
-                keyPress: undefined,
-                keyHold: undefined,
-            });
-            callback?.(step);
-        }
-    };
-
-    const getValue = (cellId: CellId, step = 0) => {
-        const value = timelapse.get(cellId);
-        if (!value) return undefined;
-
-        const state = Processor.getStateMap().get(cellId);
-        if (!state) return undefined;
-
-        switch (state) {
-            case Processor.CellState.Constant:
-                return value.get(1) ?? value.get(0);
-            case Processor.CellState.Stateless:
-            case Processor.CellState.Stateful:
-                return value.get(step);
-        }
-    };
-
-    const expectValue = (
-        cellId: CellId,
-        step = 0,
-        type: ValueType,
-        value?: any,
-    ) => {
-        const actual = getValue(cellId, step);
-        expect(actual).toBeDefined();
-        expect(actual!.type).toBe(type);
-
-        if (value) {
-            expect(actual!.value).toBe(value);
-        }
-    };
-
-    const expectError = (cellId: CellId, step = 0, error?: string) => {
-        expect(timelapse.get(cellId)?.get(step)?.type).toBe(ValueType.Error);
-
-        if (error) {
-            expect(timelapse.get(cellId)?.get(step)?.value).toBe(error);
-        }
-    };
+    const { reset, initAndRun, getValues, expectValue, expectError } =
+        useRuntimeTestContext();
 
     beforeEach(() => {
         reset();
@@ -274,7 +198,7 @@ describe("Runtime", () => {
         expect(Processor.getStateMap().get("A1")).toBe(
             Processor.CellState.Constant,
         );
-        expect(timelapse.get("A1")?.size).toBe(2);
+        expect(getValues("A1")?.size).toBe(2);
     });
 
     it("should store only one value for a stateless cell", () => {
@@ -289,7 +213,7 @@ describe("Runtime", () => {
         expect(Processor.getStateMap().get("A2")).toBe(
             Processor.CellState.Stateless,
         );
-        expect(timelapse.get("A2")?.size).toBe(1);
+        expect(getValues("A2")?.size).toBe(1);
     });
 
     it("should store every value for a stateful cell", () => {
@@ -303,7 +227,7 @@ describe("Runtime", () => {
         expect(Processor.getStateMap().get("A1")).toBe(
             Processor.CellState.Stateful,
         );
-        expect(timelapse.get("A1")?.size).toBe(10);
+        expect(getValues("A1")?.size).toBe(10);
     });
 
     it("should evaluate constant, stateless and stateful cells", () => {
@@ -324,17 +248,17 @@ describe("Runtime", () => {
         expect(Processor.getStateMap().get("A1")).toBe(
             Processor.CellState.Constant,
         );
-        expect(timelapse.get("A1")?.size).toBe(2);
+        expect(getValues("A1")?.size).toBe(2);
 
         expect(Processor.getStateMap().get("A2")).toBe(
             Processor.CellState.Stateless,
         );
-        expect(timelapse.get("A2")?.size).toBe(1);
+        expect(getValues("A2")?.size).toBe(1);
 
         expect(Processor.getStateMap().get("A3")).toBe(
             Processor.CellState.Stateful,
         );
-        expect(timelapse.get("A3")?.size).toBe(10);
+        expect(getValues("A3")?.size).toBe(10);
     });
 
     it("should throw error on cell referencing itself in the same time step", () => {

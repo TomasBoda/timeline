@@ -6,28 +6,24 @@ import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { getClientSupabase } from "@/utils/supabase/client";
 import { X } from "lucide-react";
-import { useState } from "react";
 import { toast } from "sonner";
-import { AuthForm } from "./auth.form";
+import { AuthForm, useAuthForm } from "./auth.form";
 
 export const SignInScreen = () => {
-    const [email, setEmail] = useState("");
-    const [password, setPassword] = useState("");
-
-    const [loading, setLoading] = useState(false);
+    const auth = useAuthForm();
 
     const signIn = async () => {
-        setLoading(true);
+        auth.loading.set(true);
 
         const supabase = getClientSupabase();
 
         const signInResponse = await supabase.auth.signInWithPassword({
-            email,
-            password,
+            email: auth.email.value.trim(),
+            password: auth.password.value.trim(),
         });
 
         if (signInResponse.error) {
-            setLoading(false);
+            auth.loading.set(false);
 
             toast.error("Error signing in", {
                 style: { borderRadius: "1000px" },
@@ -59,8 +55,8 @@ export const SignInScreen = () => {
                         type="email"
                         placeholder="E-mail"
                         required
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
+                        value={auth.email.value}
+                        onChange={(e) => auth.email.set(e.target.value)}
                     />
                 </Field>
 
@@ -72,8 +68,8 @@ export const SignInScreen = () => {
                         type="password"
                         placeholder="Password"
                         required
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
+                        value={auth.password.value}
+                        onChange={(e) => auth.password.set(e.target.value)}
                     />
                 </Field>
 
@@ -81,11 +77,11 @@ export const SignInScreen = () => {
                     <Button
                         type="submit"
                         onClick={signIn}
-                        disabled={loading}
+                        disabled={auth.loading.value}
                         className="rounded-full"
                         size="lg"
                     >
-                        {loading && <Spinner />}
+                        {auth.loading.value && <Spinner />}
                         Sign in
                     </Button>
                 </Field>

@@ -1,6 +1,5 @@
 "use client";
 
-import { List } from "@/components/list.component";
 import { useCellData } from "@/hooks/useCellData";
 import { useContainerRef } from "@/hooks/useContainerRef";
 import { useFormula } from "@/hooks/useFormula";
@@ -17,121 +16,14 @@ import React, {
     useRef,
     useState,
 } from "react";
-import {
-    CELL_HEIGHT,
-    CELL_WIDTH,
-    COL_INDICATOR_CELLS,
-    COLS,
-    CONTAINER_HEIGHT,
-    CONTAINER_WIDTH,
-    ROW_INDICATOR_CELLS,
-    ROWS,
-} from "../spreadsheet.constants";
+import { CELL_HEIGHT, CELL_WIDTH } from "../spreadsheet.constants";
+import { Indicators } from "./spreadsheet.indicators";
 
-const EmptyIndicatorCell = React.memo(() => {
-    return (
-        <div
-            className="bg-muted absolute top-0 left-0 z-10 border-r border-b"
-            style={{ width: CELL_WIDTH / 3, height: CELL_HEIGHT }}
-        />
-    );
-});
-
-EmptyIndicatorCell.displayName = "EmptyIndicatorCell";
-
-interface RowIndicatorCellsProps {
-    ref: React.RefObject<HTMLDivElement | null>;
+// helper type for scroll position
+interface Scroll {
+    x: number;
+    y: number;
 }
-
-const RowIndicatorCells = React.memo(({ ref }: RowIndicatorCellsProps) => {
-    return (
-        <div
-            ref={ref}
-            className="absolute h-full overflow-hidden"
-            style={{
-                left: 0,
-                top: 0,
-                width: CELL_WIDTH / 3,
-            }}
-        >
-            <div
-                style={{
-                    width: CELL_WIDTH / 3,
-                    height: CONTAINER_HEIGHT + CELL_HEIGHT,
-                }}
-            >
-                <List
-                    items={ROW_INDICATOR_CELLS}
-                    render={(index) => (
-                        <div
-                            key={index}
-                            className="bg-sidebar text-primary/80 flex flex-col items-center justify-center border-r border-b text-xs select-none"
-                            style={{
-                                width: CELL_WIDTH / 3,
-                                height: CELL_HEIGHT,
-                                borderBottom:
-                                    index === ROWS ? "none" : undefined,
-                            }}
-                        >
-                            {index}
-                        </div>
-                    )}
-                />
-            </div>
-        </div>
-    );
-});
-
-RowIndicatorCells.displayName = "RowIndicatorCells";
-
-interface ColIndicatorCellsProps {
-    ref: React.RefObject<HTMLDivElement | null>;
-}
-
-const ColIndicatorCells = React.memo(({ ref }: ColIndicatorCellsProps) => {
-    return (
-        <div
-            ref={ref}
-            className="absolute w-full overflow-hidden"
-            style={{
-                left: 0,
-                top: 0,
-                height: CELL_HEIGHT,
-            }}
-        >
-            <div
-                className="flex flex-row"
-                style={{
-                    width: CONTAINER_WIDTH + CELL_WIDTH / 3 + 0.5,
-                    height: CELL_HEIGHT,
-                }}
-            >
-                <List
-                    items={COL_INDICATOR_CELLS}
-                    render={(index) => (
-                        <div
-                            key={index}
-                            className="bg-sidebar text-primary/80 flex flex-col items-center justify-center border-r border-b text-xs select-none"
-                            style={{
-                                width:
-                                    index === 0
-                                        ? CELL_WIDTH / 3 + 0.5
-                                        : CELL_WIDTH,
-                                height: CELL_HEIGHT,
-                                borderRight:
-                                    index === COLS ? "none" : undefined,
-                            }}
-                        >
-                            {SpreadsheetUtils.colIndexToText(index - 1)}
-                        </div>
-                    )}
-                />
-            </div>
-        </div>
-    );
-});
-
-ColIndicatorCells.displayName = "ColIndicatorCells";
 
 interface SpreadsheetWrapperProps {
     onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => void;
@@ -140,6 +32,10 @@ interface SpreadsheetWrapperProps {
     onDragRelease: () => void;
 }
 
+/**
+ * Component that renders app-specific UI and logic on top of the virtualized spreadsheet
+ * such as selection, references and cell indicators
+ */
 export const SpreadsheetWrapper = ({
     onKeyDown,
     onClick,
@@ -151,30 +47,29 @@ export const SpreadsheetWrapper = ({
     const formula = useFormula();
 
     const data = useCellData();
-    const { containerRef, spreadsheetRef } = useContainerRef();
     const { isMetaKeyDown } = useMetaKey();
+    const { containerRef, spreadsheetRef } = useContainerRef();
 
     const isReferencing = isMetaKeyDown && formula.isFocused;
 
     const leftIndicatorRef = useRef<HTMLDivElement>(null);
     const topIndicatorRef = useRef<HTMLDivElement>(null);
 
-    const [scrollTop, setScrollTop] = useState(0);
-    const [scrollLeft, setScrollLeft] = useState(0);
+    const [scroll, setScroll] = useState<Scroll>({ x: 0, y: 0 });
 
-    // update row/col indicators on grid scroll
+    // scroll row/column indicators on spreadsheet scroll
     useEffect(() => {
         if (!leftIndicatorRef.current || !topIndicatorRef.current) return;
 
-        leftIndicatorRef.current.scrollTop = scrollTop;
-        topIndicatorRef.current.scrollLeft = scrollLeft;
-    }, [scrollTop, scrollLeft]);
+        leftIndicatorRef.current.scrollTop = scroll.y;
+        topIndicatorRef.current.scrollLeft = scroll.x;
+    }, [scroll]);
 
-    const onScroll = (scrollTop: number, scrollLeft: number) => {
-        setScrollTop(scrollTop);
-        setScrollLeft(scrollLeft);
+    const onScroll = (scroll: Scroll) => {
+        setScroll(scroll);
     };
 
+    // returns cell ID of the clicked cell based on mouse position
     const getCellIdFromMousePosition = useCallback(
         (xMouse: number, yMouse: number) => {
             const container = spreadsheetRef.current;
@@ -182,15 +77,15 @@ export const SpreadsheetWrapper = ({
 
             const rect = container.getBoundingClientRect();
 
-            const x = xMouse - rect.left + scrollLeft;
-            const y = yMouse - rect.top + scrollTop;
+            const x = xMouse - rect.left + scroll.x;
+            const y = yMouse - rect.top + scroll.y;
 
             const ri = Math.floor(y / CELL_HEIGHT);
             const ci = Math.floor(x / CELL_WIDTH);
 
             return SpreadsheetUtils.cellCoordsToId({ ri, ci });
         },
-        [scrollTop, scrollLeft, spreadsheetRef],
+        [scroll, spreadsheetRef],
     );
 
     const onMouseDown = useCallback(
@@ -202,6 +97,8 @@ export const SpreadsheetWrapper = ({
 
             if (!cellId) return;
 
+            // if the formula is focused, meta key is pressed and cell is clicked
+            // handle cell reference click and return from the function
             if (isReferencing) {
                 return onReferenceClick(cellId);
             }
@@ -231,6 +128,8 @@ export const SpreadsheetWrapper = ({
 
             if (!cellId) return;
 
+            // keep the original selection start cell
+            // and update just the selection end cell
             selection.select({ start: selection.selection.start, end: cellId });
         },
         [selection, getCellIdFromMousePosition],
@@ -239,6 +138,7 @@ export const SpreadsheetWrapper = ({
     const onMouseUp = useCallback(() => {
         selection.setIsSelecting(false);
 
+        // if the user was dragging (copying cells by selecting), call the drag handler
         if (selection.drag) {
             onDragRelease();
         }
@@ -254,9 +154,10 @@ export const SpreadsheetWrapper = ({
             tabIndex={-1}
             ref={containerRef}
         >
-            <EmptyIndicatorCell />
-            <RowIndicatorCells ref={leftIndicatorRef} />
-            <ColIndicatorCells ref={topIndicatorRef} />
+            <Indicators
+                leftIndicatorRef={leftIndicatorRef}
+                topIndicatorRef={topIndicatorRef}
+            />
 
             <VirtualizedSpreadsheet
                 data={data}

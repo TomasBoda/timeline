@@ -2,25 +2,25 @@
 
 import { useEffect, useRef } from "react";
 import {
-    CANVAS_COLS,
-    CANVAS_ROWS,
     CELL_HEIGHT,
     CELL_WIDTH,
-    COLS,
-    ROWS,
+    HORIZONTAL_CANVAS_COUNT,
+    VERTICAL_CANVAS_COUNT,
 } from "../spreadsheet.constants";
 
 export interface Canvas {
     row: number;
     col: number;
     index: number;
-
     top: number;
     left: number;
     width: number;
     height: number;
 }
 
+/**
+ * Renders one spreadsheet canvas and its grid lines
+ */
 export const SpreadsheetCanvas = ({
     row,
     col,
@@ -56,19 +56,17 @@ export const SpreadsheetCanvas = ({
         const colsInCanvas = Math.floor(canvasWidth / CELL_WIDTH);
         const rowsInCanvas = Math.floor(canvasHeight / CELL_HEIGHT);
 
-        // Calculate if this canvas is at the edge of the entire grid
-        const maxCols = Math.ceil(COLS / CANVAS_COLS);
-        const maxRows = Math.ceil(ROWS / CANVAS_ROWS);
-
+        // calculate if this canvas is at the edge of the entire grid
         const isLeftMost = col === 0;
-        const isRightMost = col === maxCols - 1;
+        const isRightMost = col === HORIZONTAL_CANVAS_COUNT - 1;
         const isTopMost = row === 0;
-        const isBottoMmost = row === maxRows - 1;
+        const isBottoMmost = row === VERTICAL_CANVAS_COUNT - 1;
 
+        // iterate over columns and render the column grid lines
         for (let col = 0; col <= colsInCanvas; col++) {
-            // Skip the leftmost line if this is the leftmost canvas
+            // skip the left-most line if this is the left-most canvas
             if (col === 0 && isLeftMost) continue;
-            // Skip the rightmost line if this is the rightmost canvas
+            // skip the right-most line if this is the right-most canvas
             if (col === colsInCanvas && isRightMost) continue;
 
             const x = col * CELL_WIDTH;
@@ -79,10 +77,11 @@ export const SpreadsheetCanvas = ({
             context.stroke();
         }
 
+        // iterate over rows and render the row grid lines
         for (let row = 0; row <= rowsInCanvas; row++) {
-            // Skip the topmost line if this is the topmost canvas
+            // skip the top-most line if this is the top-most canvas
             if (row === 0 && isTopMost) continue;
-            // Skip the bottommost line if this is the bottommost canvas
+            // skip the bottom-most line if this is the bottom-most canvas
             if (row === rowsInCanvas && isBottoMmost) continue;
 
             const y = row * CELL_HEIGHT - 0.5;
