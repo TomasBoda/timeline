@@ -56,6 +56,7 @@ export const SpreadsheetScreen = ({
 }: SpreadsheetScreenProps) => {
     const props = { user, project, projects, datasets };
     const defaultPinnedCell = project?.data?.config?.pinnedCell;
+    const defaultGraphCells = project?.data?.config?.graphs;
     const defaultAliases = project?.data?.config?.aliases;
 
     return (
@@ -73,6 +74,9 @@ export const SpreadsheetScreen = ({
                                             <GraphProvider
                                                 defaultPinnedCell={
                                                     defaultPinnedCell
+                                                }
+                                                defaultGraphCells={
+                                                    defaultGraphCells
                                                 }
                                             >
                                                 <SimulationProvider

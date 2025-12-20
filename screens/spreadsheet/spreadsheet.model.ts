@@ -1,3 +1,5 @@
+import { GraphCell } from "@/hooks/useGraph";
+
 export type CellId = `${string}${number}`;
 
 export interface CellCoords {
@@ -25,6 +27,7 @@ export type SpreadsheetConfigType = {
     stopCondition?: string;
     pinnedCell?: CellId;
     aliases?: { [alias: string]: CellId };
+    graphs?: GraphCell[];
 };
 
 // type representing a spreadsheet project contents

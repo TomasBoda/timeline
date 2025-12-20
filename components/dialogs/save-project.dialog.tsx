@@ -59,6 +59,7 @@ export const SaveProjectDialog = ({
                 stopCondition,
                 pinnedCell,
                 aliases: Object.fromEntries(aliases.aliases),
+                graphs: graph.graphCells,
             },
             data: spreadsheet.data,
         };
@@ -129,6 +130,7 @@ export const SaveProjectDialog = ({
                 stopCondition,
                 pinnedCell,
                 aliases: Object.fromEntries(aliases.aliases),
+                graphs: graph.graphCells,
             },
             data: spreadsheet.data,
         };

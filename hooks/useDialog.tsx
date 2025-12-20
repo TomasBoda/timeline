@@ -2,6 +2,7 @@
 
 import { Model } from "@/api/model";
 import { AliasesDialog } from "@/components/dialogs/aliases.dialog";
+import { CreateGraphDialog } from "@/components/dialogs/create-graph.dialog";
 import { DatasetsDialog } from "@/components/dialogs/datasets.dialog";
 import { DeleteDatasetDialog } from "@/components/dialogs/delete-dataset.dialog";
 import { DeleteProjectDialog } from "@/components/dialogs/delete-project.dialog";
@@ -108,6 +109,10 @@ export type DialogDefinitions = {
         component: ComponentType;
         props: undefined;
     };
+    "create-graph-dialog": {
+        component: ComponentType<{ id?: string }>;
+        props: { id?: string };
+    };
 };
 
 export const dialogRegistry: {
@@ -128,6 +133,7 @@ export const dialogRegistry: {
     "delete-dataset-dialog": DeleteDatasetDialog,
     "aliases-dialog": AliasesDialog,
     "new-alias-dialog": NewAliasDialog,
+    "create-graph-dialog": CreateGraphDialog,
 };
 
 type DialogKey = keyof DialogDefinitions;

@@ -4,11 +4,13 @@ import { Hint } from "@/components/hint.component";
 import { Button } from "@/components/ui/button";
 import { useDialog } from "@/hooks/useDialog";
 import { useRightSidebar } from "@/hooks/useRightSidebar";
-import { AtSign, ChartColumn, Sigma } from "lucide-react";
+import { useSelection } from "@/hooks/useSelection";
+import { AtSign, ChartColumn, Plus, Sigma } from "lucide-react";
 
 export const SpreadsheetOptions = () => {
     const dialog = useDialog();
     const rightSidebar = useRightSidebar();
+    const selection = useSelection();
 
     const onFunctionsClick = () => {
         dialog.open("functions-dialog");
@@ -20,6 +22,10 @@ export const SpreadsheetOptions = () => {
 
     const onNewAliasClick = () => {
         dialog.open("aliases-dialog");
+    };
+
+    const onCreateGraphClick = () => {
+        dialog.open("create-graph-dialog");
     };
 
     return (
@@ -47,6 +53,17 @@ export const SpreadsheetOptions = () => {
                     onClick={onNewAliasClick}
                 >
                     <AtSign />
+                </Button>
+            </Hint>
+
+            <Hint label="Create graph">
+                <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    onClick={onCreateGraphClick}
+                    disabled={!!selection.selectedCell}
+                >
+                    <Plus />
                 </Button>
             </Hint>
         </>

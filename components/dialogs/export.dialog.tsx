@@ -49,6 +49,7 @@ export const ExportDialog = ({ onClose }: ExportDialogProps) => {
                 stopCondition,
                 pinnedCell,
                 aliases: Object.fromEntries(aliases.aliases),
+                graphs: graph.graphCells,
             },
             data: spreadsheet.data,
         };

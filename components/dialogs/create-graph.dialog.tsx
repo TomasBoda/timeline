@@ -1,0 +1,157 @@
+import { ValueType } from "@/engine/runtime";
+import { useGraph } from "@/hooks/useGraph";
+import { useSelection } from "@/hooks/useSelection";
+import { useStepper } from "@/hooks/useStepper";
+import { useTimelapse } from "@/hooks/useTimelapse";
+import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
+import { useMemo, useState } from "react";
+import { List } from "../list.component";
+import { Button } from "../ui/button";
+import {
+    DialogClose,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from "../ui/dialog";
+import { Field, FieldGroup, FieldLabel } from "../ui/field";
+import { Input } from "../ui/input";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "../ui/select";
+
+interface CreateGraphDialogProps {
+    id?: string;
+    onClose?: () => void;
+}
+
+export const CreateGraphDialog = ({ id, onClose }: CreateGraphDialogProps) => {
+    const timelapse = useTimelapse();
+    const stepper = useStepper();
+    const graph = useGraph();
+    const selection = useSelection();
+
+    const graphCell = useMemo(() => {
+        return graph.graphCells.find((graphCell) => graphCell.id === id);
+    }, [graph.graphCells, id]);
+
+    const graphCells = useMemo(() => {
+        const shapeCells = Array.from(timelapse.timelapse.entries())
+            .filter(([key, values]) => {
+                return values.get(stepper.step)?.type === ValueType.Shape;
+            })
+            .map(([cellId, values]) => cellId);
+
+        return shapeCells;
+    }, [timelapse.timelapse, stepper.step]);
+
+    const [title, setTitle] = useState<string>(graphCell?.title ?? "");
+    const [graphCellId, setGraphCellId] = useState<string>(
+        graphCell?.cellId ?? graphCells[0],
+    );
+
+    const onCreateClick = () => {
+        const cellId = graphCellId as CellId;
+        const startCell = selection.normalized?.start;
+        const endCell = selection.normalized?.end;
+
+        if (!cellId || !startCell || !endCell || title.trim() === "") return;
+
+        graph.create({ cellId, title, startCell, endCell });
+        onClose?.();
+    };
+
+    const onUpdateClick = () => {
+        if (!id) return;
+
+        const cellId = graphCellId as CellId;
+
+        if (!cellId || title.trim() === "") return;
+
+        graph.update(id, { title, cellId });
+        onClose?.();
+    };
+
+    const onSaveClick = () => {
+        if (id) {
+            onUpdateClick();
+        } else {
+            onCreateClick();
+        }
+    };
+
+    const dialogTitle = id ? "Update graph" : "Create graph";
+    const dialogDescription = id
+        ? "Update the graph in your spreadsheet."
+        : "Create a new graph inside your spreadsheet.";
+    const dialogButtonText = id ? "Update" : "Create";
+
+    return (
+        <DialogContent className="max-h-[500px] w-[1000px] overflow-hidden">
+            <DialogHeader>
+                <DialogTitle>{dialogTitle}</DialogTitle>
+
+                <DialogDescription>{dialogDescription}</DialogDescription>
+            </DialogHeader>
+
+            <FieldGroup className="gap-3">
+                <Field className="gap-2">
+                    <FieldLabel>Source cell</FieldLabel>
+
+                    <Input
+                        type="text"
+                        placeholder="Title"
+                        value={title}
+                        onChange={(e) => setTitle(e.target.value)}
+                    />
+                </Field>
+            </FieldGroup>
+
+            <FieldGroup className="gap-3">
+                <Field className="gap-2">
+                    <FieldLabel>Source cell</FieldLabel>
+
+                    <Select
+                        defaultValue={graphCells[0]}
+                        value={graphCellId}
+                        onValueChange={(value) => setGraphCellId(value)}
+                    >
+                        <SelectTrigger size="sm" className="shadow-none">
+                            <SelectValue placeholder="Font size">
+                                {graphCellId}
+                            </SelectValue>
+                        </SelectTrigger>
+
+                        <SelectContent>
+                            <List
+                                items={graphCells}
+                                render={(item) => (
+                                    <SelectItem key={item} value={item}>
+                                        {item}
+                                    </SelectItem>
+                                )}
+                            />
+                        </SelectContent>
+                    </Select>
+                </Field>
+            </FieldGroup>
+
+            <DialogFooter>
+                <DialogClose asChild>
+                    <Button variant="outline" className="rounded-full">
+                        Cancel
+                    </Button>
+                </DialogClose>
+
+                <Button onClick={onSaveClick} className="rounded-full">
+                    {dialogButtonText}
+                </Button>
+            </DialogFooter>
+        </DialogContent>
+    );
+};

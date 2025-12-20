@@ -1,8 +1,10 @@
 "use client";
 
+import { GraphCells } from "@/components/graph/graph-cell.component";
 import { useCellData } from "@/hooks/useCellData";
 import { useContainerRef } from "@/hooks/useContainerRef";
 import { useFormula } from "@/hooks/useFormula";
+import { useGraph } from "@/hooks/useGraph";
 import { useMetaKey } from "@/hooks/useMetaKey";
 import { useReference } from "@/hooks/useReference";
 import { useSelection } from "@/hooks/useSelection";
@@ -45,6 +47,7 @@ export const SpreadsheetWrapper = ({
     const selection = useSelection();
     const reference = useReference();
     const formula = useFormula();
+    const graph = useGraph();
 
     const data = useCellData();
     const { isMetaKeyDown } = useMetaKey();
@@ -168,6 +171,7 @@ export const SpreadsheetWrapper = ({
             >
                 <selection.Selection />
                 <reference.Reference />
+                <GraphCells />
             </VirtualizedSpreadsheet>
         </div>
     );
