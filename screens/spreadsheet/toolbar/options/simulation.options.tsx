@@ -73,7 +73,11 @@ export const SimulationOptions = () => {
             </Hint>
 
             <Hint label="Current step">
-                <Button variant="ghost" size="icon-sm" className="shadow-none">
+                <Button
+                    variant="ghost"
+                    size="sm"
+                    className="font-mono shadow-none"
+                >
                     {stepper.step + 1}
                 </Button>
             </Hint>

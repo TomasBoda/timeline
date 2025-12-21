@@ -92,6 +92,9 @@ export const CreateGraphDialog = ({ id, onClose }: CreateGraphDialogProps) => {
         : "Create a new graph inside your spreadsheet.";
     const dialogButtonText = id ? "Update" : "Create";
 
+    const isCreateButtonDisabled =
+        graphCells.length === 0 || title.trim() === "";
+
     return (
         <DialogContent className="max-h-[500px] w-[1000px] overflow-hidden">
             <DialogHeader>
@@ -129,21 +132,23 @@ export const CreateGraphDialog = ({ id, onClose }: CreateGraphDialogProps) => {
                         onValueChange={(value) => setGraphCellId(value)}
                     >
                         <SelectTrigger size="sm" className="shadow-none">
-                            <SelectValue placeholder="Font size">
+                            <SelectValue placeholder="Source cell">
                                 {graphCellId}
                             </SelectValue>
                         </SelectTrigger>
 
-                        <SelectContent>
-                            <List
-                                items={graphCells}
-                                render={(item) => (
-                                    <SelectItem key={item} value={item}>
-                                        {item}
-                                    </SelectItem>
-                                )}
-                            />
-                        </SelectContent>
+                        {graphCells.length > 0 && (
+                            <SelectContent>
+                                <List
+                                    items={graphCells}
+                                    render={(item) => (
+                                        <SelectItem key={item} value={item}>
+                                            {item}
+                                        </SelectItem>
+                                    )}
+                                />
+                            </SelectContent>
+                        )}
                     </Select>
                 </Field>
             </FieldGroup>
@@ -155,7 +160,11 @@ export const CreateGraphDialog = ({ id, onClose }: CreateGraphDialogProps) => {
                     </Button>
                 </DialogClose>
 
-                <Button onClick={onSaveClick} className="rounded-full">
+                <Button
+                    onClick={onSaveClick}
+                    className="rounded-full"
+                    disabled={isCreateButtonDisabled}
+                >
                     {dialogButtonText}
                 </Button>
             </DialogFooter>
