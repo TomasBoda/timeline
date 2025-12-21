@@ -40,6 +40,7 @@ const fetchUserData = async (): Promise<UserData | undefined> => {
         .from("projects")
         .select("id, user_id, title, description, public, created_at")
         .eq("user_id", response.data.user.id)
+        .order("created_at", { ascending: false })
         .overrideTypes<Model.ProjectPartial[]>();
 
     if (getProjectsResponse.error) {

@@ -60,6 +60,7 @@ const getUserProjects = async (
         .from("projects")
         .select("id, user_id, title, description, public, created_at")
         .eq("user_id", user.id)
+        .order("created_at", { ascending: false })
         .overrideTypes<Model.ProjectPartial[]>();
 
     if (getProjectsResponse.error || !getProjectsResponse.data) {
