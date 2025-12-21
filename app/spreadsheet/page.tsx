@@ -2,6 +2,7 @@ import { Model } from "@/api/model";
 import { SpreadsheetScreen } from "@/screens/spreadsheet/spreadsheet.screen";
 import { getServerSupabase } from "@/utils/supabase/server";
 import { Metadata } from "next";
+import { redirect } from "next/navigation";
 
 export const metadata: Metadata = {
     title: "Spreadsheet | Timeline",
@@ -57,6 +58,10 @@ export default async function Page() {
 
     const user = userData?.user;
     const projects = userData?.projects;
+
+    if (!user) {
+        return redirect("/auth/sign-in");
+    }
 
     return <SpreadsheetScreen user={user} projects={projects} />;
 }
