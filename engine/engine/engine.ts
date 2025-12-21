@@ -2,6 +2,7 @@ import { Runtime, Timelapse, Value, ValueType } from "@/engine/runtime";
 import { Aliases } from "@/hooks/useAliases";
 import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
 import { Analyzer } from "../analyzer";
+import { Expression } from "../parser";
 import { CellState, ErrorCell, ParsedCell, PrevMap, StateMap } from "./types";
 import { EngineUtils } from "./utils";
 
@@ -12,13 +13,49 @@ export namespace Engine {
     let stateMap: StateMap = new Map();
     let prevMap: PrevMap = new Map();
 
-    let aliases: Aliases = new Map();
-
     export const getStateMap = () => {
         return stateMap;
     };
 
     // evaluation
+
+    interface EvaluatorState {
+        cell: ParsedCell;
+        timelapse: Timelapse;
+        step: number;
+    }
+
+    interface EvaluatorFunctionProps {
+        expression: Expression;
+        previous: Map<number, Value>;
+    }
+
+    type EvaluatorFunction = (props: EvaluatorFunctionProps) => void;
+
+    /**
+     * Helper function to evaluate a cell with an exception handler.
+     * Prepares arguments for the evaluation callback and handles
+     * exceptions in case of errors are thrown by the callback.
+     */
+    const evaluateCellWithException = (
+        { cell, timelapse, step }: EvaluatorState,
+        evaluator: EvaluatorFunction,
+    ) => {
+        const previous = timelapse.get(cell.cellId) ?? new Map<number, Value>();
+        const expression =
+            step === 0
+                ? (cell.default ?? cell.primary).expression
+                : cell.primary.expression;
+
+        try {
+            evaluator({ expression, previous });
+        } catch (error) {
+            const message =
+                error instanceof Error ? error.message : "Unknown error";
+
+            errorCells.push({ cellId: cell.cellId, error: message });
+        }
+    };
 
     interface EvaluateConstantCellProps {
         cell: ParsedCell;
@@ -29,6 +66,11 @@ export namespace Engine {
         keyHold?: string;
     }
 
+    /**
+     * Evaluates a constant spreadsheet cell.
+     * This function mutates the timelapse object passed as a parameter.
+     * This function also mutates the `errorCells` array.
+     */
     const evaluateConstantCell = ({
         cell,
         timelapse,
@@ -40,31 +82,20 @@ export namespace Engine {
         // constant cells are evaluated only in the 1. and 2. step
         if (step !== 0 && step !== 1) return;
 
-        const previous = timelapse.get(cell.cellId) ?? new Map<number, Value>();
-        const expression =
-            step === 0
-                ? (cell.default ?? cell.primary).expression
-                : cell.primary.expression;
-
-        try {
-            const value = runtime.run(
-                expression,
-                step,
-                timelapse,
-                keyPress,
-                keyHold,
-            );
-            previous.set(step, value);
-            timelapse.set(cell.cellId, previous);
-        } catch (error) {
-            const message =
-                error instanceof Error ? error.message : "Unknown error";
-
-            errorCells.push({
-                cellId: cell.cellId,
-                error: message,
-            });
-        }
+        evaluateCellWithException(
+            { cell, timelapse, step },
+            ({ expression, previous }) => {
+                const value = runtime.run(
+                    expression,
+                    step,
+                    timelapse,
+                    keyPress,
+                    keyHold,
+                );
+                previous.set(step, value);
+                timelapse.set(cell.cellId, previous);
+            },
+        );
     };
 
     interface EvaluateStatelessCellProps {
@@ -76,6 +107,11 @@ export namespace Engine {
         keyHold?: string;
     }
 
+    /**
+     * Evaluates a stateless spreadsheet cell
+     * This function mutates the timelapse object passed as a parameter.
+     * This function also mutates the `errorCells` array.
+     */
     const evaluateStatelessCell = ({
         cell,
         timelapse,
@@ -84,32 +120,21 @@ export namespace Engine {
         keyPress,
         keyHold,
     }: EvaluateStatelessCellProps) => {
-        const previous = timelapse.get(cell.cellId) ?? new Map<number, Value>();
-        const expression =
-            step === 0
-                ? (cell.default ?? cell.primary).expression
-                : cell.primary.expression;
-
-        try {
-            const value = runtime.run(
-                expression,
-                step,
-                timelapse,
-                keyPress,
-                keyHold,
-            );
-            previous.clear();
-            previous.set(step, value);
-            timelapse.set(cell.cellId, previous);
-        } catch (error) {
-            const message =
-                error instanceof Error ? error.message : "Unknown error";
-
-            errorCells.push({
-                cellId: cell.cellId,
-                error: message,
-            });
-        }
+        evaluateCellWithException(
+            { cell, timelapse, step },
+            ({ expression, previous }) => {
+                const value = runtime.run(
+                    expression,
+                    step,
+                    timelapse,
+                    keyPress,
+                    keyHold,
+                );
+                previous.clear();
+                previous.set(step, value);
+                timelapse.set(cell.cellId, previous);
+            },
+        );
     };
 
     interface EvaluateStatefulCellProps {
@@ -122,6 +147,11 @@ export namespace Engine {
         keyHold?: string;
     }
 
+    /**
+     * Evaluates a stateful spreadsheet cell
+     * This function mutates the timelapse object passed as a parameter.
+     * This function also mutates the `errorCells` array.
+     */
     const evaluateStatefulCell = ({
         cell,
         timelapse,
@@ -131,38 +161,27 @@ export namespace Engine {
         keyPress,
         keyHold,
     }: EvaluateStatefulCellProps) => {
-        const previous = timelapse.get(cell.cellId) ?? new Map<number, Value>();
-        const expression =
-            step === 0
-                ? (cell.default ?? cell.primary).expression
-                : cell.primary.expression;
+        evaluateCellWithException(
+            { cell, timelapse, step },
+            ({ expression, previous }) => {
+                const value = runtime.run(
+                    expression,
+                    step,
+                    timelapse,
+                    keyPress,
+                    keyHold,
+                );
 
-        try {
-            const value = runtime.run(
-                expression,
-                step,
-                timelapse,
-                keyPress,
-                keyHold,
-            );
+                previous.set(step, value);
 
-            previous.set(step, value);
+                // if power mode is enabled, remove values from previous steps that are not needed anymore
+                if (powerMode && step > prevMap.get(cell.cellId)!) {
+                    previous.delete(step - prevMap.get(cell.cellId)! - 1);
+                }
 
-            // if power mode is enabled, remove values from previous steps that are not needed anymore
-            if (powerMode && step > prevMap.get(cell.cellId)!) {
-                previous.delete(step - prevMap.get(cell.cellId)! - 1);
-            }
-
-            timelapse.set(cell.cellId, previous);
-        } catch (error) {
-            const message =
-                error instanceof Error ? error.message : "Unknown error";
-
-            errorCells.push({
-                cellId: cell.cellId,
-                error: message,
-            });
-        }
+                timelapse.set(cell.cellId, previous);
+            },
+        );
     };
 
     interface EvaluateCellProps {
@@ -175,6 +194,9 @@ export namespace Engine {
         keyHold?: string;
     }
 
+    /**
+     * Evaluates a single spreadsheet cell
+     */
     const evaluateCell = ({
         cell,
         timelapse,
@@ -231,17 +253,14 @@ export namespace Engine {
         keyHold?: string;
     }
 
-    export const evaluate = ({
-        cells,
-        timelapse,
-        step,
-        aliases: cellAliases,
-        powerMode,
-        keyPress,
-        keyHold,
-    }: EvaluateProps) => {
-        aliases = new Map(cellAliases);
+    /**
+     * Evaluates the spreadsheet cells and returns a new timelapse object.
+     * This function is the entry point for the engine evaluation.
+     */
+    export const evaluate = (props: EvaluateProps) => {
+        const { cells, timelapse, step, aliases, ...config } = props;
 
+        // clear the engine state in the first step
         if (step === 0) {
             timelapse.clear();
             errorCells = [];
@@ -267,7 +286,7 @@ export namespace Engine {
             // generate state map
             stateMap = EngineUtils.getCellStateMap(spreadsheetCells, step);
             // generate prev map
-            prevMap = powerMode
+            prevMap = config.powerMode
                 ? EngineUtils.getCellPrevMap(spreadsheetCells)
                 : new Map();
 
@@ -287,9 +306,7 @@ export namespace Engine {
                 timelapse,
                 step,
                 runtime,
-                powerMode,
-                keyPress,
-                keyHold,
+                ...config,
             });
         }
 
