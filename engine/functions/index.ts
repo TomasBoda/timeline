@@ -1,12 +1,18 @@
 import { FuncCall } from "../runtime";
-import { Functions, GraphFunctions } from "./functions";
+import { GraphFunctions } from "./functions.graph";
+import { LogicalFunctions } from "./functions.logical";
+import { MathFunctions } from "./functions.math";
+import { RangeFunctions } from "./functions.range";
+import { SpecialFunctions } from "./functions.special";
+import { StringFunctions } from "./functions.string";
 
 export const SUPPORTED_FUNCTIONS = [
+    // special functions
     "KEYPRESS",
     "KEYHOLD",
-
     "DATASET",
-
+    "STEP",
+    // math functions
     "ABS",
     "FLOOR",
     "CEILING",
@@ -23,11 +29,8 @@ export const SUPPORTED_FUNCTIONS = [
     "NORM",
     "STDDEV",
     "SIGN",
-
     "RAND",
     "RANDBETWEEN",
-    "CHOICE",
-
     "MIN",
     "MAX",
     "SUM",
@@ -35,22 +38,21 @@ export const SUPPORTED_FUNCTIONS = [
     "AVERAGE",
     "COUNT",
     "COUNTIF",
-
+    // logical functions
     "IF",
     "AND",
     "OR",
-
+    // range functions
+    "CHOICE",
     "INDEX",
     "MATCH",
-
+    // string functions
     "CONCAT",
     "LEFT",
     "RIGHT",
     "MID",
     "LEN",
-
-    "STEP",
-
+    // graph functions
     "CONTINUOUS",
     "CATEGORICAL",
     "TEXT",
@@ -69,13 +71,10 @@ export const SUPPORTED_FUNCTIONS = [
     "SCALEX",
     "SCALEY",
     "PADDING",
-
     "OVERLAY",
     "AXES",
-
     "POINT",
     "COORD",
-
     "GRAPH",
 ] as const;
 
@@ -100,6 +99,7 @@ export interface FunctionInfo {
 const FUNCTIONS_INFO: {
     [key in FunctionName]: FunctionInfo;
 } = {
+    // special functions
     KEYPRESS: {
         name: "KEYPRESS",
         description:
@@ -120,6 +120,14 @@ const FUNCTIONS_INFO: {
         example: '= DATASET("bitcoin")',
         category: "Special",
     },
+    STEP: {
+        name: "STEP",
+        description:
+            "This function returns the current step of the simulation.",
+        example: "= STEP()",
+        category: "Simulation",
+    },
+    // math functions
     ABS: {
         name: "ABS",
         description:
@@ -245,13 +253,6 @@ const FUNCTIONS_INFO: {
         example: "= RANDBETWEEN(5, 12)",
         category: "Math",
     },
-    CHOICE: {
-        name: "CHOICE",
-        description:
-            "This function returns a random value from the provided list of values.",
-        example: "= CHOICE(10, 20, 30)",
-        category: "Math",
-    },
     MIN: {
         name: "MIN",
         description:
@@ -301,6 +302,7 @@ const FUNCTIONS_INFO: {
         example: "= COUNTIF(A2:A5, TRUE)",
         category: "Range",
     },
+    // logical functions
     IF: {
         name: "IF",
         description:
@@ -322,6 +324,14 @@ const FUNCTIONS_INFO: {
         example: "= OR(10 > 20, FALSE)",
         category: "Logical",
     },
+    // range functions
+    CHOICE: {
+        name: "CHOICE",
+        description:
+            "This function returns a random value from the provided list of values.",
+        example: "= CHOICE(10, 20, 30)",
+        category: "Math",
+    },
     INDEX: {
         name: "INDEX",
         description:
@@ -336,6 +346,7 @@ const FUNCTIONS_INFO: {
         example: '= MATCH("ID", A2:A5)',
         category: "Range",
     },
+    // string functions
     CONCAT: {
         name: "CONCAT",
         description:
@@ -370,13 +381,7 @@ const FUNCTIONS_INFO: {
         example: '= LEN("Hello")',
         category: "Text",
     },
-    STEP: {
-        name: "STEP",
-        description:
-            "This function returns the current step of the simulation.",
-        example: "= STEP()",
-        category: "Simulation",
-    },
+    // graph functions
     CONTINUOUS: {
         name: "CONTINUOUS",
         description:
@@ -570,68 +575,63 @@ export const FUNCTIONS_INFO_LIST = (
 });
 
 export const FUNCTIONS: { [key in FunctionName]: FuncCall } = {
-    KEYPRESS: Functions.keypress,
-    KEYHOLD: Functions.keyhold,
-    DATASET: Functions.dataset,
-
-    ABS: Functions.abs,
-    FLOOR: Functions.floor,
-    CEILING: Functions.ceiling,
-    POWER: Functions.power,
-    PI: Functions.pi,
-    SIN: Functions.sin,
-    COS: Functions.cos,
-    TAN: Functions.tan,
-    RADIANS: Functions.radians,
-    LOG: Functions.log,
-    EXP: Functions.exp,
-    SQRT: Functions.sqrt,
-    ROUND: Functions.round,
-    NORM: Functions.norm,
-    STDDEV: Functions.stddev,
-    SIGN: Functions.sign,
-
-    RAND: Functions.rand,
-    RANDBETWEEN: Functions.randbetween,
-    CHOICE: Functions.choice,
-
-    MIN: Functions.min,
-    MAX: Functions.max,
-    SUM: Functions.sum,
-    PRODUCT: Functions.product,
-    AVERAGE: Functions.average,
-    COUNT: Functions.count,
-    COUNTIF: Functions.countif,
-
-    IF: Functions.conditional,
-    AND: Functions.and,
-    OR: Functions.or,
-
-    INDEX: Functions.index,
-    MATCH: Functions.match,
-
-    CONCAT: Functions.concat,
-    LEFT: Functions.left,
-    RIGHT: Functions.right,
-    MID: Functions.mid,
-    LEN: Functions.len,
-
-    STEP: Functions.step,
-
+    // special functions
+    KEYPRESS: SpecialFunctions.keypress,
+    KEYHOLD: SpecialFunctions.keyhold,
+    DATASET: SpecialFunctions.dataset,
+    STEP: SpecialFunctions.step,
+    // math functions
+    ABS: MathFunctions.abs,
+    FLOOR: MathFunctions.floor,
+    CEILING: MathFunctions.ceiling,
+    POWER: MathFunctions.power,
+    PI: MathFunctions.pi,
+    SIN: MathFunctions.sin,
+    COS: MathFunctions.cos,
+    TAN: MathFunctions.tan,
+    RADIANS: MathFunctions.radians,
+    LOG: MathFunctions.log,
+    EXP: MathFunctions.exp,
+    SQRT: MathFunctions.sqrt,
+    ROUND: MathFunctions.round,
+    NORM: MathFunctions.norm,
+    STDDEV: MathFunctions.stddev,
+    SIGN: MathFunctions.sign,
+    RAND: MathFunctions.rand,
+    RANDBETWEEN: MathFunctions.randbetween,
+    MIN: MathFunctions.min,
+    MAX: MathFunctions.max,
+    SUM: MathFunctions.sum,
+    PRODUCT: MathFunctions.product,
+    AVERAGE: MathFunctions.average,
+    COUNT: MathFunctions.count,
+    COUNTIF: MathFunctions.countif,
+    // logical functions
+    IF: LogicalFunctions.conditional,
+    AND: LogicalFunctions.and,
+    OR: LogicalFunctions.or,
+    // range functions
+    CHOICE: RangeFunctions.choice,
+    INDEX: RangeFunctions.index,
+    MATCH: RangeFunctions.match,
+    // string functions
+    CONCAT: StringFunctions.concat,
+    LEFT: StringFunctions.left,
+    RIGHT: StringFunctions.right,
+    MID: StringFunctions.mid,
+    LEN: StringFunctions.len,
+    // graph functions
     CONTINUOUS: GraphFunctions.scaleContinuous,
     CATEGORICAL: GraphFunctions.scaleCategorical,
-
     TEXT: GraphFunctions.text,
     BUBBLE: GraphFunctions.bubble,
     SHAPE: GraphFunctions.shape,
     LINE: GraphFunctions.line,
     COLUMN: GraphFunctions.column,
     BAR: GraphFunctions.bar,
-
     FILLCOLOR: GraphFunctions.fillColor,
     STROKECOLOR: GraphFunctions.strokeColor,
     FONT: GraphFunctions.font,
-
     NEST: GraphFunctions.nest,
     NESTX: GraphFunctions.nestX,
     NESTY: GraphFunctions.nestY,
@@ -639,12 +639,9 @@ export const FUNCTIONS: { [key in FunctionName]: FuncCall } = {
     SCALEX: GraphFunctions.scaleX,
     SCALEY: GraphFunctions.scaleY,
     PADDING: GraphFunctions.padding,
-
     OVERLAY: GraphFunctions.overlay,
     AXES: GraphFunctions.axes,
-
     POINT: GraphFunctions.point,
     COORD: GraphFunctions.coord,
-
     GRAPH: GraphFunctions.graph,
 };
