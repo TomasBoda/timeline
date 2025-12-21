@@ -1,4 +1,4 @@
-import { Processor } from "@/engine/processor";
+import { Engine } from "@/engine/engine";
 import { ValueType } from "@/engine/runtime";
 import { useRuntimeTestContext } from "./utils";
 
@@ -195,9 +195,7 @@ describe("Runtime", () => {
             10,
         );
 
-        expect(Processor.getStateMap().get("A1")).toBe(
-            Processor.CellState.Constant,
-        );
+        expect(Engine.getStateMap().get("A1")).toBe(Engine.CellState.Constant);
         expect(getValues("A1")?.size).toBe(2);
     });
 
@@ -210,9 +208,7 @@ describe("Runtime", () => {
             10,
         );
 
-        expect(Processor.getStateMap().get("A2")).toBe(
-            Processor.CellState.Stateless,
-        );
+        expect(Engine.getStateMap().get("A2")).toBe(Engine.CellState.Stateless);
         expect(getValues("A2")?.size).toBe(1);
     });
 
@@ -224,9 +220,7 @@ describe("Runtime", () => {
             10,
         );
 
-        expect(Processor.getStateMap().get("A1")).toBe(
-            Processor.CellState.Stateful,
-        );
+        expect(Engine.getStateMap().get("A1")).toBe(Engine.CellState.Stateful);
         expect(getValues("A1")?.size).toBe(10);
     });
 
@@ -245,19 +239,13 @@ describe("Runtime", () => {
             },
         );
 
-        expect(Processor.getStateMap().get("A1")).toBe(
-            Processor.CellState.Constant,
-        );
+        expect(Engine.getStateMap().get("A1")).toBe(Engine.CellState.Constant);
         expect(getValues("A1")?.size).toBe(2);
 
-        expect(Processor.getStateMap().get("A2")).toBe(
-            Processor.CellState.Stateless,
-        );
+        expect(Engine.getStateMap().get("A2")).toBe(Engine.CellState.Stateless);
         expect(getValues("A2")?.size).toBe(1);
 
-        expect(Processor.getStateMap().get("A3")).toBe(
-            Processor.CellState.Stateful,
-        );
+        expect(Engine.getStateMap().get("A3")).toBe(Engine.CellState.Stateful);
         expect(getValues("A3")?.size).toBe(10);
     });
 

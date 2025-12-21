@@ -1,4 +1,4 @@
-import { Processor } from "@/engine/processor";
+import { Engine } from "@/engine/engine";
 import { Timelapse, ValueType } from "@/engine/runtime";
 import { SpreadsheetData } from "@/screens/spreadsheet/spreadsheet.data";
 import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
@@ -30,7 +30,7 @@ export const useRuntimeTestContext = () => {
         }
 
         for (let step = 0; step < steps; step++) {
-            timelapse = Processor.process({
+            timelapse = Engine.evaluate({
                 cells,
                 timelapse,
                 step,
@@ -51,14 +51,14 @@ export const useRuntimeTestContext = () => {
         const value = timelapse.get(cellId);
         if (!value) return undefined;
 
-        const state = Processor.getStateMap().get(cellId);
+        const state = Engine.getStateMap().get(cellId);
         if (!state) return undefined;
 
         switch (state) {
-            case Processor.CellState.Constant:
+            case Engine.CellState.Constant:
                 return value.get(1) ?? value.get(0);
-            case Processor.CellState.Stateless:
-            case Processor.CellState.Stateful:
+            case Engine.CellState.Stateless:
+            case Engine.CellState.Stateful:
                 return value.get(step);
         }
     };

@@ -1,6 +1,7 @@
 import { FunctionName, FUNCTIONS } from "@/engine/functions";
 import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
 import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
+import { Engine } from "../engine";
 import {
     BinaryExpression,
     BooleanLiteral,
@@ -14,7 +15,6 @@ import {
     StringLiteral,
     UnaryExpression,
 } from "../parser";
-import { Processor } from "../processor";
 import {
     BooleanValue,
     NullValue,
@@ -489,7 +489,7 @@ export class Runtime {
     private getTimelapseValue(cellId: CellId, step: number) {
         if (!this.timelapse.has(cellId)) return undefined;
 
-        const state = Processor.getStateMap().get(cellId);
+        const state = Engine.getStateMap().get(cellId);
         if (!state) return undefined;
 
         const values = this.timelapse.get(cellId);
@@ -497,10 +497,10 @@ export class Runtime {
         step = Math.max(0, step);
 
         switch (state) {
-            case Processor.CellState.Constant:
+            case Engine.CellState.Constant:
                 return values?.get(1) ?? values?.get(0);
-            case Processor.CellState.Stateless:
-            case Processor.CellState.Stateful:
+            case Engine.CellState.Stateless:
+            case Engine.CellState.Stateful:
                 return values?.get(step);
         }
     }

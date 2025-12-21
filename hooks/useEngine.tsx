@@ -1,7 +1,7 @@
 "use client";
 
+import { Engine } from "@/engine/engine";
 import { Expression, Parser } from "@/engine/parser";
-import { Processor } from "@/engine/processor";
 import { Runtime, ValueType } from "@/engine/runtime";
 import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
 import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
@@ -149,7 +149,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
     const evaluate = (step: number) => {
         const cells = Object.keys(spreadsheet.data) as CellId[];
 
-        const newTimelapse = Processor.process({
+        const newTimelapse = Engine.evaluate({
             cells,
             timelapse: timelapse.timelapse,
             step,
@@ -172,7 +172,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
     const reevaluate = () => {
         const cells = Object.keys(spreadsheet.data) as CellId[];
 
-        const newTimelapse = Processor.process({
+        const newTimelapse = Engine.evaluate({
             cells,
             timelapse: new Map(),
             step: 0,

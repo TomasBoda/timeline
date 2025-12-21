@@ -22,18 +22,9 @@ import {
     TimeReference,
     UnaryExpression,
 } from "./parser";
+import { TopologyError } from "./utils/topology.error";
 
-class TopologyError extends Error {
-    public cellId: CellId;
-
-    constructor(message: string, cellId: CellId) {
-        super(message);
-        this.name = "TopologyError";
-        this.cellId = cellId;
-    }
-}
-
-export namespace Processor {
+export namespace Engine {
     let aliases: Aliases = new Map();
 
     // error cells
@@ -45,18 +36,17 @@ export namespace Processor {
     let errorCells: ErrorCell[] = [];
 
     // parsing
+
+    interface ParsedFormula {
+        expression: Expression;
+        currDependencies: Set<CellId>;
+        prevDependencies: Set<CellId>;
+    }
+
     interface ParsedCell {
         cellId: CellId;
-        default?: {
-            expression: Expression;
-            currDependencies: Set<CellId>;
-            prevDependencies: Set<CellId>;
-        };
-        primary: {
-            expression: Expression;
-            currDependencies: Set<CellId>;
-            prevDependencies: Set<CellId>;
-        };
+        default?: ParsedFormula;
+        primary: ParsedFormula;
     }
 
     const getParsedCells = (cells: CellId[]): ParsedCell[] => {
@@ -102,6 +92,7 @@ export namespace Processor {
                 continue;
             }
 
+            // skip parsing default formula if it is not present
             if (!defaultFormula) {
                 parsedCells.push(parsedCell);
                 continue;
@@ -225,18 +216,16 @@ export namespace Processor {
 
         let successCells: CellId[] = [];
 
-        let success = false;
         let iterations = 0;
+        // maximum number of iterations for topological sorting
         let maxIterations = 5;
 
-        while (!success) {
-            if (iterations >= maxIterations) break;
-
+        while (iterations < maxIterations) {
             const dependencyGraph = getDependencyGraph(cells, step);
 
             try {
                 successCells = topologicalSort(dependencyGraph);
-                success = true;
+                break;
             } catch (error) {
                 if (error instanceof TopologyError) {
                     errorCells.push({
@@ -244,10 +233,10 @@ export namespace Processor {
                         error: "Cycle detected in the dependency graph",
                     });
 
+                    // if topology error is detected, remove the conflicting cell from the cells array and repeat
                     cells = cells.filter(
                         (cell) => cell.cellId !== error.cellId,
                     );
-                    success = false;
                     iterations++;
                 } else {
                     throw error;
@@ -259,7 +248,9 @@ export namespace Processor {
             return [];
         }
 
-        const lookupMap = new Map(parsedCells.map((c) => [c.cellId, c]));
+        const lookupMap = new Map(
+            parsedCells.map((cell) => [cell.cellId, cell]),
+        );
 
         const sortedCells = successCells
             .map((cellId) => lookupMap.get(cellId))
@@ -533,7 +524,210 @@ export namespace Processor {
         return stateMap;
     };
 
-    interface ProcessProps {
+    // evaluation
+
+    interface EvaluateConstantCellProps {
+        cell: ParsedCell;
+        timelapse: Timelapse;
+        step: number;
+        runtime: Runtime;
+        keyPress?: string;
+        keyHold?: string;
+    }
+
+    const evaluateConstantCell = ({
+        cell,
+        timelapse,
+        step,
+        runtime,
+        keyPress,
+        keyHold,
+    }: EvaluateConstantCellProps) => {
+        // we evaluate constant cells only in the 1. and 2. step
+        if (step !== 0 && step !== 1) return;
+
+        const previous = timelapse.get(cell.cellId) ?? new Map<number, Value>();
+        const expression =
+            step === 0
+                ? (cell.default ?? cell.primary).expression
+                : cell.primary.expression;
+
+        try {
+            const value = runtime.run(
+                expression,
+                step,
+                timelapse,
+                keyPress,
+                keyHold,
+            );
+            previous.set(step, value);
+            timelapse.set(cell.cellId, previous);
+        } catch (error) {
+            const message =
+                error instanceof Error ? error.message : "Unknown error";
+
+            errorCells.push({
+                cellId: cell.cellId,
+                error: message,
+            });
+        }
+    };
+
+    interface EvaluateStatelessCellProps {
+        cell: ParsedCell;
+        timelapse: Timelapse;
+        step: number;
+        runtime: Runtime;
+        keyPress?: string;
+        keyHold?: string;
+    }
+
+    const evaluateStatelessCell = ({
+        cell,
+        timelapse,
+        step,
+        runtime,
+        keyPress,
+        keyHold,
+    }: EvaluateStatelessCellProps) => {
+        const previous = timelapse.get(cell.cellId) ?? new Map<number, Value>();
+        const expression =
+            step === 0
+                ? (cell.default ?? cell.primary).expression
+                : cell.primary.expression;
+
+        try {
+            const value = runtime.run(
+                expression,
+                step,
+                timelapse,
+                keyPress,
+                keyHold,
+            );
+            previous.clear();
+            previous.set(step, value);
+            timelapse.set(cell.cellId, previous);
+        } catch (error) {
+            const message =
+                error instanceof Error ? error.message : "Unknown error";
+
+            errorCells.push({
+                cellId: cell.cellId,
+                error: message,
+            });
+        }
+    };
+
+    interface EvaluateStatefulCellProps {
+        cell: ParsedCell;
+        timelapse: Timelapse;
+        step: number;
+        runtime: Runtime;
+        powerMode: boolean;
+        keyPress?: string;
+        keyHold?: string;
+    }
+
+    const evaluateStatefulCell = ({
+        cell,
+        timelapse,
+        step,
+        runtime,
+        powerMode,
+        keyPress,
+        keyHold,
+    }: EvaluateStatefulCellProps) => {
+        const previous = timelapse.get(cell.cellId) ?? new Map<number, Value>();
+        const expression =
+            step === 0
+                ? (cell.default ?? cell.primary).expression
+                : cell.primary.expression;
+
+        try {
+            const value = runtime.run(
+                expression,
+                step,
+                timelapse,
+                keyPress,
+                keyHold,
+            );
+
+            previous.set(step, value);
+
+            // if power mode is enabled, remove values from previous steps that are not needed anymore
+            if (powerMode && step > prevMap.get(cell.cellId)!) {
+                previous.delete(step - prevMap.get(cell.cellId)! - 1);
+            }
+
+            timelapse.set(cell.cellId, previous);
+        } catch (error) {
+            const message =
+                error instanceof Error ? error.message : "Unknown error";
+
+            errorCells.push({
+                cellId: cell.cellId,
+                error: message,
+            });
+        }
+    };
+
+    interface EvaluateCellProps {
+        cell: ParsedCell;
+        timelapse: Timelapse;
+        step: number;
+        runtime: Runtime;
+        powerMode: boolean;
+        keyPress?: string;
+        keyHold?: string;
+    }
+
+    const evaluateCell = ({
+        cell,
+        timelapse,
+        step,
+        runtime,
+        powerMode,
+        keyPress,
+        keyHold,
+    }: EvaluateCellProps) => {
+        const state = stateMap.get(cell.cellId);
+
+        switch (state) {
+            case CellState.Constant: {
+                return evaluateConstantCell({
+                    cell,
+                    timelapse,
+                    step,
+                    runtime,
+                    keyPress,
+                    keyHold,
+                });
+            }
+            case CellState.Stateless: {
+                return evaluateStatelessCell({
+                    cell,
+                    timelapse,
+                    step,
+                    runtime,
+                    keyPress,
+                    keyHold,
+                });
+            }
+            case CellState.Stateful: {
+                return evaluateStatefulCell({
+                    cell,
+                    timelapse,
+                    step,
+                    runtime,
+                    powerMode,
+                    keyPress,
+                    keyHold,
+                });
+            }
+        }
+    };
+
+    interface EvaluateProps {
         cells: CellId[];
         timelapse: Timelapse;
         step: number;
@@ -543,7 +737,7 @@ export namespace Processor {
         keyHold?: string;
     }
 
-    export const process = ({
+    export const evaluate = ({
         cells,
         timelapse,
         step,
@@ -551,7 +745,7 @@ export namespace Processor {
         powerMode,
         keyPress,
         keyHold,
-    }: ProcessProps) => {
+    }: EvaluateProps) => {
         aliases = new Map(cellAliases);
 
         if (step === 0) {
@@ -564,10 +758,13 @@ export namespace Processor {
 
         // parse and sort only in first and second step (default and primary formulas)
         if (step === 0 || step === 1) {
+            // parse and sort cells
             const parsedCells = getParsedCells(cells);
             spreadsheetCells = getSortedCells(parsedCells, step);
 
+            // generate state map
             stateMap = getCellStateMap(spreadsheetCells, step);
+            // generate prev map
             prevMap = powerMode ? getCellPrevMap(spreadsheetCells) : new Map();
 
             Analyzer.analyze(
@@ -579,117 +776,20 @@ export namespace Processor {
 
         const runtime = new Runtime();
 
+        // evaluate spreadsheet cells
         for (const cell of spreadsheetCells) {
-            const state = stateMap.get(cell.cellId);
-            const previous =
-                timelapse.get(cell.cellId) ?? new Map<number, Value>();
-            const expression =
-                step === 0
-                    ? (cell.default ?? cell.primary).expression
-                    : cell.primary.expression;
-
-            switch (state) {
-                case CellState.Constant: {
-                    if (step !== 0 && step !== 1) break;
-
-                    try {
-                        const value = runtime.run(
-                            expression,
-                            step,
-                            timelapse,
-                            keyPress,
-                            keyHold,
-                        );
-                        previous.set(step, value);
-                        timelapse.set(cell.cellId, previous);
-                    } catch (error) {
-                        if (error instanceof Error) {
-                            errorCells.push({
-                                cellId: cell.cellId,
-                                error: error.message,
-                            });
-                        } else {
-                            errorCells.push({
-                                cellId: cell.cellId,
-                                error: "Unknown error",
-                            });
-                        }
-
-                        break;
-                    }
-
-                    break;
-                }
-                case CellState.Stateless: {
-                    try {
-                        const value = runtime.run(
-                            expression,
-                            step,
-                            timelapse,
-                            keyPress,
-                            keyHold,
-                        );
-                        previous.clear();
-                        previous.set(step, value);
-                        timelapse.set(cell.cellId, previous);
-                    } catch (error) {
-                        if (error instanceof Error) {
-                            errorCells.push({
-                                cellId: cell.cellId,
-                                error: error.message,
-                            });
-                        } else {
-                            errorCells.push({
-                                cellId: cell.cellId,
-                                error: "Unknown error",
-                            });
-                        }
-
-                        break;
-                    }
-
-                    break;
-                }
-                case CellState.Stateful: {
-                    try {
-                        const value = runtime.run(
-                            expression,
-                            step,
-                            timelapse,
-                            keyPress,
-                            keyHold,
-                        );
-
-                        previous.set(step, value);
-
-                        if (powerMode && step > prevMap.get(cell.cellId)!) {
-                            previous.delete(
-                                step - prevMap.get(cell.cellId)! - 1,
-                            );
-                        }
-
-                        timelapse.set(cell.cellId, previous);
-                    } catch (error) {
-                        if (error instanceof Error) {
-                            errorCells.push({
-                                cellId: cell.cellId,
-                                error: error.message,
-                            });
-                        } else {
-                            errorCells.push({
-                                cellId: cell.cellId,
-                                error: "Unknown error",
-                            });
-                        }
-
-                        break;
-                    }
-
-                    break;
-                }
-            }
+            evaluateCell({
+                cell,
+                timelapse,
+                step,
+                runtime,
+                powerMode,
+                keyPress,
+                keyHold,
+            });
         }
 
+        // add erronous cells to timelapse
         for (const cell of errorCells) {
             const previous =
                 timelapse.get(cell.cellId) ?? new Map<number, Value>();

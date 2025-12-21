@@ -1,6 +1,6 @@
 "use client";
 
-import { Processor } from "@/engine/processor";
+import { Engine } from "@/engine/engine";
 import { Value, ValueType } from "@/engine/runtime";
 import { Cell, CellId } from "@/screens/spreadsheet/spreadsheet.model";
 import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
@@ -40,16 +40,16 @@ export const useCellData = (): CellData[] => {
 
             const formulaValue = data?.formula ?? undefined;
 
-            const state = Processor.getStateMap().get(cellId);
+            const state = Engine.getStateMap().get(cellId);
             const values = timelapse.timelapse.get(cellId);
             let timelapseValue: Value | undefined;
 
             switch (state) {
-                case Processor.CellState.Constant:
+                case Engine.CellState.Constant:
                     timelapseValue = values?.get(1) ?? values?.get(0);
                     break;
-                case Processor.CellState.Stateless:
-                case Processor.CellState.Stateful:
+                case Engine.CellState.Stateless:
+                case Engine.CellState.Stateful:
                     timelapseValue = values?.get(stepper.step);
                     break;
             }
