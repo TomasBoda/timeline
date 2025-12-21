@@ -1,5 +1,4 @@
-import { Engine } from "@/engine/engine/engine";
-import { CellState } from "@/engine/engine/types";
+import { CellState, Engine } from "@/engine/engine";
 import { Timelapse, ValueType } from "@/engine/runtime";
 import { SpreadsheetData } from "@/screens/spreadsheet/spreadsheet.data";
 import { CellId } from "@/screens/spreadsheet/spreadsheet.model";

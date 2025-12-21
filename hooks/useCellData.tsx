@@ -1,7 +1,6 @@
 "use client";
 
-import { Engine } from "@/engine/engine/engine";
-import { CellState } from "@/engine/engine/types";
+import { CellState, Engine } from "@/engine/engine";
 import { Value, ValueType } from "@/engine/runtime";
 import { Cell, CellId } from "@/screens/spreadsheet/spreadsheet.model";
 import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";

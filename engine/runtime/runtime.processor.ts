@@ -2,6 +2,7 @@ import { FunctionName, FUNCTIONS } from "@/engine/functions";
 import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
 import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
 import { Engine } from "../engine/engine";
+import { CellState } from "../engine/types";
 import {
     BinaryExpression,
     BooleanLiteral,
@@ -25,7 +26,6 @@ import {
     Value,
     ValueType,
 } from "./runtime.model";
-import { CellState } from "../engine/types";
 
 export class Runtime {
     private timelapse: Timelapse = new Map();

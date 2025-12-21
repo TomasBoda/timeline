@@ -1,5 +1,4 @@
-import { Engine } from "@/engine/engine/engine";
-import { CellState } from "@/engine/engine/types";
+import { CellState, Engine } from "@/engine/engine";
 import { ValueType } from "@/engine/runtime";
 import { useRuntimeTestContext } from "./utils";
 
