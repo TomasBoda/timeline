@@ -1,7 +1,7 @@
 import { FunctionName, FUNCTIONS } from "@/engine/functions";
 import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
 import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
-import { Engine } from "../engine";
+import { Engine } from "../engine/engine";
 import {
     BinaryExpression,
     BooleanLiteral,
@@ -25,6 +25,7 @@ import {
     Value,
     ValueType,
 } from "./runtime.model";
+import { CellState } from "../engine/types";
 
 export class Runtime {
     private timelapse: Timelapse = new Map();
@@ -497,10 +498,10 @@ export class Runtime {
         step = Math.max(0, step);
 
         switch (state) {
-            case Engine.CellState.Constant:
+            case CellState.Constant:
                 return values?.get(1) ?? values?.get(0);
-            case Engine.CellState.Stateless:
-            case Engine.CellState.Stateful:
+            case CellState.Stateless:
+            case CellState.Stateful:
                 return values?.get(step);
         }
     }

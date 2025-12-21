@@ -1,4 +1,5 @@
-import { Engine } from "@/engine/engine";
+import { Engine } from "@/engine/engine/engine";
+import { CellState } from "@/engine/engine/types";
 import { Timelapse, ValueType } from "@/engine/runtime";
 import { SpreadsheetData } from "@/screens/spreadsheet/spreadsheet.data";
 import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
@@ -55,10 +56,10 @@ export const useRuntimeTestContext = () => {
         if (!state) return undefined;
 
         switch (state) {
-            case Engine.CellState.Constant:
+            case CellState.Constant:
                 return value.get(1) ?? value.get(0);
-            case Engine.CellState.Stateless:
-            case Engine.CellState.Stateful:
+            case CellState.Stateless:
+            case CellState.Stateful:
                 return value.get(step);
         }
     };

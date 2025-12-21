@@ -1,6 +1,7 @@
 "use client";
 
-import { Engine } from "@/engine/engine";
+import { Engine } from "@/engine/engine/engine";
+import { CellState } from "@/engine/engine/types";
 import { Value, ValueType } from "@/engine/runtime";
 import { Cell, CellId } from "@/screens/spreadsheet/spreadsheet.model";
 import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
@@ -45,11 +46,11 @@ export const useCellData = (): CellData[] => {
             let timelapseValue: Value | undefined;
 
             switch (state) {
-                case Engine.CellState.Constant:
+                case CellState.Constant:
                     timelapseValue = values?.get(1) ?? values?.get(0);
                     break;
-                case Engine.CellState.Stateless:
-                case Engine.CellState.Stateful:
+                case CellState.Stateless:
+                case CellState.Stateful:
                     timelapseValue = values?.get(stepper.step);
                     break;
             }
