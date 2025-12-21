@@ -23,7 +23,7 @@ export const Toolbar = ({
                 projects={projects}
                 datasets={datasets}
             />
-            <Options />
+            <Options user={user} project={project} datasets={datasets} />
         </div>
     );
 };

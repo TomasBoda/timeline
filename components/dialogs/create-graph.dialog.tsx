@@ -4,6 +4,7 @@ import { useSelection } from "@/hooks/useSelection";
 import { useStepper } from "@/hooks/useStepper";
 import { useTimelapse } from "@/hooks/useTimelapse";
 import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
+import { ChartColumn } from "lucide-react";
 import { useMemo, useState } from "react";
 import { List } from "../list.component";
 import { Button } from "../ui/button";
@@ -94,7 +95,13 @@ export const CreateGraphDialog = ({ id, onClose }: CreateGraphDialogProps) => {
     return (
         <DialogContent className="max-h-[500px] w-[1000px] overflow-hidden">
             <DialogHeader>
-                <DialogTitle>{dialogTitle}</DialogTitle>
+                <DialogTitle className="flex flex-row items-center gap-2">
+                    <ChartColumn
+                        className="size-5"
+                        color="var(--selection-border)"
+                    />
+                    {dialogTitle}
+                </DialogTitle>
 
                 <DialogDescription>{dialogDescription}</DialogDescription>
             </DialogHeader>

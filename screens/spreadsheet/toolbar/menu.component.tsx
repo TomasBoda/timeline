@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { Menubar } from "@/components/ui/menubar";
 import { useDialog } from "@/hooks/useDialog";
 import { ChartNoAxesGantt, LogOut, Settings, UserRound } from "lucide-react";
-import { DataMenu } from "./menus/data.menu";
 import { EditMenu } from "./menus/edit.menu";
 import { FileMenu } from "./menus/file.menu";
 import { FormatMenu } from "./menus/format.menu";
@@ -55,14 +54,6 @@ export const Menu = ({ user, project, projects, datasets }: MenuProps) => {
                     <EditMenu />
                     <ViewMenu />
                     <FormatMenu />
-
-                    {project && datasets && (
-                        <DataMenu
-                            user={user}
-                            project={project}
-                            datasets={datasets}
-                        />
-                    )}
 
                     {projects && (
                         <ProjectsMenu project={project} projects={projects} />

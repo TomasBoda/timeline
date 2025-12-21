@@ -93,7 +93,12 @@ export const SimulationOptions = () => {
             <Separator orientation="vertical" className="mx-2 h-5!" />
 
             <Hint label="Play">
-                <Button variant="ghost" size="icon-sm" onClick={play}>
+                <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    onClick={play}
+                    disabled={stepper.isPlaying}
+                >
                     <Play />
                 </Button>
             </Hint>
