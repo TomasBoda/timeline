@@ -100,57 +100,86 @@ export const Spacing = ({ className, children }: TypographyProps) => {
     return <div className={cn("h-3", className)}>{children}</div>;
 };
 
+export const Video = ({ src }: { src: string }) => {
+    return (
+        <video
+            src={src}
+            autoPlay
+            muted
+            loop
+            className="w-full rounded-lg border"
+        />
+    );
+};
+
 interface DocsLayoutProps {
     children: React.ReactNode;
 }
 
+/*
+    - built-in time
+
+*/
+
 export default function DocsLayout({ children }: DocsLayoutProps) {
     return (
         <div className="grid w-full grid-cols-[300px_1fr]">
-            <div className="bg-sidebar sticky top-0 flex h-screen w-full flex-col items-start border-r p-10">
-                <Logo className="mb-8 ml-2" />
+            <div className="bg-sidebar sticky top-0 flex h-screen w-full flex-col items-start overflow-y-auto border-r p-10">
+                <div className="flex h-auto w-full flex-col items-start">
+                    <Logo className="mb-8 ml-2" />
 
-                <Heading4 className="p-2">Getting started</Heading4>
-                <Separator className="mx-2 my-1" />
-                <Item href="/docs">Introduction</Item>
-                <Item>Getting started</Item>
-                <Item>Fundamentals</Item>
+                    <Heading4 className="p-2">Getting started</Heading4>
+                    <Separator className="mx-2 my-1" />
+                    <Item href="/docs">Introduction</Item>
+                    <Item>Getting started</Item>
+                    <Item>Fundamentals</Item>
 
-                <Spacing />
+                    <Spacing />
 
-                <Heading4 className="p-2">Fundamentals</Heading4>
-                <Separator className="mx-2 my-1" />
-                <Item href="/docs/fundamentals/built-in-time">
-                    Built-in time
-                </Item>
-                <Item href="/docs/fundamentals/time-aware-cells">
-                    Time-aware cells
-                </Item>
-                <Item href="/docs/fundamentals/time-aware-ranges">
-                    Time-aware ranges
-                </Item>
-                <Item href="/docs/fundamentals/three-dimensional-ranges">
-                    Three-dimensional ranges
-                </Item>
+                    <Heading4 className="p-2">Fundamentals</Heading4>
+                    <Separator className="mx-2 my-1" />
+                    <Item href="/docs/fundamentals/built-in-time">
+                        Built-in time
+                    </Item>
+                    <Item href="/docs/fundamentals/time-aware-cells">
+                        Time-aware cells
+                    </Item>
+                    <Item href="/docs/fundamentals/time-aware-ranges">
+                        Time-aware ranges
+                    </Item>
+                    <Item href="/docs/fundamentals/three-dimensional-ranges">
+                        Three-dimensional ranges
+                    </Item>
 
-                <Spacing />
+                    <Spacing />
 
-                <Heading4 className="p-2">Language</Heading4>
-                <Separator className="mx-2 my-1" />
-                <Item>Language syntax</Item>
-                <Item>Basic constructs</Item>
-                <Item>Supported functions</Item>
+                    <Heading4 className="p-2">Features</Heading4>
+                    <Separator className="mx-2 my-1" />
+                    <Item href="/docs/features/aliases">Aliases</Item>
+                    <Item href="/docs/features/datasets">Datasets</Item>
+                    <Item href="/docs/fundamentals/time-aware-ranges">
+                        Graphs
+                    </Item>
 
-                <Spacing />
+                    <Spacing />
 
-                <Heading4 className="p-2">Visualisation</Heading4>
-                <Separator className="mx-2 my-1" />
-                <Item>Fundamentals</Item>
-                <Item>Basic shapes</Item>
-                <Item>Visual properties</Item>
-                <Item>Transformations</Item>
-                <Item>Composition</Item>
-                <Item>Rendering</Item>
+                    <Heading4 className="p-2">Language</Heading4>
+                    <Separator className="mx-2 my-1" />
+                    <Item>Language syntax</Item>
+                    <Item>Basic constructs</Item>
+                    <Item>Supported functions</Item>
+
+                    <Spacing />
+
+                    <Heading4 className="p-2">Visualisation</Heading4>
+                    <Separator className="mx-2 my-1" />
+                    <Item>Fundamentals</Item>
+                    <Item>Basic shapes</Item>
+                    <Item>Visual properties</Item>
+                    <Item>Transformations</Item>
+                    <Item>Composition</Item>
+                    <Item>Rendering</Item>
+                </div>
             </div>
 
             <div className="flex w-full flex-col items-start p-20">
