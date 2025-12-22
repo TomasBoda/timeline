@@ -1,6 +1,6 @@
 import { CellState, Engine } from "@/engine/engine";
 import { ValueType } from "@/engine/runtime";
-import { useRuntimeTestContext } from "./utils";
+import { useRuntimeTestContext } from "../utils";
 
 describe("Runtime", () => {
     const { reset, initAndRun, getValues, expectValue, expectError } =
