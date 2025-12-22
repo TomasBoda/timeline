@@ -14,9 +14,11 @@ import {
     UnaryExpression,
 } from "./parser";
 import { NumberValue, Runtime, ValueType } from "./runtime";
+import { Lambdas } from "@/hooks/useLambdas";
 
 export namespace Analyzer {
     let aliases: Aliases = new Map();
+    let lambdas: Lambdas = new Map();
 
     // formula processing
 
@@ -50,7 +52,9 @@ export namespace Analyzer {
             if (!currentFormula)
                 throw new Error("Analyzer: formula is required");
 
-            const { expression } = new Parser(aliases).parse(currentFormula);
+            const { expression } = new Parser(aliases, lambdas).parse(
+                currentFormula,
+            );
 
             processedCells.push({ cellId, expression });
         }
@@ -380,8 +384,10 @@ export namespace Analyzer {
         cells: CellId[],
         step: number,
         cellAliases: Aliases,
+        cellLambdas: Lambdas,
     ): void => {
         aliases = new Map(cellAliases);
+        lambdas = new Map(cellLambdas);
 
         timeMap.clear();
 

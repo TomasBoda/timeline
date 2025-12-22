@@ -1,4 +1,5 @@
 import { Aliases } from "@/hooks/useAliases";
+import { Lambdas } from "@/hooks/useLambdas";
 import { SpreadsheetData } from "@/screens/spreadsheet/spreadsheet.data";
 import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
 import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
@@ -30,17 +31,19 @@ export namespace EngineUtils {
     interface GetParsedCellsProps {
         cells: CellId[];
         aliases: Aliases;
+        lambdas: Lambdas;
         errorCells: ErrorCell[];
     }
 
     export const getParsedCells = ({
         cells,
         aliases,
+        lambdas,
         errorCells,
     }: GetParsedCellsProps): ParsedCell[] => {
         const parsedCells: ParsedCell[] = [];
 
-        const parser = new Parser(aliases);
+        const parser = new Parser(aliases, lambdas);
 
         for (const cellId of cells) {
             const { formula } = SpreadsheetData.get(cellId);

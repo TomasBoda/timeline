@@ -6,6 +6,7 @@ import { DialogProvider } from "@/hooks/useDialog";
 import { EngineProvider } from "@/hooks/useEngine";
 import { FormulaProvider } from "@/hooks/useFormula";
 import { GraphProvider } from "@/hooks/useGraph";
+import { LambdasProvider } from "@/hooks/useLambdas";
 import { ReferenceProvider } from "@/hooks/useReference";
 import { RightSidebarProvider } from "@/hooks/useRightSidebar";
 import { SimulationProvider } from "@/hooks/useSimulation";
@@ -58,6 +59,7 @@ export const SpreadsheetScreen = ({
     const defaultPinnedCell = project?.data?.config?.pinnedCell;
     const defaultGraphCells = project?.data?.config?.graphs;
     const defaultAliases = project?.data?.config?.aliases;
+    const defaultLambdas = project?.data?.config?.lambdas;
 
     return (
         <div className="overscroll-disabled fixed h-full w-full overflow-hidden">
@@ -71,33 +73,39 @@ export const SpreadsheetScreen = ({
                                         <AliasesProvider
                                             aliases={defaultAliases}
                                         >
-                                            <GraphProvider
-                                                defaultPinnedCell={
-                                                    defaultPinnedCell
-                                                }
-                                                defaultGraphCells={
-                                                    defaultGraphCells
-                                                }
+                                            <LambdasProvider
+                                                lambdas={defaultLambdas}
                                             >
-                                                <SimulationProvider
-                                                    project={project}
+                                                <GraphProvider
+                                                    defaultPinnedCell={
+                                                        defaultPinnedCell
+                                                    }
+                                                    defaultGraphCells={
+                                                        defaultGraphCells
+                                                    }
                                                 >
-                                                    <EngineProvider>
-                                                        <ReferenceProvider>
-                                                            <DialogProvider>
-                                                                <RightSidebarProvider
-                                                                    user={user}
-                                                                    content={
-                                                                        <SpreadsheetContent
-                                                                            {...props}
-                                                                        />
-                                                                    }
-                                                                />
-                                                            </DialogProvider>
-                                                        </ReferenceProvider>
-                                                    </EngineProvider>
-                                                </SimulationProvider>
-                                            </GraphProvider>
+                                                    <SimulationProvider
+                                                        project={project}
+                                                    >
+                                                        <EngineProvider>
+                                                            <ReferenceProvider>
+                                                                <DialogProvider>
+                                                                    <RightSidebarProvider
+                                                                        user={
+                                                                            user
+                                                                        }
+                                                                        content={
+                                                                            <SpreadsheetContent
+                                                                                {...props}
+                                                                            />
+                                                                        }
+                                                                    />
+                                                                </DialogProvider>
+                                                            </ReferenceProvider>
+                                                        </EngineProvider>
+                                                    </SimulationProvider>
+                                                </GraphProvider>
+                                            </LambdasProvider>
                                         </AliasesProvider>
                                     </FormulaProvider>
                                 </StepperProvider>

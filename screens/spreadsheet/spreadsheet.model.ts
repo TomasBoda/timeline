@@ -1,4 +1,5 @@
 import { GraphCell } from "@/hooks/useGraph";
+import { Lambda } from "@/hooks/useLambdas";
 
 export type CellId = `${string}${number}`;
 
@@ -27,6 +28,7 @@ export type SpreadsheetConfigType = {
     stopCondition?: string;
     pinnedCell?: CellId;
     aliases?: { [alias: string]: CellId };
+    lambdas?: { [lambda: string]: Lambda };
     graphs?: GraphCell[];
 };
 

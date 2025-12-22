@@ -15,6 +15,8 @@ export const Formula = () => {
     const selection = useSelection();
     const { containerRef } = useContainerRef();
 
+    const { highlighted } = useSyntaxHighlighting({ value: formula.value });
+
     const selectionIndicator = useMemo(() => {
         if (!selection.normalized?.start && !selection.normalized?.end)
             return "";
@@ -28,8 +30,6 @@ export const Formula = () => {
 
         return `${startCellid}:${endCellid}`;
     }, [selection.normalized]);
-
-    const { highlighted } = useSyntaxHighlighting({ value: formula.value });
 
     const shiftCellDown = () => {
         if (!selection.normalized?.start || !selection.normalized?.end) return;

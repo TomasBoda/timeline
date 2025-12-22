@@ -24,6 +24,7 @@ import { Field, FieldContent, FieldGroup, FieldLabel } from "../ui/field";
 import { Input } from "../ui/input";
 import { Spinner } from "../ui/spinner";
 import { Textarea } from "../ui/textarea";
+import { useLambdas } from "@/hooks/useLambdas";
 
 interface SaveProjectDialogProps {
     user: Model.User;
@@ -37,6 +38,7 @@ export const SaveProjectDialog = ({
     const spreadsheet = useSpreadsheet();
     const simulation = useSimulation();
     const aliases = useAliases();
+    const lambdas = useLambdas();
     const graph = useGraph();
 
     const [title, setTitle] = useState(project?.title ?? "");
@@ -59,6 +61,7 @@ export const SaveProjectDialog = ({
                 stopCondition,
                 pinnedCell,
                 aliases: Object.fromEntries(aliases.aliases),
+                lambdas: Object.fromEntries(lambdas.lambdas),
                 graphs: graph.graphCells,
             },
             data: spreadsheet.data,
@@ -130,6 +133,7 @@ export const SaveProjectDialog = ({
                 stopCondition,
                 pinnedCell,
                 aliases: Object.fromEntries(aliases.aliases),
+                lambdas: Object.fromEntries(lambdas.lambdas),
                 graphs: graph.graphCells,
             },
             data: spreadsheet.data,

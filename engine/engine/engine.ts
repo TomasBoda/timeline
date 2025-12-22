@@ -1,5 +1,6 @@
 import { Runtime, Timelapse, Value, ValueType } from "@/engine/runtime";
 import { Aliases } from "@/hooks/useAliases";
+import { Lambdas } from "@/hooks/useLambdas";
 import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
 import { Analyzer } from "../analyzer";
 import { Expression } from "../parser";
@@ -248,6 +249,7 @@ export namespace Engine {
         timelapse: Timelapse;
         step: number;
         aliases: Aliases;
+        lambdas: Lambdas;
         powerMode: boolean;
         keyPress?: string;
         keyHold?: string;
@@ -258,7 +260,7 @@ export namespace Engine {
      * This function is the entry point for the engine evaluation.
      */
     export const evaluate = (props: EvaluateProps) => {
-        const { cells, timelapse, step, aliases, ...config } = props;
+        const { cells, timelapse, step, aliases, lambdas, ...config } = props;
 
         // clear the engine state in the first step
         if (step === 0) {
@@ -275,6 +277,7 @@ export namespace Engine {
             const parsedCells = EngineUtils.getParsedCells({
                 cells,
                 aliases,
+                lambdas,
                 errorCells,
             });
             spreadsheetCells = EngineUtils.getSortedCells({
@@ -294,6 +297,7 @@ export namespace Engine {
                 spreadsheetCells.map((cell) => cell.cellId),
                 step,
                 aliases,
+                lambdas,
             );
         }
 

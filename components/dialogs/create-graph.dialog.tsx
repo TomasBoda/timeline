@@ -111,7 +111,7 @@ export const CreateGraphDialog = ({ id, onClose }: CreateGraphDialogProps) => {
 
             <FieldGroup className="gap-3">
                 <Field className="gap-2">
-                    <FieldLabel>Source cell</FieldLabel>
+                    <FieldLabel>Title</FieldLabel>
 
                     <Input
                         type="text"

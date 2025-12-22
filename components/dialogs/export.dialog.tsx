@@ -15,6 +15,7 @@ import {
 import { Field, FieldLabel } from "../ui/field";
 import { Input } from "../ui/input";
 import { useAliases } from "@/hooks/useAliases";
+import { useLambdas } from "@/hooks/useLambdas";
 
 interface ExportDialogProps {
     onClose?: () => void;
@@ -24,6 +25,7 @@ export const ExportDialog = ({ onClose }: ExportDialogProps) => {
     const spreadsheet = useSpreadsheet();
     const simulation = useSimulation();
     const aliases = useAliases();
+    const lambdas = useLambdas();
     const graph = useGraph();
 
     const [filename, setFilename] = useState("");
@@ -49,6 +51,7 @@ export const ExportDialog = ({ onClose }: ExportDialogProps) => {
                 stopCondition,
                 pinnedCell,
                 aliases: Object.fromEntries(aliases.aliases),
+                lambdas: Object.fromEntries(lambdas.lambdas),
                 graphs: graph.graphCells,
             },
             data: spreadsheet.data,

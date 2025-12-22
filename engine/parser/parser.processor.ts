@@ -1,5 +1,6 @@
 import { Lexer, Token, TokenType } from "@/engine/lexer";
 import { Aliases } from "@/hooks/useAliases";
+import { Lambdas } from "@/hooks/useLambdas";
 import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
 import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
 import { BOOLEAN_TRUE } from "../constants";
@@ -20,6 +21,7 @@ import {
     TimeReference,
     UnaryExpression,
 } from "./parser.model";
+import { expressionToString } from "./parser.utils";
 
 export class Parser {
     private lexer: Lexer = new Lexer();
@@ -31,9 +33,11 @@ export class Parser {
     private prevDependencies = new Set<CellId>();
 
     private aliases: Aliases;
+    private lambdas: Lambdas;
 
-    constructor(aliases: Aliases = new Map()) {
+    constructor(aliases: Aliases = new Map(), lambdas: Lambdas = new Map()) {
         this.aliases = aliases;
+        this.lambdas = lambdas;
     }
 
     public parse(formula: string): {
@@ -112,6 +116,10 @@ export class Parser {
 
             this.expect(TokenType.CloseParen);
 
+            if (this.lambdas.has(identifier)) {
+                return this.parseLambdaCallExpression(identifier, args);
+            }
+
             return this.createCallExpression(identifier, args);
         }
 
@@ -131,6 +139,44 @@ export class Parser {
         }
 
         return args;
+    }
+
+    private parseLambdaCallExpression(
+        identifier: string,
+        args: Expression[],
+    ): Expression {
+        const lambda = this.lambdas.get(identifier);
+
+        if (!lambda) {
+            throw new Error(`Unknown lambda '${identifier}'`);
+        }
+
+        if (args.length !== lambda.args.length) {
+            throw new Error(
+                `Invalid number of arguments for lambda '${identifier}'`,
+            );
+        }
+
+        let body = lambda.body;
+
+        for (let i = 0; i < args.length; i++) {
+            body = body.replaceAll(lambda.args[i], expressionToString(args[i]));
+        }
+
+        const parser = new Parser(this.aliases, this.lambdas);
+        const result = parser.parse(body);
+
+        this.currDependencies = new Set([
+            ...this.currDependencies,
+            ...result.currDependencies,
+        ]);
+
+        this.prevDependencies = new Set([
+            ...this.prevDependencies,
+            ...result.prevDependencies,
+        ]);
+
+        return result.expression;
     }
 
     private parsePrimaryExpression(): Expression {

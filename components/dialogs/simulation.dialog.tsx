@@ -1,5 +1,6 @@
 import { Parser } from "@/engine/parser";
 import { useAliases } from "@/hooks/useAliases";
+import { useLambdas } from "@/hooks/useLambdas";
 import { useSimulation } from "@/hooks/useSimulation";
 import { useSyntaxHighlighting } from "@/hooks/useSyntaxHighlighting";
 import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
@@ -23,6 +24,7 @@ interface SimulationDialogProps {
 export const SimulationDialog = ({ onClose }: SimulationDialogProps) => {
     const simulation = useSimulation();
     const aliases = useAliases();
+    const lambdas = useLambdas();
 
     const [resetCondition, setResetCondition] = useState<string>(
         simulation.resetCondition ?? "",
@@ -55,7 +57,7 @@ export const SimulationDialog = ({ onClose }: SimulationDialogProps) => {
         }
 
         try {
-            new Parser(aliases.aliases).parse(formula.primary);
+            new Parser(aliases.aliases, lambdas.lambdas).parse(formula.primary);
         } catch (error) {
             if (error instanceof Error) {
                 return error.message;

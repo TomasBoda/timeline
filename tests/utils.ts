@@ -35,6 +35,7 @@ export const useRuntimeTestContext = () => {
                 timelapse,
                 step,
                 aliases: new Map(),
+                lambdas: new Map(),
                 powerMode: false,
                 keyPress: undefined,
                 keyHold: undefined,

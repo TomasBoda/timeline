@@ -15,6 +15,7 @@ import {
     useState,
 } from "react";
 import { useAliases } from "./useAliases";
+import { useLambdas } from "./useLambdas";
 import { useSimulation } from "./useSimulation";
 import { useSpreadsheet } from "./useSpreadsheet";
 import { useStepper } from "./useStepper";
@@ -33,6 +34,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
     const timelapse = useTimelapse();
     const simulation = useSimulation();
     const aliases = useAliases();
+    const lambdas = useLambdas();
 
     const [keyPress, setKeyPress] = useState<string>();
     const [keyHold, setKeyHold] = useState<string>();
@@ -98,7 +100,9 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
         let expression: Expression;
 
         try {
-            expression = new Parser(aliases.aliases).parse(formula).expression;
+            expression = new Parser(aliases.aliases, lambdas.lambdas).parse(
+                formula,
+            ).expression;
         } catch (error) {
             console.warn(error);
             return;
@@ -129,7 +133,9 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
         let expression: Expression;
 
         try {
-            expression = new Parser(aliases.aliases).parse(formula).expression;
+            expression = new Parser(aliases.aliases, lambdas.lambdas).parse(
+                formula,
+            ).expression;
         } catch (error) {
             console.warn(error);
             return;
@@ -154,6 +160,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
             timelapse: timelapse.timelapse,
             step,
             aliases: aliases.aliases,
+            lambdas: lambdas.lambdas,
             powerMode: simulation.powerMode,
             keyPress,
             keyHold,
@@ -177,6 +184,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
             timelapse: new Map(),
             step: 0,
             aliases: aliases.aliases,
+            lambdas: lambdas.lambdas,
             powerMode: simulation.powerMode,
         });
 

@@ -3,6 +3,7 @@
 import { Model } from "@/api/model";
 import { AliasesDialog } from "@/components/dialogs/aliases.dialog";
 import { CreateGraphDialog } from "@/components/dialogs/create-graph.dialog";
+import { CreateLambdaDialog } from "@/components/dialogs/create-lambda.dialog";
 import { DatasetsDialog } from "@/components/dialogs/datasets.dialog";
 import { DeleteDatasetDialog } from "@/components/dialogs/delete-dataset.dialog";
 import { DeleteProjectDialog } from "@/components/dialogs/delete-project.dialog";
@@ -10,6 +11,7 @@ import { DuplicateDialog } from "@/components/dialogs/duplicate.dialog";
 import { ExportDialog } from "@/components/dialogs/export.dialog";
 import { FunctionsDialog } from "@/components/dialogs/functions.dialog";
 import { ImportDialog } from "@/components/dialogs/import.dialog";
+import { LambdasDialog } from "@/components/dialogs/lambdas.dialog";
 import { NewAliasDialog } from "@/components/dialogs/new-alias.dialog";
 import { NewDatasetDialog } from "@/components/dialogs/new-dataset.dialog";
 import { SaveProjectDialog } from "@/components/dialogs/save-project.dialog";
@@ -113,6 +115,14 @@ export type DialogDefinitions = {
         component: ComponentType<{ id?: string }>;
         props: { id?: string };
     };
+    "lambdas-dialog": {
+        component: ComponentType;
+        props: undefined;
+    };
+    "create-lambda-dialog": {
+        component: ComponentType;
+        props: undefined;
+    };
 };
 
 export const dialogRegistry: {
@@ -134,6 +144,8 @@ export const dialogRegistry: {
     "aliases-dialog": AliasesDialog,
     "new-alias-dialog": NewAliasDialog,
     "create-graph-dialog": CreateGraphDialog,
+    "lambdas-dialog": LambdasDialog,
+    "create-lambda-dialog": CreateLambdaDialog,
 };
 
 type DialogKey = keyof DialogDefinitions;

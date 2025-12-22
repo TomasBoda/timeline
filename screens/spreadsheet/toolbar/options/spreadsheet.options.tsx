@@ -5,7 +5,7 @@ import { Hint } from "@/components/hint.component";
 import { Button } from "@/components/ui/button";
 import { useDialog } from "@/hooks/useDialog";
 import { useSelection } from "@/hooks/useSelection";
-import { AtSign, ChartColumn, Database } from "lucide-react";
+import { AtSign, ChartColumn, Database, Parentheses } from "lucide-react";
 
 interface SpreadsheetOptionsProps {
     user?: Model.User;
@@ -32,6 +32,10 @@ export const SpreadsheetOptions = ({
 
     const onNewAliasClick = () => {
         dialog.open("aliases-dialog");
+    };
+
+    const onNewLambdaClick = () => {
+        dialog.open("lambdas-dialog");
     };
 
     const isCreateGraphDisabled =
@@ -70,6 +74,16 @@ export const SpreadsheetOptions = ({
                     onClick={onNewAliasClick}
                 >
                     <AtSign />
+                </Button>
+            </Hint>
+
+            <Hint label="Lambdas">
+                <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    onClick={onNewLambdaClick}
+                >
+                    <Parentheses />
                 </Button>
             </Hint>
         </>
