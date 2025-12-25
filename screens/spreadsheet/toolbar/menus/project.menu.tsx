@@ -7,7 +7,7 @@ import {
     MenubarSeparator,
     MenubarTrigger,
 } from "@/components/ui/menubar";
-import { useDialog } from "@/hooks/useDialog";
+import { DIALOGS, useDialog } from "@/hooks/useDialog";
 import {
     Check,
     CopyPlus,
@@ -30,17 +30,17 @@ export const ProjectMenu = ({ user, project, datasets }: ProjectMenuProps) => {
 
     const onRenameClick = () => {
         if (!user || user.id !== project.user_id) return;
-        dialog.open("save-project-dialog", { user, project });
+        dialog.open(DIALOGS.PROJECT.UPDATE, { user, project });
     };
 
     const onDuplicateClick = () => {
         if (!user || user.id !== project.user_id) return;
-        dialog.open("duplicate-project-dialog", { user, project, datasets });
+        dialog.open(DIALOGS.PROJECT.DUPLICATE, { user, project, datasets });
     };
 
     const onVisibilityClick = () => {
         if (!user || user.id !== project.user_id) return;
-        dialog.open("save-project-dialog", { user, project });
+        dialog.open(DIALOGS.PROJECT.UPDATE, { user, project });
     };
 
     const onCopyLinkClick = () => {
@@ -55,12 +55,12 @@ export const ProjectMenu = ({ user, project, datasets }: ProjectMenuProps) => {
     };
 
     const onDeleteClick = () => {
-        dialog.open("delete-project-dialog", { project });
+        dialog.open(DIALOGS.PROJECT.DELETE, { project });
     };
 
     const onCloneClick = () => {
         if (!user || user.id === project.user_id) return;
-        dialog.open("save-project-dialog", { user, project });
+        dialog.open(DIALOGS.PROJECT.CLONE, { user, project });
     };
 
     return (

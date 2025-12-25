@@ -5,18 +5,20 @@ import { AliasesDialog } from "@/components/dialogs/aliases/aliases.dialog";
 import { NewAliasDialog } from "@/components/dialogs/aliases/new-alias.dialog";
 import { SignInDialog } from "@/components/dialogs/auth/sign-in.dialog";
 import { SignOutDialog } from "@/components/dialogs/auth/sign-out.dialog";
-import { GraphDialog } from "@/components/dialogs/graph.dialog";
 import { DatasetsDialog } from "@/components/dialogs/datasets/datasets.dialog";
 import { DeleteDatasetDialog } from "@/components/dialogs/datasets/delete-dataset.dialog";
 import { NewDatasetDialog } from "@/components/dialogs/datasets/new-dataset.dialog";
 import { ExportDialog } from "@/components/dialogs/export.dialog";
 import { FunctionsDialog } from "@/components/dialogs/functions.dialog";
+import { GraphDialog } from "@/components/dialogs/graph.dialog";
 import { ImportDialog } from "@/components/dialogs/import.dialog";
 import { LambdasDialog } from "@/components/dialogs/lambdas/lambdas.dialog";
 import { NewLambdaDialog } from "@/components/dialogs/lambdas/new-lambda.dialog";
+import { CloneProjectDialog } from "@/components/dialogs/project/clone-project.dialog";
+import { CreateProjectDialog } from "@/components/dialogs/project/create-project.dialog";
 import { DeleteProjectDialog } from "@/components/dialogs/project/delete-project.dialog";
 import { DuplicateProjectDialog } from "@/components/dialogs/project/duplicate-project.dialog";
-import { SaveProjectDialog } from "@/components/dialogs/project/save-project.dialog";
+import { UpdateProjectDialog } from "@/components/dialogs/project/update-project.dialog";
 import { SettingsDialog } from "@/components/dialogs/settings.dialog";
 import { SimulationDialog } from "@/components/dialogs/simulation.dialog";
 import { Dialog } from "@/components/ui/dialog";
@@ -28,16 +30,69 @@ import {
     useState,
 } from "react";
 
+export const DIALOGS = {
+    AUTH: {
+        SIGN_IN: "sign-in-dialog",
+        SIGN_OUT: "sign-out-dialog",
+    },
+
+    PROJECT: {
+        CREATE: "create-project-dialog",
+        UPDATE: "update-project-dialog",
+        CLONE: "clone-project-dialog",
+        DUPLICATE: "duplicate-project-dialog",
+        DELETE: "delete-project-dialog",
+    },
+
+    DATASETS: {
+        LIST: "datasets-dialog",
+        NEW: "new-dataset-dialog",
+        DELETE: "delete-dataset-dialog",
+    },
+
+    ALIASES: {
+        LIST: "aliases-dialog",
+        NEW: "new-alias-dialog",
+    },
+
+    LAMBDAS: {
+        NEW: "new-lambda-dialog",
+        LIST: "lambdas-dialog",
+    },
+
+    IMPORT: "import-dialog",
+    EXPORT: "export-dialog",
+
+    GRAPH: "graph-dialog",
+    FUNCTIONS: "functions-dialog",
+    SIMULATION: "simulation-dialog",
+
+    SETTINGS: "settings-dialog",
+};
+
 export type DialogDefinitions = {
-    "settings-dialog": {
-        component: ComponentType<{ user?: Model.User }>;
-        props: { user?: Model.User };
+    [DIALOGS.AUTH.SIGN_IN]: {
+        component: ComponentType;
+        props: undefined;
     };
-    "save-project-dialog": {
-        component: ComponentType<{ user: Model.User; project?: Model.Project }>;
-        props: { user: Model.User; project?: Model.Project };
+    [DIALOGS.AUTH.SIGN_OUT]: {
+        component: ComponentType;
+        props: undefined;
     };
-    "duplicate-project-dialog": {
+
+    [DIALOGS.PROJECT.CREATE]: {
+        component: ComponentType<{ user: Model.User }>;
+        props: { user: Model.User };
+    };
+    [DIALOGS.PROJECT.UPDATE]: {
+        component: ComponentType<{ user: Model.User; project: Model.Project }>;
+        props: { user: Model.User; project: Model.Project };
+    };
+    [DIALOGS.PROJECT.CLONE]: {
+        component: ComponentType<{ user: Model.User; project: Model.Project }>;
+        props: { user: Model.User; project: Model.Project };
+    };
+    [DIALOGS.PROJECT.DUPLICATE]: {
         component: ComponentType<{
             user: Model.User;
             project: Model.Project;
@@ -49,35 +104,12 @@ export type DialogDefinitions = {
             datasets: Model.Dataset[];
         };
     };
-    "sign-in-dialog": {
-        component: ComponentType;
-        props: undefined;
-    };
-    "sign-out-dialog": {
-        component: ComponentType;
-        props: undefined;
-    };
-    "functions-dialog": {
-        component: ComponentType;
-        props: undefined;
-    };
-    "delete-project-dialog": {
+    [DIALOGS.PROJECT.DELETE]: {
         component: ComponentType<{ project: Model.Project }>;
         props: { project: Model.Project };
     };
-    "simulation-dialog": {
-        component: ComponentType;
-        props: undefined;
-    };
-    "export-dialog": {
-        component: ComponentType;
-        props: undefined;
-    };
-    "import-dialog": {
-        component: ComponentType;
-        props: undefined;
-    };
-    "datasets-dialog": {
+
+    [DIALOGS.DATASETS.LIST]: {
         component: ComponentType<{
             user?: Model.User;
             project: Model.Project;
@@ -89,7 +121,7 @@ export type DialogDefinitions = {
             datasets: Model.Dataset[];
         };
     };
-    "new-dataset-dialog": {
+    [DIALOGS.DATASETS.NEW]: {
         component: ComponentType<{
             user: Model.User;
             project: Model.Project;
@@ -99,53 +131,87 @@ export type DialogDefinitions = {
             project: Model.Project;
         };
     };
-    "delete-dataset-dialog": {
+    [DIALOGS.DATASETS.DELETE]: {
         component: ComponentType<{ dataset: Model.Dataset }>;
         props: { dataset: Model.Dataset };
     };
-    "aliases-dialog": {
+
+    [DIALOGS.ALIASES.LIST]: {
         component: ComponentType;
         props: undefined;
     };
-    "new-alias-dialog": {
+    [DIALOGS.ALIASES.NEW]: {
         component: ComponentType;
         props: undefined;
     };
-    "graph-dialog": {
+
+    [DIALOGS.LAMBDAS.LIST]: {
+        component: ComponentType;
+        props: undefined;
+    };
+    [DIALOGS.LAMBDAS.NEW]: {
+        component: ComponentType;
+        props: undefined;
+    };
+
+    [DIALOGS.IMPORT]: {
+        component: ComponentType;
+        props: undefined;
+    };
+    [DIALOGS.EXPORT]: {
+        component: ComponentType;
+        props: undefined;
+    };
+
+    [DIALOGS.GRAPH]: {
         component: ComponentType<{ id?: string }>;
         props: { id?: string };
     };
-    "lambdas-dialog": {
+    [DIALOGS.FUNCTIONS]: {
         component: ComponentType;
         props: undefined;
     };
-    "new-lambda-dialog": {
+    [DIALOGS.SIMULATION]: {
         component: ComponentType;
         props: undefined;
+    };
+
+    [DIALOGS.SETTINGS]: {
+        component: ComponentType<{ user?: Model.User }>;
+        props: { user?: Model.User };
     };
 };
 
 export const dialogRegistry: {
     [K in keyof DialogDefinitions]: DialogDefinitions[K]["component"];
 } = {
-    "settings-dialog": SettingsDialog,
-    "save-project-dialog": SaveProjectDialog,
-    "duplicate-project-dialog": DuplicateProjectDialog,
-    "sign-in-dialog": SignInDialog,
-    "sign-out-dialog": SignOutDialog,
-    "functions-dialog": FunctionsDialog,
-    "delete-project-dialog": DeleteProjectDialog,
-    "simulation-dialog": SimulationDialog,
-    "export-dialog": ExportDialog,
-    "import-dialog": ImportDialog,
-    "datasets-dialog": DatasetsDialog,
-    "new-dataset-dialog": NewDatasetDialog,
-    "delete-dataset-dialog": DeleteDatasetDialog,
-    "aliases-dialog": AliasesDialog,
-    "new-alias-dialog": NewAliasDialog,
-    "graph-dialog": GraphDialog,
-    "lambdas-dialog": LambdasDialog,
-    "new-lambda-dialog": NewLambdaDialog,
+    [DIALOGS.AUTH.SIGN_IN]: SignInDialog,
+    [DIALOGS.AUTH.SIGN_OUT]: SignOutDialog,
+
+    [DIALOGS.PROJECT.CREATE]: CreateProjectDialog,
+    [DIALOGS.PROJECT.UPDATE]: UpdateProjectDialog,
+    [DIALOGS.PROJECT.CLONE]: CloneProjectDialog,
+    [DIALOGS.PROJECT.DUPLICATE]: DuplicateProjectDialog,
+    [DIALOGS.PROJECT.DELETE]: DeleteProjectDialog,
+
+    [DIALOGS.DATASETS.LIST]: DatasetsDialog,
+    [DIALOGS.DATASETS.NEW]: NewDatasetDialog,
+    [DIALOGS.DATASETS.DELETE]: DeleteDatasetDialog,
+
+    [DIALOGS.ALIASES.LIST]: AliasesDialog,
+    [DIALOGS.ALIASES.NEW]: NewAliasDialog,
+
+    [DIALOGS.LAMBDAS.LIST]: LambdasDialog,
+    [DIALOGS.LAMBDAS.NEW]: NewLambdaDialog,
+
+    [DIALOGS.IMPORT]: ImportDialog,
+    [DIALOGS.EXPORT]: ExportDialog,
+
+    [DIALOGS.GRAPH]: GraphDialog,
+    [DIALOGS.FUNCTIONS]: FunctionsDialog,
+    [DIALOGS.SIMULATION]: SimulationDialog,
+
+    [DIALOGS.SETTINGS]: SettingsDialog,
 };
 
 type DialogKey = keyof DialogDefinitions;

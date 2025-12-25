@@ -22,7 +22,7 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table";
-import { useDialog } from "@/hooks/useDialog";
+import { DIALOGS, useDialog } from "@/hooks/useDialog";
 import { useLambdas } from "@/hooks/useLambdas";
 import { Database, Parentheses, Plus, Trash2 } from "lucide-react";
 
@@ -38,7 +38,7 @@ export const LambdasDialog = ({ onClose }: LambdasDialogProps) => {
         onClose?.();
 
         setTimeout(() => {
-            dialog.open("new-lambda-dialog");
+            dialog.open(DIALOGS.LAMBDAS.NEW);
         }, 250);
     };
 

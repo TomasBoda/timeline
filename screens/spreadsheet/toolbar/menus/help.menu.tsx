@@ -4,14 +4,14 @@ import {
     MenubarMenu,
     MenubarTrigger,
 } from "@/components/ui/menubar";
-import { useDialog } from "@/hooks/useDialog";
+import { DIALOGS, useDialog } from "@/hooks/useDialog";
 import { Github, GraduationCap, Sigma } from "lucide-react";
 
 export const HelpMenu = () => {
     const dialog = useDialog();
 
     const onFunctionsClick = () => {
-        dialog.open("functions-dialog");
+        dialog.open(DIALOGS.FUNCTIONS);
     };
 
     return (

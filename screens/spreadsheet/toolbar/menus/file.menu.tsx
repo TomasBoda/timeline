@@ -7,7 +7,7 @@ import {
     MenubarShortcut,
     MenubarTrigger,
 } from "@/components/ui/menubar";
-import { useDialog } from "@/hooks/useDialog";
+import { DIALOGS, useDialog } from "@/hooks/useDialog";
 import { Download, Plus, Save, Settings, Upload } from "lucide-react";
 
 interface FileMenuProps {
@@ -20,19 +20,28 @@ export const FileMenu = ({ user, project }: FileMenuProps) => {
 
     const onSaveClick = () => {
         if (!user) return;
-        dialog.open("save-project-dialog", { user, project });
+
+        if (project) {
+            if (project.user_id === user.id) {
+                dialog.open(DIALOGS.PROJECT.UPDATE, { user, project });
+            } else {
+                dialog.open(DIALOGS.PROJECT.CLONE, { user, project });
+            }
+        } else {
+            dialog.open(DIALOGS.PROJECT.CREATE, { user });
+        }
     };
 
     const onImportClick = () => {
-        dialog.open("import-dialog");
+        dialog.open(DIALOGS.IMPORT);
     };
 
     const onExportClick = () => {
-        dialog.open("export-dialog");
+        dialog.open(DIALOGS.EXPORT);
     };
 
     const onSettingsClick = () => {
-        dialog.open("settings-dialog", { user });
+        dialog.open(DIALOGS.SETTINGS, { user });
     };
 
     return (

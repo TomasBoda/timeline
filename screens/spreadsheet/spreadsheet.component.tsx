@@ -67,7 +67,7 @@ export const Spreadsheet = ({
     useEffect(() => {
         if (user) return;
         // TODO: uncomment in production
-        //dialog.open("sign-in-dialog");
+        //dialog.open(DIALOGS.AUTH.SIGN_IN);
     }, [user, dialog]);
 
     useEffect(() => {

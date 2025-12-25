@@ -1,6 +1,6 @@
 import { Model } from "@/api/model";
 import { useCallback, useEffect } from "react";
-import { useDialog } from "./useDialog";
+import { DIALOGS, useDialog } from "./useDialog";
 import { useFont } from "./useFont";
 import { useRightSidebar } from "./useRightSidebar";
 import { useStepper } from "./useStepper";
@@ -28,7 +28,23 @@ export const useKeystrokes = ({
             if (event.metaKey) {
                 if (event.key === "s" && user) {
                     event.preventDefault();
-                    dialog.open("save-project-dialog", { user, project });
+
+                    if (project) {
+                        if (project.user_id === user.id) {
+                            dialog.open(DIALOGS.PROJECT.UPDATE, {
+                                user,
+                                project,
+                            });
+                        } else {
+                            dialog.open(DIALOGS.PROJECT.CLONE, {
+                                user,
+                                project,
+                            });
+                        }
+                    } else {
+                        dialog.open(DIALOGS.PROJECT.CREATE, { user });
+                    }
+
                     return;
                 }
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { ShapeType, ValueType } from "@/engine/runtime";
-import { useDialog } from "@/hooks/useDialog";
+import { DIALOGS, useDialog } from "@/hooks/useDialog";
 import { GraphCell as GraphCellType, useGraph } from "@/hooks/useGraph";
 import { useStepper } from "@/hooks/useStepper";
 import { useTimelapse } from "@/hooks/useTimelapse";
@@ -62,7 +62,7 @@ const GraphCell = ({
     }, [value, elementId]);
 
     const onEditClick = () => {
-        dialog.open("graph-dialog", { id });
+        dialog.open(DIALOGS.GRAPH, { id });
     };
 
     const onRemoveClick = () => {

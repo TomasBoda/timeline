@@ -5,7 +5,7 @@ import {
     MenubarShortcut,
     MenubarTrigger,
 } from "@/components/ui/menubar";
-import { useDialog } from "@/hooks/useDialog";
+import { DIALOGS, useDialog } from "@/hooks/useDialog";
 import { useRightSidebar } from "@/hooks/useRightSidebar";
 import { AtSign, ChartColumn, Sigma } from "lucide-react";
 
@@ -18,11 +18,11 @@ export const ViewMenu = () => {
     };
 
     const onAliasesClick = () => {
-        dialog.open("aliases-dialog");
+        dialog.open(DIALOGS.ALIASES.LIST);
     };
 
     const onFunctionsClick = () => {
-        dialog.open("functions-dialog");
+        dialog.open(DIALOGS.FUNCTIONS);
     };
 
     return (

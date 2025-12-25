@@ -3,7 +3,7 @@
 import { Model } from "@/api/model";
 import { Hint } from "@/components/hint.component";
 import { Button } from "@/components/ui/button";
-import { useDialog } from "@/hooks/useDialog";
+import { DIALOGS, useDialog } from "@/hooks/useDialog";
 import { useSelection } from "@/hooks/useSelection";
 import { AtSign, ChartColumn, Database, Parentheses } from "lucide-react";
 
@@ -22,20 +22,20 @@ export const SpreadsheetOptions = ({
     const selection = useSelection();
 
     const onCreateGraphClick = () => {
-        dialog.open("graph-dialog");
+        dialog.open(DIALOGS.GRAPH);
     };
 
     const onDatasetsClick = () => {
         if (!project || !datasets) return;
-        dialog.open("datasets-dialog", { user, project, datasets });
+        dialog.open(DIALOGS.DATASETS.LIST, { user, project, datasets });
     };
 
     const onNewAliasClick = () => {
-        dialog.open("aliases-dialog");
+        dialog.open(DIALOGS.ALIASES.NEW);
     };
 
     const onNewLambdaClick = () => {
-        dialog.open("lambdas-dialog");
+        dialog.open(DIALOGS.LAMBDAS.NEW);
     };
 
     const isCreateGraphDisabled =

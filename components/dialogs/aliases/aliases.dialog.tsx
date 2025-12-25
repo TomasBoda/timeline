@@ -23,7 +23,7 @@ import {
     TableRow,
 } from "@/components/ui/table";
 import { useAliases } from "@/hooks/useAliases";
-import { useDialog } from "@/hooks/useDialog";
+import { DIALOGS, useDialog } from "@/hooks/useDialog";
 import { AtSign, Database, Plus, Trash2 } from "lucide-react";
 
 interface AliasesDialogProps {
@@ -38,7 +38,7 @@ export const AliasesDialog = ({ onClose }: AliasesDialogProps) => {
         onClose?.();
 
         setTimeout(() => {
-            dialog.open("new-alias-dialog");
+            dialog.open(DIALOGS.ALIASES.NEW);
         }, 250);
     };
 

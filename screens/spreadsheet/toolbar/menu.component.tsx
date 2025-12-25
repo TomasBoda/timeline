@@ -5,7 +5,7 @@ import { Debug } from "@/components/debug.component";
 import { Hint } from "@/components/hint.component";
 import { Button } from "@/components/ui/button";
 import { Menubar } from "@/components/ui/menubar";
-import { useDialog } from "@/hooks/useDialog";
+import { DIALOGS, useDialog } from "@/hooks/useDialog";
 import { ChartNoAxesGantt, LogOut, Settings, UserRound } from "lucide-react";
 import { EditMenu } from "./menus/edit.menu";
 import { FileMenu } from "./menus/file.menu";
@@ -26,11 +26,11 @@ export const Menu = ({ user, project, projects, datasets }: MenuProps) => {
     const dialog = useDialog();
 
     const onSignOutClick = async () => {
-        dialog.open("sign-out-dialog");
+        dialog.open(DIALOGS.AUTH.SIGN_OUT);
     };
 
     const onSettingsClick = () => {
-        dialog.open("settings-dialog", { user });
+        dialog.open(DIALOGS.SETTINGS, { user });
     };
 
     return (

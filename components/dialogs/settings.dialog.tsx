@@ -38,7 +38,7 @@ import {
     SidebarMenuItem,
     SidebarProvider,
 } from "@/components/ui/sidebar";
-import { useDialog } from "@/hooks/useDialog";
+import { DIALOGS, useDialog } from "@/hooks/useDialog";
 import { MouseEvent, useState } from "react";
 
 const GeneralTab = () => {
@@ -208,7 +208,7 @@ export const SettingsDialog = ({ user, onClose }: SettingsDialogProps) => {
         onClose?.();
 
         setTimeout(() => {
-            dialog.open("sign-out-dialog");
+            dialog.open(DIALOGS.AUTH.SIGN_OUT);
         }, 250);
     };
 

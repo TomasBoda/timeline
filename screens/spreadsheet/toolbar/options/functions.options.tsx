@@ -2,14 +2,14 @@
 
 import { Hint } from "@/components/hint.component";
 import { Button } from "@/components/ui/button";
-import { useDialog } from "@/hooks/useDialog";
+import { DIALOGS, useDialog } from "@/hooks/useDialog";
 import { Sigma } from "lucide-react";
 
 export const FunctionsOptions = () => {
     const dialog = useDialog();
 
     const onFunctionsClick = () => {
-        dialog.open("functions-dialog");
+        dialog.open(DIALOGS.FUNCTIONS);
     };
 
     return (

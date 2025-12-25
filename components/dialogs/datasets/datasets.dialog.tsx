@@ -23,7 +23,7 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table";
-import { useDialog } from "@/hooks/useDialog";
+import { DIALOGS, useDialog } from "@/hooks/useDialog";
 import { Database, Download, Plus, Trash2 } from "lucide-react";
 
 interface DatasetsDialogProps {
@@ -46,7 +46,7 @@ export const DatasetsDialog = ({
         onClose?.();
 
         setTimeout(() => {
-            dialog.open("new-dataset-dialog", {
+            dialog.open(DIALOGS.DATASETS.NEW, {
                 user,
                 project,
             });
@@ -72,7 +72,7 @@ export const DatasetsDialog = ({
         onClose?.();
 
         setTimeout(() => {
-            dialog.open("delete-dataset-dialog", { dataset });
+            dialog.open(DIALOGS.DATASETS.DELETE, { dataset });
         }, 250);
     };
 

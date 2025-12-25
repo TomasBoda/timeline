@@ -3,7 +3,7 @@
 import { Hint } from "@/components/hint.component";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { useDialog } from "@/hooks/useDialog";
+import { DIALOGS, useDialog } from "@/hooks/useDialog";
 import { useSimulation } from "@/hooks/useSimulation";
 import { useStepper } from "@/hooks/useStepper";
 import {
@@ -56,7 +56,7 @@ export const SimulationOptions = () => {
     };
 
     const onOptionsClick = () => {
-        dialog.open("simulation-dialog");
+        dialog.open(DIALOGS.SIMULATION);
     };
 
     return (
