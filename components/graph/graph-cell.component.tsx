@@ -10,7 +10,7 @@ import {
     CELL_WIDTH,
 } from "@/screens/spreadsheet/spreadsheet.constants";
 import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 // @ts-ignore
 import { compost } from "compostjs";
 import { Settings2, Trash2 } from "lucide-react";
@@ -34,21 +34,26 @@ const GraphCell = ({
     const graph = useGraph();
     const dialog = useDialog();
 
-    const startCoords = SpreadsheetUtils.cellIdToCoords(startCell);
-    const endCoords = SpreadsheetUtils.cellIdToCoords(endCell);
-
-    const left = startCoords.ci * CELL_WIDTH + 0.5;
-    const top = startCoords.ri * CELL_HEIGHT;
-    const width = (endCoords.ci - startCoords.ci + 1) * CELL_WIDTH - 1;
-    const height = (endCoords.ri - startCoords.ri + 1) * CELL_HEIGHT - 1;
-
     const elementId = `graph-cell-${cellId}`;
-    const value = timelapse.timelapse.get(cellId)?.get(stepper.step);
+
+    const { left, top, width, height } = useMemo(() => {
+        const startCoords = SpreadsheetUtils.cellIdToCoords(startCell);
+        const endCoords = SpreadsheetUtils.cellIdToCoords(endCell);
+
+        const left = startCoords.ci * CELL_WIDTH + 0.5;
+        const top = startCoords.ri * CELL_HEIGHT;
+        const width = (endCoords.ci - startCoords.ci + 1) * CELL_WIDTH - 1;
+        const height = (endCoords.ri - startCoords.ri + 1) * CELL_HEIGHT - 1;
+
+        return { left, top, width, height };
+    }, [startCell, endCell]);
+
+    const value = useMemo(() => {
+        return timelapse.timelapse.get(cellId)?.get(stepper.step);
+    }, [timelapse.timelapse, cellId, stepper.step]);
 
     useEffect(() => {
-        if (!value) return;
-
-        if (value?.type !== ValueType.Shape) return;
+        if (!value || value?.type !== ValueType.Shape) return;
 
         const shape = value.value as ShapeType;
 
@@ -59,7 +64,8 @@ const GraphCell = ({
             if (!container) return;
             container.innerHTML = "";
         }
-    }, [value, elementId]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [value]);
 
     const onEditClick = () => {
         dialog.open(DIALOGS.GRAPH, { id });
