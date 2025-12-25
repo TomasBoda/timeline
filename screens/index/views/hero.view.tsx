@@ -7,7 +7,7 @@ export const HeroView = () => {
         <div className="flex w-screen flex-col items-center">
             <div className="flex h-full w-full max-w-[1500px] flex-col items-center overflow-hidden px-25 py-20 pt-40 pb-0">
                 <EnterAnimation delay={0.6}>
-                    <div className="bg-sidebar mb-8 flex flex-row items-center gap-2 rounded-full border p-1 pr-3 text-sm leading-[100%] font-medium">
+                    <div className="bg-sidebar mb-4 flex flex-row items-center gap-2 rounded-full border p-1 pr-3 text-sm leading-[100%] font-medium">
                         <div className="flex flex-row items-center gap-1 rounded-full border border-(--selection-border)/20 bg-(--selection-bg) p-1 px-2 text-xs font-semibold text-(--selection-border)">
                             <div className="h-2 w-2 rounded-full bg-(--selection-border)" />
                             Live now
@@ -17,22 +17,22 @@ export const HeroView = () => {
                 </EnterAnimation>
 
                 <EnterAnimation>
-                    <h1 className="text-primary text-center text-7xl leading-[110%] font-normal tracking-tight">
-                        Design and{" "}
+                    <h1 className="text-primary text-center text-7xl leading-[120%] font-normal tracking-tight">
+                        From static tables to
+                        <br />
+                        dynamic,{" "}
                         <span className="relative border-[1.5px] border-(--selection-border) bg-(--selection-bg) px-3 pt-0 pb-0">
-                            backtest
+                            time-aware
                             <div className="absolute right-[-4px] bottom-[-4px] z-35 h-[8px] w-[8px] cursor-cell rounded-full bg-(--selection-border)" />
                         </span>{" "}
-                        trading
-                        <br />
-                        strategies without writing loops.
+                        models.
                     </h1>
                 </EnterAnimation>
 
                 <EnterAnimation>
                     <p className="text-primary mt-8 text-center text-2xl leading-[140%] font-medium">
-                        Build signals, simulate risk, and scrub through time —
-                        all in one visual model.
+                        Build dynamic, time-aware models and simulations
+                        directly in the spreadsheet.
                     </p>
                 </EnterAnimation>
 

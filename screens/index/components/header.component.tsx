@@ -12,9 +12,11 @@ export const Header = () => {
                         Solutions
                     </Button>
 
-                    <Button variant="ghost" className="rounded-full px-3">
-                        Use Cases
-                    </Button>
+                    <a href="/use-cases">
+                        <Button variant="ghost" className="rounded-full px-3">
+                            Use Cases
+                        </Button>
+                    </a>
 
                     <Button variant="ghost" className="rounded-full px-3">
                         Pricing
