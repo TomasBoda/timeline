@@ -1,3 +1,20 @@
+import {
+    DialogClose,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from "@/components/ui/dialog";
+import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select";
 import { ValueType } from "@/engine/runtime";
 import { useGraph } from "@/hooks/useGraph";
 import { useSelection } from "@/hooks/useSelection";
@@ -8,30 +25,13 @@ import { ChartColumn } from "lucide-react";
 import { useMemo, useState } from "react";
 import { List } from "../list.component";
 import { Button } from "../ui/button";
-import {
-    DialogClose,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-} from "../ui/dialog";
-import { Field, FieldGroup, FieldLabel } from "../ui/field";
-import { Input } from "../ui/input";
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "../ui/select";
 
-interface CreateGraphDialogProps {
+interface GraphDialogProps {
     id?: string;
     onClose?: () => void;
 }
 
-export const CreateGraphDialog = ({ id, onClose }: CreateGraphDialogProps) => {
+export const GraphDialog = ({ id, onClose }: GraphDialogProps) => {
     const timelapse = useTimelapse();
     const stepper = useStepper();
     const graph = useGraph();

@@ -1,23 +1,23 @@
 "use client";
 
 import { Model } from "@/api/model";
-import { AliasesDialog } from "@/components/dialogs/aliases.dialog";
-import { CreateGraphDialog } from "@/components/dialogs/create-graph.dialog";
-import { CreateLambdaDialog } from "@/components/dialogs/create-lambda.dialog";
-import { DatasetsDialog } from "@/components/dialogs/datasets.dialog";
-import { DeleteDatasetDialog } from "@/components/dialogs/delete-dataset.dialog";
-import { DeleteProjectDialog } from "@/components/dialogs/delete-project.dialog";
-import { DuplicateDialog } from "@/components/dialogs/duplicate.dialog";
+import { AliasesDialog } from "@/components/dialogs/aliases/aliases.dialog";
+import { NewAliasDialog } from "@/components/dialogs/aliases/new-alias.dialog";
+import { SignInDialog } from "@/components/dialogs/auth/sign-in.dialog";
+import { SignOutDialog } from "@/components/dialogs/auth/sign-out.dialog";
+import { GraphDialog } from "@/components/dialogs/graph.dialog";
+import { DatasetsDialog } from "@/components/dialogs/datasets/datasets.dialog";
+import { DeleteDatasetDialog } from "@/components/dialogs/datasets/delete-dataset.dialog";
+import { NewDatasetDialog } from "@/components/dialogs/datasets/new-dataset.dialog";
 import { ExportDialog } from "@/components/dialogs/export.dialog";
 import { FunctionsDialog } from "@/components/dialogs/functions.dialog";
 import { ImportDialog } from "@/components/dialogs/import.dialog";
-import { LambdasDialog } from "@/components/dialogs/lambdas.dialog";
-import { NewAliasDialog } from "@/components/dialogs/new-alias.dialog";
-import { NewDatasetDialog } from "@/components/dialogs/new-dataset.dialog";
-import { SaveProjectDialog } from "@/components/dialogs/save-project.dialog";
+import { LambdasDialog } from "@/components/dialogs/lambdas/lambdas.dialog";
+import { NewLambdaDialog } from "@/components/dialogs/lambdas/new-lambda.dialog";
+import { DeleteProjectDialog } from "@/components/dialogs/project/delete-project.dialog";
+import { DuplicateProjectDialog } from "@/components/dialogs/project/duplicate-project.dialog";
+import { SaveProjectDialog } from "@/components/dialogs/project/save-project.dialog";
 import { SettingsDialog } from "@/components/dialogs/settings.dialog";
-import { SignInDialog } from "@/components/dialogs/sign-in.dialog";
-import { SignOutDialog } from "@/components/dialogs/sign-out.dialog";
 import { SimulationDialog } from "@/components/dialogs/simulation.dialog";
 import { Dialog } from "@/components/ui/dialog";
 import {
@@ -37,7 +37,7 @@ export type DialogDefinitions = {
         component: ComponentType<{ user: Model.User; project?: Model.Project }>;
         props: { user: Model.User; project?: Model.Project };
     };
-    "duplicate-dialog": {
+    "duplicate-project-dialog": {
         component: ComponentType<{
             user: Model.User;
             project: Model.Project;
@@ -111,7 +111,7 @@ export type DialogDefinitions = {
         component: ComponentType;
         props: undefined;
     };
-    "create-graph-dialog": {
+    "graph-dialog": {
         component: ComponentType<{ id?: string }>;
         props: { id?: string };
     };
@@ -119,7 +119,7 @@ export type DialogDefinitions = {
         component: ComponentType;
         props: undefined;
     };
-    "create-lambda-dialog": {
+    "new-lambda-dialog": {
         component: ComponentType;
         props: undefined;
     };
@@ -130,7 +130,7 @@ export const dialogRegistry: {
 } = {
     "settings-dialog": SettingsDialog,
     "save-project-dialog": SaveProjectDialog,
-    "duplicate-dialog": DuplicateDialog,
+    "duplicate-project-dialog": DuplicateProjectDialog,
     "sign-in-dialog": SignInDialog,
     "sign-out-dialog": SignOutDialog,
     "functions-dialog": FunctionsDialog,
@@ -143,9 +143,9 @@ export const dialogRegistry: {
     "delete-dataset-dialog": DeleteDatasetDialog,
     "aliases-dialog": AliasesDialog,
     "new-alias-dialog": NewAliasDialog,
-    "create-graph-dialog": CreateGraphDialog,
+    "graph-dialog": GraphDialog,
     "lambdas-dialog": LambdasDialog,
-    "create-lambda-dialog": CreateLambdaDialog,
+    "new-lambda-dialog": NewLambdaDialog,
 };
 
 type DialogKey = keyof DialogDefinitions;

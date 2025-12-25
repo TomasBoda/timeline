@@ -1,17 +1,6 @@
 import { Model } from "@/api/model";
+import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Label } from "@/components/ui/label";
-import { DATASETS } from "@/engine/datasets";
-import { useAliases } from "@/hooks/useAliases";
-import { useGraph } from "@/hooks/useGraph";
-import { useSimulation } from "@/hooks/useSimulation";
-import { useSpreadsheet } from "@/hooks/useSpreadsheet";
-import { ProjectData } from "@/screens/spreadsheet/spreadsheet.model";
-import { getClientSupabase } from "@/utils/supabase/client";
-import { X } from "lucide-react";
-import { useState } from "react";
-import { toast } from "sonner";
-import { Button } from "../ui/button";
 import {
     DialogClose,
     DialogContent,
@@ -19,12 +8,28 @@ import {
     DialogFooter,
     DialogHeader,
     DialogTitle,
-} from "../ui/dialog";
-import { Field, FieldContent, FieldGroup, FieldLabel } from "../ui/field";
-import { Input } from "../ui/input";
-import { Spinner } from "../ui/spinner";
-import { Textarea } from "../ui/textarea";
+} from "@/components/ui/dialog";
+import {
+    Field,
+    FieldContent,
+    FieldGroup,
+    FieldLabel,
+} from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Spinner } from "@/components/ui/spinner";
+import { Textarea } from "@/components/ui/textarea";
+import { DATASETS } from "@/engine/datasets";
+import { useAliases } from "@/hooks/useAliases";
+import { useGraph } from "@/hooks/useGraph";
 import { useLambdas } from "@/hooks/useLambdas";
+import { useSimulation } from "@/hooks/useSimulation";
+import { useSpreadsheet } from "@/hooks/useSpreadsheet";
+import { ProjectData } from "@/screens/spreadsheet/spreadsheet.model";
+import { getClientSupabase } from "@/utils/supabase/client";
+import { X } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
 
 interface SaveProjectDialogProps {
     user: Model.User;

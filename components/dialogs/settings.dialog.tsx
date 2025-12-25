@@ -13,11 +13,20 @@ import {
 } from "lucide-react";
 
 import { Model } from "@/api/model";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
     DialogContent,
     DialogDescription,
     DialogTitle,
 } from "@/components/ui/dialog";
+import {
+    Field,
+    FieldContent,
+    FieldGroup,
+    FieldLabel,
+} from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
     Sidebar,
     SidebarContent,
@@ -31,10 +40,6 @@ import {
 } from "@/components/ui/sidebar";
 import { useDialog } from "@/hooks/useDialog";
 import { MouseEvent, useState } from "react";
-import { Checkbox } from "../ui/checkbox";
-import { Field, FieldContent, FieldGroup, FieldLabel } from "../ui/field";
-import { Input } from "../ui/input";
-import { Label } from "../ui/label";
 
 const GeneralTab = () => {
     return (

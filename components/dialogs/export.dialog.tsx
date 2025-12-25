@@ -1,9 +1,4 @@
-import { useGraph } from "@/hooks/useGraph";
-import { useSimulation } from "@/hooks/useSimulation";
-import { useSpreadsheet } from "@/hooks/useSpreadsheet";
-import { ProjectData } from "@/screens/spreadsheet/spreadsheet.model";
-import { useState } from "react";
-import { Button } from "../ui/button";
+import { Button } from "@/components/ui/button";
 import {
     DialogClose,
     DialogContent,
@@ -11,11 +6,16 @@ import {
     DialogFooter,
     DialogHeader,
     DialogTitle,
-} from "../ui/dialog";
-import { Field, FieldLabel } from "../ui/field";
-import { Input } from "../ui/input";
+} from "@/components/ui/dialog";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 import { useAliases } from "@/hooks/useAliases";
+import { useGraph } from "@/hooks/useGraph";
 import { useLambdas } from "@/hooks/useLambdas";
+import { useSimulation } from "@/hooks/useSimulation";
+import { useSpreadsheet } from "@/hooks/useSpreadsheet";
+import { ProjectData } from "@/screens/spreadsheet/spreadsheet.model";
+import { useState } from "react";
 
 interface ExportDialogProps {
     onClose?: () => void;

@@ -62,7 +62,7 @@ const GraphCell = ({
     }, [value, elementId]);
 
     const onEditClick = () => {
-        dialog.open("create-graph-dialog", { id });
+        dialog.open("graph-dialog", { id });
     };
 
     const onRemoveClick = () => {

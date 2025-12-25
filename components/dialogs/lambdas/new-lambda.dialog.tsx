@@ -1,8 +1,5 @@
-import { useLambdas } from "@/hooks/useLambdas";
-import { Parentheses, Plus, X } from "lucide-react";
-import { useState } from "react";
-import { List } from "../list.component";
-import { Button } from "../ui/button";
+import { List } from "@/components/list.component";
+import { Button } from "@/components/ui/button";
 import {
     DialogClose,
     DialogContent,
@@ -10,15 +7,18 @@ import {
     DialogFooter,
     DialogHeader,
     DialogTitle,
-} from "../ui/dialog";
-import { Field, FieldGroup, FieldLabel } from "../ui/field";
-import { Input } from "../ui/input";
+} from "@/components/ui/dialog";
+import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { useLambdas } from "@/hooks/useLambdas";
+import { Parentheses, Plus, X } from "lucide-react";
+import { useState } from "react";
 
-interface CreateLambdaDialogProps {
+interface NewLambdaDialogProps {
     onClose?: () => void;
 }
 
-export const CreateLambdaDialog = ({ onClose }: CreateLambdaDialogProps) => {
+export const NewLambdaDialog = ({ onClose }: NewLambdaDialogProps) => {
     const lambdas = useLambdas();
 
     const [identifier, setIdentifier] = useState<string>("");

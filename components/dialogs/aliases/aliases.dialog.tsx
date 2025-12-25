@@ -1,3 +1,19 @@
+import { Hint } from "@/components/hint.component";
+import { List } from "@/components/list.component";
+import { Button } from "@/components/ui/button";
+import {
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+} from "@/components/ui/dialog";
+import {
+    Empty,
+    EmptyDescription,
+    EmptyHeader,
+    EmptyMedia,
+    EmptyTitle,
+} from "@/components/ui/empty";
 import {
     Table,
     TableBody,
@@ -9,22 +25,6 @@ import {
 import { useAliases } from "@/hooks/useAliases";
 import { useDialog } from "@/hooks/useDialog";
 import { AtSign, Database, Plus, Trash2 } from "lucide-react";
-import { Hint } from "../hint.component";
-import { List } from "../list.component";
-import { Button } from "../ui/button";
-import {
-    DialogContent,
-    DialogDescription,
-    DialogHeader,
-    DialogTitle,
-} from "../ui/dialog";
-import {
-    Empty,
-    EmptyDescription,
-    EmptyHeader,
-    EmptyMedia,
-    EmptyTitle,
-} from "../ui/empty";
 
 interface AliasesDialogProps {
     onClose?: () => void;

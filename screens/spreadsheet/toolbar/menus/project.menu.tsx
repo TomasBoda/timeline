@@ -35,7 +35,7 @@ export const ProjectMenu = ({ user, project, datasets }: ProjectMenuProps) => {
 
     const onDuplicateClick = () => {
         if (!user || user.id !== project.user_id) return;
-        dialog.open("duplicate-dialog", { user, project, datasets });
+        dialog.open("duplicate-project-dialog", { user, project, datasets });
     };
 
     const onVisibilityClick = () => {

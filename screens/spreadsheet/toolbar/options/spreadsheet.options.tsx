@@ -22,7 +22,7 @@ export const SpreadsheetOptions = ({
     const selection = useSelection();
 
     const onCreateGraphClick = () => {
-        dialog.open("create-graph-dialog");
+        dialog.open("graph-dialog");
     };
 
     const onDatasetsClick = () => {

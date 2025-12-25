@@ -1,7 +1,4 @@
-import { useAliases } from "@/hooks/useAliases";
-import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
-import { useState } from "react";
-import { Button } from "../ui/button";
+import { Button } from "@/components/ui/button";
 import {
     DialogClose,
     DialogContent,
@@ -9,10 +6,13 @@ import {
     DialogFooter,
     DialogHeader,
     DialogTitle,
-} from "../ui/dialog";
-import { Field, FieldGroup, FieldLabel } from "../ui/field";
-import { Input } from "../ui/input";
+} from "@/components/ui/dialog";
+import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { useAliases } from "@/hooks/useAliases";
 import { useSelection } from "@/hooks/useSelection";
+import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
+import { useState } from "react";
 
 interface NewAliasDialogProps {
     onClose?: () => void;

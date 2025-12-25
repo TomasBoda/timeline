@@ -1,11 +1,4 @@
-import { Parser } from "@/engine/parser";
-import { useAliases } from "@/hooks/useAliases";
-import { useLambdas } from "@/hooks/useLambdas";
-import { useSimulation } from "@/hooks/useSimulation";
-import { useSyntaxHighlighting } from "@/hooks/useSyntaxHighlighting";
-import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
-import { useState } from "react";
-import { Button } from "../ui/button";
+import { Button } from "@/components/ui/button";
 import {
     DialogClose,
     DialogContent,
@@ -13,9 +6,21 @@ import {
     DialogFooter,
     DialogHeader,
     DialogTitle,
-} from "../ui/dialog";
-import { Field, FieldDescription, FieldError, FieldLabel } from "../ui/field";
-import { Input } from "../ui/input";
+} from "@/components/ui/dialog";
+import {
+    Field,
+    FieldDescription,
+    FieldError,
+    FieldLabel,
+} from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Parser } from "@/engine/parser";
+import { useAliases } from "@/hooks/useAliases";
+import { useLambdas } from "@/hooks/useLambdas";
+import { useSimulation } from "@/hooks/useSimulation";
+import { useSyntaxHighlighting } from "@/hooks/useSyntaxHighlighting";
+import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
+import { useState } from "react";
 
 interface SimulationDialogProps {
     onClose?: () => void;

@@ -1,9 +1,5 @@
 import { Model } from "@/api/model";
-import { getClientSupabase } from "@/utils/supabase/client";
-import { Check, Files, X } from "lucide-react";
-import { useState } from "react";
-import { toast } from "sonner";
-import { Button } from "../ui/button";
+import { Button } from "@/components/ui/button";
 import {
     DialogClose,
     DialogContent,
@@ -11,17 +7,21 @@ import {
     DialogFooter,
     DialogHeader,
     DialogTitle,
-} from "../ui/dialog";
+} from "@/components/ui/dialog";
 import {
     Empty,
     EmptyDescription,
     EmptyHeader,
     EmptyMedia,
     EmptyTitle,
-} from "../ui/empty";
-import { Field, FieldGroup, FieldLabel } from "../ui/field";
-import { Input } from "../ui/input";
-import { Spinner } from "../ui/spinner";
+} from "@/components/ui/empty";
+import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
+import { getClientSupabase } from "@/utils/supabase/client";
+import { Check, Files, X } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
 
 interface NewDatasetDialogProps {
     user: Model.User;

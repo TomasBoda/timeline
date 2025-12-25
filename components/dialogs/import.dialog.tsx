@@ -1,10 +1,4 @@
-import { useGraph } from "@/hooks/useGraph";
-import { useSimulation } from "@/hooks/useSimulation";
-import { useStepper } from "@/hooks/useStepper";
-import { SpreadsheetData } from "@/screens/spreadsheet/spreadsheet.data";
-import { Cell, CellId } from "@/screens/spreadsheet/spreadsheet.model";
-import { Files } from "lucide-react";
-import { Button } from "../ui/button";
+import { Button } from "@/components/ui/button";
 import {
     DialogClose,
     DialogContent,
@@ -12,14 +6,20 @@ import {
     DialogFooter,
     DialogHeader,
     DialogTitle,
-} from "../ui/dialog";
+} from "@/components/ui/dialog";
 import {
     Empty,
     EmptyDescription,
     EmptyHeader,
     EmptyMedia,
     EmptyTitle,
-} from "../ui/empty";
+} from "@/components/ui/empty";
+import { useGraph } from "@/hooks/useGraph";
+import { useSimulation } from "@/hooks/useSimulation";
+import { useStepper } from "@/hooks/useStepper";
+import { SpreadsheetData } from "@/screens/spreadsheet/spreadsheet.data";
+import { Cell, CellId } from "@/screens/spreadsheet/spreadsheet.model";
+import { Files } from "lucide-react";
 
 interface ImportDialogProps {
     onClose?: () => void;

@@ -1,6 +1,4 @@
-import { getClientSupabase } from "@/utils/supabase/client";
-import { useState } from "react";
-import { Button } from "../ui/button";
+import { Button } from "@/components/ui/button";
 import {
     DialogClose,
     DialogContent,
@@ -8,8 +6,10 @@ import {
     DialogFooter,
     DialogHeader,
     DialogTitle,
-} from "../ui/dialog";
-import { Spinner } from "../ui/spinner";
+} from "@/components/ui/dialog";
+import { Spinner } from "@/components/ui/spinner";
+import { getClientSupabase } from "@/utils/supabase/client";
+import { useState } from "react";
 
 export const SignOutDialog = () => {
     const [loading, setLoading] = useState(false);

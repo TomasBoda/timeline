@@ -1,11 +1,6 @@
 import { Model } from "@/api/model";
+import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Label } from "@/components/ui/label";
-import { getClientSupabase } from "@/utils/supabase/client";
-import { X } from "lucide-react";
-import { useState } from "react";
-import { toast } from "sonner";
-import { Button } from "../ui/button";
 import {
     DialogClose,
     DialogContent,
@@ -13,23 +8,33 @@ import {
     DialogFooter,
     DialogHeader,
     DialogTitle,
-} from "../ui/dialog";
-import { Field, FieldContent, FieldGroup, FieldLabel } from "../ui/field";
-import { Input } from "../ui/input";
-import { Spinner } from "../ui/spinner";
-import { Textarea } from "../ui/textarea";
+} from "@/components/ui/dialog";
+import {
+    Field,
+    FieldContent,
+    FieldGroup,
+    FieldLabel,
+} from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Spinner } from "@/components/ui/spinner";
+import { Textarea } from "@/components/ui/textarea";
+import { getClientSupabase } from "@/utils/supabase/client";
+import { X } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
 
-interface DuplicateDialogProps {
+interface DuplicateProjectDialogProps {
     user: Model.User;
     project: Model.Project;
     datasets: Model.Dataset[];
 }
 
-export const DuplicateDialog = ({
+export const DuplicateProjectDialog = ({
     user,
     project,
     datasets,
-}: DuplicateDialogProps) => {
+}: DuplicateProjectDialogProps) => {
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
     const [isPublic, setIsPublic] = useState(true);

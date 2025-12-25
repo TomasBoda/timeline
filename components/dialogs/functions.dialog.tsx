@@ -1,6 +1,9 @@
 "use client";
 
+import { List } from "@/components/list.component";
+import { Badge } from "@/components/ui/badge";
 import { DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import {
     Sidebar,
@@ -16,9 +19,6 @@ import {
 import { FunctionInfo, FUNCTIONS_INFO_LIST } from "@/engine/functions";
 import { Utils } from "@/utils/utils";
 import { useMemo, useState } from "react";
-import { List } from "../list.component";
-import { Badge } from "../ui/badge";
-import { Input } from "../ui/input";
 
 export const FunctionsDialog = () => {
     const [query, setQuery] = useState("");

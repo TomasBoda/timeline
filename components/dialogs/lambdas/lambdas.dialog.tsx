@@ -1,3 +1,19 @@
+import { Hint } from "@/components/hint.component";
+import { List } from "@/components/list.component";
+import { Button } from "@/components/ui/button";
+import {
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+} from "@/components/ui/dialog";
+import {
+    Empty,
+    EmptyDescription,
+    EmptyHeader,
+    EmptyMedia,
+    EmptyTitle,
+} from "@/components/ui/empty";
 import {
     Table,
     TableBody,
@@ -8,23 +24,7 @@ import {
 } from "@/components/ui/table";
 import { useDialog } from "@/hooks/useDialog";
 import { useLambdas } from "@/hooks/useLambdas";
-import { AtSign, Database, Parentheses, Plus, Trash2 } from "lucide-react";
-import { Hint } from "../hint.component";
-import { List } from "../list.component";
-import { Button } from "../ui/button";
-import {
-    DialogContent,
-    DialogDescription,
-    DialogHeader,
-    DialogTitle,
-} from "../ui/dialog";
-import {
-    Empty,
-    EmptyDescription,
-    EmptyHeader,
-    EmptyMedia,
-    EmptyTitle,
-} from "../ui/empty";
+import { Database, Parentheses, Plus, Trash2 } from "lucide-react";
 
 interface LambdasDialogProps {
     onClose?: () => void;
@@ -38,7 +38,7 @@ export const LambdasDialog = ({ onClose }: LambdasDialogProps) => {
         onClose?.();
 
         setTimeout(() => {
-            dialog.open("create-lambda-dialog");
+            dialog.open("new-lambda-dialog");
         }, 250);
     };
 
