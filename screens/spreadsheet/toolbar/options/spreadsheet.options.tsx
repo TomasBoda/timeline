@@ -31,11 +31,11 @@ export const SpreadsheetOptions = ({
     };
 
     const onNewAliasClick = () => {
-        dialog.open(DIALOGS.ALIASES.NEW);
+        dialog.open(DIALOGS.ALIASES.LIST);
     };
 
     const onNewLambdaClick = () => {
-        dialog.open(DIALOGS.LAMBDAS.NEW);
+        dialog.open(DIALOGS.LAMBDAS.LIST);
     };
 
     const isCreateGraphDisabled =
