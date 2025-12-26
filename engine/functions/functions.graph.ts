@@ -285,13 +285,15 @@ export namespace GraphFunctions {
         let y: number | CategoricalCoord;
 
         if (args[0].type === ValueType.Number) {
-            x = expectNumber(args, 0).value;
+            // hotfix for number overflow that caused app freeze
+            x = Number(expectNumber(args, 0).value.toFixed(5));
         } else {
             x = expectCategoricalCoord(args, 0).value;
         }
 
         if (args[1].type === ValueType.Number) {
-            y = expectNumber(args, 1).value;
+            // hotfix for number overflow that caused app freeze
+            y = Number(expectNumber(args, 1).value.toFixed(5));
         } else {
             y = expectCategoricalCoord(args, 1).value;
         }

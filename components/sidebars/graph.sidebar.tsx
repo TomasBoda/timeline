@@ -57,7 +57,7 @@ export const GraphSidebar = () => {
     }, [graphCell, stepper.step, timelapse.timelapse]);
 
     useEffect(() => {
-        if (!graphValue) return;
+        if (!rightSidebar.isOpen || !graphValue) return;
 
         try {
             compost.render(CANVAS_ID, graphValue);
@@ -66,7 +66,7 @@ export const GraphSidebar = () => {
             if (!container) return;
             container.innerHTML = "";
         }
-    }, [graphValue]);
+    }, [graphValue, rightSidebar.isOpen]);
 
     return (
         <div className="flex h-full w-full flex-col items-start p-5">

@@ -129,6 +129,7 @@ export class Runtime {
                         expression.value.id,
                         this.step + step,
                     );
+
                     if (value) values.push(value);
                 }
 
