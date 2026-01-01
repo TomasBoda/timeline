@@ -7,7 +7,7 @@ import {
 } from "@/components/ui/menubar";
 import { DIALOGS, useDialog } from "@/hooks/useDialog";
 import { useRightSidebar } from "@/hooks/useRightSidebar";
-import { AtSign, ChartColumn, Sigma } from "lucide-react";
+import { AtSign, ChartColumn, Parentheses, Sigma } from "lucide-react";
 
 export const ViewMenu = () => {
     const dialog = useDialog();
@@ -19,6 +19,10 @@ export const ViewMenu = () => {
 
     const onAliasesClick = () => {
         dialog.open(DIALOGS.ALIASES.LIST);
+    };
+
+    const onLambdasClick = () => {
+        dialog.open(DIALOGS.LAMBDAS.LIST);
     };
 
     const onFunctionsClick = () => {
@@ -41,6 +45,11 @@ export const ViewMenu = () => {
                 <MenubarItem onClick={onAliasesClick}>
                     <AtSign />
                     Aliases
+                </MenubarItem>
+
+                <MenubarItem onClick={onLambdasClick}>
+                    <Parentheses />
+                    Lambdas
                 </MenubarItem>
 
                 <MenubarItem onClick={onFunctionsClick}>

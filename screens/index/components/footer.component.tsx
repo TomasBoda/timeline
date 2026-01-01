@@ -32,16 +32,15 @@ export const Footer = () => {
                 </div>
 
                 <div className="mt-10 flex w-full flex-row items-center">
-                    <a className="text-primary-foreground/60 hover:text-primary-foreground cursor-default px-3 pl-0 text-lg font-normal transition-all">
-                        Features
+                    <a
+                        href="/use-cases"
+                        className="text-primary-foreground/60 hover:text-primary-foreground cursor-default px-3 pl-0 text-lg font-normal transition-all"
+                    >
+                        Use Cases
                     </a>
 
                     <a className="text-primary-foreground/60 hover:text-primary-foreground cursor-default px-3 text-lg font-normal transition-all">
                         Pricing
-                    </a>
-
-                    <a className="text-primary-foreground/60 hover:text-primary-foreground cursor-default px-3 text-lg font-normal transition-all">
-                        Models
                     </a>
 
                     <a

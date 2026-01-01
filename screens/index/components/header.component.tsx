@@ -1,6 +1,21 @@
 import { Logo } from "@/components/logo.component";
 import { Button } from "@/components/ui/button";
 
+interface HeaderButtonProps {
+    label: string;
+    href?: string;
+}
+
+const HeaderButton = ({ label, href }: HeaderButtonProps) => {
+    return (
+        <a href={href}>
+            <Button variant="ghost" className="rounded-full px-3">
+                {label}
+            </Button>
+        </a>
+    );
+};
+
 export const Header = () => {
     return (
         <div className="fixed top-0 left-0 z-100 flex w-screen flex-row items-center justify-center pt-6">
@@ -8,25 +23,9 @@ export const Header = () => {
                 <Logo className="ml-4" />
 
                 <div className="mx-5 flex flex-row items-center">
-                    <Button variant="ghost" className="rounded-full px-3">
-                        Solutions
-                    </Button>
-
-                    <a href="/use-cases">
-                        <Button variant="ghost" className="rounded-full px-3">
-                            Use Cases
-                        </Button>
-                    </a>
-
-                    <Button variant="ghost" className="rounded-full px-3">
-                        Pricing
-                    </Button>
-
-                    <a href="/docs">
-                        <Button variant="ghost" className="rounded-full px-3">
-                            Docs
-                        </Button>
-                    </a>
+                    <HeaderButton label="Use Cases" href="/use-cases" />
+                    <HeaderButton label="Pricing" href="/pricing" />
+                    <HeaderButton label="Docs" href="/docs" />
                 </div>
 
                 {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}

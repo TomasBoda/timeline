@@ -35,8 +35,7 @@ export const SelectionProvider = ({ children }: { children: ReactNode }) => {
     const [drag, setDrag] = useState(false);
 
     const getNormalizedSelection = (selection: Selection): Selection => {
-        const startCellId = selection.start;
-        const endCellId = selection.end;
+        const { start: startCellId, end: endCellId } = selection;
 
         const startCellCoords = SpreadsheetUtils.cellIdToCoords(startCellId);
         const endCellCoords = SpreadsheetUtils.cellIdToCoords(endCellId);
