@@ -22,7 +22,7 @@ export const SignInDialog = () => {
             <DialogFooter>
                 <DialogClose asChild>
                     <Button variant="outline" className="rounded-full">
-                        Not not
+                        Cancel
                     </Button>
                 </DialogClose>
 

@@ -8,9 +8,15 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
-import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
+import {
+    Field,
+    FieldDescription,
+    FieldGroup,
+    FieldLabel,
+} from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useLambdas } from "@/hooks/useLambdas";
+import { useSyntaxHighlighting } from "@/hooks/useSyntaxHighlighting";
 import { Parentheses, Plus, X } from "lucide-react";
 import { useState } from "react";
 
@@ -24,6 +30,10 @@ export const NewLambdaDialog = ({ onClose }: NewLambdaDialogProps) => {
     const [identifier, setIdentifier] = useState<string>("");
     const [args, setArgs] = useState<string[]>([""]);
     const [body, setBody] = useState<string>("");
+
+    const { highlighted: highlightedBody } = useSyntaxHighlighting({
+        value: body,
+    });
 
     const onAddArgumentClick = () => {
         setArgs((prev) => [...prev, ""]);
@@ -41,7 +51,8 @@ export const NewLambdaDialog = ({ onClose }: NewLambdaDialogProps) => {
         if (
             identifier.trim() === "" ||
             args.some((arg) => arg.trim() === "") ||
-            body.trim() === ""
+            body.trim() === "" ||
+            !body.trim().startsWith("=")
         ) {
             return;
         }
@@ -49,15 +60,17 @@ export const NewLambdaDialog = ({ onClose }: NewLambdaDialogProps) => {
         lambdas.create({
             identifier: identifier.trim(),
             args: args.map((arg) => arg.trim()),
-            body: body.trim(),
+            body: body.trim().substring(1).trim(),
         });
+
         onClose?.();
     };
 
     const isCreateButtonDisabled =
         identifier.trim() === "" ||
         args.some((arg) => arg.trim() === "") ||
-        body.trim() === "";
+        body.trim() === "" ||
+        !body.trim().startsWith("=");
 
     return (
         <DialogContent className="w-[1000px] overflow-hidden">
@@ -78,6 +91,10 @@ export const NewLambdaDialog = ({ onClose }: NewLambdaDialogProps) => {
             <FieldGroup className="gap-3">
                 <Field className="gap-2">
                     <FieldLabel>Identifier</FieldLabel>
+                    <FieldDescription>
+                        Identifier of the lambda function.
+                    </FieldDescription>
+
                     <Input
                         type="text"
                         placeholder="Identifier"
@@ -90,6 +107,9 @@ export const NewLambdaDialog = ({ onClose }: NewLambdaDialogProps) => {
             <FieldGroup className="gap-3">
                 <Field className="gap-2">
                     <FieldLabel>Arguments</FieldLabel>
+                    <FieldDescription>
+                        List of the lambda function arguments.
+                    </FieldDescription>
 
                     <List
                         items={args}
@@ -128,14 +148,27 @@ export const NewLambdaDialog = ({ onClose }: NewLambdaDialogProps) => {
             <FieldGroup className="gap-3">
                 <Field className="gap-2">
                     <FieldLabel>Body</FieldLabel>
+                    <FieldDescription>
+                        Formula of the lambda function.
+                    </FieldDescription>
 
-                    <Input
-                        type="text"
-                        placeholder="fx"
-                        value={body}
-                        onChange={(e) => setBody(e.target.value)}
-                        className="font-mono font-medium"
-                    />
+                    <div className="relative w-full">
+                        <div
+                            className="absolue top-0 left-0 h-[36px] w-full px-3 py-1 pt-2 font-mono text-sm! font-medium"
+                            dangerouslySetInnerHTML={{
+                                __html: highlightedBody,
+                            }}
+                        />
+
+                        <Input
+                            type="text"
+                            value={body}
+                            onChange={(e) => setBody(e.target.value)}
+                            placeholder="= INDEX(...)"
+                            className="caret-primary absolute top-0 left-0 w-full bg-transparent font-mono text-transparent"
+                            spellCheck={false}
+                        />
+                    </div>
                 </Field>
             </FieldGroup>
 

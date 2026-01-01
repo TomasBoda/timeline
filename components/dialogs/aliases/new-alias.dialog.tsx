@@ -7,7 +7,12 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
-import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
+import {
+    Field,
+    FieldDescription,
+    FieldGroup,
+    FieldLabel,
+} from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useAliases } from "@/hooks/useAliases";
 import { useSelection } from "@/hooks/useSelection";
@@ -50,6 +55,9 @@ export const NewAliasDialog = ({ onClose }: NewAliasDialogProps) => {
                 <FieldGroup className="gap-3">
                     <Field className="gap-2">
                         <FieldLabel>Cell ID</FieldLabel>
+                        <FieldDescription>
+                            ID of the spreadsheet cell to reference.
+                        </FieldDescription>
 
                         <Input
                             type="text"
@@ -61,6 +69,9 @@ export const NewAliasDialog = ({ onClose }: NewAliasDialogProps) => {
 
                     <Field className="gap-2">
                         <FieldLabel>Alias</FieldLabel>
+                        <FieldDescription>
+                            Identifier of the cell alias.
+                        </FieldDescription>
 
                         <Input
                             type="text"

@@ -6,7 +6,12 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
-import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
+import {
+    Field,
+    FieldDescription,
+    FieldGroup,
+    FieldLabel,
+} from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import {
     Select,
@@ -112,6 +117,9 @@ export const GraphDialog = ({ id, onClose }: GraphDialogProps) => {
             <FieldGroup className="gap-3">
                 <Field className="gap-2">
                     <FieldLabel>Title</FieldLabel>
+                    <FieldDescription>
+                        Title of the spreadsheet graph.
+                    </FieldDescription>
 
                     <Input
                         type="text"
@@ -125,6 +133,9 @@ export const GraphDialog = ({ id, onClose }: GraphDialogProps) => {
             <FieldGroup className="gap-3">
                 <Field className="gap-2">
                     <FieldLabel>Source cell</FieldLabel>
+                    <FieldDescription>
+                        Cell to display in the spreadsheet graph.
+                    </FieldDescription>
 
                     <Select
                         defaultValue={graphCells[0]}
