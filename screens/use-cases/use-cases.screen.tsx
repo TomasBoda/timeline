@@ -1,9 +1,8 @@
 import { EnterAnimation } from "@/components/animations/enter.animation";
+import { ArrowRight } from "lucide-react";
+import { ReactNode } from "react";
 import { Footer } from "../index/components/footer.component";
 import { Header } from "../index/components/header.component";
-import { ReactNode } from "react";
-import { ArrowRight } from "lucide-react";
-import { cn } from "@/lib/utils";
 
 interface CardProps {
     title: ReactNode;
@@ -18,7 +17,7 @@ const Card = ({ title, text, href }: CardProps) => {
             className="hover:bg-muted flex w-full cursor-default flex-row items-center justify-between border bg-white p-8 pr-12 transition-colors hover:[&_svg]:rotate-45 hover:[&_svg]:text-(--selection-border)"
         >
             <div className="flex flex-col items-start">
-                <h3 className="text-3xl font-medium">{title}</h3>
+                <h3 className="text-2xl font-medium">{title}</h3>
                 <p className="text-primary/65 mt-2 text-xl font-normal">
                     {text}
                 </p>

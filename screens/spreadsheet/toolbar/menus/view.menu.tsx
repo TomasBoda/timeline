@@ -1,3 +1,4 @@
+import { Model } from "@/api/model";
 import {
     MenubarContent,
     MenubarItem,
@@ -7,14 +8,31 @@ import {
 } from "@/components/ui/menubar";
 import { DIALOGS, useDialog } from "@/hooks/useDialog";
 import { useRightSidebar } from "@/hooks/useRightSidebar";
-import { AtSign, ChartColumn, Parentheses, Sigma } from "lucide-react";
+import {
+    AtSign,
+    ChartColumn,
+    Database,
+    Parentheses,
+    Sigma,
+} from "lucide-react";
 
-export const ViewMenu = () => {
+interface ViewMenuProps {
+    user?: Model.User;
+    project?: Model.Project;
+    datasets?: Model.Dataset[];
+}
+
+export const ViewMenu = ({ user, project, datasets }: ViewMenuProps) => {
     const dialog = useDialog();
     const rightSidebar = useRightSidebar();
 
     const onGraphClick = () => {
         rightSidebar.toggle("graph");
+    };
+
+    const onDatasetsClick = () => {
+        if (!project || !datasets) return;
+        dialog.open(DIALOGS.DATASETS.LIST, { user, project, datasets });
     };
 
     const onAliasesClick = () => {
@@ -40,6 +58,14 @@ export const ViewMenu = () => {
                     <ChartColumn />
                     Graph
                     <MenubarShortcut>⌘G</MenubarShortcut>
+                </MenubarItem>
+
+                <MenubarItem
+                    onClick={onDatasetsClick}
+                    disabled={!project || !datasets}
+                >
+                    <Database />
+                    Datasets
                 </MenubarItem>
 
                 <MenubarItem onClick={onAliasesClick}>

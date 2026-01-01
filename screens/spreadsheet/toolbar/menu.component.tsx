@@ -6,7 +6,7 @@ import { Hint } from "@/components/hint.component";
 import { Button } from "@/components/ui/button";
 import { Menubar } from "@/components/ui/menubar";
 import { DIALOGS, useDialog } from "@/hooks/useDialog";
-import { ChartNoAxesGantt, LogOut, Settings, UserRound } from "lucide-react";
+import { ChartNoAxesGantt, LogOut, UserRound } from "lucide-react";
 import { EditMenu } from "./menus/edit.menu";
 import { FileMenu } from "./menus/file.menu";
 import { FormatMenu } from "./menus/format.menu";
@@ -29,10 +29,6 @@ export const Menu = ({ user, project, projects, datasets }: MenuProps) => {
         dialog.open(DIALOGS.AUTH.SIGN_OUT);
     };
 
-    const onSettingsClick = () => {
-        dialog.open(DIALOGS.SETTINGS, { user });
-    };
-
     return (
         <div
             className="grid w-full grid-cols-[1fr_auto] items-center gap-2 border-b p-2"
@@ -52,7 +48,11 @@ export const Menu = ({ user, project, projects, datasets }: MenuProps) => {
                 <Menubar className="h-auto border-none bg-transparent! p-0! shadow-none">
                     <FileMenu user={user} project={project} />
                     <EditMenu />
-                    <ViewMenu />
+                    <ViewMenu
+                        user={user}
+                        project={project}
+                        datasets={datasets}
+                    />
                     <FormatMenu />
 
                     {projects && (
@@ -93,16 +93,6 @@ export const Menu = ({ user, project, projects, datasets }: MenuProps) => {
                         </a>
                     </Hint>
                 )}
-
-                <Hint label="Settings">
-                    <Button
-                        size="icon-sm"
-                        variant="ghost"
-                        onClick={onSettingsClick}
-                    >
-                        <Settings />
-                    </Button>
-                </Hint>
             </div>
         </div>
     );

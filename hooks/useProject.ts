@@ -9,6 +9,7 @@ import { useGraph } from "./useGraph";
 import { useLambdas } from "./useLambdas";
 import { useSimulation } from "./useSimulation";
 import { useSpreadsheet } from "./useSpreadsheet";
+import { useStepper } from "./useStepper";
 
 export const useProject = () => {
     const spreadsheet = useSpreadsheet();
@@ -16,6 +17,7 @@ export const useProject = () => {
     const aliases = useAliases();
     const lambdas = useLambdas();
     const graph = useGraph();
+    const stepper = useStepper();
 
     const getData = useCallback((): ProjectData => {
         const config: SpreadsheetConfigType = {
@@ -25,6 +27,7 @@ export const useProject = () => {
             aliases: Object.fromEntries(aliases.aliases),
             lambdas: Object.fromEntries(lambdas.lambdas),
             graphs: graph.graphCells,
+            speed: stepper.speed,
         };
 
         const data: SpreadsheetDataType = spreadsheet.data;
@@ -38,6 +41,7 @@ export const useProject = () => {
         lambdas.lambdas,
         graph.graphCells,
         spreadsheet.data,
+        stepper.speed,
     ]);
 
     return { getData };

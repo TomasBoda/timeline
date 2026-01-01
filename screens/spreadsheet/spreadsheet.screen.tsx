@@ -56,6 +56,7 @@ export const SpreadsheetScreen = ({
     datasets,
 }: SpreadsheetScreenProps) => {
     const props = { user, project, projects, datasets };
+    const defaultSpeed = project?.data?.config?.speed;
     const defaultPinnedCell = project?.data?.config?.pinnedCell;
     const defaultGraphCells = project?.data?.config?.graphs;
     const defaultAliases = project?.data?.config?.aliases;
@@ -68,7 +69,7 @@ export const SpreadsheetScreen = ({
                     <ClipboardProvider>
                         <SpreadsheetProvider>
                             <TimelapseProvider>
-                                <StepperProvider>
+                                <StepperProvider defaultSpeed={defaultSpeed}>
                                     <FormulaProvider>
                                         <AliasesProvider
                                             aliases={defaultAliases}

@@ -35,6 +35,9 @@ export const CANVAS_BUFFER = 1;
 // number of cells to render beyond the visible viewport
 export const CELL_BUFFER = 10;
 
+// default speed of the simulation
+export const DEFAULT_SPEED = 25;
+
 // array of row indicator cells
 export const ROW_INDICATOR_CELLS = Array.from({ length: ROWS + 1 }).map(
     (_, index) => index,

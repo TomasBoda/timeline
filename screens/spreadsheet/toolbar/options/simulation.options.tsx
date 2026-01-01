@@ -1,6 +1,7 @@
 "use client";
 
 import { Hint } from "@/components/hint.component";
+import { SpeedPopover } from "@/components/speed.popover";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { DIALOGS, useDialog } from "@/hooks/useDialog";
@@ -9,6 +10,7 @@ import { useStepper } from "@/hooks/useStepper";
 import {
     ArrowLeft,
     ArrowRight,
+    Gauge,
     Pause,
     Play,
     RotateCcw,
@@ -128,6 +130,12 @@ export const SimulationOptions = () => {
                     <Square />
                 </Button>
             </Hint>
+
+            <SpeedPopover>
+                <Button variant="ghost" size="icon-sm">
+                    <Gauge />
+                </Button>
+            </SpeedPopover>
 
             <Separator orientation="vertical" className="mx-2 h-5!" />
 

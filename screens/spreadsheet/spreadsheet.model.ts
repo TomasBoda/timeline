@@ -30,6 +30,7 @@ export type SpreadsheetConfigType = {
     aliases?: { [alias: string]: CellId };
     lambdas?: { [lambda: string]: Lambda };
     graphs?: GraphCell[];
+    speed?: number;
 };
 
 // type representing a spreadsheet project contents

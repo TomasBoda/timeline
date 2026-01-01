@@ -1,5 +1,6 @@
 "use client";
 
+import { DEFAULT_SPEED } from "@/screens/spreadsheet/spreadsheet.constants";
 import { createContext, ReactNode, useContext, useRef, useState } from "react";
 
 type StepperContextType = {
@@ -11,15 +12,27 @@ type StepperContextType = {
     play: () => void;
     pause: () => void;
     stop: () => void;
+    speed: number;
+    setSpeed: (speed: number) => void;
 };
 
 const StepperContext = createContext<StepperContextType | undefined>(undefined);
 
-export const StepperProvider = ({ children }: { children: ReactNode }) => {
+interface StepperProviderProps {
+    defaultSpeed?: number;
+    children: ReactNode;
+}
+
+export const StepperProvider = ({
+    defaultSpeed,
+    children,
+}: StepperProviderProps) => {
     const intervalRef = useRef<NodeJS.Timeout | null>(null);
 
     const [step, setStep] = useState<number>(0);
     const [isPlaying, setIsPlaying] = useState<boolean>(false);
+
+    const [speed, setSpeed] = useState<number>(defaultSpeed ?? DEFAULT_SPEED);
 
     const prev = () => {
         setStep((prev) => Math.max(prev - 1, 0));
@@ -35,7 +48,7 @@ export const StepperProvider = ({ children }: { children: ReactNode }) => {
 
         intervalRef.current = setInterval(() => {
             next();
-        }, 25);
+        }, speed);
     };
 
     const pause = () => {
@@ -59,7 +72,18 @@ export const StepperProvider = ({ children }: { children: ReactNode }) => {
         }
     };
 
-    const values = { step, prev, next, setStep, isPlaying, play, pause, stop };
+    const values = {
+        step,
+        prev,
+        next,
+        setStep,
+        isPlaying,
+        play,
+        pause,
+        stop,
+        speed,
+        setSpeed,
+    };
 
     return (
         <StepperContext.Provider value={values}>
