@@ -6,7 +6,7 @@ import { ErrorValue, ValueType } from "@/engine/runtime/runtime.model";
 import { useAliases } from "@/hooks/useAliases";
 import { useClipboard } from "@/hooks/useClipboard";
 import { useContainerRef } from "@/hooks/useContainerRef";
-import { useDialog } from "@/hooks/useDialog";
+import { DIALOGS, useDialog } from "@/hooks/useDialog";
 import { useEngine } from "@/hooks/useEngine";
 import { useFormula } from "@/hooks/useFormula";
 import { useKeystrokes } from "@/hooks/useKeystrokes";
@@ -52,6 +52,11 @@ export const Spreadsheet = ({
 
     const [isChangingCell, setIsChangingCell] = useState<boolean>(false);
     const [isEvaluating, setIsEvaluating] = useState<boolean>(true);
+
+    useEffect(() => {
+        if (!user || user.onboarded) return;
+        dialog.open(DIALOGS.ONBOARDING, { user });
+    }, [user, dialog]);
 
     // store datasets in global state
     useEffect(() => {

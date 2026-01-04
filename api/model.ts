@@ -9,6 +9,7 @@ export namespace Model {
         name: string;
         email: string;
         role: string;
+        onboarded: boolean;
         created_at: Timestamp;
     }
 

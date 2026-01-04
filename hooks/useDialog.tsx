@@ -14,6 +14,7 @@ import { GraphDialog } from "@/components/dialogs/graph.dialog";
 import { ImportDialog } from "@/components/dialogs/import.dialog";
 import { LambdasDialog } from "@/components/dialogs/lambdas/lambdas.dialog";
 import { NewLambdaDialog } from "@/components/dialogs/lambdas/new-lambda.dialog";
+import { OnboardingDialog } from "@/components/dialogs/onboarding.dialog";
 import { CloneProjectDialog } from "@/components/dialogs/project/clone-project.dialog";
 import { CreateProjectDialog } from "@/components/dialogs/project/create-project.dialog";
 import { DeleteProjectDialog } from "@/components/dialogs/project/delete-project.dialog";
@@ -31,6 +32,8 @@ import {
 } from "react";
 
 export const DIALOGS = {
+    ONBOARDING: "onboarding-dialog",
+
     AUTH: {
         SIGN_IN: "sign-in-dialog",
         SIGN_OUT: "sign-out-dialog",
@@ -71,6 +74,11 @@ export const DIALOGS = {
 };
 
 export type DialogDefinitions = {
+    [DIALOGS.ONBOARDING]: {
+        component: ComponentType;
+        props: undefined;
+    };
+
     [DIALOGS.AUTH.SIGN_IN]: {
         component: ComponentType;
         props: undefined;
@@ -185,6 +193,8 @@ export type DialogDefinitions = {
 export const dialogRegistry: {
     [K in keyof DialogDefinitions]: DialogDefinitions[K]["component"];
 } = {
+    [DIALOGS.ONBOARDING]: OnboardingDialog,
+
     [DIALOGS.AUTH.SIGN_IN]: SignInDialog,
     [DIALOGS.AUTH.SIGN_OUT]: SignOutDialog,
 
