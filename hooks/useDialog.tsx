@@ -35,7 +35,6 @@ export const DIALOGS = {
     ONBOARDING: "onboarding-dialog",
 
     AUTH: {
-        SIGN_IN: "sign-in-dialog",
         SIGN_OUT: "sign-out-dialog",
     },
 
@@ -79,10 +78,6 @@ export type DialogDefinitions = {
         props: undefined;
     };
 
-    [DIALOGS.AUTH.SIGN_IN]: {
-        component: ComponentType;
-        props: undefined;
-    };
     [DIALOGS.AUTH.SIGN_OUT]: {
         component: ComponentType;
         props: undefined;
@@ -195,7 +190,6 @@ export const dialogRegistry: {
 } = {
     [DIALOGS.ONBOARDING]: OnboardingDialog,
 
-    [DIALOGS.AUTH.SIGN_IN]: SignInDialog,
     [DIALOGS.AUTH.SIGN_OUT]: SignOutDialog,
 
     [DIALOGS.PROJECT.CREATE]: CreateProjectDialog,

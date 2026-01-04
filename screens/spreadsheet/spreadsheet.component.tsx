@@ -70,12 +70,6 @@ export const Spreadsheet = ({
     }, [datasets]);
 
     useEffect(() => {
-        if (user) return;
-        // TODO: uncomment in production
-        //dialog.open(DIALOGS.AUTH.SIGN_IN);
-    }, [user, dialog]);
-
-    useEffect(() => {
         if (!project || !spreadsheet.initialized) return;
         SpreadsheetData.init(project.data.data);
     }, [project, spreadsheet.initialized]);
