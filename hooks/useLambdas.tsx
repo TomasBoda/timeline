@@ -1,6 +1,12 @@
 "use client";
 
-import { createContext, ReactNode, useContext, useState } from "react";
+import {
+    createContext,
+    ReactNode,
+    useCallback,
+    useContext,
+    useState,
+} from "react";
 
 export interface Lambda {
     identifier: string;
@@ -38,21 +44,21 @@ export const LambdasProvider = ({
         return newLambdas;
     });
 
-    const create = (lambda: Lambda) => {
+    const create = useCallback((lambda: Lambda) => {
         setLambdas((prev) => {
             const newLambdas = new Map(prev);
             newLambdas.set(lambda.identifier, lambda);
             return newLambdas;
         });
-    };
+    }, []);
 
-    const remove = (lambda: string) => {
+    const remove = useCallback((lambda: string) => {
         setLambdas((prev) => {
             const newLambdas = new Map(prev);
             newLambdas.delete(lambda);
             return newLambdas;
         });
-    };
+    }, []);
 
     const values = { lambdas, create, remove };
 

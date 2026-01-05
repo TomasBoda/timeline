@@ -1,7 +1,13 @@
 "use client";
 
 import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
-import { createContext, ReactNode, useContext, useState } from "react";
+import {
+    createContext,
+    ReactNode,
+    useCallback,
+    useContext,
+    useState,
+} from "react";
 // @ts-ignore
 import { v4 as uuidv4 } from "uuid";
 
@@ -45,28 +51,28 @@ export const GraphProvider = ({
         defaultGraphCells ?? [],
     );
 
-    const create = (data: Omit<GraphCell, "id">) => {
+    const create = useCallback((data: Omit<GraphCell, "id">) => {
         const id = uuidv4();
         const graphCell: GraphCell = { id, ...data };
         setGraphCells((prev) => [...prev, graphCell]);
-    };
+    }, []);
 
-    const update = (
-        id: string,
-        data: Omit<GraphCell, "id" | "startCell" | "endCell">,
-    ) => {
-        setGraphCells((prev) =>
-            prev.map((graphCell) =>
-                graphCell.id === id ? { ...graphCell, ...data } : graphCell,
-            ),
-        );
-    };
+    const update = useCallback(
+        (id: string, data: Omit<GraphCell, "id" | "startCell" | "endCell">) => {
+            setGraphCells((prev) =>
+                prev.map((graphCell) =>
+                    graphCell.id === id ? { ...graphCell, ...data } : graphCell,
+                ),
+            );
+        },
+        [],
+    );
 
-    const remove = (id: string) => {
+    const remove = useCallback((id: string) => {
         setGraphCells((prev) =>
             prev.filter((graphCell) => graphCell.id !== id),
         );
-    };
+    }, []);
 
     const values = {
         pinnedCell,

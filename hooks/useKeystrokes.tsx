@@ -11,6 +11,7 @@ interface UseKeystrokesProps {
     projects?: Model.ProjectPartial[];
 }
 
+// helper hook that handles spreadsheet keyboard shortcuts
 export const useKeystrokes = ({
     user,
     project,

@@ -14,6 +14,10 @@ const ClipboardContext = createContext<ClipboardContextType | undefined>(
     undefined,
 );
 
+/**
+ * context provider that handles clipboard operations
+ * e.g. copying/pasting cell contents
+ */
 export const ClipboardProvider = ({ children }: { children: ReactNode }) => {
     const [clipboard, setClipboard] = useState<CellId[]>([]);
 

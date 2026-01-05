@@ -5,10 +5,12 @@ import { useMemo } from "react";
 import { useSelection } from "./useSelection";
 import { useSpreadsheet } from "./useSpreadsheet";
 
+// helper hook that handles cell font formatting
 export const useFont = () => {
     const spreadsheet = useSpreadsheet();
     const selection = useSelection();
 
+    // generate an array of selected cells IDs
     const selectedCells: CellId[] = useMemo(() => {
         if (!selection.normalized?.start || !selection.normalized?.end) {
             return [];
@@ -22,6 +24,7 @@ export const useFont = () => {
         return cells;
     }, [selection]);
 
+    // returns true if all cells in the selection are bold
     const isBold = useMemo(() => {
         if (selectedCells.length === 0) return false;
 
@@ -30,12 +33,14 @@ export const useFont = () => {
         );
     }, [selectedCells, spreadsheet.data]);
 
+    // toggles bold formatting for selected cells
     const onBoldClick = () => {
         for (const cellId of selectedCells) {
             SpreadsheetData.update(cellId, { bold: !isBold });
         }
     };
 
+    // returns true if all cells in the selection are italic
     const isItalic = useMemo(() => {
         if (selectedCells.length === 0) return false;
 
@@ -44,12 +49,14 @@ export const useFont = () => {
         );
     }, [selectedCells, spreadsheet.data]);
 
+    // toggles italic formatting for selected cells
     const onItalicClick = () => {
         for (const cellId of selectedCells) {
             SpreadsheetData.update(cellId, { italic: !isItalic });
         }
     };
 
+    // returns true if all cells in the selection are underlined
     const isUnderline = useMemo(() => {
         if (selectedCells.length === 0) return false;
 
@@ -58,12 +65,14 @@ export const useFont = () => {
         );
     }, [selectedCells, spreadsheet.data]);
 
+    // toggles underline formatting for selected cells
     const onUnderlineClick = () => {
         for (const cellId of selectedCells) {
             SpreadsheetData.update(cellId, { underline: !isUnderline });
         }
     };
 
+    // returns the font size of the selected cells or undefined if there is more than one font size
     const fontSize = useMemo(() => {
         if (selectedCells.length === 0) return 12;
 
@@ -74,6 +83,7 @@ export const useFont = () => {
         return new Set(fontSizes).size > 1 ? undefined : fontSizes[0];
     }, [selectedCells, spreadsheet.data]);
 
+    // changes the font size for selected cells
     const onFontSizeChange = (value: number) => {
         for (const cellId of selectedCells) {
             SpreadsheetData.update(cellId, { fontSize: value });

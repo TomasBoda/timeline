@@ -21,6 +21,7 @@ export interface CellData {
     data: Cell;
 }
 
+// helper hook that handles/generates spreadsheet cells data
 export const useCellData = (): CellData[] => {
     const spreadsheet = useSpreadsheet();
     const formula = useFormula();
@@ -42,6 +43,7 @@ export const useCellData = (): CellData[] => {
 
             const state = Engine.getStateMap().get(cellId);
             const values = timelapse.timelapse.get(cellId);
+
             let timelapseValue: Value | undefined;
 
             switch (state) {

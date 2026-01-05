@@ -46,6 +46,8 @@ export const ReferenceProvider = ({ children }: { children: ReactNode }) => {
 
     const references = useMemo(() => {
         if (!cellFormula) return undefined;
+        // if the formula is not a real cell formula, don't generate references
+        if (!cellFormula.trim().startsWith("=")) return undefined;
 
         const formulaReferences =
             SpreadsheetUtils.getCellReferences(cellFormula);

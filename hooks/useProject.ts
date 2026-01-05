@@ -19,6 +19,7 @@ export const useProject = () => {
     const graph = useGraph();
     const stepper = useStepper();
 
+    // generates the project data (for storing to the database)
     const getData = useCallback((): ProjectData => {
         const config: SpreadsheetConfigType = {
             resetCondition: simulation.resetCondition,

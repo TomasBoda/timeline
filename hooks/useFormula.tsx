@@ -4,6 +4,7 @@ import {
     createContext,
     ReactNode,
     RefObject,
+    useCallback,
     useContext,
     useRef,
     useState,
@@ -25,9 +26,9 @@ export const FormulaProvider = ({ children }: { children: ReactNode }) => {
     const [formula, setFormula] = useState<string>("");
     const [isFocused, setIsFocused] = useState<boolean>(false);
 
-    const focus = () => {
+    const focus = useCallback(() => {
         ref.current?.focus();
-    };
+    }, [ref]);
 
     const value = formula;
     const setValue = setFormula;

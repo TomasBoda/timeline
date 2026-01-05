@@ -1,7 +1,14 @@
 "use client";
 
 import { DEFAULT_SPEED } from "@/screens/spreadsheet/spreadsheet.constants";
-import { createContext, ReactNode, useContext, useRef, useState } from "react";
+import {
+    createContext,
+    ReactNode,
+    useCallback,
+    useContext,
+    useRef,
+    useState,
+} from "react";
 
 type StepperContextType = {
     step: number;
@@ -31,16 +38,15 @@ export const StepperProvider = ({
 
     const [step, setStep] = useState<number>(0);
     const [isPlaying, setIsPlaying] = useState<boolean>(false);
-
     const [speed, setSpeed] = useState<number>(defaultSpeed ?? DEFAULT_SPEED);
 
-    const prev = () => {
+    const prev = useCallback(() => {
         setStep((prev) => Math.max(prev - 1, 0));
-    };
+    }, []);
 
-    const next = () => {
+    const next = useCallback(() => {
         setStep((prev) => prev + 1);
-    };
+    }, []);
 
     const play = () => {
         if (intervalRef.current) return;

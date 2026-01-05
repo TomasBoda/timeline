@@ -19,12 +19,18 @@ const SpreadsheetContext = createContext<SpreadsheetContextType | undefined>(
     undefined,
 );
 
+/**
+ * context provider that listens to spreadsheet data changes
+ * and emits updates to the spreadsheet data
+ */
 export const SpreadsheetProvider = ({ children }: { children: ReactNode }) => {
     const [data, setData] = useState<SpreadsheetDataType>({});
     const [initialized, setInitialized] = useState(false);
 
     useEffect(() => {
+        // subscribe to spreadsheet data changes
         const subscription = SpreadsheetData.observable().subscribe((data) => {
+            // emit updates to the spreadsheet data
             setData({ ...data });
         });
 

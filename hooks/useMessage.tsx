@@ -1,4 +1,5 @@
 import { Check, X } from "lucide-react";
+import { useCallback } from "react";
 import { toast } from "sonner";
 
 export enum MessageType {
@@ -19,8 +20,9 @@ const getMessageIcon = (type: MessageType) => {
     }
 };
 
+// helper hook that handles displaying messages
 export const useMessage = () => {
-    const show = (type: MessageType, message: string) => {
+    const show = useCallback((type: MessageType, message: string) => {
         const props = {
             style: getMessageStyle(),
             icon: getMessageIcon(type),
@@ -32,7 +34,7 @@ export const useMessage = () => {
             case MessageType.Error:
                 return toast.error(message, props);
         }
-    };
+    }, []);
 
     return { show };
 };

@@ -1,7 +1,13 @@
 "use client";
 
 import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
-import { createContext, ReactNode, useContext, useState } from "react";
+import {
+    createContext,
+    ReactNode,
+    useCallback,
+    useContext,
+    useState,
+} from "react";
 
 export type Aliases = Map<string, CellId>;
 
@@ -33,21 +39,21 @@ export const AliasesProvider = ({
         return newAliases;
     });
 
-    const create = (alias: string, cellId: CellId) => {
+    const create = useCallback((alias: string, cellId: CellId) => {
         setAliases((prev) => {
             const newAliases = new Map(prev);
             newAliases.set(alias, cellId);
             return newAliases;
         });
-    };
+    }, []);
 
-    const remove = (alias: string) => {
+    const remove = useCallback((alias: string) => {
         setAliases((prev) => {
             const newAliases = new Map(prev);
             newAliases.delete(alias);
             return newAliases;
         });
-    };
+    }, []);
 
     const values = { aliases, create, remove };
 

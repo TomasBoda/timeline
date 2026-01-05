@@ -3,7 +3,6 @@
 import { Model } from "@/api/model";
 import { AliasesDialog } from "@/components/dialogs/aliases/aliases.dialog";
 import { NewAliasDialog } from "@/components/dialogs/aliases/new-alias.dialog";
-import { SignInDialog } from "@/components/dialogs/auth/sign-in.dialog";
 import { SignOutDialog } from "@/components/dialogs/auth/sign-out.dialog";
 import { DatasetsDialog } from "@/components/dialogs/datasets/datasets.dialog";
 import { DeleteDatasetDialog } from "@/components/dialogs/datasets/delete-dataset.dialog";
