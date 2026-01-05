@@ -4,12 +4,14 @@ import { getClientSupabase } from "@/utils/supabase/client";
 import { X } from "lucide-react";
 import { toast } from "sonner";
 import { ProjectDialog } from "./project.dialog";
+import { MessageType, useMessage } from "@/hooks/useMessage";
 
 interface CreateProjectDialogProps {
     user: Model.User;
 }
 
 export const CreateProjectDialog = ({ user }: CreateProjectDialogProps) => {
+    const message = useMessage();
     const { getData } = useProject();
 
     const onConfirm = ProjectDialog.createConfirmFunction(async (props) => {
@@ -31,12 +33,7 @@ export const CreateProjectDialog = ({ user }: CreateProjectDialogProps) => {
 
         if (response.error || !response.data || response.data.length !== 1) {
             props.loading.setValue(false);
-
-            toast.error("Error saving project", {
-                style: { borderRadius: "1000px" },
-                icon: <X className="size-4 text-[#d44e3d]" />,
-            });
-
+            message.show(MessageType.Error, "Error saving project");
             return;
         }
 

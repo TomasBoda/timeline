@@ -18,6 +18,7 @@ import {
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
+import { MessageType, useMessage } from "@/hooks/useMessage";
 import { getClientSupabase } from "@/utils/supabase/client";
 import { Check, Files, X } from "lucide-react";
 import { useState } from "react";
@@ -30,6 +31,8 @@ interface NewDatasetDialogProps {
 }
 
 export const NewDatasetDialog = ({ project }: NewDatasetDialogProps) => {
+    const message = useMessage();
+
     const [filename, setFilename] = useState<string | undefined>(undefined);
     const [data, setData] = useState<any[] | undefined>(undefined);
 
@@ -115,12 +118,7 @@ export const NewDatasetDialog = ({ project }: NewDatasetDialogProps) => {
 
         if (createDatasetRequest.error) {
             setLoading(false);
-
-            toast.error("Could not create dataset", {
-                style: { borderRadius: "1000px" },
-                icon: <X className="size-4 text-[#d44e3d]" />,
-            });
-
+            message.show(MessageType.Error, "Could not create dataset");
             return;
         }
 

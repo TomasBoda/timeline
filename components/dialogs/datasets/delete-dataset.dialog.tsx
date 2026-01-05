@@ -9,6 +9,7 @@ import {
     DialogTitle,
 } from "@/components/ui/dialog";
 import { Spinner } from "@/components/ui/spinner";
+import { MessageType, useMessage } from "@/hooks/useMessage";
 import { getClientSupabase } from "@/utils/supabase/client";
 import { X } from "lucide-react";
 import { useState } from "react";
@@ -19,6 +20,8 @@ interface DeleteDatasetDialogProps {
 }
 
 export const DeleteDatasetDialog = ({ dataset }: DeleteDatasetDialogProps) => {
+    const message = useMessage();
+
     const [loading, setLoading] = useState(false);
 
     const onDeleteClick = async () => {
@@ -31,11 +34,7 @@ export const DeleteDatasetDialog = ({ dataset }: DeleteDatasetDialogProps) => {
 
         if (response.error) {
             setLoading(false);
-
-            toast.error("Could not delete dataset", {
-                style: { borderRadius: "1000px" },
-                icon: <X className="size-4 text-[#d44e3d]" />,
-            });
+            message.show(MessageType.Error, "Could not delete dataset");
             return;
         }
 

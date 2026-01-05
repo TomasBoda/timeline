@@ -1,9 +1,8 @@
 import { Model } from "@/api/model";
 import { DATASETS } from "@/engine/datasets";
+import { MessageType, useMessage } from "@/hooks/useMessage";
 import { useProject } from "@/hooks/useProject";
 import { getClientSupabase } from "@/utils/supabase/client";
-import { X } from "lucide-react";
-import { toast } from "sonner";
 import { ProjectDialog } from "./project.dialog";
 
 interface CloneProjectDialogProps {
@@ -15,6 +14,7 @@ export const CloneProjectDialog = ({
     user,
     project,
 }: CloneProjectDialogProps) => {
+    const message = useMessage();
     const { getData } = useProject();
 
     const defaultValues = {
@@ -42,12 +42,7 @@ export const CloneProjectDialog = ({
 
         if (response.error || !response.data || response.data.length !== 1) {
             props.loading.setValue(false);
-
-            toast.error("Error cloning project", {
-                style: { borderRadius: "1000px" },
-                icon: <X className="size-4 text-[#d44e3d]" />,
-            });
-
+            message.show(MessageType.Error, "Error cloning project");
             return;
         }
 
@@ -62,12 +57,7 @@ export const CloneProjectDialog = ({
 
         if (createDatasetsRequest.error) {
             props.loading.setValue(false);
-
-            toast.error("Error cloning datasets", {
-                style: { borderRadius: "1000px" },
-                icon: <X className="size-4 text-[#d44e3d]" />,
-            });
-
+            message.show(MessageType.Error, "Error cloning datasets");
             return;
         }
 

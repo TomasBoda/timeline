@@ -10,12 +10,11 @@ import { DIALOGS, useDialog } from "@/hooks/useDialog";
 import { useEngine } from "@/hooks/useEngine";
 import { useFormula } from "@/hooks/useFormula";
 import { useKeystrokes } from "@/hooks/useKeystrokes";
+import { MessageType, useMessage } from "@/hooks/useMessage";
 import { useSpreadsheet } from "@/hooks/useSpreadsheet";
 import { useStepper } from "@/hooks/useStepper";
 import { useTimelapse } from "@/hooks/useTimelapse";
-import { X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { toast } from "sonner";
 import { useSelection } from "../../hooks/useSelection";
 import { SpreadsheetWrapper } from "./engine/spreadsheet.wrapper";
 import { COLS, ROWS } from "./spreadsheet.constants";
@@ -44,6 +43,7 @@ export const Spreadsheet = ({
     const engine = useEngine();
     const timelapse = useTimelapse();
     const dialog = useDialog();
+    const message = useMessage();
     const aliases = useAliases();
 
     const { containerRef } = useContainerRef();
@@ -128,11 +128,7 @@ export const Spreadsheet = ({
             if (value.type !== ValueType.Error) return;
 
             const errorValue = value as ErrorValue;
-
-            toast.error(errorValue.value, {
-                style: { borderRadius: "1000px" },
-                icon: <X className="size-4 text-[#d44e3d]" />,
-            });
+            message.show(MessageType.Error, errorValue.value);
         },
         [
             spreadsheet.data,
@@ -140,6 +136,7 @@ export const Spreadsheet = ({
             containerRef,
             timelapse.timelapse,
             stepper.step,
+            message,
         ],
     );
 

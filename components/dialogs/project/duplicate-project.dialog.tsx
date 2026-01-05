@@ -1,7 +1,6 @@
 import { Model } from "@/api/model";
+import { MessageType, useMessage } from "@/hooks/useMessage";
 import { getClientSupabase } from "@/utils/supabase/client";
-import { X } from "lucide-react";
-import { toast } from "sonner";
 import { ProjectDialog } from "./project.dialog";
 
 interface DuplicateProjectDialogProps {
@@ -15,6 +14,8 @@ export const DuplicateProjectDialog = ({
     project,
     datasets,
 }: DuplicateProjectDialogProps) => {
+    const message = useMessage();
+
     const defaultValues = {
         defaultTitle: project.title,
         defaultDescription: project.description,
@@ -44,12 +45,7 @@ export const DuplicateProjectDialog = ({
             duplicateProjectRequest.data.length !== 1
         ) {
             props.loading.setValue(false);
-
-            toast.error("Error duplicating project", {
-                style: { borderRadius: "1000px" },
-                icon: <X className="size-4 text-[#d44e3d]" />,
-            });
-
+            message.show(MessageType.Error, "Error duplicating project");
             return;
         }
 
@@ -66,12 +62,7 @@ export const DuplicateProjectDialog = ({
 
         if (duplicateDatasetsRequest.error) {
             props.loading.setValue(false);
-
-            toast.error("Error duplicating datasets", {
-                style: { borderRadius: "1000px" },
-                icon: <X className="size-4 text-[#d44e3d]" />,
-            });
-
+            message.show(MessageType.Error, "Error duplicating datasets");
             return;
         }
 

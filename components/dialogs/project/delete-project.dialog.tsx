@@ -1,7 +1,6 @@
 import { Model } from "@/api/model";
+import { MessageType, useMessage } from "@/hooks/useMessage";
 import { getClientSupabase } from "@/utils/supabase/client";
-import { X } from "lucide-react";
-import { toast } from "sonner";
 import { ProjectDialog } from "./project.dialog";
 
 interface DeleteProjectDialogProps {
@@ -9,6 +8,8 @@ interface DeleteProjectDialogProps {
 }
 
 export const DeleteProjectDialog = ({ project }: DeleteProjectDialogProps) => {
+    const message = useMessage();
+
     const onConfirm = ProjectDialog.createConfirmFunction(async (props) => {
         props.loading.setValue(true);
 
@@ -21,12 +22,7 @@ export const DeleteProjectDialog = ({ project }: DeleteProjectDialogProps) => {
 
         if (deleteProjectResponse.error) {
             props.loading.setValue(false);
-
-            toast.error("Could not delete project", {
-                style: { borderRadius: "1000px" },
-                icon: <X className="size-4 text-[#d44e3d]" />,
-            });
-
+            message.show(MessageType.Error, "Could not delete project");
             return;
         }
 
@@ -37,12 +33,7 @@ export const DeleteProjectDialog = ({ project }: DeleteProjectDialogProps) => {
 
         if (deleteDatasetsResponse.error) {
             props.loading.setValue(false);
-
-            toast.error("Could not delete datasets", {
-                style: { borderRadius: "1000px" },
-                icon: <X className="size-4 text-[#d44e3d]" />,
-            });
-
+            message.show(MessageType.Error, "Could not delete datasets");
             return;
         }
 

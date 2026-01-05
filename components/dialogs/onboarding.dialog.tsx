@@ -7,12 +7,12 @@ import {
     DialogDescription,
     DialogTitle,
 } from "@/components/ui/dialog";
+import { MessageType, useMessage } from "@/hooks/useMessage";
 import { cn } from "@/lib/utils";
 import { getClientSupabase } from "@/utils/supabase/client";
 import { Utils } from "@/utils/utils";
-import { ArrowLeft, ArrowRight, ChartNoAxesGantt, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChartNoAxesGantt } from "lucide-react";
 import { useState } from "react";
-import { toast } from "sonner";
 import { Button } from "../ui/button";
 import { Spinner } from "../ui/spinner";
 
@@ -54,7 +54,7 @@ export const CodeBlock = ({ className, code }: CodeBlockProps) => {
 const StepLogo = () => {
     return (
         <ChartNoAxesGantt
-            className="text-primary mr-1 ml-1 size-7"
+            className="text-primary mb-5 size-7"
             strokeWidth={2}
             color="var(--selection-border)"
             fill="var(--selection-bg)"
@@ -339,6 +339,8 @@ interface OnboardingDialogProps {
 }
 
 export const OnboardingDialog = ({ user, onClose }: OnboardingDialogProps) => {
+    const message = useMessage();
+
     const [step, setStep] = useState<number>(0);
     const [loading, setLoading] = useState(false);
 
@@ -364,12 +366,7 @@ export const OnboardingDialog = ({ user, onClose }: OnboardingDialogProps) => {
 
         if (request.error) {
             setLoading(false);
-
-            toast.error("Error finishing onboarding", {
-                style: { borderRadius: "1000px" },
-                icon: <X className="size-4 text-[#d44e3d]" />,
-            });
-
+            message.show(MessageType.Error, "Error finishing onboarding");
             return;
         }
 

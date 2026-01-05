@@ -15,11 +15,13 @@ import { toast } from "sonner";
 import { SpreadsheetData } from "../../spreadsheet.data";
 import { CellId } from "../../spreadsheet.model";
 import { SpreadsheetUtils } from "../../spreadsheet.utils";
+import { MessageType, useMessage } from "@/hooks/useMessage";
 
 export const EditMenu = () => {
     const selection = useSelection();
     const clipboard = useClipboard();
     const formula = useFormula();
+    const message = useMessage();
 
     const onCopyClick = useCallback(() => {
         if (!selection.normalized?.start || !selection.normalized?.end) return;
@@ -38,11 +40,7 @@ export const EditMenu = () => {
         }
 
         clipboard.copy(cells);
-
-        toast.success("Copied to clipboard", {
-            style: { borderRadius: "1000px" },
-            icon: <Check className="size-4 text-[#539641]" />,
-        });
+        message.show(MessageType.Success, "Copied to clipboard");
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [selection.normalized]);
 

@@ -4,15 +4,30 @@ import { Button } from "@/components/ui/button";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
+import { MessageType, useMessage } from "@/hooks/useMessage";
 import { getClientSupabase } from "@/utils/supabase/client";
-import { X } from "lucide-react";
-import { toast } from "sonner";
 import { AuthForm, useAuthForm } from "./auth.form";
 
 export const SignUpScreen = () => {
     const auth = useAuthForm();
+    const message = useMessage();
 
     const signUp = async () => {
+        if (auth.name.value.trim() === "") {
+            message.show(MessageType.Error, "Name cannot be empty");
+            return;
+        }
+
+        if (auth.email.value.trim() === "") {
+            message.show(MessageType.Error, "E-mail cannot be empty");
+            return;
+        }
+
+        if (auth.password.value.trim() === "") {
+            message.show(MessageType.Error, "Password cannot be empty");
+            return;
+        }
+
         auth.loading.set(true);
 
         const supabase = getClientSupabase();
@@ -25,10 +40,10 @@ export const SignUpScreen = () => {
         if (signUpResponse.error || !signUpResponse.data.user) {
             auth.loading.set(false);
 
-            toast.error("Error signing up", {
-                style: { borderRadius: "1000px" },
-                icon: <X className="size-4 text-[#d44e3d]" />,
-            });
+            message.show(
+                MessageType.Error,
+                signUpResponse.error?.message ?? "Error signing up",
+            );
 
             return;
         }
@@ -41,12 +56,10 @@ export const SignUpScreen = () => {
 
         if (response.error) {
             auth.loading.set(false);
-
-            toast.error("Error creating user", {
-                style: { borderRadius: "1000px" },
-                icon: <X className="size-4 text-[#d44e3d]" />,
-            });
-
+            message.show(
+                MessageType.Error,
+                response.error?.message ?? "Error creating user",
+            );
             return;
         }
 

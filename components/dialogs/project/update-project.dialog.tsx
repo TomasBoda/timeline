@@ -1,8 +1,7 @@
 import { Model } from "@/api/model";
+import { MessageType, useMessage } from "@/hooks/useMessage";
 import { useProject } from "@/hooks/useProject";
 import { getClientSupabase } from "@/utils/supabase/client";
-import { X } from "lucide-react";
-import { toast } from "sonner";
 import { ProjectDialog } from "./project.dialog";
 
 interface UpdateProjectDialogProps {
@@ -14,6 +13,7 @@ export const UpdateProjectDialog = ({
     user,
     project,
 }: UpdateProjectDialogProps) => {
+    const message = useMessage();
     const { getData } = useProject();
 
     const defaultValues = {
@@ -40,12 +40,7 @@ export const UpdateProjectDialog = ({
 
         if (response.error) {
             props.loading.setValue(false);
-
-            toast.error("Error updating project", {
-                style: { borderRadius: "1000px" },
-                icon: <X className="size-4 text-[#d44e3d]" />,
-            });
-
+            message.show(MessageType.Error, "Error updating project");
             return;
         }
 

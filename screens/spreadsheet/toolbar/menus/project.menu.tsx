@@ -8,6 +8,7 @@ import {
     MenubarTrigger,
 } from "@/components/ui/menubar";
 import { DIALOGS, useDialog } from "@/hooks/useDialog";
+import { MessageType, useMessage } from "@/hooks/useMessage";
 import {
     Check,
     CopyPlus,
@@ -27,6 +28,7 @@ interface ProjectMenuProps {
 
 export const ProjectMenu = ({ user, project, datasets }: ProjectMenuProps) => {
     const dialog = useDialog();
+    const message = useMessage();
 
     const onRenameClick = () => {
         if (!user || user.id !== project.user_id) return;
@@ -48,10 +50,7 @@ export const ProjectMenu = ({ user, project, datasets }: ProjectMenuProps) => {
             `${window.location.origin}/spreadsheet/${project.id}`,
         );
 
-        toast.success("Link copied to clipboard", {
-            style: { borderRadius: "1000px" },
-            icon: <Check className="size-4 text-[#539641]" />,
-        });
+        message.show(MessageType.Success, "Link copied to clipboard");
     };
 
     const onDeleteClick = () => {
