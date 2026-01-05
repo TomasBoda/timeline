@@ -1,0 +1,58 @@
+import type { Grammar } from "prismjs";
+import { SUPPORTED_FUNCTIONS } from "./functions";
+
+const NUMBER_PATTERN = /\b\d+(\.\d+)?\b/g;
+const BOOLEAN_PATTERN = /\b(?:TRUE|FALSE)\b/i;
+const STRING_PATTERN = /"(?:[^"]|"")*"/g;
+
+const NULL_PATTERN = /\bNULL\b/i;
+
+const CELL_PATTERN = /\$?([A-Z]+)\$?([0-9]+)/g;
+const RANGE_PATTERN = /\$?([A-Z]+)\$?([0-9]+):\$?([A-Z]+)\$?([0-9]+)/g;
+
+const FUNCTION_PATTERN = new RegExp(
+    `\\b(?:${SUPPORTED_FUNCTIONS.join("|")})\\b`,
+    "i",
+);
+
+const OPERATOR_PATTERN = /[+\-*/^&=<>]/g;
+const PAREN_PATTERN = /[()]/g;
+const PUNCTUATION_PATTERN = /[,;]/g;
+
+const WHITESPACE_PATTERN = /\s+/g;
+
+export const LANGUAGE_GRAMMAR: Grammar = {
+    string: {
+        pattern: STRING_PATTERN,
+        greedy: true,
+    },
+    function: {
+        pattern: FUNCTION_PATTERN,
+        greedy: true,
+    },
+    range: {
+        pattern: RANGE_PATTERN,
+        greedy: true,
+    },
+    cell: {
+        pattern: CELL_PATTERN,
+        greedy: true,
+    },
+    number: {
+        pattern: NUMBER_PATTERN,
+    },
+    boolean: {
+        pattern: BOOLEAN_PATTERN,
+        greedy: true,
+    },
+    null: {
+        pattern: NULL_PATTERN,
+        greedy: true,
+    },
+    operator: OPERATOR_PATTERN,
+    paren: PAREN_PATTERN,
+    punctuation: PUNCTUATION_PATTERN,
+    whitespace: {
+        pattern: WHITESPACE_PATTERN,
+    },
+};

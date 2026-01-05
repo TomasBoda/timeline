@@ -157,42 +157,18 @@
     }
 }
 
-.overscroll-disabled {
-    overscroll-behavior: none;
-    -webkit-overflow-scrolling: touch;
-}
-
 ::selection {
     background: rgba(140, 108, 209, 0.3);
     color: inherit;
     text-shadow: none;
 }
 
-@keyframes slide-up-from-bottom {
-    from {
-        transform: translateY(100%);
-        opacity: 0;
-    }
-    to {
-        transform: translateY(0);
-        opacity: 1;
-    }
-}
-
-.animate-slide-up {
-    animation: slide-up-from-bottom 250ms ease;
+.overscroll-disabled {
+    overscroll-behavior: none;
+    -webkit-overflow-scrolling: touch;
 }
 
 .glass {
     background-color: rgba(255, 255, 255, 0.7);
     backdrop-filter: blur(20px);
-}
-
-.layer-item {
-    background-color: white;
-    border: 1.5px solid lightgray;
-}
-
-.layer-transition {
-    transition: all 500ms ease-in-out;
 }
