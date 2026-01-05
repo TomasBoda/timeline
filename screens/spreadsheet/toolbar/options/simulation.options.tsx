@@ -63,79 +63,83 @@ export const SimulationOptions = () => {
 
     return (
         <>
-            <Hint label="Previous step">
-                <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    onClick={prevStep}
-                    disabled={simulation.powerMode}
-                >
-                    <ArrowLeft />
-                </Button>
-            </Hint>
+            <div id="tour-steps" className="flex flex-row items-center">
+                <Hint label="Previous step">
+                    <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        onClick={prevStep}
+                        disabled={simulation.powerMode}
+                    >
+                        <ArrowLeft />
+                    </Button>
+                </Hint>
 
-            <Hint label="Current step">
-                <Button
-                    variant="ghost"
-                    size="sm"
-                    className="font-mono shadow-none"
-                >
-                    {stepper.step + 1}
-                </Button>
-            </Hint>
+                <Hint label="Current step">
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        className="font-mono shadow-none"
+                    >
+                        {stepper.step + 1}
+                    </Button>
+                </Hint>
 
-            <Hint label="Next step">
-                <Button variant="ghost" size="icon-sm" onClick={nextStep}>
-                    <ArrowRight />
-                </Button>
-            </Hint>
+                <Hint label="Next step">
+                    <Button variant="ghost" size="icon-sm" onClick={nextStep}>
+                        <ArrowRight />
+                    </Button>
+                </Hint>
 
-            <Hint label="Reset">
-                <Button variant="ghost" size="icon-sm" onClick={reset}>
-                    <RotateCcw />
-                </Button>
-            </Hint>
+                <Hint label="Reset">
+                    <Button variant="ghost" size="icon-sm" onClick={reset}>
+                        <RotateCcw />
+                    </Button>
+                </Hint>
+            </div>
 
             <Separator orientation="vertical" className="mx-2 h-5!" />
 
-            <Hint label="Play">
-                <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    onClick={play}
-                    disabled={stepper.isPlaying}
-                >
-                    <Play />
-                </Button>
-            </Hint>
+            <div id="tour-play" className="flex flex-row items-center">
+                <Hint label="Play">
+                    <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        onClick={play}
+                        disabled={stepper.isPlaying}
+                    >
+                        <Play />
+                    </Button>
+                </Hint>
 
-            <Hint label="Pause">
-                <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    onClick={pause}
-                    disabled={!stepper.isPlaying}
-                >
-                    <Pause />
-                </Button>
-            </Hint>
+                <Hint label="Pause">
+                    <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        onClick={pause}
+                        disabled={!stepper.isPlaying}
+                    >
+                        <Pause />
+                    </Button>
+                </Hint>
 
-            <Hint label="Stop">
-                <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    onClick={stop}
-                    disabled={!stepper.isPlaying}
-                >
-                    <Square />
-                </Button>
-            </Hint>
+                <Hint label="Stop">
+                    <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        onClick={stop}
+                        disabled={!stepper.isPlaying}
+                    >
+                        <Square />
+                    </Button>
+                </Hint>
 
-            <SpeedPopover>
-                <Button variant="ghost" size="icon-sm">
-                    <Gauge />
-                </Button>
-            </SpeedPopover>
+                <SpeedPopover>
+                    <Button variant="ghost" size="icon-sm">
+                        <Gauge />
+                    </Button>
+                </SpeedPopover>
+            </div>
 
             <Separator orientation="vertical" className="mx-2 h-5!" />
 

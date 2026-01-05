@@ -16,6 +16,7 @@ export const FunctionsOptions = () => {
         <>
             <Hint label="Functions">
                 <Button
+                    id="tour-functions"
                     variant="ghost"
                     size="icon-sm"
                     onClick={onFunctionsClick}

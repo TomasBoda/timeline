@@ -14,6 +14,7 @@ import { MessageType, useMessage } from "@/hooks/useMessage";
 import { useSpreadsheet } from "@/hooks/useSpreadsheet";
 import { useStepper } from "@/hooks/useStepper";
 import { useTimelapse } from "@/hooks/useTimelapse";
+import { useTour } from "@/hooks/useTour";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSelection } from "../../hooks/useSelection";
 import { SpreadsheetWrapper } from "./engine/spreadsheet.wrapper";
@@ -45,6 +46,7 @@ export const Spreadsheet = ({
     const dialog = useDialog();
     const message = useMessage();
     const aliases = useAliases();
+    const tour = useTour();
 
     const { containerRef } = useContainerRef();
 
@@ -54,8 +56,16 @@ export const Spreadsheet = ({
     const [isEvaluating, setIsEvaluating] = useState<boolean>(true);
 
     useEffect(() => {
-        if (!user || user.onboarded) return;
-        dialog.open(DIALOGS.ONBOARDING, { user });
+        if (user && !user.onboarded) {
+            dialog.open(DIALOGS.ONBOARDING, { user });
+            return;
+        }
+
+        if (user && !user.tour) {
+            tour.start();
+            return;
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [user, dialog]);
 
     // store datasets in global state

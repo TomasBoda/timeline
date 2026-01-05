@@ -370,7 +370,7 @@ export const OnboardingDialog = ({ user, onClose }: OnboardingDialogProps) => {
             return;
         }
 
-        onClose?.();
+        window.location.reload();
     };
 
     const isPrevButtonDisabled = step === 0;

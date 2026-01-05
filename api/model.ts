@@ -10,6 +10,7 @@ export namespace Model {
         email: string;
         role: string;
         onboarded: boolean;
+        tour: boolean;
         created_at: Timestamp;
     }
 

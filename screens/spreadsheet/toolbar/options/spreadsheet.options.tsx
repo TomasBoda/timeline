@@ -58,6 +58,7 @@ export const SpreadsheetOptions = ({
 
             <Hint label="Datasets">
                 <Button
+                    id="tour-datasets"
                     variant="ghost"
                     size="icon-sm"
                     onClick={onDatasetsClick}
@@ -69,6 +70,7 @@ export const SpreadsheetOptions = ({
 
             <Hint label="Aliases">
                 <Button
+                    id="tour-aliases"
                     variant="ghost"
                     size="icon-sm"
                     onClick={onNewAliasClick}
@@ -79,6 +81,7 @@ export const SpreadsheetOptions = ({
 
             <Hint label="Lambdas">
                 <Button
+                    id="tour-lambdas"
                     variant="ghost"
                     size="icon-sm"
                     onClick={onNewLambdaClick}

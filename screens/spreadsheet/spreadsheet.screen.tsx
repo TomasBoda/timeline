@@ -1,4 +1,5 @@
 import { Model } from "@/api/model";
+import { Tour } from "@/components/tour.component";
 import { AliasesProvider } from "@/hooks/useAliases";
 import { ClipboardProvider } from "@/hooks/useClipboard";
 import { ContainerRefProvider } from "@/hooks/useContainerRef";
@@ -63,58 +64,62 @@ export const SpreadsheetScreen = ({
     const defaultLambdas = project?.data?.config?.lambdas;
 
     return (
-        <div className="overscroll-disabled fixed h-full w-full overflow-hidden">
-            <ContainerRefProvider>
-                <SelectionProvider>
-                    <ClipboardProvider>
-                        <SpreadsheetProvider>
-                            <TimelapseProvider>
-                                <StepperProvider defaultSpeed={defaultSpeed}>
-                                    <FormulaProvider>
-                                        <AliasesProvider
-                                            aliases={defaultAliases}
-                                        >
-                                            <LambdasProvider
-                                                lambdas={defaultLambdas}
+        <Tour user={user}>
+            <div className="overscroll-disabled fixed h-full w-full overflow-hidden">
+                <ContainerRefProvider>
+                    <SelectionProvider>
+                        <ClipboardProvider>
+                            <SpreadsheetProvider>
+                                <TimelapseProvider>
+                                    <StepperProvider
+                                        defaultSpeed={defaultSpeed}
+                                    >
+                                        <FormulaProvider>
+                                            <AliasesProvider
+                                                aliases={defaultAliases}
                                             >
-                                                <GraphProvider
-                                                    defaultPinnedCell={
-                                                        defaultPinnedCell
-                                                    }
-                                                    defaultGraphCells={
-                                                        defaultGraphCells
-                                                    }
+                                                <LambdasProvider
+                                                    lambdas={defaultLambdas}
                                                 >
-                                                    <SimulationProvider
-                                                        project={project}
+                                                    <GraphProvider
+                                                        defaultPinnedCell={
+                                                            defaultPinnedCell
+                                                        }
+                                                        defaultGraphCells={
+                                                            defaultGraphCells
+                                                        }
                                                     >
-                                                        <EngineProvider>
-                                                            <ReferenceProvider>
-                                                                <DialogProvider>
-                                                                    <RightSidebarProvider
-                                                                        user={
-                                                                            user
-                                                                        }
-                                                                        content={
-                                                                            <SpreadsheetContent
-                                                                                {...props}
-                                                                            />
-                                                                        }
-                                                                    />
-                                                                </DialogProvider>
-                                                            </ReferenceProvider>
-                                                        </EngineProvider>
-                                                    </SimulationProvider>
-                                                </GraphProvider>
-                                            </LambdasProvider>
-                                        </AliasesProvider>
-                                    </FormulaProvider>
-                                </StepperProvider>
-                            </TimelapseProvider>
-                        </SpreadsheetProvider>
-                    </ClipboardProvider>
-                </SelectionProvider>
-            </ContainerRefProvider>
-        </div>
+                                                        <SimulationProvider
+                                                            project={project}
+                                                        >
+                                                            <EngineProvider>
+                                                                <ReferenceProvider>
+                                                                    <DialogProvider>
+                                                                        <RightSidebarProvider
+                                                                            user={
+                                                                                user
+                                                                            }
+                                                                            content={
+                                                                                <SpreadsheetContent
+                                                                                    {...props}
+                                                                                />
+                                                                            }
+                                                                        />
+                                                                    </DialogProvider>
+                                                                </ReferenceProvider>
+                                                            </EngineProvider>
+                                                        </SimulationProvider>
+                                                    </GraphProvider>
+                                                </LambdasProvider>
+                                            </AliasesProvider>
+                                        </FormulaProvider>
+                                    </StepperProvider>
+                                </TimelapseProvider>
+                            </SpreadsheetProvider>
+                        </ClipboardProvider>
+                    </SelectionProvider>
+                </ContainerRefProvider>
+            </div>
+        </Tour>
     );
 };

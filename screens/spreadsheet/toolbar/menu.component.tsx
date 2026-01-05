@@ -6,7 +6,13 @@ import { Hint } from "@/components/hint.component";
 import { Button } from "@/components/ui/button";
 import { Menubar } from "@/components/ui/menubar";
 import { DIALOGS, useDialog } from "@/hooks/useDialog";
-import { ChartNoAxesGantt, LogOut, UserRound } from "lucide-react";
+import { useTour } from "@/hooks/useTour";
+import {
+    ChartNoAxesGantt,
+    CircleQuestionMark,
+    LogOut,
+    UserRound,
+} from "lucide-react";
 import { EditMenu } from "./menus/edit.menu";
 import { FileMenu } from "./menus/file.menu";
 import { FormatMenu } from "./menus/format.menu";
@@ -24,9 +30,14 @@ interface MenuProps {
 
 export const Menu = ({ user, project, projects, datasets }: MenuProps) => {
     const dialog = useDialog();
+    const tour = useTour();
 
     const onSignOutClick = async () => {
         dialog.open(DIALOGS.AUTH.SIGN_OUT);
+    };
+
+    const onStartTourClick = () => {
+        tour.start();
     };
 
     return (
@@ -73,6 +84,15 @@ export const Menu = ({ user, project, projects, datasets }: MenuProps) => {
 
             <div className="flex flex-row items-center justify-end">
                 <Debug />
+
+                <Button
+                    id="tour-help"
+                    size="icon-sm"
+                    variant="ghost"
+                    onClick={onStartTourClick}
+                >
+                    <CircleQuestionMark />
+                </Button>
 
                 {user ? (
                     <Hint label="Sign out">
