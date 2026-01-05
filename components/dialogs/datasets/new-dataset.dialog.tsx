@@ -8,33 +8,28 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
-import {
-    Empty,
-    EmptyDescription,
-    EmptyHeader,
-    EmptyMedia,
-    EmptyTitle,
-} from "@/components/ui/empty";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { MessageType, useMessage } from "@/hooks/useMessage";
 import { getClientSupabase } from "@/utils/supabase/client";
-import { Check, Files, X } from "lucide-react";
+import { Check, X } from "lucide-react";
 import { useState } from "react";
-import { toast } from "sonner";
 
 interface NewDatasetDialogProps {
     user: Model.User;
     project: Model.Project;
+    filename: string;
+    data: any[];
     onClose?: () => void;
 }
 
-export const NewDatasetDialog = ({ project }: NewDatasetDialogProps) => {
+export const NewDatasetDialog = ({
+    project,
+    filename,
+    data,
+}: NewDatasetDialogProps) => {
     const message = useMessage();
-
-    const [filename, setFilename] = useState<string | undefined>(undefined);
-    const [data, setData] = useState<any[] | undefined>(undefined);
 
     const [title, setTitle] = useState<string>("");
     const [key, setKey] = useState<string>("");
@@ -43,64 +38,6 @@ export const NewDatasetDialog = ({ project }: NewDatasetDialogProps) => {
 
     const isCreateButtonDisabled =
         !filename || !data || title.trim() === "" || key.trim() === "";
-
-    const loadFromDevice = (
-        callback: (filename: string, data: any) => void,
-    ) => {
-        const file = document.createElement("input");
-        file.type = "file";
-        file.accept = ".json";
-        file.multiple = false;
-
-        file.addEventListener("change", (e: Event) => {
-            const selectedFile = (e.target as HTMLInputElement).files?.[0];
-            if (!selectedFile) return;
-
-            const filename = selectedFile.name;
-
-            const reader = new FileReader();
-
-            reader.onload = (event) => {
-                try {
-                    const text = event.target?.result as string;
-                    const parsedData = JSON.parse(text);
-                    callback(filename, parsedData);
-                } catch (error) {
-                    console.error("Failed to parse JSON file:", error);
-                }
-            };
-
-            reader.onerror = () => {
-                console.error("Failed to read file");
-            };
-
-            reader.readAsText(selectedFile);
-        });
-
-        file.click();
-    };
-
-    const onUploadClick = () => {
-        loadFromDevice((filename, data) => {
-            setFilename(filename);
-
-            if (!data || !Array.isArray(data)) return;
-
-            const numbersOnly = data.every(
-                (value) => typeof value === "number",
-            );
-            const stringsOnly = data.every(
-                (value) => typeof value === "string",
-            );
-            const booleansOnly = data.every(
-                (value) => typeof value === "boolean",
-            );
-
-            if (!numbersOnly && !stringsOnly && !booleansOnly) return;
-
-            setData(data);
-        });
-    };
 
     const onCreateClick = async () => {
         if (loading) return;
@@ -138,63 +75,42 @@ export const NewDatasetDialog = ({ project }: NewDatasetDialogProps) => {
             </DialogHeader>
 
             <div className="mb-3 w-full">
-                {!filename ? (
-                    <Empty
-                        className="bg-sidebar cursor-copy border border-solid py-8! transition-colors"
-                        onClick={onUploadClick}
-                    >
-                        <EmptyHeader>
-                            <EmptyMedia variant="icon">
-                                <Files />
-                            </EmptyMedia>
-                            <EmptyTitle>Add files</EmptyTitle>
-                            <EmptyDescription>
-                                Click to select files to import.
-                            </EmptyDescription>
-                        </EmptyHeader>
-                    </Empty>
-                ) : (
-                    <div className="flex w-full flex-col gap-2">
-                        {data && (
-                            <FieldGroup className="gap-3">
-                                <Field className="gap-2">
-                                    <FieldLabel>Name</FieldLabel>
+                <div className="flex w-full flex-col gap-2">
+                    {data && (
+                        <FieldGroup className="gap-3">
+                            <Field className="gap-2">
+                                <FieldLabel>Name</FieldLabel>
 
-                                    <Input
-                                        type="text"
-                                        placeholder="Name"
-                                        value={title}
-                                        onChange={(e) =>
-                                            setTitle(e.target.value)
-                                        }
-                                    />
-                                </Field>
+                                <Input
+                                    type="text"
+                                    placeholder="Name"
+                                    value={title}
+                                    onChange={(e) => setTitle(e.target.value)}
+                                />
+                            </Field>
 
-                                <Field className="gap-2">
-                                    <FieldLabel>Key</FieldLabel>
+                            <Field className="gap-2">
+                                <FieldLabel>Key</FieldLabel>
 
-                                    <Input
-                                        type="text"
-                                        placeholder="Key"
-                                        value={key}
-                                        onChange={(e) => setKey(e.target.value)}
-                                    />
-                                </Field>
-                            </FieldGroup>
+                                <Input
+                                    type="text"
+                                    placeholder="Key"
+                                    value={key}
+                                    onChange={(e) => setKey(e.target.value)}
+                                />
+                            </Field>
+                        </FieldGroup>
+                    )}
+
+                    <div className="bg-sidebar mt-3 flex w-full flex-row items-center gap-2 rounded-md border p-2">
+                        {data ? (
+                            <Check className="size-4 text-[#539641]" />
+                        ) : (
+                            <X className="size-4 text-[#d44e3d]" />
                         )}
-
-                        <div className="bg-sidebar mt-3 flex w-full flex-row items-center gap-2 rounded-md border p-2">
-                            {data ? (
-                                <Check className="size-4 text-[#539641]" />
-                            ) : (
-                                <X className="size-4 text-[#d44e3d]" />
-                            )}
-                            <span className="text-sm font-medium">
-                                {filename}
-                            </span>
-                        </div>
+                        <span className="text-sm font-medium">{filename}</span>
                     </div>
-                )}
+                </div>
             </div>
 
             <DialogFooter>

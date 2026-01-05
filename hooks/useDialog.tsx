@@ -127,10 +127,14 @@ export type DialogDefinitions = {
         component: ComponentType<{
             user: Model.User;
             project: Model.Project;
+            filename: string;
+            data: any[];
         }>;
         props: {
             user: Model.User;
             project: Model.Project;
+            filename: string;
+            data: any[];
         };
     };
     [DIALOGS.DATASETS.DELETE]: {

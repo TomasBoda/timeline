@@ -41,16 +41,71 @@ export const DatasetsDialog = ({
 }: DatasetsDialogProps) => {
     const dialog = useDialog();
 
-    const onNewDatasetClick = () => {
-        if (!user || user.id !== project.user_id) return;
-        onClose?.();
+    const loadFromDevice = (
+        callback: (filename: string, data: any) => void,
+    ) => {
+        const file = document.createElement("input");
+        file.type = "file";
+        file.accept = ".json";
+        file.multiple = false;
 
-        setTimeout(() => {
-            dialog.open(DIALOGS.DATASETS.NEW, {
-                user,
-                project,
-            });
-        }, 250);
+        file.addEventListener("change", (e: Event) => {
+            const selectedFile = (e.target as HTMLInputElement).files?.[0];
+            if (!selectedFile) return;
+
+            const filename = selectedFile.name;
+
+            const reader = new FileReader();
+
+            reader.onload = (event) => {
+                try {
+                    const text = event.target?.result as string;
+                    const parsedData = JSON.parse(text);
+                    callback(filename, parsedData);
+                } catch (error) {
+                    console.error("Failed to parse JSON file:", error);
+                }
+            };
+
+            reader.onerror = () => {
+                console.error("Failed to read file");
+            };
+
+            reader.readAsText(selectedFile);
+        });
+
+        file.click();
+    };
+
+    const onUploadClick = () => {
+        if (!user || user.id !== project.user_id) return;
+
+        loadFromDevice((filename, data) => {
+            if (!data || !Array.isArray(data)) return;
+
+            const numbersOnly = data.every(
+                (value) => typeof value === "number",
+            );
+            const stringsOnly = data.every(
+                (value) => typeof value === "string",
+            );
+            const booleansOnly = data.every(
+                (value) => typeof value === "boolean",
+            );
+
+            if (!numbersOnly && !stringsOnly && !booleansOnly) return;
+
+            onClose?.();
+
+            setTimeout(() => {
+                dialog.open(DIALOGS.DATASETS.NEW, {
+                    user,
+                    project,
+                    filename,
+                    data,
+                });
+            }, 250);
+        });
     };
 
     const download = (filename: string, data: any[]) => {
@@ -174,7 +229,7 @@ export const DatasetsDialog = ({
                 <Button
                     variant="outline"
                     className="mt-2 w-full"
-                    onClick={onNewDatasetClick}
+                    onClick={onUploadClick}
                     disabled={!user || user.id !== project.user_id}
                 >
                     <Plus />
