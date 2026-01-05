@@ -6,6 +6,20 @@ import { Header } from "../index/components/header.component";
 export const PhysicsScreen = () => {
     return (
         <>
+            <link
+                rel="preload"
+                href="/showcase/physics-01.mp4"
+                as="video"
+                type="video/mp4"
+            ></link>
+
+            <link
+                rel="preload"
+                href="/showcase/physics-02.mp4"
+                as="video"
+                type="video/mp4"
+            ></link>
+
             <Header />
 
             <div className="bg-sidebar flex min-h-screen w-screen max-w-[1500px] flex-col items-start px-25 py-20 pt-40">
