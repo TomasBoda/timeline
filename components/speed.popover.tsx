@@ -55,6 +55,7 @@ export const SpeedPopover = ({ children }: SpeedPopoverProps) => {
                             size="sm"
                             disabled={isButtonDisabled}
                             onClick={onUpdateClick}
+                            className="rounded-full"
                         >
                             Update
                         </Button>
