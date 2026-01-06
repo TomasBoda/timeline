@@ -1,3 +1,4 @@
+import { Api } from "@/api/api";
 import { Model } from "@/api/model";
 import { Button } from "@/components/ui/button";
 import {
@@ -12,7 +13,6 @@ import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { MessageType, useMessage } from "@/hooks/useMessage";
-import { getClientSupabase } from "@/utils/supabase/client";
 import { Check, X } from "lucide-react";
 import { useState } from "react";
 
@@ -33,34 +33,29 @@ export const NewDatasetDialog = ({
 
     const [title, setTitle] = useState<string>("");
     const [key, setKey] = useState<string>("");
-
     const [loading, setLoading] = useState<boolean>(false);
 
-    const isCreateButtonDisabled =
-        !filename || !data || title.trim() === "" || key.trim() === "";
-
     const onCreateClick = async () => {
-        if (loading) return;
-
-        const supabase = getClientSupabase();
-
         setLoading(true);
 
-        const createDatasetRequest = await supabase.from("datasets").insert({
-            project_id: project.id,
-            title: title.trim(),
-            key: key.trim(),
+        const response = await Api.Datasets.createDataset({
+            project,
+            title,
+            key,
             data,
         });
 
-        if (createDatasetRequest.error) {
+        if (response.error) {
             setLoading(false);
-            message.show(MessageType.Error, "Could not create dataset");
+            message.show(MessageType.Error, response.error);
             return;
         }
 
         window.location.reload();
     };
+
+    const isCreateButtonDisabled =
+        !filename || !data || title.trim() === "" || key.trim() === "";
 
     return (
         <DialogContent className="max-h-[500px] w-[1000px] overflow-hidden">

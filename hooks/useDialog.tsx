@@ -98,12 +98,10 @@ export type DialogDefinitions = {
         component: ComponentType<{
             user: Model.User;
             project: Model.Project;
-            datasets: Model.Dataset[];
         }>;
         props: {
             user: Model.User;
             project: Model.Project;
-            datasets: Model.Dataset[];
         };
     };
     [DIALOGS.PROJECT.DELETE]: {

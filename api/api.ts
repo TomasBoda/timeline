@@ -1,3 +1,4 @@
+import { DATASETS } from "@/engine/datasets";
 import { ProjectData } from "@/screens/spreadsheet/spreadsheet.model";
 import { getClientSupabase } from "@/utils/supabase/client";
 import { Model } from "./model";
@@ -268,6 +269,215 @@ export namespace Api {
             }
 
             return createSuccess(response.data[0]);
+        };
+
+        interface DeleteProjectProps {
+            project: Model.Project;
+        }
+
+        type DeleteProjectResponse = Promise<Response<void>>;
+
+        export const deleteProject = async ({
+            project,
+        }: DeleteProjectProps): DeleteProjectResponse => {
+            const supabase = getClientSupabase();
+
+            const deleteProjectRequest = await supabase
+                .from("projects")
+                .delete()
+                .eq("id", project.id);
+
+            if (deleteProjectRequest.error) {
+                return createError("Error deleting project");
+            }
+
+            const deleteDatasetsRequest = await supabase
+                .from("datasets")
+                .delete()
+                .eq("project_id", project.id);
+
+            if (deleteDatasetsRequest.error) {
+                return createError("Error deleting datasets");
+            }
+
+            return createSuccess();
+        };
+
+        interface CloneProjectProps {
+            title: string;
+            description: string;
+            isPublic: boolean;
+            data: ProjectData;
+            user: Model.User;
+            project: Model.Project;
+        }
+
+        type CloneProjectResponse = Promise<Response<Model.Project>>;
+
+        export const cloneProject = async ({
+            title,
+            description,
+            isPublic,
+            data,
+            user,
+        }: CloneProjectProps): CloneProjectResponse => {
+            const supabase = getClientSupabase();
+
+            const response = await supabase
+                .from("projects")
+                .insert({
+                    user_id: user.id,
+                    title,
+                    description,
+                    public: isPublic,
+                    data,
+                })
+                .select()
+                .overrideTypes<Model.Project[]>();
+
+            if (
+                response.error ||
+                !response.data ||
+                response.data.length !== 1
+            ) {
+                return createError("Error cloning project");
+            }
+
+            const createDatasetsRequest = await supabase
+                .from("datasets")
+                .insert(
+                    Array.from(DATASETS.values()).map((dataset) => ({
+                        project_id: response.data[0].id,
+                        title: dataset.title,
+                        key: dataset.key,
+                        data: dataset.data,
+                    })),
+                );
+
+            if (createDatasetsRequest.error) {
+                return createError("Error cloning datasets");
+            }
+
+            const project = response.data[0];
+            return createSuccess(project);
+        };
+
+        interface DuplicateProjectProps {
+            title: string;
+            description: string;
+            isPublic: boolean;
+            data: ProjectData;
+            user: Model.User;
+        }
+
+        type DuplicateProjectResponse = Promise<Response<Model.Project>>;
+
+        export const duplicateProject = async ({
+            title,
+            description,
+            isPublic,
+            data,
+            user,
+        }: DuplicateProjectProps): DuplicateProjectResponse => {
+            const supabase = getClientSupabase();
+
+            const duplicateProjectRequest = await supabase
+                .from("projects")
+                .insert({
+                    user_id: user.id,
+                    title,
+                    description,
+                    public: isPublic,
+                    data: data,
+                })
+                .select()
+                .overrideTypes<Model.Project[]>();
+
+            if (
+                duplicateProjectRequest.error ||
+                !duplicateProjectRequest.data ||
+                duplicateProjectRequest.data.length !== 1
+            ) {
+                return createError("Error duplicating project");
+            }
+
+            const duplicatedProject = duplicateProjectRequest.data[0];
+
+            const duplicateDatasetsRequest = await supabase
+                .from("datasets")
+                .insert(
+                    Array.from(DATASETS.values()).map((dataset) => ({
+                        project_id: duplicatedProject.id,
+                        title: dataset.title,
+                        key: dataset.key,
+                        data: dataset.data,
+                    })),
+                );
+
+            if (duplicateDatasetsRequest.error) {
+                return createError("Error duplicating datasets");
+            }
+
+            const project = duplicatedProject;
+            return createSuccess(project);
+        };
+    }
+
+    export namespace Datasets {
+        interface CreateDatasetProps {
+            project: Model.Project;
+            title: string;
+            key: string;
+            data: any[];
+        }
+
+        type CreateDatasetResponse = Promise<Response<void>>;
+
+        export const createDataset = async ({
+            project,
+            title,
+            key,
+            data,
+        }: CreateDatasetProps): CreateDatasetResponse => {
+            const supabase = getClientSupabase();
+
+            const createDatasetRequest = await supabase
+                .from("datasets")
+                .insert({
+                    project_id: project.id,
+                    title,
+                    key,
+                    data,
+                });
+
+            if (createDatasetRequest.error) {
+                return createError("Error creating dataset");
+            }
+
+            return createSuccess();
+        };
+
+        interface DeleteDatasetProps {
+            dataset: Model.Dataset;
+        }
+
+        type DeleteDatasetResponse = Promise<Response<void>>;
+
+        export const deleteDataset = async ({
+            dataset,
+        }: DeleteDatasetProps): DeleteDatasetResponse => {
+            const supabase = getClientSupabase();
+
+            const response = await supabase
+                .from("datasets")
+                .delete()
+                .eq("id", dataset.id);
+
+            if (response.error) {
+                return createError("Error deleting dataset");
+            }
+
+            return createSuccess();
         };
     }
 }

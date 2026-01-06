@@ -1,8 +1,7 @@
+import { Api } from "@/api/api";
 import { Model } from "@/api/model";
-import { DATASETS } from "@/engine/datasets";
 import { MessageType, useMessage } from "@/hooks/useMessage";
 import { useProject } from "@/hooks/useProject";
-import { getClientSupabase } from "@/utils/supabase/client";
 import { ProjectDialog } from "./project.dialog";
 
 interface CloneProjectDialogProps {
@@ -24,45 +23,40 @@ export const CloneProjectDialog = ({
     };
 
     const onConfirm = ProjectDialog.createConfirmFunction(async (props) => {
-        props.loading.setValue(true);
+        const title = props.title.trim();
+        const description = props.description.trim();
+        const isPublic = props.isPublic;
+        const data = getData();
 
-        const supabase = getClientSupabase();
-
-        const response = await supabase
-            .from("projects")
-            .insert({
-                user_id: user.id,
-                title: props.title.trim(),
-                description: props.description.trim(),
-                public: props.isPublic,
-                data: getData(),
-            })
-            .select()
-            .overrideTypes<Model.Project[]>();
-
-        if (response.error || !response.data || response.data.length !== 1) {
-            props.loading.setValue(false);
-            message.show(MessageType.Error, "Error cloning project");
+        if (title === "") {
+            message.show(MessageType.Error, "Title cannot be empty");
             return;
         }
 
-        const createDatasetsRequest = await supabase.from("datasets").insert(
-            Array.from(DATASETS.values()).map((dataset) => ({
-                project_id: response.data[0].id,
-                title: dataset.title,
-                key: dataset.key,
-                data: dataset.data,
-            })),
-        );
+        if (description === "") {
+            message.show(MessageType.Error, "Description cannot be empty");
+            return;
+        }
 
-        if (createDatasetsRequest.error) {
+        props.loading.setValue(true);
+
+        const response = await Api.Projects.cloneProject({
+            user,
+            project,
+            title,
+            description,
+            isPublic,
+            data,
+        });
+
+        if (response.error) {
             props.loading.setValue(false);
-            message.show(MessageType.Error, "Error cloning datasets");
+            message.show(MessageType.Error, response.error);
             return;
         }
 
         // eslint-disable-next-line react-hooks/immutability
-        window.location.href = `/spreadsheet/${response.data[0].id}`;
+        window.location.href = `/spreadsheet/${response.data!.id}`;
     });
 
     return (

@@ -1,20 +1,20 @@
+import { Api } from "@/api/api";
 import { Model } from "@/api/model";
 import { MessageType, useMessage } from "@/hooks/useMessage";
-import { getClientSupabase } from "@/utils/supabase/client";
+import { useProject } from "@/hooks/useProject";
 import { ProjectDialog } from "./project.dialog";
 
 interface DuplicateProjectDialogProps {
     user: Model.User;
     project: Model.Project;
-    datasets: Model.Dataset[];
 }
 
 export const DuplicateProjectDialog = ({
     user,
     project,
-    datasets,
 }: DuplicateProjectDialogProps) => {
     const message = useMessage();
+    const { getData } = useProject();
 
     const defaultValues = {
         defaultTitle: project.title,
@@ -23,51 +23,39 @@ export const DuplicateProjectDialog = ({
     };
 
     const onConfirm = ProjectDialog.createConfirmFunction(async (props) => {
-        props.loading.setValue(true);
+        const title = props.title.trim();
+        const description = props.description.trim();
+        const isPublic = props.isPublic;
+        const data = getData();
 
-        const supabase = getClientSupabase();
-
-        const duplicateProjectRequest = await supabase
-            .from("projects")
-            .insert({
-                user_id: user.id,
-                title: props.title.trim(),
-                description: props.description.trim(),
-                public: props.isPublic,
-                data: project.data,
-            })
-            .select()
-            .overrideTypes<Model.Project[]>();
-
-        if (
-            duplicateProjectRequest.error ||
-            !duplicateProjectRequest.data ||
-            duplicateProjectRequest.data.length !== 1
-        ) {
-            props.loading.setValue(false);
-            message.show(MessageType.Error, "Error duplicating project");
+        if (title === "") {
+            message.show(MessageType.Error, "Title cannot be empty");
             return;
         }
 
-        const duplicatedProject = duplicateProjectRequest.data[0];
+        if (description === "") {
+            message.show(MessageType.Error, "Description cannot be empty");
+            return;
+        }
 
-        const duplicateDatasetsRequest = await supabase.from("datasets").insert(
-            datasets.map((dataset) => ({
-                project_id: duplicatedProject.id,
-                title: dataset.title,
-                key: dataset.key,
-                data: dataset.data,
-            })),
-        );
+        props.loading.setValue(true);
 
-        if (duplicateDatasetsRequest.error) {
+        const response = await Api.Projects.duplicateProject({
+            user,
+            title,
+            description,
+            isPublic,
+            data,
+        });
+
+        if (response.error) {
             props.loading.setValue(false);
-            message.show(MessageType.Error, "Error duplicating datasets");
+            message.show(MessageType.Error, response.error);
             return;
         }
 
         // eslint-disable-next-line react-hooks/immutability
-        window.location.href = `/spreadsheet/${duplicatedProject.id}`;
+        window.location.href = `/spreadsheet/${response.data!.id}`;
     });
 
     return (

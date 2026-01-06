@@ -1,3 +1,4 @@
+import { Api } from "@/api/api";
 import { Model } from "@/api/model";
 import { Button } from "@/components/ui/button";
 import {
@@ -10,10 +11,7 @@ import {
 } from "@/components/ui/dialog";
 import { Spinner } from "@/components/ui/spinner";
 import { MessageType, useMessage } from "@/hooks/useMessage";
-import { getClientSupabase } from "@/utils/supabase/client";
-import { X } from "lucide-react";
 import { useState } from "react";
-import { toast } from "sonner";
 
 interface DeleteDatasetDialogProps {
     dataset: Model.Dataset;
@@ -26,15 +24,12 @@ export const DeleteDatasetDialog = ({ dataset }: DeleteDatasetDialogProps) => {
 
     const onDeleteClick = async () => {
         setLoading(true);
-        const supabase = getClientSupabase();
-        const response = await supabase
-            .from("datasets")
-            .delete()
-            .eq("id", dataset.id);
+
+        const response = await Api.Datasets.deleteDataset({ dataset });
 
         if (response.error) {
             setLoading(false);
-            message.show(MessageType.Error, "Could not delete dataset");
+            message.show(MessageType.Error, response.error);
             return;
         }
 
@@ -60,8 +55,8 @@ export const DeleteDatasetDialog = ({ dataset }: DeleteDatasetDialogProps) => {
 
                 <Button
                     onClick={onDeleteClick}
-                    disabled={loading}
                     className="rounded-full"
+                    disabled={loading}
                 >
                     {loading && <Spinner />}
                     Delete
