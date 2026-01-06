@@ -1,3 +1,4 @@
+import { Api } from "@/api/api";
 import { Button } from "@/components/ui/button";
 import {
     DialogClose,
@@ -8,16 +9,25 @@ import {
     DialogTitle,
 } from "@/components/ui/dialog";
 import { Spinner } from "@/components/ui/spinner";
-import { getClientSupabase } from "@/utils/supabase/client";
+import { MessageType, useMessage } from "@/hooks/useMessage";
 import { useState } from "react";
 
 export const SignOutDialog = () => {
+    const message = useMessage();
+
     const [loading, setLoading] = useState(false);
 
     const signOut = async () => {
         setLoading(true);
-        const supabase = getClientSupabase();
-        await supabase.auth.signOut();
+
+        const response = await Api.Auth.signOut();
+
+        if (response.error) {
+            setLoading(false);
+            message.show(MessageType.Error, response.error);
+            return;
+        }
+
         window.location.href = "/auth/sign-in";
     };
 

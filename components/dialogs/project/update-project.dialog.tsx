@@ -1,7 +1,7 @@
+import { Api } from "@/api/api";
 import { Model } from "@/api/model";
 import { MessageType, useMessage } from "@/hooks/useMessage";
 import { useProject } from "@/hooks/useProject";
-import { getClientSupabase } from "@/utils/supabase/client";
 import { ProjectDialog } from "./project.dialog";
 
 interface UpdateProjectDialogProps {
@@ -23,24 +23,35 @@ export const UpdateProjectDialog = ({
     };
 
     const onConfirm = ProjectDialog.createConfirmFunction(async (props) => {
+        const title = props.title.trim();
+        const description = props.description.trim();
+        const isPublic = props.isPublic;
+        const data = getData();
+
+        if (title === "") {
+            message.show(MessageType.Error, "Title cannot be empty");
+            return;
+        }
+
+        if (description === "") {
+            message.show(MessageType.Error, "Description cannot be empty");
+            return;
+        }
+
         props.loading.setValue(true);
 
-        const supabase = getClientSupabase();
-
-        const response = await supabase
-            .from("projects")
-            .update({
-                user_id: user.id,
-                title: props.title.trim(),
-                description: props.description.trim(),
-                public: props.isPublic,
-                data: getData(),
-            })
-            .eq("id", project.id);
+        const response = await Api.Projects.updateProject({
+            user,
+            project,
+            title,
+            description,
+            isPublic,
+            data,
+        });
 
         if (response.error) {
             props.loading.setValue(false);
-            message.show(MessageType.Error, "Error updating project");
+            message.show(MessageType.Error, response.error);
             return;
         }
 

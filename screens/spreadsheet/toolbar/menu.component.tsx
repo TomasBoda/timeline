@@ -11,6 +11,7 @@ import {
     ChartNoAxesGantt,
     CircleQuestionMark,
     LogOut,
+    Settings,
     UserRound,
 } from "lucide-react";
 import { EditMenu } from "./menus/edit.menu";
@@ -34,6 +35,11 @@ export const Menu = ({ user, project, projects, datasets }: MenuProps) => {
 
     const onSignOutClick = async () => {
         dialog.open(DIALOGS.AUTH.SIGN_OUT);
+    };
+
+    const onSettingsClick = () => {
+        if (!user) return;
+        dialog.open(DIALOGS.SETTINGS, { user });
     };
 
     const onStartTourClick = () => {
@@ -92,6 +98,14 @@ export const Menu = ({ user, project, projects, datasets }: MenuProps) => {
                     onClick={onStartTourClick}
                 >
                     <CircleQuestionMark />
+                </Button>
+
+                <Button
+                    size="icon-sm"
+                    variant="ghost"
+                    onClick={onSettingsClick}
+                >
+                    <Settings />
                 </Button>
 
                 {user ? (

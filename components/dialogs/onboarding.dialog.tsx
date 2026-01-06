@@ -1,5 +1,6 @@
 "use client";
 
+import { Api } from "@/api/api";
 import { Model } from "@/api/model";
 import { ButtonGroup } from "@/components/ui/button-group";
 import {
@@ -9,7 +10,6 @@ import {
 } from "@/components/ui/dialog";
 import { MessageType, useMessage } from "@/hooks/useMessage";
 import { cn } from "@/lib/utils";
-import { getClientSupabase } from "@/utils/supabase/client";
 import { Utils } from "@/utils/utils";
 import { ArrowLeft, ArrowRight, ChartNoAxesGantt } from "lucide-react";
 import { useState } from "react";
@@ -355,18 +355,11 @@ export const OnboardingDialog = ({ user, onClose }: OnboardingDialogProps) => {
     const onCloseClick = async () => {
         setLoading(true);
 
-        const supabase = getClientSupabase();
+        const response = await Api.User.finishOnboarding({ user });
 
-        const request = await supabase
-            .from("users")
-            .update({
-                onboarded: true,
-            })
-            .eq("id", user.id);
-
-        if (request.error) {
+        if (response.error) {
             setLoading(false);
-            message.show(MessageType.Error, "Error finishing onboarding");
+            message.show(MessageType.Error, response.error);
             return;
         }
 

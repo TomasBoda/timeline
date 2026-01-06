@@ -12,6 +12,7 @@ import {
     UserRound,
 } from "lucide-react";
 
+import { Api } from "@/api/api";
 import { Model } from "@/api/model";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -22,8 +23,11 @@ import {
 import {
     Field,
     FieldContent,
+    FieldDescription,
     FieldGroup,
     FieldLabel,
+    FieldLegend,
+    FieldSet,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -39,7 +43,11 @@ import {
     SidebarProvider,
 } from "@/components/ui/sidebar";
 import { DIALOGS, useDialog } from "@/hooks/useDialog";
+import { MessageType, useMessage } from "@/hooks/useMessage";
 import { MouseEvent, useState } from "react";
+import { Button } from "../ui/button";
+import { Separator } from "../ui/separator";
+import { Spinner } from "../ui/spinner";
 
 const GeneralTab = () => {
     return (
@@ -159,6 +167,45 @@ interface AccountTabProps {
 }
 
 const AccountTab = ({ user }: AccountTabProps) => {
+    const message = useMessage();
+
+    const [oldPassword, setOldPassword] = useState("");
+    const [newPassword, setNewPassword] = useState("");
+
+    const [loading, setLoading] = useState(false);
+
+    const onChangePasswordClick = async () => {
+        if (oldPassword.trim() === "") {
+            message.show(MessageType.Error, "Old password cannot be empty");
+            return;
+        }
+
+        if (newPassword.trim() === "") {
+            message.show(MessageType.Error, "New password cannot be empty");
+            return;
+        }
+
+        setLoading(true);
+
+        const response = await Api.Auth.changePassword({
+            user,
+            oldPassword: oldPassword.trim(),
+            newPassword: newPassword.trim(),
+        });
+
+        if (response.error) {
+            setLoading(false);
+            message.show(MessageType.Error, response.error);
+            return;
+        }
+
+        setLoading(false);
+        message.show(MessageType.Success, "Password updated successfully");
+
+        setOldPassword("");
+        setNewPassword("");
+    };
+
     return (
         <div className="flex h-full w-full flex-col items-start gap-1">
             <h1 className="text-xl font-semibold">Account</h1>
@@ -166,28 +213,82 @@ const AccountTab = ({ user }: AccountTabProps) => {
                 Manage your account settings and preferences.
             </p>
 
-            <FieldGroup className="mt-3 gap-3">
-                <Field className="gap-2">
-                    <FieldLabel>Name</FieldLabel>
+            <FieldGroup className="mt-5">
+                <FieldSet className="gap-3">
+                    <FieldLegend className="mb-2">
+                        Account information
+                    </FieldLegend>
 
-                    <Input
-                        type="text"
-                        placeholder="Name"
-                        value={user.name}
-                        disabled
-                    />
-                </Field>
+                    <FieldDescription>
+                        View your account information.
+                    </FieldDescription>
 
-                <Field className="gap-2">
-                    <FieldLabel>E-mail</FieldLabel>
+                    <FieldGroup className="grid grid-cols-2 gap-3">
+                        <Field className="gap-2">
+                            <FieldLabel>Name</FieldLabel>
 
-                    <Input
-                        type="text"
-                        placeholder="E-mail"
-                        value={user.email}
-                        disabled
-                    />
-                </Field>
+                            <Input
+                                type="text"
+                                placeholder="Name"
+                                value={user.name}
+                                disabled
+                            />
+                        </Field>
+
+                        <Field className="gap-2">
+                            <FieldLabel>E-mail</FieldLabel>
+
+                            <Input
+                                type="text"
+                                placeholder="E-mail"
+                                value={user.email}
+                                disabled
+                            />
+                        </Field>
+                    </FieldGroup>
+                </FieldSet>
+            </FieldGroup>
+
+            <Separator className="my-5" />
+
+            <FieldGroup>
+                <FieldSet className="gap-3">
+                    <FieldLegend className="mb-2">Change password</FieldLegend>
+                    <FieldDescription>Change your password.</FieldDescription>
+
+                    <FieldGroup className="grid grid-cols-2 gap-3">
+                        <Field className="gap-2">
+                            <FieldLabel>Old password</FieldLabel>
+
+                            <Input
+                                type="password"
+                                placeholder="Old password"
+                                value={oldPassword}
+                                onChange={(e) => setOldPassword(e.target.value)}
+                            />
+                        </Field>
+
+                        <Field className="gap-2">
+                            <FieldLabel>New password</FieldLabel>
+
+                            <Input
+                                type="password"
+                                placeholder="Repeat password"
+                                value={newPassword}
+                                onChange={(e) => setNewPassword(e.target.value)}
+                            />
+                        </Field>
+                    </FieldGroup>
+
+                    <Button
+                        className="mt-3 self-start rounded-full"
+                        onClick={onChangePasswordClick}
+                        disabled={loading}
+                    >
+                        {loading && <Spinner />}
+                        Update
+                    </Button>
+                </FieldSet>
             </FieldGroup>
         </div>
     );

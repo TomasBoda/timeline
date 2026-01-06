@@ -1,32 +1,38 @@
 "use client";
 
+import { Api } from "@/api/api";
 import { Button } from "@/components/ui/button";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
-import { getClientSupabase } from "@/utils/supabase/client";
-import { X } from "lucide-react";
-import { toast } from "sonner";
-import { AuthForm, useAuthForm } from "./auth.form";
 import { MessageType, useMessage } from "@/hooks/useMessage";
+import { AuthForm, useAuthForm } from "./auth.form";
 
 export const SignInScreen = () => {
     const auth = useAuthForm();
     const message = useMessage();
 
     const signIn = async () => {
+        const email = auth.email.value.trim();
+        const password = auth.password.value.trim();
+
+        if (email === "") {
+            message.show(MessageType.Error, "E-mail cannot be empty");
+            return;
+        }
+
+        if (password === "") {
+            message.show(MessageType.Error, "Password cannot be empty");
+            return;
+        }
+
         auth.loading.set(true);
 
-        const supabase = getClientSupabase();
+        const response = await Api.Auth.signIn({ email, password });
 
-        const signInResponse = await supabase.auth.signInWithPassword({
-            email: auth.email.value.trim(),
-            password: auth.password.value.trim(),
-        });
-
-        if (signInResponse.error) {
+        if (response.error) {
             auth.loading.set(false);
-            message.show(MessageType.Error, "Error signing in");
+            message.show(MessageType.Error, response.error);
             return;
         }
 

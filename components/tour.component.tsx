@@ -1,7 +1,8 @@
 "use client";
 
+import { Api } from "@/api/api";
 import { Model } from "@/api/model";
-import { getClientSupabase } from "@/utils/supabase/client";
+import { MessageType, useMessage } from "@/hooks/useMessage";
 import {
     ArrowLeft,
     ArrowRight,
@@ -186,6 +187,8 @@ export const TourCard = ({
     nextStep,
     prevStep,
 }: TourCardProps) => {
+    const message = useMessage();
+
     const [loading, setLoading] = useState(false);
 
     const onFinishClick = async () => {
@@ -196,15 +199,11 @@ export const TourCard = ({
 
         setLoading(true);
 
-        const supabase = getClientSupabase();
+        const response = await Api.User.finishTour({ user });
 
-        const request = await supabase
-            .from("users")
-            .update({ tour: true })
-            .eq("id", user.id);
-
-        if (request.error) {
+        if (response.error) {
             setLoading(false);
+            message.show(MessageType.Error, response.error);
             return;
         }
 

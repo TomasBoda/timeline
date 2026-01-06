@@ -1,10 +1,8 @@
+import { Api } from "@/api/api";
 import { Model } from "@/api/model";
-import { useProject } from "@/hooks/useProject";
-import { getClientSupabase } from "@/utils/supabase/client";
-import { X } from "lucide-react";
-import { toast } from "sonner";
-import { ProjectDialog } from "./project.dialog";
 import { MessageType, useMessage } from "@/hooks/useMessage";
+import { useProject } from "@/hooks/useProject";
+import { ProjectDialog } from "./project.dialog";
 
 interface CreateProjectDialogProps {
     user: Model.User;
@@ -15,30 +13,39 @@ export const CreateProjectDialog = ({ user }: CreateProjectDialogProps) => {
     const { getData } = useProject();
 
     const onConfirm = ProjectDialog.createConfirmFunction(async (props) => {
+        const title = props.title.trim();
+        const description = props.description.trim();
+        const isPublic = props.isPublic;
+        const data = getData();
+
+        if (title === "") {
+            message.show(MessageType.Error, "Title cannot be empty");
+            return;
+        }
+
+        if (description === "") {
+            message.show(MessageType.Error, "Description cannot be empty");
+            return;
+        }
+
         props.loading.setValue(true);
 
-        const supabase = getClientSupabase();
+        const response = await Api.Projects.createProject({
+            user,
+            title,
+            description,
+            isPublic,
+            data,
+        });
 
-        const response = await supabase
-            .from("projects")
-            .insert({
-                user_id: user.id,
-                title: props.title.trim(),
-                description: props.description.trim(),
-                public: props.isPublic,
-                data: getData(),
-            })
-            .select()
-            .overrideTypes<Model.Project[]>();
-
-        if (response.error || !response.data || response.data.length !== 1) {
+        if (response.error) {
             props.loading.setValue(false);
-            message.show(MessageType.Error, "Error saving project");
+            message.show(MessageType.Error, response.error);
             return;
         }
 
         // eslint-disable-next-line react-hooks/immutability
-        window.location.href = `/spreadsheet/${response.data[0].id}`;
+        window.location.href = `/spreadsheet/${response.data!.id}`;
     });
 
     return (

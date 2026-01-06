@@ -1,0 +1,273 @@
+import { ProjectData } from "@/screens/spreadsheet/spreadsheet.model";
+import { getClientSupabase } from "@/utils/supabase/client";
+import { Model } from "./model";
+
+export namespace Api {
+    export interface Response<T> {
+        data?: T;
+        error?: string;
+    }
+
+    const createError = (error: string): Response<any> => ({ error });
+    const createSuccess = <T>(data?: T): Response<T> => ({ data });
+
+    export namespace Auth {
+        export interface SignInProps {
+            email: string;
+            password: string;
+        }
+
+        type SignInResponse = Promise<Response<void>>;
+
+        export const signIn = async ({
+            email,
+            password,
+        }: SignInProps): SignInResponse => {
+            const supabase = getClientSupabase();
+
+            const signInRequest = await supabase.auth.signInWithPassword({
+                email,
+                password,
+            });
+
+            if (signInRequest.error) {
+                return createError(
+                    signInRequest.error.message ?? "Error signing in",
+                );
+            }
+
+            return createSuccess();
+        };
+
+        export interface SignUpProps {
+            name: string;
+            email: string;
+            password: string;
+        }
+
+        type SignUpResponse = Promise<Response<void>>;
+
+        export const signUp = async ({
+            name,
+            email,
+            password,
+        }: SignUpProps): SignUpResponse => {
+            const supabase = getClientSupabase();
+
+            const signUpRequest = await supabase.auth.signUp({
+                email,
+                password,
+            });
+
+            if (signUpRequest.error || !signUpRequest.data.user) {
+                return createError(
+                    signUpRequest.error?.message ?? "Error signing up",
+                );
+            }
+
+            const { id } = signUpRequest.data.user;
+
+            const createUserRequest = await supabase.from("users").insert({
+                id,
+                name,
+                email,
+            });
+
+            if (createUserRequest.error) {
+                return createError(
+                    createUserRequest.error?.message ?? "Error creating user",
+                );
+            }
+
+            return createSuccess();
+        };
+
+        type SignOutResponse = Promise<Response<void>>;
+
+        export const signOut = async (): SignOutResponse => {
+            const supabase = getClientSupabase();
+            const signOutRequest = await supabase.auth.signOut();
+
+            if (signOutRequest.error) {
+                return createError("Error signing out");
+            }
+
+            return createSuccess();
+        };
+
+        interface ChangePasswordProps {
+            user: Model.User;
+            oldPassword: string;
+            newPassword: string;
+        }
+
+        type ChangePasswordResponse = Promise<Response<void>>;
+
+        export const changePassword = async ({
+            user,
+            oldPassword,
+            newPassword,
+        }: ChangePasswordProps): ChangePasswordResponse => {
+            const supabase = getClientSupabase();
+
+            const signInRequest = await supabase.auth.signInWithPassword({
+                email: user.email,
+                password: oldPassword,
+            });
+
+            if (signInRequest.error) {
+                return createError("Old password is incorrect");
+            }
+
+            const changePasswordRequest = await supabase.auth.updateUser({
+                password: newPassword,
+            });
+
+            if (changePasswordRequest.error) {
+                return createError("Error changing password");
+            }
+
+            return createSuccess();
+        };
+    }
+
+    export namespace User {
+        export interface FinishOnboardingProps {
+            user: Model.User;
+        }
+
+        type FinishOnboardingResponse = Promise<Response<void>>;
+
+        export const finishOnboarding = async ({
+            user,
+        }: FinishOnboardingProps): FinishOnboardingResponse => {
+            const supabase = getClientSupabase();
+
+            const request = await supabase
+                .from("users")
+                .update({
+                    onboarded: true,
+                })
+                .eq("id", user.id);
+
+            if (request.error) {
+                return createError("Error finishing onboarding");
+            }
+
+            return createSuccess();
+        };
+
+        export interface FinishTourProps {
+            user: Model.User;
+        }
+
+        type FinishTourResponse = Promise<Response<void>>;
+
+        export const finishTour = async ({
+            user,
+        }: FinishTourProps): FinishTourResponse => {
+            const supabase = getClientSupabase();
+
+            const finishTourRequest = await supabase
+                .from("users")
+                .update({ tour: true })
+                .eq("id", user.id);
+
+            if (finishTourRequest.error) {
+                return createError("Error finishing tour");
+            }
+
+            return createSuccess();
+        };
+    }
+
+    export namespace Projects {
+        interface CreateProjectProps {
+            user: Model.User;
+            title: string;
+            description: string;
+            isPublic: boolean;
+            data: ProjectData;
+        }
+
+        type CreateProjectResponse = Promise<Response<Model.Project>>;
+
+        export const createProject = async ({
+            user,
+            title,
+            description,
+            isPublic,
+            data,
+        }: CreateProjectProps): CreateProjectResponse => {
+            const supabase = getClientSupabase();
+
+            const createProjectRequest = await supabase
+                .from("projects")
+                .insert({
+                    user_id: user.id,
+                    title,
+                    description,
+                    public: isPublic,
+                    data,
+                })
+                .select()
+                .overrideTypes<Model.Project[]>();
+
+            if (
+                createProjectRequest.error ||
+                !createProjectRequest.data ||
+                createProjectRequest.data.length !== 1
+            ) {
+                return createError("Error creating project");
+            }
+
+            const project = createProjectRequest.data[0];
+            return createSuccess(project);
+        };
+
+        interface UpdateProjectProps {
+            user: Model.User;
+            project: Model.Project;
+            title: string;
+            description: string;
+            isPublic: boolean;
+            data: ProjectData;
+        }
+
+        type UpdateProjectResponse = Promise<Response<Model.Project>>;
+
+        export const updateProject = async ({
+            user,
+            project,
+            title,
+            description,
+            isPublic,
+            data,
+        }: UpdateProjectProps): UpdateProjectResponse => {
+            const supabase = getClientSupabase();
+
+            const response = await supabase
+                .from("projects")
+                .update({
+                    user_id: user.id,
+                    title,
+                    description,
+                    public: isPublic,
+                    data,
+                })
+                .eq("id", project.id)
+                .select()
+                .overrideTypes<Model.Project[]>();
+
+            if (
+                response.error ||
+                !response.data ||
+                response.data?.length !== 1
+            ) {
+                return createError("Error updating project");
+            }
+
+            return createSuccess(response.data[0]);
+        };
+    }
+}
