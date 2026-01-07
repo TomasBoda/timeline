@@ -21,6 +21,7 @@ export const SUPPORTED_FUNCTIONS = [
     "SIN",
     "COS",
     "TAN",
+    "ATAN",
     "RADIANS",
     "LOG",
     "EXP",
@@ -181,6 +182,13 @@ const FUNCTIONS_INFO: {
         description:
             "This function returns the tangent of the provided numeric value.",
         example: "= TAN(45)",
+        category: "Math",
+    },
+    ATAN: {
+        name: "ATAN",
+        description:
+            "This function returns the arctangent of the provided numeric value.",
+        example: "= ATAN(45, 45)",
         category: "Math",
     },
     RADIANS: {
@@ -589,6 +597,7 @@ export const FUNCTIONS: { [key in FunctionName]: FuncCall } = {
     SIN: MathFunctions.sin,
     COS: MathFunctions.cos,
     TAN: MathFunctions.tan,
+    ATAN: MathFunctions.atan,
     RADIANS: MathFunctions.radians,
     LOG: MathFunctions.log,
     EXP: MathFunctions.exp,
