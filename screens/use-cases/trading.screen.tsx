@@ -5,7 +5,7 @@ import { Header } from "../index/components/header.component";
 
 export const TradingScreen = () => {
     return (
-        <>
+        <div className="bg-sidebar flex w-screen flex-col items-center">
             <link
                 rel="preload"
                 href="/showcase/trading-01.mp4"
@@ -22,7 +22,7 @@ export const TradingScreen = () => {
 
             <Header />
 
-            <div className="bg-sidebar flex min-h-screen w-screen max-w-[1500px] flex-col items-start px-25 py-20 pt-40">
+            <div className="flex min-h-screen w-screen max-w-[1500px] flex-col items-start px-25 py-20 pt-40">
                 <EnterAnimation>
                     <h1 className="text-primary text-6xl leading-[120%] font-normal tracking-tight">
                         Prototype and{" "}
@@ -86,6 +86,6 @@ export const TradingScreen = () => {
             </div>
 
             <Footer />
-        </>
+        </div>
     );
 };

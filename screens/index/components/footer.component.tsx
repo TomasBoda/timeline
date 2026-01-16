@@ -9,7 +9,7 @@ import {
 
 export const Footer = () => {
     return (
-        <div className="flex w-screen flex-col items-center bg-[rgb(17,17,17)] p-25 pt-20 pb-15">
+        <div className="flex w-screen flex-col items-center bg-[rgb(17,17,17)] px-5 pt-20 pb-15 md:p-25">
             <div className="flex w-full max-w-[1500px] flex-col items-start">
                 <div className="flex w-full flex-row items-end">
                     <div className="flex flex-col items-start">
@@ -23,7 +23,7 @@ export const Footer = () => {
                             />
                         </a>
 
-                        <p className="text-primary-foreground text-6xl leading-[110%] font-medium">
+                        <p className="text-primary-foreground text-4xl leading-[110%] font-medium md:text-6xl">
                             THE NEW ERA
                             <br />
                             SPREADSHEET.
@@ -31,32 +31,32 @@ export const Footer = () => {
                     </div>
                 </div>
 
-                <div className="mt-10 flex w-full flex-row items-center">
+                <div className="mt-10 flex flex-col items-start gap-1 md:w-full md:flex-row md:items-center md:gap-0">
                     <a
                         href="/use-cases"
-                        className="text-primary-foreground/60 hover:text-primary-foreground cursor-default px-3 pl-0 text-lg font-normal transition-all"
+                        className="text-primary-foreground/60 hover:text-primary-foreground cursor-default pl-0 text-lg font-normal transition-all md:px-3"
                     >
                         Use Cases
                     </a>
 
-                    <a className="text-primary-foreground/60 hover:text-primary-foreground cursor-default px-3 text-lg font-normal transition-all">
+                    <a className="text-primary-foreground/60 hover:text-primary-foreground cursor-default text-lg font-normal transition-all md:px-3">
                         Pricing
                     </a>
 
                     <a
                         href="/docs"
-                        className="text-primary-foreground/60 hover:text-primary-foreground cursor-default px-3 text-lg font-normal transition-all"
+                        className="text-primary-foreground/60 hover:text-primary-foreground cursor-default text-lg font-normal transition-all md:px-3"
                     >
                         Docs
                     </a>
 
-                    <a className="text-primary-foreground/60 hover:text-primary-foreground cursor-default px-3 pr-0 text-lg font-normal transition-all">
+                    <a className="text-primary-foreground/60 hover:text-primary-foreground cursor-default pr-0 text-lg font-normal transition-all md:px-3">
                         GitHub
                     </a>
 
                     <div className="flex-1" />
 
-                    <div className="flex flex-row items-center gap-3">
+                    <div className="flex flex-row items-center gap-3 pt-5 md:pt-0">
                         <Github color="white" className="size-5" />
                         <Twitter color="white" className="size-5" />
                         <Linkedin color="white" className="size-5" />
@@ -82,7 +82,7 @@ export const Footer = () => {
                         © 2026 Timeline. All rights reserved.
                     </div>
 
-                    <div className="flex-1" />
+                    {/* <div className="flex-1" />
 
                     <a className="text-primary-foreground/60 text-md hover:text-primary-foreground cursor-default transition-colors">
                         Privacy Policy
@@ -90,7 +90,7 @@ export const Footer = () => {
 
                     <a className="text-primary-foreground/60 text-md hover:text-primary-foreground cursor-default transition-colors">
                         Terms of Use
-                    </a>
+                    </a> */}
                 </div>
             </div>
         </div>

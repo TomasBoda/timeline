@@ -5,7 +5,7 @@ import { ArrowRight } from "lucide-react";
 export const HeroView = () => {
     return (
         <div className="flex w-screen flex-col items-center">
-            <div className="flex h-full w-full max-w-[1500px] flex-col items-center overflow-hidden px-25 py-20 pt-40 pb-0">
+            <div className="flex h-full w-full max-w-[1500px] flex-col items-center overflow-hidden px-5 py-20 pt-35 pb-0 md:px-25 md:pt-40">
                 <EnterAnimation delay={0.6}>
                     <div className="bg-sidebar mb-4 flex flex-row items-center gap-2 rounded-full border p-1 pr-3 text-sm leading-[100%] font-medium">
                         <div className="flex flex-row items-center gap-1 rounded-full border border-(--selection-border)/20 bg-(--selection-bg) p-1 px-2 text-xs font-semibold text-(--selection-border)">
@@ -16,7 +16,7 @@ export const HeroView = () => {
                     </div>
                 </EnterAnimation>
 
-                <EnterAnimation>
+                <EnterAnimation className="hidden md:block">
                     <h1 className="text-primary text-center text-7xl leading-[120%] font-normal tracking-tight">
                         From static tables to
                         <br />
@@ -29,8 +29,14 @@ export const HeroView = () => {
                     </h1>
                 </EnterAnimation>
 
+                <EnterAnimation className="block md:hidden">
+                    <h1 className="text-primary text-center text-4xl leading-[120%] font-normal tracking-tight">
+                        From static tables to dynamic, time-aware models.
+                    </h1>
+                </EnterAnimation>
+
                 <EnterAnimation>
-                    <p className="text-primary mt-8 text-center text-2xl leading-[140%] font-medium">
+                    <p className="text-primary mt-8 text-center text-lg leading-[140%] font-medium md:text-2xl">
                         Build dynamic, time-aware models and simulations
                         directly in the spreadsheet.
                     </p>
@@ -50,13 +56,16 @@ export const HeroView = () => {
                             </Button>
                         </a>
 
-                        <Button
-                            variant="outline"
-                            size="lg"
-                            className="rounded-full"
-                        >
-                            Learn more
-                        </Button>
+                        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+                        <a href="/use-cases">
+                            <Button
+                                variant="outline"
+                                size="lg"
+                                className="rounded-full"
+                            >
+                                Learn more
+                            </Button>
+                        </a>
                     </div>
                 </EnterAnimation>
 

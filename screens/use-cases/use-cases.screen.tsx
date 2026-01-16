@@ -30,10 +30,10 @@ const Card = ({ title, text, href }: CardProps) => {
 
 export const UseCasesScreen = () => {
     return (
-        <>
+        <div className="bg-sidebar flex w-screen flex-col items-center">
             <Header />
 
-            <div className="bg-sidebar flex min-h-screen w-screen max-w-[1500px] flex-col items-start px-25 py-20 pt-40">
+            <div className="flex min-h-screen w-screen max-w-[1500px] flex-col items-start px-25 py-20 pt-40">
                 <EnterAnimation>
                     <h1 className="text-primary text-6xl leading-[120%] font-normal tracking-tight">
                         We&apos;ve never realized how
@@ -78,6 +78,6 @@ export const UseCasesScreen = () => {
             </div>
 
             <Footer />
-        </>
+        </div>
     );
 };
