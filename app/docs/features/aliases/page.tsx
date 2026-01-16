@@ -9,7 +9,8 @@ export default function Page() {
             <Spacing />
 
             <Paragraph>
-                Aliases are a way to refer to a cell by a custom specified name.
+                Aliases are a way to refer to a cell using a custom specified
+                global identifier.
             </Paragraph>
 
             <Spacing />
@@ -33,7 +34,22 @@ export default function Page() {
 
             <Spacing />
             <Spacing />
-            <Separator />
+            <Spacing />
+
+            <Heading2>Managing Aliases</Heading2>
+
+            <Spacing />
+
+            <Paragraph>
+                You can manage (create, delete) your aliases in the aliases
+                dialog.
+            </Paragraph>
+
+            <Spacing />
+
+            <Video src="/docs/aliases-02.mp4" />
+
+            <Spacing />
             <Spacing />
             <Spacing />
 
@@ -44,13 +60,13 @@ export default function Page() {
             <Paragraph>
                 Aliases behave as regular spreadsheet cells, so they can be
                 referenced in formulas just like any other cell. Therefore, we
-                can retrieve a time-aware alias or a time-aware alias range the
-                same way as with traditional cells.
+                can retrieve a previous value of an alias using the
+                negative-index-based syntax.
             </Paragraph>
 
             <Spacing />
 
-            <Video src="/docs/aliases-02.mp4" />
+            <Video src="/docs/aliases-03.mp4" />
         </div>
     );
 }

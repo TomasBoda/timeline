@@ -64,6 +64,7 @@ function DialogContent({
                     className,
                 )}
                 {...props}
+                onOpenAutoFocus={(e) => e.preventDefault()}
             >
                 {children}
                 {showCloseButton && (

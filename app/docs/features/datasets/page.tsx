@@ -9,8 +9,8 @@ export default function Page() {
             <Spacing />
 
             <Paragraph>
-                Datasets are a way to impore local data into your spreadsheet
-                and use its values inside your formulas.
+                You can import your own datasets into your spreadsheet and use
+                them inside your formulas.
             </Paragraph>
 
             <Spacing />
@@ -25,12 +25,29 @@ export default function Page() {
 
             <Paragraph>
                 To create a dataset, import a local JSON file into your
-                spreadsheet.
+                spreadsheet, set its name and key.
             </Paragraph>
 
             <Spacing />
 
             <Video src="/docs/datasets-01.mp4" />
+
+            <Spacing />
+            <Spacing />
+            <Spacing />
+
+            <Heading2>Managing Datasets</Heading2>
+
+            <Spacing />
+
+            <Paragraph>
+                You can manage (create, delete, download) your datasets in the
+                datasets dialog.
+            </Paragraph>
+
+            <Spacing />
+
+            <Video src="/docs/datasets-02.mp4" />
         </div>
     );
 }

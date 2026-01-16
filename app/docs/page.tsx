@@ -9,8 +9,8 @@ export default function DocsPage() {
             <Spacing />
 
             <Paragraph>
-                Welcome to the Timeline documentation. Here you can find all the
-                information you need to get started with Timeline.
+                Welcome to the Timeline documentation. You can find all the
+                information you need to get started with using Timeline here.
             </Paragraph>
 
             <Spacing />
@@ -28,9 +28,10 @@ export default function DocsPage() {
             <Paragraph>
                 Timeline is a next-gen spreadsheet interface that introduces
                 built-in discrete time as the third dimension of the
-                spreadsheet. This simple extension allows you to build complex
-                multi-dimensional, time-aware models and simulations evolving
-                over time.
+                spreadsheet. Cells can hold their history and reference and
+                aggregate their previous values. This simple extension allows
+                you to build complex multi-dimensional, time-aware models and
+                simulations that evolve in time.
             </Paragraph>
 
             <Spacing />
@@ -40,7 +41,8 @@ export default function DocsPage() {
                 Timeline introduces new language constructs to directly
                 integrate the built-in time into the spreadsheet paradigm. These
                 include time-aware cells, cell ranges, generalisation of ranges
-                to time ranges, key functions and so on.
+                to time ranges, essential set of new, time-aware functions and
+                many more.
             </Paragraph>
         </div>
     );

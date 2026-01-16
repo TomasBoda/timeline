@@ -16,11 +16,42 @@ export default function Page() {
             <Spacing />
 
             <Paragraph>
-                The core innovation of Timeline is the integration of built-in
-                discrete time as the third dimension of the spreadsheet. The
-                user can step through individual time steps and observe the
-                spreadsheet cell values change over time.
+                The core feature of Timeline is the integration of built-in
+                discrete time as the third dimension of the spreadsheet. Cells
+                can hold history, reference and aggregate their previous values
+                and the user can step through time and observe how cells evolve
+                in real time.
             </Paragraph>
+
+            <Spacing />
+            <Spacing />
+            <Separator />
+            <Spacing />
+            <Spacing />
+
+            <Heading2>Reference Previous Value</Heading2>
+
+            <Spacing />
+
+            <Paragraph>
+                To reference a previous value of a cell, Timeline uses a
+                negative-index-based syntax.
+            </Paragraph>
+
+            <Spacing />
+
+            <CodeBlock code="= A2[-1]" />
+
+            <Spacing />
+
+            <Paragraph>
+                You can use any expression as the index to reference any
+                previous value of a cell.
+            </Paragraph>
+
+            <Spacing />
+
+            <CodeBlock code="= A2[-MAX(B1:B5)]" />
 
             <Spacing />
             <Spacing />
@@ -33,16 +64,15 @@ export default function Page() {
             <Spacing />
 
             <Paragraph>
-                In Timeline, a cell can reference its own previous value based
-                on which it calculates its new value. However, a time-aware cell
-                needs an initial value to start with. For this purpose, we
-                introduce the dual-assignment syntax that allows cells to have
-                up to two formulas.
+                When a cell is referencing its own previous value, it needs to
+                have an initial value to start with. For this purpose, Timeline
+                uses a dual-assignment syntax that allows cells to have up to
+                two formulas seperated by the <Highlighted code="=>" /> symbol.
             </Paragraph>
 
             <Spacing />
 
-            <CodeBlock code="= 0 => 5" />
+            <CodeBlock code="= 0 => A2[-1] + 1" />
 
             <Spacing />
 
@@ -50,7 +80,7 @@ export default function Page() {
                 The first formula specifies the cell&apos;s value at the first
                 time step, whereas the second formula specifies the cell&apos;s
                 value at all subsequent steps. If only one formula is provided,
-                it is treated as the primary formula.
+                it is used across all time steps.
             </Paragraph>
 
             <Spacing />
@@ -64,9 +94,10 @@ export default function Page() {
             <Spacing />
 
             <Paragraph>
-                To create a time-aware cell - a cell that references its own
-                previous value - we use brackets that specify the number of
-                steps to go back into history.
+                To create a time-aware cell that references its own previous
+                value, we first need to specify its initial value, then
+                reference its previous value using which we calculate its new
+                value.
             </Paragraph>
 
             <Spacing />
@@ -76,10 +107,13 @@ export default function Page() {
             <Spacing />
 
             <Paragraph>
-                In this example, <Highlighted code="A1" /> is initially set to{" "}
+                The above example represents a simple counter, where{" "}
+                <Highlighted code="A1" /> is initially set to{" "}
                 <Highlighted code="1" /> and in all subsequent steps, it
-                increments its previous value by <Highlighted code="1" />,
-                resulting in a simple counter.
+                increments its previous value by <Highlighted code="1" />. In
+                this way, <Highlighted code="A1" /> is calculated to{" "}
+                <Highlighted code="1" />, then <Highlighted code="2" />,{" "}
+                <Highlighted code="3" /> and so on.
             </Paragraph>
 
             <Spacing />
@@ -93,8 +127,19 @@ export default function Page() {
             <Spacing />
 
             <Paragraph>
-                Using the same syntax, we can retrieve a range of previous
-                values of a cell.
+                Using the same negative-index-based syntax, we can retrieve a
+                range of previous values of a cell.
+            </Paragraph>
+
+            <Spacing />
+
+            <CodeBlock code="= B2[-3:-9]" />
+
+            <Spacing />
+
+            <Paragraph>
+                In this example, we a range of historical values of cell{" "}
+                <Highlighted code="B2" />.
             </Paragraph>
 
             <Spacing />
@@ -104,19 +149,8 @@ export default function Page() {
             <Spacing />
 
             <Paragraph>
-                In this example, we retrieve the last five values of cell{" "}
-                <Highlighted code="B2" />.
-            </Paragraph>
-
-            <Spacing />
-
-            <CodeBlock code="= B2[-2:-5]" />
-
-            <Spacing />
-
-            <Paragraph>
-                In this second example, we retrieve the values of cell{" "}
-                <Highlighted code="B2" /> from the second to the fifth step.
+                We can omit the first index to retrieve a range of previous
+                values starting from the current step backwards.
             </Paragraph>
 
             <Spacing />
@@ -130,38 +164,10 @@ export default function Page() {
             <Spacing />
 
             <Paragraph>
-                Traditional spreadsheets offer the ability to select a range of
-                cells on the spreadsheet. Timeline builds upon this idea by
-                allowing the user to select a range of previous values. What if
-                we combine these two ranges into a three-dimensional object in
-                time and space?
-            </Paragraph>
-
-            <Spacing />
-
-            <Paragraph>
-                To select a cell range, we use the following syntax:
-            </Paragraph>
-
-            <Spacing />
-
-            <CodeBlock code="= B2:C5" />
-
-            <Spacing />
-
-            <Paragraph>
-                To select a time range, we use the following syntax:
-            </Paragraph>
-
-            <Spacing />
-
-            <CodeBlock code="= B2:C5[-5]" />
-
-            <Spacing />
-
-            <Paragraph>
-                To select a three-dimensional range, we use the following
-                syntax:
+                Apart from time-aware ranges, you can also select a
+                three-dimensional range in space and time. For this purpose, you
+                can use a basic cell range syntax combined with the time
+                indexing syntax.
             </Paragraph>
 
             <Spacing />
@@ -171,9 +177,8 @@ export default function Page() {
             <Spacing />
 
             <Paragraph>
-                This construct retrieves a cell range of{" "}
-                <Highlighted code="B2:C5" /> in five different time steps,
-                resulting in a three-dimensional range.
+                The above example retrieves a several snapshots of historical
+                values of the <Highlighted code="B2:C5" /> cell range.
             </Paragraph>
         </div>
     );
