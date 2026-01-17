@@ -5,7 +5,7 @@ import { ArrowRight } from "lucide-react";
 export const PricingView = () => {
     return (
         <div
-            className="bg-sidebar lex scroll-anchor w-screen flex-col items-center border-t"
+            className="bg-sidebar flex scroll-anchor w-screen flex-col items-center border-t"
             id="pricing"
         >
             <div className="flex h-full w-full max-w-[1500px] flex-col items-center overflow-hidden px-5 py-20 md:px-25">
