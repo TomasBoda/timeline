@@ -66,7 +66,9 @@ export const EditMenu = () => {
             for (let ci = startCellCoords.ci; ci <= endCellCoords.ci; ci++) {
                 SpreadsheetData.update(
                     SpreadsheetUtils.cellCoordsToId({ ri, ci }),
-                    { formula: "" },
+                    {
+                        formula: "",
+                    },
                 );
             }
         }

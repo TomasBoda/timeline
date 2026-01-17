@@ -1,20 +1,34 @@
 import { Separator } from "@/components/ui/separator";
 import { FUNCTIONS_INFO_LIST } from "@/engine/functions";
 import React, { useMemo } from "react";
-import { CodeBlock, Heading1, Heading2, Heading3, Paragraph, Spacing } from "../../layout";
+import {
+    CodeBlock,
+    Heading1,
+    Heading2,
+    Heading3,
+    Paragraph,
+    Spacing,
+} from "../../layout";
 
 export default function Page() {
-
     const groupedFunctionList = useMemo(() => {
-        const categories = Array.from(new Set(FUNCTIONS_INFO_LIST.map(functionInfo => functionInfo.category)));
+        const categories = Array.from(
+            new Set(
+                FUNCTIONS_INFO_LIST.map(
+                    (functionInfo) => functionInfo.category,
+                ),
+            ),
+        );
 
-        return categories.map(category => {
+        return categories.map((category) => {
             return {
                 category,
-                functions: FUNCTIONS_INFO_LIST.filter(functionInfo => functionInfo.category === category),
+                functions: FUNCTIONS_INFO_LIST.filter(
+                    (functionInfo) => functionInfo.category === category,
+                ),
             };
         });
-    }, [FUNCTIONS_INFO_LIST]);
+    }, []);
 
     return (
         <div className="flex w-full flex-col items-start">
@@ -32,40 +46,34 @@ export default function Page() {
             <Spacing />
             <Spacing />
 
-            {groupedFunctionList.map(group => (
+            {groupedFunctionList.map((group) => (
                 <React.Fragment key={group.category}>
-                    <Heading2>
-                        {group.category} Functions
-                    </Heading2>
+                    <Heading2>{group.category} Functions</Heading2>
 
                     <Spacing />
                     <Spacing />
 
-                    {group.functions.map(func => (
+                    {group.functions.map((func) => (
                         <React.Fragment key={func.name}>
-                            <Heading3>
-                                {func.name}
-                            </Heading3>
-        
+                            <Heading3>{func.name}</Heading3>
+
                             <Paragraph>{func.description}</Paragraph>
-        
+
                             <Spacing />
-        
+
                             <CodeBlock code={func.example} />
-        
+
                             <Spacing />
                             <Spacing />
                         </React.Fragment>
                     ))}
-                    
+
                     <Spacing />
                     <Separator />
                     <Spacing />
                     <Spacing />
                 </React.Fragment>
             ))}
-
-            
         </div>
     );
 }

@@ -1,5 +1,12 @@
 import { Separator } from "@/components/ui/separator";
-import { Heading1, Paragraph, Spacing } from "../../layout";
+import {
+    Heading1,
+    Heading2,
+    Highlighted,
+    Paragraph,
+    Spacing,
+    Video,
+} from "../../layout";
 
 export default function Page() {
     return (
@@ -18,7 +25,53 @@ export default function Page() {
             <Spacing />
             <Spacing />
 
-            <Paragraph>This page is under construction.</Paragraph>
+            <Heading2>Create a Line Chart</Heading2>
+
+            <Spacing />
+
+            <Paragraph>
+                To create a line chart, define an array of two-dimensional
+                points, combine them into a line and render the line in the
+                graph.
+            </Paragraph>
+
+            <Spacing />
+
+            <Video src="/docs/line-chart-01.mp4" />
+
+            <Spacing />
+            <Spacing />
+            <Spacing />
+
+            <Heading2>Style the Line Chart</Heading2>
+
+            <Spacing />
+
+            <Paragraph>
+                You can change the color of the line by using the{" "}
+                <Highlighted code="STROKECOLOR" /> function.
+            </Paragraph>
+
+            <Spacing />
+
+            <Video src="/docs/line-chart-02.mp4" />
+
+            <Spacing />
+            <Spacing />
+            <Spacing />
+
+            <Heading2>Combine Multiple Line Charts</Heading2>
+
+            <Spacing />
+
+            <Paragraph>
+                You can combine multiple line charts into one using the{" "}
+                <Highlighted code="OVERLAY" /> function.
+            </Paragraph>
+
+            <Spacing />
+
+            <Video src="/docs/line-chart-03.mp4" />
         </div>
     );
 }

@@ -13,7 +13,7 @@ import {
     Hourglass,
     Parentheses,
     Play,
-    Sigma
+    Sigma,
 } from "lucide-react";
 import { Metadata } from "next";
 import React from "react";
@@ -186,11 +186,6 @@ const DOCUMENTATION = [
     {
         title: "Visualisation",
         items: [
-            {
-                icon: ChartPie,
-                title: "Introduction",
-                href: "/docs/visualisation/introduction",
-            },
             {
                 icon: ChartLine,
                 title: "Line charts",
