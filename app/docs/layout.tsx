@@ -225,6 +225,13 @@ const PreloadVideos = () => {
         "/docs/graphs-02.mp4",
         "/docs/graphs-03.mp4",
         "/docs/graphs-04.mp4",
+
+        "/docs/line-chart-01.mp4",
+        "/docs/line-chart-02.mp4",
+        "/docs/line-chart-03.mp4",
+
+        "/docs/bar-chart-01.mp4",
+        "/docs/bar-chart-02.mp4",
     ];
 
     return (
