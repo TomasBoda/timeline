@@ -10,12 +10,10 @@ import {
     ChartPie,
     Database,
     Folder,
-    Hammer,
     Hourglass,
     Parentheses,
     Play,
-    Sigma,
-    SquareFunction,
+    Sigma
 } from "lucide-react";
 import { Metadata } from "next";
 import React from "react";
@@ -148,6 +146,11 @@ const DOCUMENTATION = [
                 title: "Simulation",
                 href: "/docs/fundamentals/simulation",
             },
+            {
+                icon: Sigma,
+                title: "Functions",
+                href: "/docs/fundamentals/functions",
+            },
         ],
     },
     {
@@ -177,26 +180,6 @@ const DOCUMENTATION = [
                 icon: ChartColumn,
                 title: "Graphs",
                 href: "/docs/features/graphs",
-            },
-        ],
-    },
-    {
-        title: "Language",
-        items: [
-            {
-                icon: Sigma,
-                title: "Language syntax",
-                href: "/docs/language/syntax",
-            },
-            {
-                icon: Hammer,
-                title: "Basic constructs",
-                href: "/docs/language/constructs",
-            },
-            {
-                icon: SquareFunction,
-                title: "Supported functions",
-                href: "/docs/language/functions",
             },
         ],
     },
