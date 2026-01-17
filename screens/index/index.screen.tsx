@@ -1,6 +1,7 @@
 import { Footer } from "./components/footer.component";
 import { Header } from "./components/header.component";
 import { HeroView } from "./views/hero.view";
+import { PricingView } from "./views/pricing.view";
 
 export const IndexScreen = () => {
     return (
@@ -9,7 +10,9 @@ export const IndexScreen = () => {
 
             <div className="z-25">
                 <Header />
+
                 <HeroView />
+                <PricingView />
                 {/* <InfoView />
                 <PricingView />
                 <ModelsView />

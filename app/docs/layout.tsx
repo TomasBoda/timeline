@@ -63,7 +63,6 @@ export const Paragraph = ({ className, children }: TypographyProps) => {
 
 export const CodeBlock = ({
     className,
-    children,
     code,
 }: TypographyProps & { code: string }) => {
     return (
@@ -83,7 +82,6 @@ export const CodeBlock = ({
 
 export const Highlighted = ({
     className,
-    children,
     code,
 }: TypographyProps & { code: string }) => {
     return (
@@ -122,10 +120,10 @@ export const Video = ({ src }: { src: string }) => {
     return (
         <video
             src={src}
-            autoPlay={false}
+            autoPlay={true}
             muted
             loop
-            controls={true}
+            //controls={true}
             className="w-full rounded-lg border"
         />
     );

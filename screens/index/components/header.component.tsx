@@ -37,7 +37,7 @@ export const Header = () => {
                     />
                     <HeaderButton
                         label="Pricing"
-                        href="/pricing"
+                        href="/#pricing"
                         className="hidden md:block"
                     />
                     <HeaderButton label="Docs" href="/docs" />

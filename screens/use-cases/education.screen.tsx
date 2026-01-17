@@ -1,7 +1,15 @@
-import { EnterAnimation } from "@/components/animations/enter.animation";
-import { Separator } from "@/components/ui/separator";
 import { Footer } from "../index/components/footer.component";
 import { Header } from "../index/components/header.component";
+import {
+    Container,
+    Description,
+    Divider,
+    Heading,
+    Paragraph,
+    TitleDesktop,
+    TitleMobile,
+    Video,
+} from "./use-cases.screen";
 
 export const EducationScreen = () => {
     return (
@@ -15,47 +23,37 @@ export const EducationScreen = () => {
 
             <Header />
 
-            <div className="flex min-h-screen w-screen max-w-[1500px] flex-col items-start px-25 py-20 pt-40">
-                <EnterAnimation>
-                    <h1 className="text-primary text-6xl leading-[120%] font-normal tracking-tight">
-                        <span className="relative border-[1.5px] border-(--selection-border) bg-(--selection-bg) px-3 pt-0 pb-0">
-                            Education
-                            <div className="absolute right-[-4px] bottom-[-4px] z-35 h-[8px] w-[8px] cursor-cell rounded-full bg-(--selection-border)" />
-                        </span>{" "}
-                        of simulations
-                        <br />
-                        made easy in the spreadsheet.
-                    </h1>
-                </EnterAnimation>
+            <Container>
+                <TitleDesktop>
+                    <span className="relative border-[1.5px] border-(--selection-border) bg-(--selection-bg) px-3 pt-0 pb-0">
+                        Education
+                        <div className="absolute right-[-4px] bottom-[-4px] z-35 h-[8px] w-[8px] cursor-cell rounded-full bg-(--selection-border)" />
+                    </span>{" "}
+                    of simulations
+                    <br />
+                    made easy in the spreadsheet.
+                </TitleDesktop>
 
-                <EnterAnimation>
-                    <p className="text-primary mt-8 text-center text-2xl leading-[140%] font-medium">
-                        Great for creating interactive educational content with
-                        spreadsheet-based simulations.
-                    </p>
-                </EnterAnimation>
+                <TitleMobile>
+                    Education of simulations made easy in the spreadsheet.
+                </TitleMobile>
 
-                <Separator className="my-15" />
+                <Description>
+                    Great for creating interactive educational content with
+                    spreadsheet-based simulations.
+                </Description>
 
-                <h3 className="text-primary text-4xl leading-[120%] font-medium tracking-tight">
-                    Game Development
-                </h3>
+                <Divider />
 
-                <p className="text-primary mt-4 text-center text-xl leading-[140%] font-normal">
+                <Heading>Game Development</Heading>
+
+                <Paragraph>
                     Create a fully playable Flappy Bird clone directly inside
                     the spreadsheet.
-                </p>
+                </Paragraph>
 
-                <div className="bg-muted mt-10 w-full rounded-2xl border p-15">
-                    <video
-                        src="/showcase/education-01.mp4"
-                        autoPlay
-                        muted
-                        loop
-                        className="w-full rounded-2xl border"
-                    />
-                </div>
-            </div>
+                <Video src="/showcase/education-01.mp4" />
+            </Container>
 
             <Footer />
         </div>

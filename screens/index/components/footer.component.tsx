@@ -9,7 +9,7 @@ import {
 
 export const Footer = () => {
     return (
-        <div className="flex w-screen flex-col items-center bg-[rgb(17,17,17)] px-5 pt-20 pb-15 md:p-25">
+        <div className="flex w-screen flex-col items-center bg-[rgb(17,17,17)] px-5 pt-10 pb-15 md:p-25 md:pt-20">
             <div className="flex w-full max-w-[1500px] flex-col items-start">
                 <div className="flex w-full flex-row items-end">
                     <div className="flex flex-col items-start">
@@ -39,7 +39,11 @@ export const Footer = () => {
                         Use Cases
                     </a>
 
-                    <a className="text-primary-foreground/60 hover:text-primary-foreground cursor-default text-lg font-normal transition-all md:px-3">
+                    {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+                    <a
+                        href="/#pricing"
+                        className="text-primary-foreground/60 hover:text-primary-foreground cursor-default text-lg font-normal transition-all md:px-3"
+                    >
                         Pricing
                     </a>
 
@@ -50,16 +54,44 @@ export const Footer = () => {
                         Docs
                     </a>
 
-                    <a className="text-primary-foreground/60 hover:text-primary-foreground cursor-default pr-0 text-lg font-normal transition-all md:px-3">
-                        GitHub
-                    </a>
-
                     <div className="flex-1" />
 
-                    <div className="flex flex-row items-center gap-3 pt-5 md:pt-0">
-                        <Github color="white" className="size-5" />
-                        <Twitter color="white" className="size-5" />
-                        <Linkedin color="white" className="size-5" />
+                    <div className="flex flex-row items-center gap-4 pt-5 md:pt-0">
+                        <a
+                            href="https://github.com/TomasBoda"
+                            target="_blank"
+                            className="cursor-default"
+                        >
+                            <Github
+                                color="var(--primary-foreground)"
+                                className="size-5"
+                                strokeWidth={1.5}
+                            />
+                        </a>
+
+                        <a
+                            href="https://x.com/tomas_boda"
+                            target="_blank"
+                            className="cursor-default"
+                        >
+                            <Twitter
+                                color="var(--primary-foreground)"
+                                className="size-5"
+                                strokeWidth={1.5}
+                            />
+                        </a>
+
+                        <a
+                            href="https://www.linkedin.com/in/boda-tomas/"
+                            target="_blank"
+                            className="cursor-default"
+                        >
+                            <Linkedin
+                                color="var(--primary-foreground)"
+                                className="size-5"
+                                strokeWidth={1.5}
+                            />
+                        </a>
                     </div>
                 </div>
 
@@ -77,20 +109,21 @@ export const Footer = () => {
 
                 <div className="bg-primary-foreground/10 mt-10 mb-10 h-px w-full" />
 
-                <div className="flex w-full flex-row items-center gap-5">
+                <div className="flex w-full flex-col items-start justify-between gap-3 md:flex-row md:items-center">
                     <div className="text-primary-foreground/60 text-md cursor-default">
                         © 2026 Timeline. All rights reserved.
                     </div>
 
-                    {/* <div className="flex-1" />
-
-                    <a className="text-primary-foreground/60 text-md hover:text-primary-foreground cursor-default transition-colors">
-                        Privacy Policy
-                    </a>
-
-                    <a className="text-primary-foreground/60 text-md hover:text-primary-foreground cursor-default transition-colors">
-                        Terms of Use
-                    </a> */}
+                    <div className="text-primary-foreground/60 text-md cursor-default">
+                        Made by{" "}
+                        <a
+                            href="https://tomasboda.com"
+                            target="_blank"
+                            className="cursor-default underline-offset-2 hover:underline"
+                        >
+                            Tomas Boda
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>
