@@ -22,6 +22,7 @@ export const SUPPORTED_FUNCTIONS = [
     "COS",
     "TAN",
     "ATAN",
+    "HYPOT",
     "RADIANS",
     "LOG",
     "EXP",
@@ -189,6 +190,13 @@ const FUNCTIONS_INFO: {
         description:
             "This function returns the arctangent of the provided numeric value.",
         example: "= ATAN(45, 45)",
+        category: "Math",
+    },
+    HYPOT: {
+        name: "HYPOT",
+        description:
+            "This function returns the hypotenuse of the provided numeric values.",
+        example: "= HYPOT(45, 45)",
         category: "Math",
     },
     RADIANS: {
@@ -598,6 +606,7 @@ export const FUNCTIONS: { [key in FunctionName]: FuncCall } = {
     COS: MathFunctions.cos,
     TAN: MathFunctions.tan,
     ATAN: MathFunctions.atan,
+    HYPOT: MathFunctions.hypot,
     RADIANS: MathFunctions.radians,
     LOG: MathFunctions.log,
     EXP: MathFunctions.exp,

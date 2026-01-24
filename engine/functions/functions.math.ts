@@ -74,6 +74,14 @@ export namespace MathFunctions {
         return createNumber(result);
     };
 
+    // HYPOT (NUMBER, NUMBER)
+    export const hypot = ({ args }: FuncProps): Value => {
+        const value1 = expectNumber(args, 0);
+        const value2 = expectNumber(args, 1);
+        const result = Math.hypot(value1.value, value2.value);
+        return createNumber(result);
+    };
+
     // NORM ()
     export const norm = (): Value => {
         const randNorm = () => {
