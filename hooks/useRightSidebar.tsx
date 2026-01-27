@@ -2,7 +2,6 @@
 
 import { Model } from "@/api/model";
 import { GraphSidebar } from "@/components/sidebars/graph.sidebar";
-import { useOnborda } from "onborda";
 import {
     createContext,
     ReactNode,
@@ -25,13 +24,15 @@ const RightSidebarContext = createContext<RightSidebarContextType | undefined>(
 );
 interface RightSidebarProviderProps {
     user?: Model.User;
-    content: ReactNode;
+    topContent?: ReactNode;
+    sidebarContent: ReactNode;
     defaultOpen?: boolean;
 }
 
 export function RightSidebarProvider({
     user,
-    content,
+    topContent,
+    sidebarContent,
     defaultOpen = false,
 }: RightSidebarProviderProps) {
     const tour = useTour();
@@ -64,21 +65,28 @@ export function RightSidebarProvider({
     return (
         <RightSidebarContext.Provider value={value}>
             {tour.isVisible ? (
-                <>{content}</>
+                <>
+                    {topContent}
+                    {sidebarContent}
+                </>
             ) : (
-                <div
-                    className="grid h-screen w-screen flex-1 grid-cols-[1fr_600px] overflow-hidden"
-                    style={{
-                        width: isOpen ? "100vw" : "calc(100vw + 600px)",
-                        transition: "width 300ms ease",
-                    }}
-                >
-                    <div className="flex w-full min-w-0 flex-1 flex-col overflow-hidden">
-                        {content}
-                    </div>
+                <div className="flex h-full w-full flex-col overflow-hidden">
+                    {topContent}
 
-                    <div className="bg-background w-full shrink-0 overflow-auto border-l transition-all duration-300 ease-in-out">
-                        {type === "graph" && <GraphSidebar />}
+                    <div
+                        className="grid flex-1 grid-cols-[1fr_600px] overflow-hidden"
+                        style={{
+                            width: isOpen ? "100%" : "calc(100% + 600px)",
+                            transition: "width 300ms ease",
+                        }}
+                    >
+                        <div className="flex w-full min-w-0 flex-1 flex-col overflow-hidden">
+                            {sidebarContent}
+                        </div>
+
+                        <div className="bg-background w-full shrink-0 overflow-auto border-l transition-all duration-300 ease-in-out">
+                            {type === "graph" && <GraphSidebar />}
+                        </div>
                     </div>
                 </div>
             )}

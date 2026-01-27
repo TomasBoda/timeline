@@ -41,6 +41,7 @@ export const FileMenu = ({ user, project }: FileMenuProps) => {
     };
 
     const onSettingsClick = () => {
+        if (!user) return;
         dialog.open(DIALOGS.SETTINGS, { user });
     };
 

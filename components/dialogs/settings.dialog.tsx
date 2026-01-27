@@ -1,20 +1,9 @@
 "use client";
 
-import {
-    Globe,
-    HomeIcon,
-    Keyboard,
-    Lock,
-    LogOut,
-    Moon,
-    Paintbrush,
-    Sun,
-    UserRound,
-} from "lucide-react";
+import { Lock, LogOut, UserRound } from "lucide-react";
 
 import { Api } from "@/api/api";
 import { Model } from "@/api/model";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
     DialogContent,
     DialogDescription,
@@ -22,7 +11,6 @@ import {
 } from "@/components/ui/dialog";
 import {
     Field,
-    FieldContent,
     FieldDescription,
     FieldGroup,
     FieldLabel,
@@ -30,14 +18,12 @@ import {
     FieldSet,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
     Sidebar,
     SidebarContent,
     SidebarGroup,
     SidebarGroupContent,
     SidebarGroupLabel,
-    SidebarMenu,
     SidebarMenuButton,
     SidebarMenuItem,
     SidebarProvider,
@@ -49,163 +35,11 @@ import { Button } from "../ui/button";
 import { Separator } from "../ui/separator";
 import { Spinner } from "../ui/spinner";
 
-const GeneralTab = () => {
-    return (
-        <div className="flex h-full w-full flex-col items-start gap-1">
-            <h1 className="text-xl font-semibold">General</h1>
-            <p className="text-muted-foreground text-sm">
-                Configure your general settings.
-            </p>
-        </div>
-    );
-};
-
-const AccessibilityTab = () => {
-    return (
-        <div className="flex h-full w-full flex-col items-start gap-1">
-            <h1 className="text-xl font-semibold">Accessibility</h1>
-            <p className="text-muted-foreground text-sm">
-                Customize your accessibility settings.
-            </p>
-        </div>
-    );
-};
-
-const PrivacyTab = () => {
-    return (
-        <div className="flex h-full w-full flex-col items-start gap-1">
-            <h1 className="text-xl font-semibold">Privacy</h1>
-            <p className="text-muted-foreground text-sm">
-                Customize your privacy settings.
-            </p>
-        </div>
-    );
-};
-
-const AppearanceTab = () => {
-    const [theme, setTheme] = useState("light");
-
-    return (
-        <div className="flex h-full w-full flex-col items-start gap-1">
-            <h1 className="text-xl font-semibold">Appearance</h1>
-            <p className="text-muted-foreground text-sm">
-                Customize your appearance settings.
-            </p>
-
-            <FieldGroup className="mt-3 gap-3">
-                <Field className="gap-2">
-                    <FieldLabel>Theme</FieldLabel>
-
-                    <FieldContent className="flex flex-row gap-2">
-                        <Label className="hover:bg-accent/50 flex w-full items-start gap-5 rounded-lg border p-3 has-aria-checked:border-[rgb(140,108,209)] has-aria-checked:bg-[rgba(140,108,209,0.1)] dark:has-aria-checked:border-blue-900 dark:has-aria-checked:bg-blue-950">
-                            <Checkbox
-                                checked={theme === "light"}
-                                defaultChecked={theme === "light"}
-                                onCheckedChange={(value) =>
-                                    setTheme(
-                                        (value as boolean) ? "light" : "dark",
-                                    )
-                                }
-                                className="data-[state=checked]:border-[rgb(140,108,209)] data-[state=checked]:bg-[rgb(140,108,209)] data-[state=checked]:text-white dark:data-[state=checked]:border-[rgb(140,108,209)] dark:data-[state=checked]:bg-blue-700"
-                            />
-
-                            <div className="grid gap-1.5 font-normal">
-                                <Sun className="mb-2 size-5" />
-
-                                <p className="text-sm leading-none font-medium">
-                                    Light mode
-                                </p>
-                                <p className="text-muted-foreground text-sm">
-                                    Enable light mode.
-                                </p>
-                            </div>
-                        </Label>
-
-                        <Label className="hover:bg-accent/50 flex w-full items-start gap-5 rounded-lg border p-3 has-aria-checked:border-[rgb(140,108,209)] has-aria-checked:bg-[rgba(140,108,209,0.1)] dark:has-aria-checked:border-blue-900 dark:has-aria-checked:bg-blue-950">
-                            <Checkbox
-                                checked={theme === "dark"}
-                                defaultChecked={theme === "dark"}
-                                onCheckedChange={(value) =>
-                                    setTheme(
-                                        (value as boolean) ? "dark" : "light",
-                                    )
-                                }
-                                className="data-[state=checked]:border-[rgb(140,108,209)] data-[state=checked]:bg-[rgb(140,108,209)] data-[state=checked]:text-white dark:data-[state=checked]:border-[rgb(140,108,209)] dark:data-[state=checked]:bg-blue-700"
-                            />
-
-                            <div className="grid gap-1.5 font-normal">
-                                <Moon className="mb-2 size-5" />
-
-                                <p className="text-sm leading-none font-medium">
-                                    Dark mode
-                                </p>
-                                <p className="text-muted-foreground text-sm">
-                                    Enable dark mode.
-                                </p>
-                            </div>
-                        </Label>
-                    </FieldContent>
-                </Field>
-            </FieldGroup>
-        </div>
-    );
-};
-
-const LanguageTab = () => {
-    return (
-        <div className="flex h-full w-full flex-col items-start gap-1">
-            <h1 className="text-xl font-semibold">Language</h1>
-            <p className="text-muted-foreground text-sm">
-                Customize your language settings.
-            </p>
-        </div>
-    );
-};
-
 interface AccountTabProps {
     user: Model.User;
 }
 
 const AccountTab = ({ user }: AccountTabProps) => {
-    const message = useMessage();
-
-    const [oldPassword, setOldPassword] = useState("");
-    const [newPassword, setNewPassword] = useState("");
-
-    const [loading, setLoading] = useState(false);
-
-    const onChangePasswordClick = async () => {
-        if (oldPassword.trim() === "") {
-            message.show(MessageType.Error, "Old password cannot be empty");
-            return;
-        }
-
-        if (newPassword.trim() === "") {
-            message.show(MessageType.Error, "New password cannot be empty");
-            return;
-        }
-
-        setLoading(true);
-
-        const response = await Api.Auth.changePassword({
-            user,
-            oldPassword: oldPassword.trim(),
-            newPassword: newPassword.trim(),
-        });
-
-        if (response.error) {
-            setLoading(false);
-            message.show(MessageType.Error, response.error);
-            return;
-        }
-
-        setLoading(false);
-        message.show(MessageType.Success, "Password updated successfully");
-
-        setOldPassword("");
-        setNewPassword("");
-    };
-
     return (
         <div className="flex h-full w-full flex-col items-start gap-1">
             <h1 className="text-xl font-semibold">Account</h1>
@@ -248,10 +82,62 @@ const AccountTab = ({ user }: AccountTabProps) => {
                     </FieldGroup>
                 </FieldSet>
             </FieldGroup>
+        </div>
+    );
+};
 
-            <Separator className="my-5" />
+interface PasswordTabProps {
+    user: Model.User;
+}
 
-            <FieldGroup>
+const PasswordTab = ({ user }: PasswordTabProps) => {
+    const message = useMessage();
+
+    const [oldPassword, setOldPassword] = useState("");
+    const [newPassword, setNewPassword] = useState("");
+
+    const [loading, setLoading] = useState(false);
+
+    const onChangePasswordClick = async () => {
+        if (oldPassword.trim() === "") {
+            message.show(MessageType.Error, "Old password cannot be empty");
+            return;
+        }
+
+        if (newPassword.trim() === "") {
+            message.show(MessageType.Error, "New password cannot be empty");
+            return;
+        }
+
+        setLoading(true);
+
+        const response = await Api.Auth.changePassword({
+            user,
+            oldPassword: oldPassword.trim(),
+            newPassword: newPassword.trim(),
+        });
+
+        if (response.error) {
+            setLoading(false);
+            message.show(MessageType.Error, response.error);
+            return;
+        }
+
+        setLoading(false);
+        message.show(MessageType.Success, "Password updated successfully");
+
+        setOldPassword("");
+        setNewPassword("");
+    };
+
+    return (
+        <div className="flex h-full w-full flex-col items-start gap-1">
+            <h1 className="text-xl font-semibold">Password</h1>
+            <p className="text-muted-foreground text-sm">
+                Manage your account password settings.
+            </p>
+
+            <FieldGroup className="mt-5">
                 <FieldSet className="gap-3">
                     <FieldLegend className="mb-2">Change password</FieldLegend>
                     <FieldDescription>Change your password.</FieldDescription>
@@ -273,7 +159,7 @@ const AccountTab = ({ user }: AccountTabProps) => {
 
                             <Input
                                 type="password"
-                                placeholder="Repeat password"
+                                placeholder="New password"
                                 value={newPassword}
                                 onChange={(e) => setNewPassword(e.target.value)}
                             />
@@ -295,14 +181,14 @@ const AccountTab = ({ user }: AccountTabProps) => {
 };
 
 interface SettingsDialogProps {
-    user?: Model.User;
+    user: Model.User;
     onClose?: () => void;
 }
 
 export const SettingsDialog = ({ user, onClose }: SettingsDialogProps) => {
     const dialog = useDialog();
 
-    const [tab, setTab] = useState("appearance");
+    const [tab, setTab] = useState("account");
 
     const onSignOutClick = async (event: MouseEvent<HTMLDivElement>) => {
         event.preventDefault();
@@ -314,7 +200,7 @@ export const SettingsDialog = ({ user, onClose }: SettingsDialogProps) => {
     };
 
     return (
-        <DialogContent className="overflow-hidden p-0 md:max-h-[500px] md:max-w-[700px] lg:max-w-[800px]">
+        <DialogContent className="overflow-hidden p-0 md:max-h-[450px] md:max-w-[750px]">
             <DialogTitle className="sr-only">Settings</DialogTitle>
             <DialogDescription className="sr-only">
                 Customize your settings here.
@@ -324,65 +210,16 @@ export const SettingsDialog = ({ user, onClose }: SettingsDialogProps) => {
                 <Sidebar collapsible="none" className="hidden border-r md:flex">
                     <SidebarContent className="gap-0">
                         <SidebarGroup>
-                            <SidebarGroupLabel>General</SidebarGroupLabel>
-                            <SidebarGroupContent>
-                                <SidebarMenu>
-                                    <SidebarMenuItem>
-                                        <SidebarMenuButton asChild>
-                                            <div
-                                                className="cursor-default"
-                                                onClick={() =>
-                                                    setTab("general")
-                                                }
-                                            >
-                                                <HomeIcon />
-                                                <span>General</span>
-                                            </div>
-                                        </SidebarMenuButton>
-                                    </SidebarMenuItem>
-
-                                    <SidebarMenuItem>
-                                        <SidebarMenuButton asChild>
-                                            <div
-                                                className="cursor-default"
-                                                onClick={() =>
-                                                    setTab("accessibility")
-                                                }
-                                            >
-                                                <Keyboard />
-                                                <span>Accessibility</span>
-                                            </div>
-                                        </SidebarMenuButton>
-                                    </SidebarMenuItem>
-
-                                    <SidebarMenuItem>
-                                        <SidebarMenuButton asChild>
-                                            <div
-                                                className="cursor-default"
-                                                onClick={() =>
-                                                    setTab("privacy")
-                                                }
-                                            >
-                                                <Lock />
-                                                <span>Privacy</span>
-                                            </div>
-                                        </SidebarMenuButton>
-                                    </SidebarMenuItem>
-                                </SidebarMenu>
-                            </SidebarGroupContent>
-                        </SidebarGroup>
-
-                        <SidebarGroup>
-                            <SidebarGroupLabel>Personalise</SidebarGroupLabel>
+                            <SidebarGroupLabel>Account</SidebarGroupLabel>
                             <SidebarGroupContent>
                                 <SidebarMenuItem>
                                     <SidebarMenuButton asChild>
                                         <div
                                             className="cursor-default"
-                                            onClick={() => setTab("appearance")}
+                                            onClick={() => setTab("account")}
                                         >
-                                            <Paintbrush />
-                                            <span>Appearance</span>
+                                            <UserRound />
+                                            <span>Account</span>
                                         </div>
                                     </SidebarMenuButton>
                                 </SidebarMenuItem>
@@ -391,58 +228,35 @@ export const SettingsDialog = ({ user, onClose }: SettingsDialogProps) => {
                                     <SidebarMenuButton asChild>
                                         <div
                                             className="cursor-default"
-                                            onClick={() => setTab("language")}
+                                            onClick={() => setTab("password")}
                                         >
-                                            <Globe />
-                                            <span>Language</span>
+                                            <Lock />
+                                            <span>Password</span>
+                                        </div>
+                                    </SidebarMenuButton>
+                                </SidebarMenuItem>
+
+                                <Separator className="my-2" />
+
+                                <SidebarMenuItem>
+                                    <SidebarMenuButton asChild>
+                                        <div
+                                            className="cursor-default"
+                                            onClick={onSignOutClick}
+                                        >
+                                            <LogOut />
+                                            <span>Sign out</span>
                                         </div>
                                     </SidebarMenuButton>
                                 </SidebarMenuItem>
                             </SidebarGroupContent>
                         </SidebarGroup>
-
-                        {user && (
-                            <SidebarGroup>
-                                <SidebarGroupLabel>Account</SidebarGroupLabel>
-                                <SidebarGroupContent>
-                                    <SidebarMenuItem>
-                                        <SidebarMenuButton asChild>
-                                            <div
-                                                className="cursor-default"
-                                                onClick={() =>
-                                                    setTab("account")
-                                                }
-                                            >
-                                                <UserRound />
-                                                <span>Account</span>
-                                            </div>
-                                        </SidebarMenuButton>
-                                    </SidebarMenuItem>
-
-                                    <SidebarMenuItem>
-                                        <SidebarMenuButton asChild>
-                                            <div
-                                                className="cursor-default"
-                                                onClick={onSignOutClick}
-                                            >
-                                                <LogOut />
-                                                <span>Sign out</span>
-                                            </div>
-                                        </SidebarMenuButton>
-                                    </SidebarMenuItem>
-                                </SidebarGroupContent>
-                            </SidebarGroup>
-                        )}
                     </SidebarContent>
                 </Sidebar>
 
                 <div className="h-full w-full px-6 py-5">
-                    {tab === "general" && <GeneralTab />}
-                    {tab === "accessibility" && <AccessibilityTab />}
-                    {tab === "privacy" && <PrivacyTab />}
-                    {tab === "appearance" && <AppearanceTab />}
                     {tab === "account" && user && <AccountTab user={user} />}
-                    {tab === "language" && <LanguageTab />}
+                    {tab === "password" && user && <PasswordTab user={user} />}
                 </div>
             </SidebarProvider>
         </DialogContent>

@@ -181,8 +181,8 @@ export type DialogDefinitions = {
     };
 
     [DIALOGS.SETTINGS]: {
-        component: ComponentType<{ user?: Model.User }>;
-        props: { user?: Model.User };
+        component: ComponentType<{ user: Model.User }>;
+        props: { user: Model.User };
     };
 };
 

@@ -19,30 +19,6 @@ import { Formula } from "./formula/formula.component";
 import { Spreadsheet } from "./spreadsheet.component";
 import { Toolbar } from "./toolbar/toolbar.component";
 
-interface SpreadsheetContentProps {
-    user?: Model.User;
-    project?: Model.Project;
-    projects?: Model.ProjectPartial[];
-    datasets?: Model.Dataset[];
-}
-
-const SpreadsheetContent = ({
-    user,
-    project,
-    projects,
-    datasets,
-}: SpreadsheetContentProps) => {
-    const props = { user, project, projects, datasets };
-
-    return (
-        <>
-            <Toolbar {...props} />
-            <Formula />
-            <Spreadsheet {...props} />
-        </>
-    );
-};
-
 interface SpreadsheetScreenProps {
     user?: Model.User;
     project?: Model.Project;
@@ -99,8 +75,16 @@ export const SpreadsheetScreen = ({
                                                                             user={
                                                                                 user
                                                                             }
-                                                                            content={
-                                                                                <SpreadsheetContent
+                                                                            topContent={
+                                                                                <>
+                                                                                    <Toolbar
+                                                                                        {...props}
+                                                                                    />
+                                                                                    <Formula />
+                                                                                </>
+                                                                            }
+                                                                            sidebarContent={
+                                                                                <Spreadsheet
                                                                                     {...props}
                                                                                 />
                                                                             }
