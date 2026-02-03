@@ -1,36 +1,65 @@
 import { cn } from "@/lib/utils";
 import { ChartNoAxesGantt } from "lucide-react";
 
-interface LogoProps {
-    className?: string;
+type LogoVariant = "icon" | "icon-sm" | "full";
+
+export interface LogoProps {
+    variant: LogoVariant;
+    href?: string;
 }
 
-export const Logo = ({ className }: LogoProps) => {
-    return (
-        <>
-            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+export const Logo = ({ variant, href }: LogoProps) => {
+    if (variant === "icon") {
+        return (
             <a
-                className={cn(
-                    "flex cursor-default flex-row items-center font-semibold tracking-wider",
-                    className,
-                )}
-                href="/"
+                href={href}
+                className="flex h-8 w-8 cursor-default flex-col items-center justify-center rounded-lg bg-(--selection-border)"
             >
-                TIM
                 <ChartNoAxesGantt
                     className={cn("text-primary size-4.5")}
                     strokeWidth={2}
-                    color="var(--selection-border)"
-                    fill="var(--selection-bg)"
-                />
-                LIN
-                <ChartNoAxesGantt
-                    className={cn("text-primary size-4.5")}
-                    strokeWidth={2}
-                    color="var(--selection-border)"
+                    color="white"
                     fill="var(--selection-bg)"
                 />
             </a>
-        </>
-    );
+        );
+    }
+
+    if (variant === "icon-sm") {
+        return (
+            <a
+                href={href}
+                className="flex h-6 w-6 cursor-default flex-col items-center justify-center rounded-md bg-(--selection-border)"
+            >
+                <ChartNoAxesGantt
+                    className={cn("text-primary size-3.5")}
+                    strokeWidth={2}
+                    color="white"
+                    fill="var(--selection-bg)"
+                />
+            </a>
+        );
+    }
+
+    if (variant === "full") {
+        return (
+            <a
+                href={href}
+                className="flex cursor-default flex-row items-center gap-2.5"
+            >
+                <div className="flex h-6 w-6 flex-col items-center justify-center rounded-md bg-(--selection-border)">
+                    <ChartNoAxesGantt
+                        className={cn("text-primary size-3.5")}
+                        strokeWidth={2}
+                        color="white"
+                        fill="var(--selection-bg)"
+                    />
+                </div>
+
+                <div className="text-md font-semibold tracking-tight">
+                    TIMELINE
+                </div>
+            </a>
+        );
+    }
 };

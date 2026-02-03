@@ -1,6 +1,7 @@
 import { Logo } from "@/components/logo.component";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { ChartNoAxesGantt } from "lucide-react";
 
 interface HeaderButtonProps {
     label: string;
@@ -23,23 +24,17 @@ const HeaderButton = ({ label, href, className }: HeaderButtonProps) => {
 
 export const Header = () => {
     return (
-        <div className="fixed top-0 left-0 z-100 flex w-screen flex-row items-center justify-center px-5 pt-6 md:px-0">
-            <div className="glass flex w-full flex-row items-center rounded-full border bg-white p-1 md:w-auto">
-                <Logo className="ml-4" />
+        <div className="fixed top-0 left-0 z-100 flex w-screen flex-row items-center justify-center px-5 pt-3 md:px-0 md:pt-6">
+            <div className="glass-header flex w-full flex-row items-center justify-between rounded-full border bg-white p-1 md:w-auto">
+                <div className="ml-2">
+                    <Logo variant="full" href="/" />
+                </div>
 
-                <div className="flex-1 md:hidden" />
+                <div className="mx-6 hidden flex-row items-center md:flex">
+                    <HeaderButton label="Use Cases" href="/use-cases" />
 
-                <div className="mx-5 flex flex-row items-center">
-                    <HeaderButton
-                        label="Use Cases"
-                        href="/use-cases"
-                        className="hidden md:block"
-                    />
-                    <HeaderButton
-                        label="Pricing"
-                        href="/#pricing"
-                        className="hidden md:block"
-                    />
+                    <HeaderButton label="Pricing" href="/pricing" />
+
                     <HeaderButton label="Docs" href="/docs" />
                 </div>
 

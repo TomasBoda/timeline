@@ -79,7 +79,7 @@ export const SimulationOptions = () => {
                     <Button
                         variant="ghost"
                         size="sm"
-                        className="font-mono shadow-none"
+                        className="w-10 font-mono shadow-none"
                     >
                         {stepper.step + 1}
                     </Button>
@@ -101,27 +101,19 @@ export const SimulationOptions = () => {
             <Separator orientation="vertical" className="mx-2 h-5!" />
 
             <div id="tour-play" className="flex flex-row items-center">
-                <Hint label="Play">
-                    <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        onClick={play}
-                        disabled={stepper.isPlaying}
-                    >
-                        <Play />
-                    </Button>
-                </Hint>
-
-                <Hint label="Pause">
-                    <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        onClick={pause}
-                        disabled={!stepper.isPlaying}
-                    >
-                        <Pause />
-                    </Button>
-                </Hint>
+                {stepper.isPlaying ? (
+                    <Hint label="Pause">
+                        <Button variant="ghost" size="icon-sm" onClick={pause}>
+                            <Pause />
+                        </Button>
+                    </Hint>
+                ) : (
+                    <Hint label="Play">
+                        <Button variant="ghost" size="icon-sm" onClick={play}>
+                            <Play />
+                        </Button>
+                    </Hint>
+                )}
 
                 <Hint label="Stop">
                     <Button

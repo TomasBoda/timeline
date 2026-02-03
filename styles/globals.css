@@ -1,3 +1,5 @@
+@import url("https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Nabla&display=swap");
+
 @import "tailwindcss";
 @import "tw-animate-css";
 
@@ -176,7 +178,7 @@
     }
 }
 
-.glass {
+.glass-header {
     background-color: rgba(255, 255, 255, 0.7);
     backdrop-filter: blur(20px);
 }
@@ -188,4 +190,8 @@ body {
 
 .scroll-anchor {
     scroll-margin-top: 100px;
+}
+
+.landing-geist * {
+    font-family: "Geist", sans-serif;
 }

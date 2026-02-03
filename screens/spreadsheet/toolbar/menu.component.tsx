@@ -3,17 +3,12 @@
 import { Model } from "@/api/model";
 import { Debug } from "@/components/debug.component";
 import { Hint } from "@/components/hint.component";
+import { Logo } from "@/components/logo.component";
 import { Button } from "@/components/ui/button";
 import { Menubar } from "@/components/ui/menubar";
 import { DIALOGS, useDialog } from "@/hooks/useDialog";
 import { useTour } from "@/hooks/useTour";
-import {
-    ChartNoAxesGantt,
-    CircleQuestionMark,
-    LogOut,
-    Settings,
-    UserRound,
-} from "lucide-react";
+import { CircleQuestionMark, LogOut, Settings, UserRound } from "lucide-react";
 import { EditMenu } from "./menus/edit.menu";
 import { FileMenu } from "./menus/file.menu";
 import { FormatMenu } from "./menus/format.menu";
@@ -52,15 +47,9 @@ export const Menu = ({ user, project, projects, datasets }: MenuProps) => {
             style={project ? { gridTemplateColumns: "1fr auto 1fr" } : {}}
         >
             <div className="flex flex-row items-center gap-2">
-                {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-                <a href="/" className="cursor-default">
-                    <ChartNoAxesGantt
-                        className="text-primary mr-1 ml-1 size-5"
-                        strokeWidth={2}
-                        color="var(--selection-border)"
-                        fill="var(--selection-bg)"
-                    />
-                </a>
+                <div className="ml-1">
+                    <Logo variant="icon-sm" href="/" />
+                </div>
 
                 <Menubar className="h-auto border-none bg-transparent! p-0! shadow-none">
                     <FileMenu user={user} project={project} />

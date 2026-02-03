@@ -261,7 +261,9 @@ export default async function DocsLayout({ children }: DocsLayoutProps) {
             <div className="grid w-full max-w-[1550px] grid-cols-[auto_1fr]">
                 <div className="scrollbar-hidden sticky top-0 h-screen overflow-y-auto p-20">
                     <div className="flex flex-col items-start">
-                        <Logo className="mb-8 ml-2" />
+                        <div className="mb-8 ml-2">
+                            <Logo variant="full" href="/" />
+                        </div>
 
                         {DOCUMENTATION.map((section, index) => (
                             <React.Fragment key={section.title}>

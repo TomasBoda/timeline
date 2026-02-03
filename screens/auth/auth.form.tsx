@@ -33,13 +33,15 @@ export const AuthForm = ({ title, subtitle, children }: AuthFormProps) => {
                     <form className="flex flex-col gap-3">
                         <div className="mb-4 flex flex-col items-center gap-2 text-center">
                             {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-                            <a href="/" className="cursor-default">
-                                <ChartNoAxesGantt
-                                    className="text-primary mb-3 size-8"
-                                    strokeWidth={2}
-                                    color="var(--selection-border)"
-                                    fill="var(--selection-bg)"
-                                />
+                            <a href="/" className="mb-4 cursor-default">
+                                <div className="flex h-8 w-8 flex-col items-center justify-center rounded-lg bg-(--selection-border)">
+                                    <ChartNoAxesGantt
+                                        className="text-primary size-4.5"
+                                        strokeWidth={2}
+                                        color="white"
+                                        fill="var(--selection-bg)"
+                                    />
+                                </div>
                             </a>
 
                             <h1 className="text-3xl font-medium">{title}</h1>
