@@ -255,6 +255,7 @@ export namespace Api {
                     description,
                     public: isPublic,
                     data,
+                    updated_at: new Date().toISOString(),
                 })
                 .eq("id", project.id)
                 .select()
@@ -272,7 +273,7 @@ export namespace Api {
         };
 
         interface DeleteProjectProps {
-            project: Model.Project;
+            project: Model.ProjectPartial;
         }
 
         type DeleteProjectResponse = Promise<Response<void>>;

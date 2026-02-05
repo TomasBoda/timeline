@@ -10,7 +10,6 @@ export const metadata: Metadata = {
 
 interface UserData {
     user: Model.User;
-    projects: Model.ProjectPartial[];
 }
 
 const fetchUserData = async (): Promise<UserData | undefined> => {
@@ -37,31 +36,17 @@ const fetchUserData = async (): Promise<UserData | undefined> => {
 
     const user = getUserResponse.data[0];
 
-    const getProjectsResponse = await supabase
-        .from("projects")
-        .select("id, user_id, title, description, public, created_at")
-        .eq("user_id", response.data.user.id)
-        .order("created_at", { ascending: false })
-        .overrideTypes<Model.ProjectPartial[]>();
-
-    if (getProjectsResponse.error) {
-        return undefined;
-    }
-
-    const projects = getProjectsResponse.data ?? [];
-
-    return { user, projects };
+    return { user };
 };
 
 export default async function Page() {
     const userData = await fetchUserData();
 
     const user = userData?.user;
-    const projects = userData?.projects;
 
     if (!user) {
         return redirect("/auth/sign-in");
     }
 
-    return <SpreadsheetScreen user={user} projects={projects} />;
+    return <SpreadsheetScreen user={user} />;
 }

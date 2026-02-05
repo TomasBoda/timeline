@@ -10,7 +10,6 @@ import {
 import { DIALOGS, useDialog } from "@/hooks/useDialog";
 import { MessageType, useMessage } from "@/hooks/useMessage";
 import {
-    Check,
     CopyPlus,
     Lock,
     LockOpen,
@@ -18,7 +17,6 @@ import {
     Share2,
     Trash2,
 } from "lucide-react";
-import { toast } from "sonner";
 
 interface ProjectMenuProps {
     user?: Model.User;
@@ -54,7 +52,12 @@ export const ProjectMenu = ({ user, project, datasets }: ProjectMenuProps) => {
     };
 
     const onDeleteClick = () => {
-        dialog.open(DIALOGS.PROJECT.DELETE, { project });
+        dialog.open(DIALOGS.PROJECT.DELETE, {
+            project,
+            callback: () => {
+                window.location.href = "/spreadsheet";
+            },
+        });
     };
 
     const onCloneClick = () => {

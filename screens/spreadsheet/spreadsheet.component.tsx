@@ -26,16 +26,10 @@ import { SpreadsheetUtils } from "./spreadsheet.utils";
 interface SpreadsheetProps {
     user?: Model.User;
     project?: Model.Project;
-    projects?: Model.ProjectPartial[];
     datasets?: Model.Dataset[];
 }
 
-export const Spreadsheet = ({
-    user,
-    project,
-    projects,
-    datasets,
-}: SpreadsheetProps) => {
+export const Spreadsheet = ({ user, project, datasets }: SpreadsheetProps) => {
     const spreadsheet = useSpreadsheet();
     const formula = useFormula();
     const selection = useSelection();
@@ -50,7 +44,7 @@ export const Spreadsheet = ({
 
     const { containerRef } = useContainerRef();
 
-    useKeystrokes({ user, project, projects });
+    useKeystrokes({ user, project });
 
     const [isChangingCell, setIsChangingCell] = useState<boolean>(false);
     const [isEvaluating, setIsEvaluating] = useState<boolean>(true);

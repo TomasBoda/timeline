@@ -22,17 +22,15 @@ import { Toolbar } from "./toolbar/toolbar.component";
 interface SpreadsheetScreenProps {
     user?: Model.User;
     project?: Model.Project;
-    projects?: Model.ProjectPartial[];
     datasets?: Model.Dataset[];
 }
 
 export const SpreadsheetScreen = ({
     user,
     project,
-    projects,
     datasets,
 }: SpreadsheetScreenProps) => {
-    const props = { user, project, projects, datasets };
+    const props = { user, project, datasets };
     const defaultSpeed = project?.data?.config?.speed;
     const defaultPinnedCell = project?.data?.config?.pinnedCell;
     const defaultGraphCells = project?.data?.config?.graphs;

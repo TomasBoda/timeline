@@ -14,4 +14,30 @@ export namespace Utils {
 
         return highlighted;
     };
+
+    export const getFormattedTimeAgo = (date: Date) => {
+        const now = new Date();
+        const seconds = Math.floor((now.getTime() - date.getTime()) / 1000);
+
+        const units: { name: Intl.RelativeTimeFormatUnit; seconds: number }[] =
+            [
+                { name: "year", seconds: 31536000 },
+                { name: "month", seconds: 2592000 },
+                { name: "week", seconds: 604800 },
+                { name: "day", seconds: 86400 },
+                { name: "hour", seconds: 3600 },
+                { name: "minute", seconds: 60 },
+            ];
+
+        for (const unit of units) {
+            if (seconds >= unit.seconds) {
+                const value = Math.floor(seconds / unit.seconds);
+                return new Intl.RelativeTimeFormat("en", {
+                    numeric: "auto",
+                }).format(-value, unit.name);
+            }
+        }
+
+        return "just now";
+    };
 }

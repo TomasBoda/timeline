@@ -8,15 +8,10 @@ import { useStepper } from "./useStepper";
 interface UseKeystrokesProps {
     user?: Model.User;
     project?: Model.Project;
-    projects?: Model.ProjectPartial[];
 }
 
 // helper hook that handles spreadsheet keyboard shortcuts
-export const useKeystrokes = ({
-    user,
-    project,
-    projects,
-}: UseKeystrokesProps) => {
+export const useKeystrokes = ({ user, project }: UseKeystrokesProps) => {
     const dialog = useDialog();
     const rightSidebar = useRightSidebar();
     const stepper = useStepper();
@@ -71,7 +66,7 @@ export const useKeystrokes = ({
             }
         },
         // eslint-disable-next-line react-hooks/exhaustive-deps
-        [stepper.isPlaying, rightSidebar, user, project, projects, font],
+        [stepper.isPlaying, rightSidebar, user, project, font],
     );
 
     useEffect(() => {

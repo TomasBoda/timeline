@@ -4,10 +4,14 @@ import { MessageType, useMessage } from "@/hooks/useMessage";
 import { ProjectDialog } from "./project.dialog";
 
 interface DeleteProjectDialogProps {
-    project: Model.Project;
+    project: Model.ProjectPartial;
+    callback?: () => void;
 }
 
-export const DeleteProjectDialog = ({ project }: DeleteProjectDialogProps) => {
+export const DeleteProjectDialog = ({
+    project,
+    callback,
+}: DeleteProjectDialogProps) => {
     const message = useMessage();
 
     const onConfirm = ProjectDialog.createConfirmFunction(async (props) => {
@@ -21,8 +25,7 @@ export const DeleteProjectDialog = ({ project }: DeleteProjectDialogProps) => {
             return;
         }
 
-        // eslint-disable-next-line react-hooks/immutability
-        window.location.href = "/spreadsheet";
+        callback?.();
     });
 
     return (

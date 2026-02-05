@@ -20,11 +20,10 @@ import { ViewMenu } from "./menus/view.menu";
 interface MenuProps {
     user?: Model.User;
     project?: Model.Project;
-    projects?: Model.ProjectPartial[];
     datasets?: Model.Dataset[];
 }
 
-export const Menu = ({ user, project, projects, datasets }: MenuProps) => {
+export const Menu = ({ user, project, datasets }: MenuProps) => {
     const dialog = useDialog();
     const tour = useTour();
 
@@ -61,9 +60,7 @@ export const Menu = ({ user, project, projects, datasets }: MenuProps) => {
                     />
                     <FormatMenu />
 
-                    {projects && (
-                        <ProjectsMenu project={project} projects={projects} />
-                    )}
+                    <ProjectsMenu />
 
                     <HelpMenu />
                 </Menubar>

@@ -105,8 +105,11 @@ export type DialogDefinitions = {
         };
     };
     [DIALOGS.PROJECT.DELETE]: {
-        component: ComponentType<{ project: Model.Project }>;
-        props: { project: Model.Project };
+        component: ComponentType<{
+            project: Model.ProjectPartial;
+            callback?: () => void;
+        }>;
+        props: { project: Model.ProjectPartial; callback?: () => void };
     };
 
     [DIALOGS.DATASETS.LIST]: {

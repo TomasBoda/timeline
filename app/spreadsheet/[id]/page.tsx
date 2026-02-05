@@ -49,27 +49,6 @@ const getAuthUser = async (): Promise<Model.User | undefined> => {
     return getUserResponse.data[0];
 };
 
-const getUserProjects = async (
-    user: Model.User | undefined,
-): Promise<Model.ProjectPartial[] | undefined> => {
-    if (!user) return undefined;
-
-    const supabase = await getServerSupabase();
-
-    const getProjectsResponse = await supabase
-        .from("projects")
-        .select("id, user_id, title, description, public, created_at")
-        .eq("user_id", user.id)
-        .order("created_at", { ascending: false })
-        .overrideTypes<Model.ProjectPartial[]>();
-
-    if (getProjectsResponse.error || !getProjectsResponse.data) {
-        return undefined;
-    }
-
-    return getProjectsResponse.data;
-};
-
 const getRouteProject = async (
     id: string,
     user: Model.User | undefined,
@@ -134,15 +113,9 @@ export default async function Page({ params }: PageProps) {
         return redirect("/spreadsheet");
     }
 
-    const projects = await getUserProjects(user);
     const datasets = await getDatasets(project);
 
     return (
-        <SpreadsheetScreen
-            user={user}
-            project={project}
-            projects={projects}
-            datasets={datasets}
-        />
+        <SpreadsheetScreen user={user} project={project} datasets={datasets} />
     );
 }

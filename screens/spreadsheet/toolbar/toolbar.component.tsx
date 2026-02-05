@@ -5,24 +5,13 @@ import { Options } from "./options.component";
 interface ToolbarProps {
     user?: Model.User;
     project?: Model.Project;
-    projects?: Model.ProjectPartial[];
     datasets?: Model.Dataset[];
 }
 
-export const Toolbar = ({
-    user,
-    project,
-    projects,
-    datasets,
-}: ToolbarProps) => {
+export const Toolbar = ({ user, project, datasets }: ToolbarProps) => {
     return (
         <div className="flex w-full flex-col items-start border-b">
-            <Menu
-                user={user}
-                project={project}
-                projects={projects}
-                datasets={datasets}
-            />
+            <Menu user={user} project={project} datasets={datasets} />
             <Options user={user} project={project} datasets={datasets} />
         </div>
     );

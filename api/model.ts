@@ -22,6 +22,7 @@ export namespace Model {
         data: ProjectData;
         public: boolean;
         created_at: Timestamp;
+        updated_at: Timestamp;
     }
 
     export type ProjectPartial = Omit<Project, "data">;
