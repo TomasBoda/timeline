@@ -41,10 +41,10 @@ export const IntroductionSection = () => {
                     <Badge variant="light" label="Meet Timeline" />
                 </div>
 
-                <h1 className="text-4xl leading-[110%] font-medium tracking-tighter text-[#181818] md:text-center md:text-5xl">
+                <h2 className="text-4xl leading-[110%] font-medium tracking-tighter text-[#181818] md:text-center md:text-5xl">
                     Your data lives in time,
                     <br className="hidden md:block" /> as it was meant to.
-                </h1>
+                </h2>
 
                 <div className="mt-15 grid w-full grid-cols-1 gap-5 md:mt-20 md:grid-cols-3">
                     <Feature

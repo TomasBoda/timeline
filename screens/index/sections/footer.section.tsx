@@ -36,11 +36,11 @@ export const FooterSection = () => {
                             <Logo variant="icon" href="/" />
                         </div>
 
-                        <h1 className="text-primary text-3xl leading-[110%] font-medium tracking-tighter lg:text-5xl">
+                        <h2 className="text-primary text-3xl leading-[110%] font-medium tracking-tighter lg:text-5xl">
                             Start using sheets
                             <br />
                             that understand time.
-                        </h1>
+                        </h2>
 
                         <div className="mt-20 grid w-full grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-4">
                             <Column

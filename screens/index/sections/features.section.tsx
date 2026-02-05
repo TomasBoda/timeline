@@ -44,10 +44,10 @@ export const FeaturesSection = () => {
                     <Badge variant="light" label="Features" />
                 </div>
 
-                <h1 className="text-4xl leading-[110%] font-medium tracking-tighter text-[#181818] md:text-5xl">
+                <h2 className="text-4xl leading-[110%] font-medium tracking-tighter text-[#181818] md:text-5xl">
                     Everything you need,
                     <br className="hidden md:block" /> packed into one platform.
-                </h1>
+                </h2>
 
                 <div className="mt-15 grid w-full grid-cols-1 gap-5 md:mt-20 md:grid-cols-2">
                     <div className="grid w-full grid-cols-1 gap-5 md:grid-cols-2">

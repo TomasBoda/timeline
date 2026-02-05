@@ -48,11 +48,11 @@ export const QuestionsSection = () => {
         <div className="flex w-screen flex-col items-center">
             <div className="grid w-full max-w-[1400px] grid-cols-1 items-start gap-15 p-5 pt-15 pb-15 md:p-20 lg:grid-cols-[auto_1fr] lg:gap-40">
                 <div className="flex w-full flex-col items-start">
-                    <h1 className="text-4xl leading-[110%] font-medium tracking-tighter text-[#181818] md:text-5xl">
+                    <h2 className="text-4xl leading-[110%] font-medium tracking-tighter text-[#181818] md:text-5xl">
                         Frequently
                         <br />
                         Asked Questions
-                    </h1>
+                    </h2>
 
                     <p className="text-primary/85 mt-4 text-lg">
                         We&apos;ve answered some of the

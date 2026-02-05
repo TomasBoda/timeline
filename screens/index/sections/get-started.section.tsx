@@ -11,11 +11,11 @@ export const GetStartedSection = () => {
                         <Badge variant="dark" label="Try it out" />
                     </div>
 
-                    <h1 className="text-primary-foreground text-center text-3xl leading-[110%] font-medium tracking-tighter md:text-5xl">
+                    <h2 className="text-primary-foreground text-center text-3xl leading-[110%] font-medium tracking-tighter md:text-5xl">
                         Start Building Your
                         <br className="hidden md:block" /> Time-Aware Models
                         Today.
-                    </h1>
+                    </h2>
 
                     {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
                     <a href="/spreadsheet">
