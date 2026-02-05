@@ -46,7 +46,7 @@ export default function Page() {
             <Spacing />
             <Spacing />
 
-            {groupedFunctionList.map((group) => (
+            {groupedFunctionList.map((group, index) => (
                 <React.Fragment key={group.category}>
                     <Heading2>{group.category} Functions</Heading2>
 
@@ -68,10 +68,14 @@ export default function Page() {
                         </React.Fragment>
                     ))}
 
-                    <Spacing />
-                    <Separator />
-                    <Spacing />
-                    <Spacing />
+                    {index < groupedFunctionList.length - 1 && (
+                        <>
+                            <Spacing />
+                            <Separator />
+                            <Spacing />
+                            <Spacing />
+                        </>
+                    )}
                 </React.Fragment>
             ))}
         </div>

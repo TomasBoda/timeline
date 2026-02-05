@@ -7,7 +7,6 @@ import {
     ChartColumn,
     ChartColumnBig,
     ChartLine,
-    ChartPie,
     Database,
     Folder,
     Hourglass,
@@ -258,7 +257,7 @@ export default async function DocsLayout({ children }: DocsLayoutProps) {
         <div className="overscroll-disabled flex h-screen w-screen flex-col items-center overflow-y-auto">
             <PreloadVideos />
 
-            <div className="grid w-full max-w-[1550px] grid-cols-[auto_1fr]">
+            <div className="grid w-full max-w-[1400px] grid-cols-[auto_1fr]">
                 <div className="scrollbar-hidden sticky top-0 h-screen overflow-y-auto p-20">
                     <div className="flex flex-col items-start">
                         <div className="mb-8 ml-2">
