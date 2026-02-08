@@ -77,20 +77,22 @@ export const SelectionProvider = ({ children }: { children: ReactNode }) => {
 
         const cellSelection = {
             left: startCellCoords.ci * CELL_WIDTH,
-            top: startCellCoords.ri * CELL_HEIGHT,
+            top: startCellCoords.ri * CELL_HEIGHT - 0.7,
             width: (endCellCoords.ci - startCellCoords.ci + 1) * CELL_WIDTH,
-            height: (endCellCoords.ri - startCellCoords.ri + 1) * CELL_HEIGHT,
+            height:
+                (endCellCoords.ri - startCellCoords.ri + 1) * CELL_HEIGHT + 0.2,
         };
 
         const cellIndicator = {
             top:
                 SpreadsheetUtils.cellIdToCoords(selection.start).ri *
-                CELL_HEIGHT,
+                    CELL_HEIGHT -
+                0.7,
             left:
                 SpreadsheetUtils.cellIdToCoords(selection.start).ci *
                 CELL_WIDTH,
             width: CELL_WIDTH,
-            height: CELL_HEIGHT,
+            height: CELL_HEIGHT + 0.2,
         };
 
         const cellDrag = {
@@ -124,7 +126,7 @@ export const SelectionProvider = ({ children }: { children: ReactNode }) => {
                         <div
                             className="absolute z-35 h-[8px] w-[8px] cursor-cell rounded-full bg-(--selection-border)"
                             style={cellDrag}
-                            onMouseDown={(e) => setDrag(true)}
+                            onMouseDown={() => setDrag(true)}
                         />
                     )}
             </>

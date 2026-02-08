@@ -263,8 +263,8 @@ export const VirtualizedSpreadsheet = ({
                 onMouseUp={onMouseUp}
                 style={{ width: CONTAINER_WIDTH, height: CONTAINER_HEIGHT }}
             >
-                <Canvases canvases={canvases} />
                 <Cells cells={cells} />
+                <Canvases canvases={canvases} />
                 {children}
             </div>
         </div>

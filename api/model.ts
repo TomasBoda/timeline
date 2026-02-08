@@ -27,12 +27,14 @@ export namespace Model {
 
     export type ProjectPartial = Omit<Project, "data">;
 
+    export type DatasetData = string[][];
+
     export interface Dataset {
         id: ID;
         project_id: ID;
         title: string;
         key: string;
-        data: any[];
+        data: DatasetData;
         created_at: Timestamp;
     }
 

@@ -50,7 +50,7 @@ export const SpreadsheetCanvas = ({
         context.scale(dpr, dpr);
         context.clearRect(0, 0, canvasWidth, canvasHeight);
 
-        context.strokeStyle = "rgb(200, 200, 200)";
+        context.strokeStyle = "rgba(0, 0, 0, 0.2)";
         context.lineWidth = 0.5;
 
         const colsInCanvas = Math.floor(canvasWidth / CELL_WIDTH);
@@ -96,7 +96,7 @@ export const SpreadsheetCanvas = ({
     return (
         <canvas
             ref={canvasRef}
-            className="absolute"
+            className="absolute z-10"
             style={{ top, left, width, height }}
         />
     );

@@ -20,7 +20,7 @@ interface NewDatasetDialogProps {
     user: Model.User;
     project: Model.Project;
     filename: string;
-    data: any[];
+    data: Model.DatasetData;
     onClose?: () => void;
 }
 

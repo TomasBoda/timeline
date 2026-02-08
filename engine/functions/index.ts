@@ -1,4 +1,5 @@
 import { FuncCall } from "../runtime";
+import { ConvertFunctions } from "./functions.convert";
 import { GraphFunctions } from "./functions.graph";
 import { LogicalFunctions } from "./functions.logical";
 import { MathFunctions } from "./functions.math";
@@ -54,6 +55,9 @@ export const SUPPORTED_FUNCTIONS = [
     "RIGHT",
     "MID",
     "LEN",
+    // convert functions
+    "NUMBER",
+    "BOOLEAN",
     // graph functions
     "CONTINUOUS",
     "CATEGORICAL",
@@ -89,6 +93,7 @@ type FunctionCategory =
     | "Graph"
     | "Text"
     | "Logical"
+    | "Convert"
     | "Simulation";
 
 export interface FunctionInfo {
@@ -397,6 +402,19 @@ const FUNCTIONS_INFO: {
         example: '= LEN("Hello")',
         category: "Text",
     },
+    // convert functions
+    NUMBER: {
+        name: "NUMBER",
+        description: "This function returns the provided value as a number.",
+        example: '= NUMBER("10")',
+        category: "Convert",
+    },
+    BOOLEAN: {
+        name: "BOOLEAN",
+        description: "This function returns the provided value as a boolean.",
+        example: '= BOOLEAN("TRUE")',
+        category: "Convert",
+    },
     // graph functions
     CONTINUOUS: {
         name: "CONTINUOUS",
@@ -568,6 +586,7 @@ const CATEGORY_ORDER: FunctionCategory[] = [
     "Text",
     "Special",
     "Simulation",
+    "Convert",
     "Graph",
 ];
 
@@ -638,6 +657,9 @@ export const FUNCTIONS: { [key in FunctionName]: FuncCall } = {
     RIGHT: StringFunctions.right,
     MID: StringFunctions.mid,
     LEN: StringFunctions.len,
+    // convert functions
+    NUMBER: ConvertFunctions.number,
+    BOOLEAN: ConvertFunctions.boolean,
     // graph functions
     CONTINUOUS: GraphFunctions.scaleContinuous,
     CATEGORICAL: GraphFunctions.scaleCategorical,

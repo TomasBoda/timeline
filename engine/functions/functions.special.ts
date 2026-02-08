@@ -28,32 +28,30 @@ export namespace SpecialFunctions {
         );
     };
 
-    // DATASET (STRING)
+    // DATASET (STRING, STRING)
     export const dataset = ({ args, step }: FuncProps): Value => {
         const key = expectString(args, 0);
+        const column = expectString(args, 1);
+
         const dataset = DATASETS.get(key.value);
 
         if (!dataset) {
             return createError("Dataset not found");
         }
 
-        const datasetValue = dataset.data[step];
+        const columnIndex = dataset.data[0].indexOf(column.value);
+
+        if (columnIndex === -1) {
+            return createError("Dataset column not found");
+        }
+
+        const datasetValue = dataset.data[step + 1]?.[columnIndex];
 
         if (datasetValue === undefined) {
             return createNull();
         }
 
-        if (typeof datasetValue === "number") {
-            return createNumber(datasetValue);
-        }
-        if (typeof datasetValue === "string") {
-            return createString(datasetValue);
-        }
-        if (typeof datasetValue === "boolean") {
-            return createBoolean(datasetValue);
-        }
-
-        return createNull();
+        return createString(datasetValue);
     };
 
     // STEP ()

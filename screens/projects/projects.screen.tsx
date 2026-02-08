@@ -31,14 +31,85 @@ import React from "react";
 
 const ProjectLogo = () => {
     return (
-        <div className="flex h-6 w-6 cursor-default flex-col items-center justify-center rounded-md bg-(--selection-border)">
+        <div className="flex h-8 w-8 cursor-default flex-col items-center justify-center rounded-lg bg-(--selection-border)">
             <Folder
-                className="text-primary size-3"
+                className="text-primary size-4"
                 strokeWidth={2}
                 color="white"
                 fill="var(--selection-bg)"
             />
         </div>
+    );
+};
+
+interface ProjectItemProps {
+    project: Model.ProjectPartial;
+}
+
+const ProjectItem = ({ project }: ProjectItemProps) => {
+    const dialog = useDialog();
+
+    const onDeleteProjectClick = (project: Model.ProjectPartial) => {
+        dialog.open(DIALOGS.PROJECT.DELETE, {
+            project,
+            callback: () => {
+                window.location.href = "/spreadsheet/projects";
+            },
+        });
+    };
+
+    return (
+        <a
+            href={`/spreadsheet/${project.id}`}
+            className="hover:bg-muted grid w-full cursor-default grid-cols-[auto_1fr_auto_auto] items-center gap-3 px-3.5 py-2.5 transition-colors"
+        >
+            <ProjectLogo />
+
+            <div className="flex w-full min-w-0 flex-col items-start">
+                <h3 className="text-sm font-medium tracking-tight">
+                    {project.title}
+                </h3>
+
+                <p className="text-muted-foreground w-full min-w-0 truncate text-sm font-normal">
+                    {project.description}
+                </p>
+            </div>
+
+            <p className="text-muted-foreground text-xs font-normal">
+                {Utils.getFormattedTimeAgo(new Date(project.updated_at))}
+            </p>
+
+            <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <Button
+                        variant="outline"
+                        size="icon-sm"
+                        className="ml-3"
+                        onClick={(e) => e.preventDefault()}
+                    >
+                        <EllipsisVertical />
+                    </Button>
+                </DropdownMenuTrigger>
+
+                <DropdownMenuContent>
+                    <DropdownMenuGroup>
+                        <a href={`/spreadsheet/${project.id}`}>
+                            <DropdownMenuItem>
+                                <ExternalLink />
+                                Open
+                            </DropdownMenuItem>
+                        </a>
+
+                        <DropdownMenuItem
+                            onClick={() => onDeleteProjectClick(project)}
+                        >
+                            <Trash2 />
+                            Delete
+                        </DropdownMenuItem>
+                    </DropdownMenuGroup>
+                </DropdownMenuContent>
+            </DropdownMenu>
+        </a>
     );
 };
 
@@ -100,61 +171,7 @@ export const ProjectsScreen = ({
                         <div className="mt-3 flex w-full flex-col">
                             {recentProjects.map((project, index) => (
                                 <React.Fragment key={project.id}>
-                                    <a
-                                        href={`/spreadsheet/${project.id}`}
-                                        className="hover:bg-muted grid w-full cursor-default grid-cols-[auto_1fr_auto_auto] items-center gap-3 px-3.5 py-2.5 transition-colors"
-                                    >
-                                        <ProjectLogo />
-
-                                        <h3 className="text-sm font-medium tracking-tight">
-                                            {project.title}
-                                        </h3>
-
-                                        <p className="text-muted-foreground text-xs font-normal">
-                                            {Utils.getFormattedTimeAgo(
-                                                new Date(project.updated_at),
-                                            )}
-                                        </p>
-
-                                        <DropdownMenu>
-                                            <DropdownMenuTrigger asChild>
-                                                <Button
-                                                    variant="outline"
-                                                    size="icon-sm"
-                                                    className="ml-3"
-                                                    onClick={(e) =>
-                                                        e.preventDefault()
-                                                    }
-                                                >
-                                                    <EllipsisVertical />
-                                                </Button>
-                                            </DropdownMenuTrigger>
-
-                                            <DropdownMenuContent>
-                                                <DropdownMenuGroup>
-                                                    <a
-                                                        href={`/spreadsheet/${project.id}`}
-                                                    >
-                                                        <DropdownMenuItem>
-                                                            <ExternalLink />
-                                                            Open
-                                                        </DropdownMenuItem>
-                                                    </a>
-
-                                                    <DropdownMenuItem
-                                                        onClick={() =>
-                                                            onDeleteProjectClick(
-                                                                project,
-                                                            )
-                                                        }
-                                                    >
-                                                        <Trash2 />
-                                                        Delete
-                                                    </DropdownMenuItem>
-                                                </DropdownMenuGroup>
-                                            </DropdownMenuContent>
-                                        </DropdownMenu>
-                                    </a>
+                                    <ProjectItem project={project} />
 
                                     {index < projects.length - 1 && (
                                         <Separator />
@@ -170,55 +187,7 @@ export const ProjectsScreen = ({
                         <div className="mt-3 flex w-full flex-col">
                             {projects.map((project, index) => (
                                 <React.Fragment key={project.id}>
-                                    <a
-                                        href={`/spreadsheet/${project.id}`}
-                                        className="hover:bg-muted grid w-full cursor-default grid-cols-[auto_1fr_auto_auto] items-center gap-3 px-3.5 py-2.5 transition-colors"
-                                    >
-                                        <ProjectLogo />
-
-                                        <h3 className="text-sm font-medium tracking-tight">
-                                            {project.title}
-                                        </h3>
-
-                                        <p className="text-muted-foreground text-xs font-normal">
-                                            {Utils.getFormattedTimeAgo(
-                                                new Date(project.updated_at),
-                                            )}
-                                        </p>
-
-                                        <DropdownMenu>
-                                            <DropdownMenuTrigger asChild>
-                                                <Button
-                                                    variant="outline"
-                                                    size="icon-sm"
-                                                    className="ml-3"
-                                                    onClick={(e) =>
-                                                        e.preventDefault()
-                                                    }
-                                                >
-                                                    <EllipsisVertical />
-                                                </Button>
-                                            </DropdownMenuTrigger>
-
-                                            <DropdownMenuContent>
-                                                <DropdownMenuGroup>
-                                                    <a
-                                                        href={`/spreadsheet/${project.id}`}
-                                                    >
-                                                        <DropdownMenuItem>
-                                                            <ExternalLink />
-                                                            Open
-                                                        </DropdownMenuItem>
-                                                    </a>
-
-                                                    <DropdownMenuItem>
-                                                        <Trash2 />
-                                                        Delete
-                                                    </DropdownMenuItem>
-                                                </DropdownMenuGroup>
-                                            </DropdownMenuContent>
-                                        </DropdownMenu>
-                                    </a>
+                                    <ProjectItem project={project} />
 
                                     {index < projects.length - 1 && (
                                         <Separator />

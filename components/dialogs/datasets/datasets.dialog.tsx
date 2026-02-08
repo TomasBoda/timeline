@@ -24,7 +24,10 @@ import {
     TableRow,
 } from "@/components/ui/table";
 import { DIALOGS, useDialog } from "@/hooks/useDialog";
+import { MessageType, useMessage } from "@/hooks/useMessage";
 import { Database, Download, Plus, Trash2 } from "lucide-react";
+import Papa from "papaparse";
+import { useEffect } from "react";
 
 interface DatasetsDialogProps {
     user?: Model.User;
@@ -40,13 +43,18 @@ export const DatasetsDialog = ({
     onClose,
 }: DatasetsDialogProps) => {
     const dialog = useDialog();
+    const message = useMessage();
+
+    useEffect(() => {
+        console.log("log:", datasets);
+    }, [datasets]);
 
     const loadFromDevice = (
-        callback: (filename: string, data: any) => void,
+        callback: (filename: string, data: string) => void,
     ) => {
         const file = document.createElement("input");
         file.type = "file";
-        file.accept = ".json";
+        file.accept = ".csv";
         file.multiple = false;
 
         file.addEventListener("change", (e: Event) => {
@@ -59,9 +67,8 @@ export const DatasetsDialog = ({
 
             reader.onload = (event) => {
                 try {
-                    const text = event.target?.result as string;
-                    const parsedData = JSON.parse(text);
-                    callback(filename, parsedData);
+                    const text = (event.target?.result as string).trim();
+                    callback(filename, text);
                 } catch (error) {
                     console.error("Failed to parse JSON file:", error);
                 }
@@ -81,19 +88,13 @@ export const DatasetsDialog = ({
         if (!user || user.id !== project.user_id) return;
 
         loadFromDevice((filename, data) => {
-            if (!data || !Array.isArray(data)) return;
+            const result = Papa.parse(data);
+            const values = result.data as string[][];
 
-            const numbersOnly = data.every(
-                (value) => typeof value === "number",
-            );
-            const stringsOnly = data.every(
-                (value) => typeof value === "string",
-            );
-            const booleansOnly = data.every(
-                (value) => typeof value === "boolean",
-            );
-
-            if (!numbersOnly && !stringsOnly && !booleansOnly) return;
+            if (values.length <= 2) {
+                message.show(MessageType.Error, "No data found in the file");
+                return;
+            }
 
             onClose?.();
 
@@ -102,15 +103,17 @@ export const DatasetsDialog = ({
                     user,
                     project,
                     filename,
-                    data,
+                    data: values,
                 });
             }, 250);
         });
     };
 
-    const download = (filename: string, data: any[]) => {
-        const blob = new Blob([JSON.stringify(data)], {
-            type: "application/json",
+    const download = (filename: string, data: Model.DatasetData) => {
+        const csv = Papa.unparse(data);
+
+        const blob = new Blob([csv], {
+            type: "text/csv",
         });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");

@@ -95,7 +95,7 @@ const getDatasets = async (
         return undefined;
     }
 
-    return getDatasetsResponse.data;
+    return getDatasetsResponse.data as Model.Dataset[];
 };
 
 export default async function Page({ params }: PageProps) {

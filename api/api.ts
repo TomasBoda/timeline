@@ -429,7 +429,7 @@ export namespace Api {
             project: Model.Project;
             title: string;
             key: string;
-            data: any[];
+            data: Model.DatasetData;
         }
 
         type CreateDatasetResponse = Promise<Response<void>>;

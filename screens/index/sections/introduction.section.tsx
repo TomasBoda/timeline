@@ -1,5 +1,4 @@
-"use client";
-
+import { cn } from "@/lib/utils";
 import { ReactNode } from "react";
 import { Badge } from "../components/badge.component";
 
@@ -7,11 +6,17 @@ interface FeatureProps {
     title: ReactNode;
     text: ReactNode;
     video: string;
+    className?: string;
 }
 
-const Feature = ({ title, text, video }: FeatureProps) => {
+const Feature = ({ title, text, video, className }: FeatureProps) => {
     return (
-        <div className="bg-primary/3 w-full rounded-3xl border">
+        <div
+            className={cn(
+                "bg-primary/3 w-full rounded-3xl border",
+                className ?? "",
+            )}
+        >
             <div className="w-full p-5 pt-12 pb-5 md:p-10 md:pt-15">
                 <h3 className="text-2xl leading-[120%] font-medium tracking-tighter md:text-3xl">
                     {title}
@@ -57,6 +62,7 @@ export const IntroductionSection = () => {
                         }
                         text="Your cells store their time history. Go back and forth and observe how they evolve."
                         video="/assets/feature-01.mp4"
+                        //className="border-[rgb(199,222,237)] bg-[rgb(237,247,253)]"
                     />
 
                     <Feature
@@ -69,6 +75,7 @@ export const IntroductionSection = () => {
                         }
                         text="Calculate aggregates using extended three-dimensional cell ranges."
                         video="/assets/feature-02.mp4"
+                        //className="border-[rgb(218,218,244)] bg-[rgb(241,242,252)]"
                     />
 
                     <Feature
@@ -81,6 +88,7 @@ export const IntroductionSection = () => {
                         }
                         text="See how your spreadsheet evolves in time using advanced graphing functions."
                         video="/assets/feature-03.mp4"
+                        //className="border-[rgb(203,233,212)] bg-[rgb(235,248,238)]"
                     />
                 </div>
             </div>

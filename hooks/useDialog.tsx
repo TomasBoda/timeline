@@ -129,13 +129,13 @@ export type DialogDefinitions = {
             user: Model.User;
             project: Model.Project;
             filename: string;
-            data: any[];
+            data: Model.DatasetData;
         }>;
         props: {
             user: Model.User;
             project: Model.Project;
             filename: string;
-            data: any[];
+            data: Model.DatasetData;
         };
     };
     [DIALOGS.DATASETS.DELETE]: {
