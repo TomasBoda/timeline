@@ -98,7 +98,7 @@ export const GraphSidebar = () => {
             </p>
 
             {graphValue && (
-                <div className="mt-2 h-full w-full">
+                <div className="mt-2 h-full w-full overflow-hidden">
                     <div id={CANVAS_ID} className="h-full w-full" />
                 </div>
             )}
