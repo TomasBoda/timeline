@@ -24,6 +24,33 @@ import {
 } from "./utils";
 
 export namespace GraphFunctions {
+    // IMAGE (STRING, NUMBER, NUMBER)
+    export const image = ({ args }: FuncProps): Value => {
+        const image = expectString(args, 0);
+        const point1 = expectPoint(args, 1);
+        const point2 = expectPoint(args, 2);
+
+        const shape = c.image(
+            image.value,
+            [point1.value.x, point1.value.y],
+            [point2.value.x, point2.value.y],
+        ) as ShapeType;
+        return createShape(shape, "IMAGE");
+    };
+
+    // ASPECTRATIO (STRING, SHAPE)
+    export const aspectRatio = ({ args }: FuncProps): Value => {
+        const image = expectString(args, 0);
+        const shape = expectShape(args, 1);
+
+        const graph = c.preserveAspectRatio(
+            image.value,
+            shape.value,
+        ) as ShapeType;
+
+        return createShape(graph, "ASPECTRATIO");
+    };
+
     // SCALECONTINUOUS (NUMBER, NUMBER)
     export const scaleContinuous = ({ args }: FuncProps): Value => {
         const min = expectNumber(args, 0).value;

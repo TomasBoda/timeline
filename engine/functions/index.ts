@@ -59,6 +59,8 @@ export const SUPPORTED_FUNCTIONS = [
     "NUMBER",
     "BOOLEAN",
     // graph functions
+    "IMAGE",
+    "ASPECTRATIO",
     "CONTINUOUS",
     "CATEGORICAL",
     "TEXT",
@@ -416,6 +418,20 @@ const FUNCTIONS_INFO: {
         category: "Convert",
     },
     // graph functions
+    IMAGE: {
+        name: "IMAGE",
+        description:
+            "This function returns an image. The first argument is the image name, the second argument is the first point, and the third argument is the second point.",
+        example: '= IMAGE("image.png", 10, 20, 30)',
+        category: "Graph",
+    },
+    ASPECTRATIO: {
+        name: "ASPECTRATIO",
+        description:
+            "This function returns an aspect ratio. The first argument is the image name, the second argument is the shape.",
+        example: '= ASPECTRATIO("image.png", 10, 20, 30)',
+        category: "Graph",
+    },
     CONTINUOUS: {
         name: "CONTINUOUS",
         description:
@@ -661,6 +677,8 @@ export const FUNCTIONS: { [key in FunctionName]: FuncCall } = {
     NUMBER: ConvertFunctions.number,
     BOOLEAN: ConvertFunctions.boolean,
     // graph functions
+    IMAGE: GraphFunctions.image,
+    ASPECTRATIO: GraphFunctions.aspectRatio,
     CONTINUOUS: GraphFunctions.scaleContinuous,
     CATEGORICAL: GraphFunctions.scaleCategorical,
     TEXT: GraphFunctions.text,
