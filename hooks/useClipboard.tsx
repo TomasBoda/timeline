@@ -7,7 +7,8 @@ import { createContext, ReactNode, useContext, useState } from "react";
 
 type ClipboardContextType = {
     copy: (cells: CellId[]) => void;
-    paste: (cell: CellId) => void;
+    paste: (cell: CellId) => CellId[];
+    clipboard: CellId[];
 };
 
 const ClipboardContext = createContext<ClipboardContextType | undefined>(
@@ -25,8 +26,8 @@ export const ClipboardProvider = ({ children }: { children: ReactNode }) => {
         setClipboard(cells);
     };
 
-    const paste = (cell: CellId) => {
-        if (clipboard.length === 0) return;
+    const paste = (cell: CellId): CellId[] => {
+        if (clipboard.length === 0) return [];
 
         const copyCellCoords = SpreadsheetUtils.cellIdToCoords(clipboard[0]);
         const pasteCellCoords = SpreadsheetUtils.cellIdToCoords(cell);
@@ -35,6 +36,8 @@ export const ClipboardProvider = ({ children }: { children: ReactNode }) => {
         const colOffset = pasteCellCoords.ci - copyCellCoords.ci;
 
         const regex = /\$?[A-Z]+\$?\d+/g;
+
+        const pastedCells: CellId[] = [];
 
         for (const copiedCellId of clipboard) {
             const cellRow =
@@ -59,13 +62,18 @@ export const ClipboardProvider = ({ children }: { children: ReactNode }) => {
                 ci: cellCol,
             });
 
+            pastedCells.push(pasteCellId);
+
             SpreadsheetData.update(pasteCellId, { formula: newFormula });
         }
+
+        return pastedCells;
     };
 
     const values = {
         copy,
         paste,
+        clipboard,
     };
 
     return (

@@ -45,10 +45,6 @@ export const DatasetsDialog = ({
     const dialog = useDialog();
     const message = useMessage();
 
-    useEffect(() => {
-        console.log("log:", datasets);
-    }, [datasets]);
-
     const loadFromDevice = (
         callback: (filename: string, data: string) => void,
     ) => {

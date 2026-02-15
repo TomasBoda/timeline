@@ -2,6 +2,7 @@
 
 import { Input } from "@/components/ui/input";
 import { useContainerRef } from "@/hooks/useContainerRef";
+import { useEngine } from "@/hooks/useEngine";
 import { useFormula } from "@/hooks/useFormula";
 import { useSyntaxHighlighting } from "@/hooks/useSyntaxHighlighting";
 import { useMemo } from "react";
@@ -13,6 +14,8 @@ import { SpreadsheetUtils } from "../spreadsheet.utils";
 export const Formula = () => {
     const formula = useFormula();
     const selection = useSelection();
+    const engine = useEngine();
+
     const { containerRef } = useContainerRef();
 
     const { highlighted } = useSyntaxHighlighting({ value: formula.value });
@@ -56,6 +59,10 @@ export const Formula = () => {
             event.stopPropagation();
             formula.ref.current?.blur();
             containerRef.current?.focus();
+
+            const cellId = selection.selection?.start;
+            if (cellId) engine.build(cellId);
+
             shiftCellDown();
             return;
         }

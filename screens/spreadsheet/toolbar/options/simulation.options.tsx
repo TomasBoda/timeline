@@ -1,7 +1,6 @@
 "use client";
 
 import { Hint } from "@/components/hint.component";
-import { SpeedPopover } from "@/components/speed.popover";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { DIALOGS, useDialog } from "@/hooks/useDialog";
@@ -10,28 +9,17 @@ import { useStepper } from "@/hooks/useStepper";
 import {
     ArrowLeft,
     ArrowRight,
-    Gauge,
     Pause,
     Play,
     RotateCcw,
     Settings,
     Square,
-    Zap,
-    ZapOff,
 } from "lucide-react";
 
 export const SimulationOptions = () => {
     const stepper = useStepper();
     const dialog = useDialog();
     const simulation = useSimulation();
-
-    const togglePowerMode = () => {
-        if (stepper.step > 0) {
-            stepper.setStep(0);
-        }
-
-        simulation.setPowerMode(!simulation.powerMode);
-    };
 
     const prevStep = () => {
         stepper.prev();
@@ -125,25 +113,7 @@ export const SimulationOptions = () => {
                         <Square />
                     </Button>
                 </Hint>
-
-                <SpeedPopover>
-                    <Button variant="ghost" size="icon-sm">
-                        <Gauge />
-                    </Button>
-                </SpeedPopover>
             </div>
-
-            <Separator orientation="vertical" className="mx-2 h-5!" />
-
-            <Hint label="Power Mode">
-                <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    onClick={togglePowerMode}
-                >
-                    {simulation.powerMode ? <Zap /> : <ZapOff />}
-                </Button>
-            </Hint>
 
             <Hint label="Options">
                 <Button variant="ghost" size="icon-sm" onClick={onOptionsClick}>

@@ -1,8 +1,8 @@
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ChartNoAxesGantt } from "lucide-react";
-import { Header } from "./index/components/header.component";
-import { FooterSection } from "./index/sections/footer.section";
+import { Header } from "../index/components/header.component";
+import { FooterSection } from "../index/sections/footer.section";
 
 export const NotFoundScreen = () => {
     return (
