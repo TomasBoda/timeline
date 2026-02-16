@@ -1,8 +1,9 @@
 "use client";
 
-import { Engine } from "@/engine/engine";
+import { Engine } from "@/engine/engine/engine";
+import { GRAPH } from "@/engine/engine/graph";
 import { Expression, Parser } from "@/engine/parser";
-import { Runtime, ValueType } from "@/engine/runtime";
+import { Runtime, Value, ValueType } from "@/engine/runtime";
 import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
 import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
 import {
@@ -17,24 +18,10 @@ import {
 import { useAliases } from "./useAliases";
 import { useLambdas } from "./useLambdas";
 import { useSimulation } from "./useSimulation";
-import { useSpreadsheet } from "./useSpreadsheet";
 import { useStepper } from "./useStepper";
-import { useTimelapse } from "./useTimelapse";
 
-type EngineContextType = {
-    reevaluate: () => void;
-    evaluate: (step: number) => void;
-};
-
-const EngineContext = createContext<EngineContextType | undefined>(undefined);
-
-export const EngineProvider = ({ children }: { children: ReactNode }) => {
-    const spreadsheet = useSpreadsheet();
+const useRuntimeKeys = () => {
     const stepper = useStepper();
-    const timelapse = useTimelapse();
-    const simulation = useSimulation();
-    const aliases = useAliases();
-    const lambdas = useLambdas();
 
     const [keyPress, setKeyPress] = useState<string>();
     const [keyHold, setKeyHold] = useState<string>();
@@ -88,6 +75,30 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
         };
     }, [onKeyDown, onKeyUp]);
 
+    return { keyPress, keyHold, setKeyPress, setKeyHold };
+};
+
+export type Values = Map<CellId, Value[]>;
+
+type EngineContextType = {
+    run: () => void;
+    build: (cellId: CellId) => void;
+    get: (cellId: CellId, step: number) => Value | undefined;
+    values: Values;
+};
+
+const EngineContext = createContext<EngineContextType | undefined>(undefined);
+
+export const EngineProvider = ({ children }: { children: ReactNode }) => {
+    const stepper = useStepper();
+    const simulation = useSimulation();
+    const aliases = useAliases();
+    const lambdas = useLambdas();
+
+    const { keyPress, keyHold, setKeyPress } = useRuntimeKeys();
+
+    const [values, setValues] = useState<Values>(new Map());
+
     const checkResetCondition = () => {
         if (!stepper.isPlaying) return;
 
@@ -108,11 +119,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
             return;
         }
 
-        const value = new Runtime().run(
-            expression,
-            stepper.step,
-            timelapse.timelapse,
-        );
+        const value = new Runtime().run(expression, stepper.step, values);
 
         if (value.type === ValueType.Boolean && value.value) {
             stepper.stop();
@@ -141,63 +148,59 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
             return;
         }
 
-        const value = new Runtime().run(
-            expression,
-            stepper.step,
-            timelapse.timelapse,
-        );
+        const value = new Runtime().run(expression, stepper.step, values);
 
         if (value.type === ValueType.Boolean && value.value) {
             stepper.pause();
         }
     };
 
-    const evaluate = (step: number) => {
-        const cells = Object.keys(spreadsheet.data) as CellId[];
-
-        const newTimelapse = Engine.evaluate({
-            cells,
-            timelapse: timelapse.timelapse,
-            step,
-            aliases: aliases.aliases,
-            lambdas: lambdas.lambdas,
-            powerMode: simulation.powerMode,
-            keyPress,
-            keyHold,
-        });
-
+    const build = (cellId: CellId) => {
+        const newValues = Engine.build(
+            cellId,
+            stepper.step,
+            { aliases: aliases.aliases, lambdas: lambdas.lambdas },
+            { keyPress, keyHold },
+        );
         setKeyPress(undefined);
+        setValues(newValues);
+    };
 
-        if (!newTimelapse) return;
-
-        timelapse.setTimelapse(newTimelapse);
+    const run = () => {
+        const newValues = Engine.run(stepper.step, { keyPress, keyHold });
+        setKeyPress(undefined);
+        setValues(newValues);
 
         checkResetCondition();
         checkStopCondition();
     };
 
-    const reevaluate = () => {
-        const cells = Object.keys(spreadsheet.data) as CellId[];
+    const get = useCallback(
+        (cellId: CellId, step: number): Value | undefined => {
+            const type = GRAPH.get(cellId)?.type;
+            if (!type) return undefined;
 
-        const newTimelapse = Engine.evaluate({
-            cells,
-            timelapse: new Map(),
-            step: 0,
-            aliases: aliases.aliases,
-            lambdas: lambdas.lambdas,
-            powerMode: simulation.powerMode,
-        });
+            switch (type) {
+                case "constant":
+                    return (
+                        values.get(cellId)?.[1] ??
+                        values.get(cellId)?.[0] ??
+                        undefined
+                    );
+                case "stateful":
+                    return values.get(cellId)?.[step] ?? undefined;
+            }
+        },
+        [values],
+    );
 
-        if (!newTimelapse) return;
-
-        timelapse.setTimelapse(newTimelapse);
-        stepper.setStep(0);
-    };
-
-    const values = { reevaluate, evaluate };
+    useEffect(() => {
+        run();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [stepper.step]);
 
     return (
-        <EngineContext.Provider value={values}>
+        <EngineContext.Provider value={{ run, build, values, get }}>
             {children}
         </EngineContext.Provider>
     );

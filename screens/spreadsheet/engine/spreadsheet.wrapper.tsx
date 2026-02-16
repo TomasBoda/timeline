@@ -110,7 +110,7 @@ export const SpreadsheetWrapper = ({
             selection.setIsSelecting(true);
             selection.select({ start: cellId, end: cellId });
 
-            onClick?.(cellId);
+            onClick(cellId);
         },
         [
             selection,

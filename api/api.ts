@@ -3,23 +3,52 @@ import { ProjectData } from "@/screens/spreadsheet/spreadsheet.model";
 import { getClientSupabase } from "@/utils/supabase/client";
 import { Model } from "./model";
 
+/**
+ * Module for API calls to the database
+ */
 export namespace Api {
-    export interface Response<T> {
+    /**
+     * API response interface
+     * @param T type of the data
+     * @param error error message
+     * @returns API response
+     */
+    export interface Response<T = any> {
         data?: T;
         error?: string;
     }
 
-    const createError = (error: string): Response<any> => ({ error });
+    /**
+     * Creates an error API response
+     * @param error error message
+     * @returns error API response
+     */
+    const createError = (error: string): Response => ({ error });
+
+    /**
+     * Creates a success API response
+     * @param data data to return
+     * @returns success API response
+     */
     const createSuccess = <T>(data?: T): Response<T> => ({ data });
 
+    /**
+     * Auth module of the API
+     */
     export namespace Auth {
         export interface SignInProps {
             email: string;
             password: string;
         }
 
-        type SignInResponse = Promise<Response<void>>;
+        type SignInResponse = Promise<Response>;
 
+        /**
+         * Signs in the user with the given email and password
+         * @param email user email
+         * @param password user password
+         * @returns response
+         */
         export const signIn = async ({
             email,
             password,
@@ -48,6 +77,13 @@ export namespace Api {
 
         type SignUpResponse = Promise<Response<void>>;
 
+        /**
+         * Signs up the user with the given name, email and password
+         * @param name user name
+         * @param email user email
+         * @param password user password
+         * @returns response
+         */
         export const signUp = async ({
             name,
             email,
@@ -85,6 +121,10 @@ export namespace Api {
 
         type SignOutResponse = Promise<Response<void>>;
 
+        /**
+         * Signs out the user that is currently signed in
+         * @returns response
+         */
         export const signOut = async (): SignOutResponse => {
             const supabase = getClientSupabase();
             const signOutRequest = await supabase.auth.signOut();
@@ -104,6 +144,13 @@ export namespace Api {
 
         type ChangePasswordResponse = Promise<Response<void>>;
 
+        /**
+         * Updates the user's password
+         * @param user user to update
+         * @param oldPassword old password
+         * @param newPassword new password
+         * @returns response
+         */
         export const changePassword = async ({
             user,
             oldPassword,
@@ -132,6 +179,9 @@ export namespace Api {
         };
     }
 
+    /**
+     * User module of the API
+     */
     export namespace User {
         export interface FinishOnboardingProps {
             user: Model.User;
@@ -139,6 +189,11 @@ export namespace Api {
 
         type FinishOnboardingResponse = Promise<Response<void>>;
 
+        /**
+         * Finishes the user's onboarding
+         * @param user user for which to finish onboarding
+         * @returns response
+         */
         export const finishOnboarding = async ({
             user,
         }: FinishOnboardingProps): FinishOnboardingResponse => {
@@ -164,6 +219,11 @@ export namespace Api {
 
         type FinishTourResponse = Promise<Response<void>>;
 
+        /**
+         * Finishes the user's tour
+         * @param user user for which to finish tour
+         * @returns response
+         */
         export const finishTour = async ({
             user,
         }: FinishTourProps): FinishTourResponse => {
@@ -182,6 +242,9 @@ export namespace Api {
         };
     }
 
+    /**
+     * Projects module of the API
+     */
     export namespace Projects {
         interface CreateProjectProps {
             user: Model.User;
@@ -193,6 +256,15 @@ export namespace Api {
 
         type CreateProjectResponse = Promise<Response<Model.Project>>;
 
+        /**
+         * Creates a new project for a user
+         * @param user user for which to create a project
+         * @param title project title
+         * @param description project description
+         * @param isPublic whether the project is public
+         * @param data project data
+         * @returns response
+         */
         export const createProject = async ({
             user,
             title,
@@ -237,6 +309,16 @@ export namespace Api {
 
         type UpdateProjectResponse = Promise<Response<Model.Project>>;
 
+        /**
+         * Updates a project for a user
+         * @param user user for which to update the project
+         * @param project project to update
+         * @param title project title
+         * @param description project description
+         * @param isPublic whether the project is public
+         * @param data project data
+         * @returns response
+         */
         export const updateProject = async ({
             user,
             project,
@@ -278,6 +360,11 @@ export namespace Api {
 
         type DeleteProjectResponse = Promise<Response<void>>;
 
+        /**
+         * Deletes a project for a user
+         * @param project project to delete
+         * @returns response
+         */
         export const deleteProject = async ({
             project,
         }: DeleteProjectProps): DeleteProjectResponse => {
@@ -315,6 +402,16 @@ export namespace Api {
 
         type CloneProjectResponse = Promise<Response<Model.Project>>;
 
+        /**
+         * Clones an existing project for a user
+         * @param title project title
+         * @param description project description
+         * @param isPublic whether the project is public
+         * @param data project data
+         * @param user user for which to clone the project
+         * @param project project to clone
+         * @returns response
+         */
         export const cloneProject = async ({
             title,
             description,
@@ -373,6 +470,15 @@ export namespace Api {
 
         type DuplicateProjectResponse = Promise<Response<Model.Project>>;
 
+        /**
+         * Duplicates an existing project for a user
+         * @param title project title
+         * @param description project description
+         * @param isPublic whether the project is public
+         * @param data project data
+         * @param user user for which to duplicate the project
+         * @returns response
+         */
         export const duplicateProject = async ({
             title,
             description,
@@ -424,6 +530,9 @@ export namespace Api {
         };
     }
 
+    /**
+     * Datasets module of the API
+     */
     export namespace Datasets {
         interface CreateDatasetProps {
             project: Model.Project;
@@ -434,6 +543,14 @@ export namespace Api {
 
         type CreateDatasetResponse = Promise<Response<void>>;
 
+        /**
+         * Creates a new dataset for a project
+         * @param project project for which to create the dataset
+         * @param title dataset title
+         * @param key dataset key
+         * @param data dataset data
+         * @returns response
+         */
         export const createDataset = async ({
             project,
             title,
@@ -464,6 +581,11 @@ export namespace Api {
 
         type DeleteDatasetResponse = Promise<Response<void>>;
 
+        /**
+         * Deletes a dataset for a project
+         * @param dataset dataset to delete
+         * @returns response
+         */
         export const deleteDataset = async ({
             dataset,
         }: DeleteDatasetProps): DeleteDatasetResponse => {

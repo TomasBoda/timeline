@@ -8,11 +8,11 @@ import {
     EmptyTitle,
 } from "@/components/ui/empty";
 import { ShapeValue, ValueType } from "@/engine/runtime";
+import { useEngine } from "@/hooks/useEngine";
 import { useGraph } from "@/hooks/useGraph";
 import { useRightSidebar } from "@/hooks/useRightSidebar";
 import { useSelection } from "@/hooks/useSelection";
 import { useStepper } from "@/hooks/useStepper";
-import { useTimelapse } from "@/hooks/useTimelapse";
 // @ts-ignore
 import { compost } from "compostjs";
 import { ChartColumn, Pin, PinOff, X } from "lucide-react";
@@ -24,7 +24,7 @@ const CANVAS_ID = "graph-canvas";
 
 export const GraphSidebar = () => {
     const rightSidebar = useRightSidebar();
-    const timelapse = useTimelapse();
+    const engine = useEngine();
     const stepper = useStepper();
     const selection = useSelection();
     const graph = useGraph();
@@ -46,7 +46,7 @@ export const GraphSidebar = () => {
 
     const graphValue = useMemo(() => {
         if (!graphCell) return undefined;
-        const value = timelapse.timelapse.get(graphCell)?.get(stepper.step);
+        const value = engine.get(graphCell, stepper.step);
         if (!value) return undefined;
 
         if (value.type === ValueType.Shape) {
@@ -54,7 +54,7 @@ export const GraphSidebar = () => {
         }
 
         return undefined;
-    }, [graphCell, stepper.step, timelapse.timelapse]);
+    }, [graphCell, stepper.step, engine]);
 
     useEffect(() => {
         if (!rightSidebar.isOpen || !graphValue) return;

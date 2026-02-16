@@ -1,8 +1,7 @@
 import { FunctionName, FUNCTIONS } from "@/engine/functions";
 import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
 import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
-import { Engine } from "../engine/engine";
-import { CellState } from "../engine/types";
+import { GRAPH } from "../engine/graph";
 import {
     BinaryExpression,
     BooleanLiteral,
@@ -22,26 +21,27 @@ import {
     NumberValue,
     RangeValue,
     StringValue,
-    Timelapse,
     Value,
     ValueType,
-} from "./runtime.model";
+} from "../runtime/runtime.model";
+
+export type DataContext = Map<CellId, Value[]>;
 
 export class Runtime {
-    private timelapse: Timelapse = new Map();
     private step: number = 0;
+    private dataContext: DataContext = new Map();
     private keyPress?: string;
     private keyHold?: string;
 
     public run(
         expression: Expression,
         step: number,
-        timelapse: Timelapse,
+        dataContext: DataContext,
         keyPress?: string,
         keyHold?: string,
     ): Value {
         this.step = step;
-        this.timelapse = timelapse;
+        this.dataContext = dataContext;
         this.keyPress = keyPress;
         this.keyHold = keyHold;
 
@@ -268,8 +268,22 @@ export class Runtime {
     private runBinaryExpression(expression: BinaryExpression): NumberValue {
         const { left, right, operator } = expression;
 
-        const leftValue = this.runExpression(left);
-        const rightValue = this.runExpression(right);
+        let leftValue = this.runExpression(left);
+        let rightValue = this.runExpression(right);
+
+        if (
+            leftValue.type === ValueType.Null ||
+            leftValue.type === ValueType.Error
+        ) {
+            leftValue = this.createNumber(0);
+        }
+
+        if (
+            rightValue.type === ValueType.Null ||
+            rightValue.type === ValueType.Error
+        ) {
+            rightValue = this.createNumber(0);
+        }
 
         if (
             leftValue.type !== ValueType.Number ||
@@ -479,7 +493,6 @@ export class Runtime {
 
         return func({
             args,
-            timelapse: this.timelapse,
             step: this.step,
             keyPress: this.keyPress,
             keyHold: this.keyHold,
@@ -489,21 +502,21 @@ export class Runtime {
     // timelapse utilities
 
     private getTimelapseValue(cellId: CellId, step: number) {
-        if (!this.timelapse.has(cellId)) return undefined;
+        // cell doesn't exist in the data context
+        if (!this.dataContext.has(cellId)) return undefined;
 
-        const state = Engine.getStateMap().get(cellId);
-        if (!state) return undefined;
-
-        const values = this.timelapse.get(cellId);
+        const values = this.dataContext.get(cellId) ?? [];
 
         step = Math.max(0, step);
 
-        switch (state) {
-            case CellState.Constant:
-                return values?.get(1) ?? values?.get(0);
-            case CellState.Stateless:
-            case CellState.Stateful:
-                return values?.get(step);
+        const cellType = GRAPH.get(cellId)?.type;
+        if (!cellType) return undefined;
+
+        switch (cellType) {
+            case "constant":
+                return values[1] ?? values[0] ?? this.createNull();
+            case "stateful":
+                return values[step] ?? this.createNull();
         }
     }
 

@@ -1,7 +1,6 @@
 "use client";
 
 import { Model } from "@/api/model";
-import { Debug } from "@/components/debug.component";
 import { Hint } from "@/components/hint.component";
 import { Logo } from "@/components/logo.component";
 import { Button } from "@/components/ui/button";
@@ -75,8 +74,6 @@ export const Menu = ({ user, project, datasets }: MenuProps) => {
             )}
 
             <div className="flex flex-row items-center justify-end">
-                <Debug />
-
                 <Button
                     id="tour-help"
                     size="icon-sm"

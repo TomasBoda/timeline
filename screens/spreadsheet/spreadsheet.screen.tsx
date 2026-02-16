@@ -13,7 +13,6 @@ import { RightSidebarProvider } from "@/hooks/useRightSidebar";
 import { SimulationProvider } from "@/hooks/useSimulation";
 import { SpreadsheetProvider } from "@/hooks/useSpreadsheet";
 import { StepperProvider } from "@/hooks/useStepper";
-import { TimelapseProvider } from "@/hooks/useTimelapse";
 import { SelectionProvider } from "../../hooks/useSelection";
 import { Formula } from "./formula/formula.component";
 import { Spreadsheet } from "./spreadsheet.component";
@@ -44,59 +43,55 @@ export const SpreadsheetScreen = ({
                     <SelectionProvider>
                         <ClipboardProvider>
                             <SpreadsheetProvider>
-                                <TimelapseProvider>
-                                    <StepperProvider
-                                        defaultSpeed={defaultSpeed}
-                                    >
-                                        <FormulaProvider>
-                                            <AliasesProvider
-                                                aliases={defaultAliases}
+                                <StepperProvider defaultSpeed={defaultSpeed}>
+                                    <FormulaProvider>
+                                        <AliasesProvider
+                                            aliases={defaultAliases}
+                                        >
+                                            <LambdasProvider
+                                                lambdas={defaultLambdas}
                                             >
-                                                <LambdasProvider
-                                                    lambdas={defaultLambdas}
+                                                <GraphProvider
+                                                    defaultPinnedCell={
+                                                        defaultPinnedCell
+                                                    }
+                                                    defaultGraphCells={
+                                                        defaultGraphCells
+                                                    }
                                                 >
-                                                    <GraphProvider
-                                                        defaultPinnedCell={
-                                                            defaultPinnedCell
-                                                        }
-                                                        defaultGraphCells={
-                                                            defaultGraphCells
-                                                        }
+                                                    <SimulationProvider
+                                                        project={project}
                                                     >
-                                                        <SimulationProvider
-                                                            project={project}
-                                                        >
-                                                            <EngineProvider>
-                                                                <ReferenceProvider>
-                                                                    <DialogProvider>
-                                                                        <RightSidebarProvider
-                                                                            user={
-                                                                                user
-                                                                            }
-                                                                            topContent={
-                                                                                <>
-                                                                                    <Toolbar
-                                                                                        {...props}
-                                                                                    />
-                                                                                    <Formula />
-                                                                                </>
-                                                                            }
-                                                                            sidebarContent={
-                                                                                <Spreadsheet
+                                                        <EngineProvider>
+                                                            <ReferenceProvider>
+                                                                <DialogProvider>
+                                                                    <RightSidebarProvider
+                                                                        user={
+                                                                            user
+                                                                        }
+                                                                        topContent={
+                                                                            <>
+                                                                                <Toolbar
                                                                                     {...props}
                                                                                 />
-                                                                            }
-                                                                        />
-                                                                    </DialogProvider>
-                                                                </ReferenceProvider>
-                                                            </EngineProvider>
-                                                        </SimulationProvider>
-                                                    </GraphProvider>
-                                                </LambdasProvider>
-                                            </AliasesProvider>
-                                        </FormulaProvider>
-                                    </StepperProvider>
-                                </TimelapseProvider>
+                                                                                <Formula />
+                                                                            </>
+                                                                        }
+                                                                        sidebarContent={
+                                                                            <Spreadsheet
+                                                                                {...props}
+                                                                            />
+                                                                        }
+                                                                    />
+                                                                </DialogProvider>
+                                                            </ReferenceProvider>
+                                                        </EngineProvider>
+                                                    </SimulationProvider>
+                                                </GraphProvider>
+                                            </LambdasProvider>
+                                        </AliasesProvider>
+                                    </FormulaProvider>
+                                </StepperProvider>
                             </SpreadsheetProvider>
                         </ClipboardProvider>
                     </SelectionProvider>

@@ -1,15 +1,14 @@
 "use client";
 
-import { CellState, Engine } from "@/engine/engine";
 import { Value, ValueType } from "@/engine/runtime";
 import { Cell, CellId } from "@/screens/spreadsheet/spreadsheet.model";
 import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
 import { useMemo } from "react";
+import { useEngine } from "./useEngine";
 import { useFormula } from "./useFormula";
 import { useSelection } from "./useSelection";
 import { useSpreadsheet } from "./useSpreadsheet";
 import { useStepper } from "./useStepper";
-import { useTimelapse } from "./useTimelapse";
 
 export interface CellData {
     ri: number;
@@ -26,10 +25,10 @@ export const useCellData = (): CellData[] => {
     const spreadsheet = useSpreadsheet();
     const formula = useFormula();
     const selection = useSelection();
-    const timelapse = useTimelapse();
+    const engine = useEngine();
     const stepper = useStepper();
 
-    const firstSelectedCell = useMemo(() => {
+    const selectedCellId = useMemo(() => {
         if (!selection.selection?.start) return undefined;
         return SpreadsheetUtils.cellIdToCoords(selection.selection.start);
     }, [selection]);
@@ -41,20 +40,7 @@ export const useCellData = (): CellData[] => {
 
             const formulaValue = data?.formula ?? undefined;
 
-            const state = Engine.getStateMap().get(cellId);
-            const values = timelapse.timelapse.get(cellId);
-
-            let timelapseValue: Value | undefined;
-
-            switch (state) {
-                case CellState.Constant:
-                    timelapseValue = values?.get(1) ?? values?.get(0);
-                    break;
-                case CellState.Stateless:
-                case CellState.Stateful:
-                    timelapseValue = values?.get(stepper.step);
-                    break;
-            }
+            const timelapseValue = engine.get(cellId, stepper.step);
 
             const formattedValue = !formulaValue.trim().startsWith("=")
                 ? formulaValue
@@ -69,8 +55,8 @@ export const useCellData = (): CellData[] => {
 
             const isEditing =
                 formula.isFocused &&
-                ri == firstSelectedCell?.ri &&
-                ci == firstSelectedCell?.ci;
+                ri == selectedCellId?.ri &&
+                ci == selectedCellId?.ci;
 
             const value = isEditing
                 ? formulaValue
@@ -88,10 +74,10 @@ export const useCellData = (): CellData[] => {
         });
     }, [
         spreadsheet.data,
-        timelapse.timelapse,
+        engine,
         stepper.step,
         formula.isFocused,
-        firstSelectedCell,
+        selectedCellId,
     ]);
 
     return cellData;

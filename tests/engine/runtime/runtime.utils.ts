@@ -1,17 +1,19 @@
-import { CellState, Engine } from "@/engine/engine";
-import { Timelapse, ValueType } from "@/engine/runtime";
+import { Engine } from "@/engine/engine/engine";
+import { GRAPH } from "@/engine/engine/graph";
+import { ValueType } from "@/engine/runtime";
+import { Values } from "@/hooks/useEngine";
 import { SpreadsheetData } from "@/screens/spreadsheet/spreadsheet.data";
 import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
 
 type SpreadsheetState = Record<CellId, string>;
 
-export const useRuntimeTestContext = () => {
+export const useRuntime = () => {
     let cells: CellId[] = [];
-    let timelapse: Timelapse = new Map();
+    let values: Values = new Map();
 
     const reset = () => {
         cells = [];
-        timelapse = new Map();
+        values = new Map();
         SpreadsheetData.reset();
     };
 
@@ -27,40 +29,32 @@ export const useRuntimeTestContext = () => {
             const formula = value as string;
             SpreadsheetData.update(cellId, { formula });
             cells.push(cellId);
+
+            Engine.build(cellId, 0, {}, {});
         }
 
         for (let step = 0; step < steps; step++) {
-            timelapse = Engine.evaluate({
-                cells,
-                timelapse,
-                step,
-                aliases: new Map(),
-                lambdas: new Map(),
-                powerMode: false,
-                keyPress: undefined,
-                keyHold: undefined,
-            });
+            values = Engine.run(step, {});
             callback?.(step);
         }
     };
 
     const getValues = (cellId: CellId) => {
-        return timelapse.get(cellId);
+        return values.get(cellId) ?? [];
     };
 
     const getValue = (cellId: CellId, step = 0) => {
-        const value = timelapse.get(cellId);
+        const value = values.get(cellId);
         if (!value) return undefined;
 
-        const state = Engine.getStateMap().get(cellId);
-        if (!state) return undefined;
+        const type = GRAPH.get(cellId)?.type;
+        if (!type) return undefined;
 
-        switch (state) {
-            case CellState.Constant:
-                return value.get(1) ?? value.get(0);
-            case CellState.Stateless:
-            case CellState.Stateful:
-                return value.get(step);
+        switch (type) {
+            case "constant":
+                return value[1] ?? value[0];
+            case "stateful":
+                return value[step];
         }
     };
 
@@ -80,10 +74,10 @@ export const useRuntimeTestContext = () => {
     };
 
     const expectError = (cellId: CellId, step = 0, error?: string) => {
-        expect(timelapse.get(cellId)?.get(step)?.type).toBe(ValueType.Error);
+        expect(values.get(cellId)?.[step]?.type).toBe(ValueType.Error);
 
         if (error) {
-            expect(timelapse.get(cellId)?.get(step)?.value).toBe(error);
+            expect(values.get(cellId)?.[step]?.value).toBe(error);
         }
     };
 

@@ -1,25 +1,26 @@
 "use client";
 
 import { Model } from "@/api/model";
-import { DATASETS } from "@/engine/datasets";
+import { Engine } from "@/engine/engine/engine";
 import { ErrorValue, ValueType } from "@/engine/runtime/runtime.model";
-import { useAliases } from "@/hooks/useAliases";
 import { useClipboard } from "@/hooks/useClipboard";
 import { useContainerRef } from "@/hooks/useContainerRef";
-import { DIALOGS, useDialog } from "@/hooks/useDialog";
 import { useEngine } from "@/hooks/useEngine";
 import { useFormula } from "@/hooks/useFormula";
 import { useKeystrokes } from "@/hooks/useKeystrokes";
 import { MessageType, useMessage } from "@/hooks/useMessage";
 import { useSpreadsheet } from "@/hooks/useSpreadsheet";
 import { useStepper } from "@/hooks/useStepper";
-import { useTimelapse } from "@/hooks/useTimelapse";
-import { useTour } from "@/hooks/useTour";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect } from "react";
 import { useSelection } from "../../hooks/useSelection";
 import { SpreadsheetWrapper } from "./engine/spreadsheet.wrapper";
 import { COLS, ROWS } from "./spreadsheet.constants";
 import { SpreadsheetData } from "./spreadsheet.data";
+import {
+    useInitializeDatasets,
+    useInitializeOnboardingAndTour,
+    useInitializeProject,
+} from "./spreadsheet.hooks";
 import { CellId } from "./spreadsheet.model";
 import { SpreadsheetUtils } from "./spreadsheet.utils";
 
@@ -35,53 +36,32 @@ export const Spreadsheet = ({ user, project, datasets }: SpreadsheetProps) => {
     const selection = useSelection();
     const clipboard = useClipboard();
     const stepper = useStepper();
-    const engine = useEngine();
-    const timelapse = useTimelapse();
-    const dialog = useDialog();
     const message = useMessage();
-    const aliases = useAliases();
-    const tour = useTour();
+    const engine = useEngine();
+
+    useKeystrokes({ user, project });
+    useInitializeOnboardingAndTour({ user });
+    useInitializeDatasets({ datasets });
+    useInitializeProject({ project });
 
     const { containerRef } = useContainerRef();
 
-    useKeystrokes({ user, project });
-
-    const [isChangingCell, setIsChangingCell] = useState<boolean>(false);
-    const [isEvaluating, setIsEvaluating] = useState<boolean>(true);
+    const selectedCellId = selection.selection?.start;
 
     useEffect(() => {
-        if (user && !user.onboarded) {
-            dialog.open(DIALOGS.ONBOARDING, { user });
-            return;
-        }
+        if (!formula.isFocused) return;
+        if (!selectedCellId) return;
+        const cellId = selectedCellId;
+        SpreadsheetData.update(cellId, { formula: formula.value });
+    }, [formula.isFocused, formula.value, selectedCellId]);
 
-        if (user && !user.tour) {
-            tour.start();
-            return;
-        }
+    useEffect(() => {
+        if (!selectedCellId) return;
+        const cellId = selectedCellId;
+        const formulaValue = SpreadsheetData.get(cellId).formula;
+        formula.setValue(formulaValue);
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [user, dialog]);
-
-    // store datasets in global state
-    useEffect(() => {
-        if (!datasets) return;
-
-        DATASETS.clear();
-
-        datasets.forEach((dataset) => {
-            DATASETS.set(dataset.key, dataset);
-        });
-    }, [datasets]);
-
-    useEffect(() => {
-        if (!project || !spreadsheet.initialized) return;
-        SpreadsheetData.init(project.data.data);
-    }, [project, spreadsheet.initialized]);
-
-    const firstSelectedCell = useMemo(() => {
-        if (!selection.selection?.start) return undefined;
-        return SpreadsheetUtils.cellIdToCoords(selection.selection.start);
-    }, [selection.selection?.start]);
+    }, [selectedCellId]);
 
     const onReferenceClick = useCallback(
         (cellId: CellId) => {
@@ -94,8 +74,7 @@ export const Spreadsheet = ({ user, project, datasets }: SpreadsheetProps) => {
             const rightPart = formula.value.substring(selectionEnd);
 
             const cellText =
-                firstSelectedCell &&
-                SpreadsheetUtils.cellCoordsToId(firstSelectedCell) === cellId
+                selectedCellId && selectedCellId === cellId
                     ? `${cellId}[-1]`
                     : cellId;
 
@@ -113,32 +92,29 @@ export const Spreadsheet = ({ user, project, datasets }: SpreadsheetProps) => {
                 );
             });
         },
-        [formula, firstSelectedCell],
+        [formula, selectedCellId],
     );
 
     const onClick = useCallback(
         (cellId: CellId) => {
-            const data = spreadsheet.data[cellId];
-            setIsChangingCell(true);
-            formula.setValue(data?.formula ?? "");
-
             // needs to be here to focus the container again on cell click
             requestAnimationFrame(() => {
                 containerRef.current?.focus();
             });
 
-            const value = timelapse.timelapse.get(cellId)?.get(stepper.step);
+            const value = engine.get(cellId, stepper.step);
             if (!value) return;
             if (value.type !== ValueType.Error) return;
 
             const errorValue = value as ErrorValue;
             message.show(MessageType.Error, errorValue.value);
         },
+        // eslint-disable-next-line react-hooks/exhaustive-deps
         [
             spreadsheet.data,
             formula,
             containerRef,
-            timelapse.timelapse,
+            engine.get,
             stepper.step,
             message,
         ],
@@ -167,8 +143,13 @@ export const Spreadsheet = ({ user, project, datasets }: SpreadsheetProps) => {
     const onCellPaste = useCallback(() => {
         if (!selection.normalized?.start) return;
         const cellId = selection.normalized.start;
-        clipboard.paste(cellId);
+        const pastedCells = clipboard.paste(cellId);
         formula.setValue(SpreadsheetData.get(cellId).formula ?? "");
+
+        for (const cellId of pastedCells) {
+            engine.build(cellId);
+        }
+
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [selection.normalized?.start]);
 
@@ -191,6 +172,7 @@ export const Spreadsheet = ({ user, project, datasets }: SpreadsheetProps) => {
                 ci <= end.ci
             ) {
                 SpreadsheetData.update(cellId, { formula: "" });
+                Engine.remove(cellId);
             }
         }
 
@@ -199,8 +181,6 @@ export const Spreadsheet = ({ user, project, datasets }: SpreadsheetProps) => {
     }, [selection.selection, spreadsheet.data]);
 
     const onSelectAll = useCallback(() => {
-        setIsChangingCell(true);
-
         const start = SpreadsheetUtils.cellCoordsToId({ ri: 0, ci: 0 });
         const end = SpreadsheetUtils.cellCoordsToId({
             ri: ROWS - 1,
@@ -213,9 +193,9 @@ export const Spreadsheet = ({ user, project, datasets }: SpreadsheetProps) => {
 
     const onArrowKey = useCallback(
         (event: React.KeyboardEvent) => {
-            if (!firstSelectedCell) return;
+            if (!selectedCellId) return;
 
-            const { ri, ci } = firstSelectedCell;
+            const { ri, ci } = SpreadsheetUtils.cellIdToCoords(selectedCellId);
 
             let newRi = ri;
             let newCi = ci;
@@ -244,18 +224,15 @@ export const Spreadsheet = ({ user, project, datasets }: SpreadsheetProps) => {
                 ci: newCi,
             });
 
-            // needs to be here to not remove the current cell's formula in useEffect below
-            setIsChangingCell(true);
-
             selection.select({ start: newCellId, end: newCellId });
             formula.setValue(SpreadsheetData.get(newCellId).formula);
         },
-        [firstSelectedCell, selection, formula],
+        [selectedCellId, selection, formula],
     );
 
     const onShiftArrowKey = useCallback(
         (event: React.KeyboardEvent) => {
-            if (!firstSelectedCell) return;
+            if (!selectedCellId) return;
 
             const endCell = selection.selection?.end;
             if (!endCell) return;
@@ -287,25 +264,19 @@ export const Spreadsheet = ({ user, project, datasets }: SpreadsheetProps) => {
                 ci: newCi,
             });
 
-            // needs to be here to not remove the current cell's formula in useEffect below
-            setIsChangingCell(true);
-
             selection.select({
-                start: SpreadsheetUtils.cellCoordsToId(firstSelectedCell),
+                start: selectedCellId,
                 end: newCellId,
             });
             formula.setValue(SpreadsheetData.get(newCellId).formula);
         },
-        [firstSelectedCell, selection, formula],
+        [selectedCellId, selection, formula],
     );
 
     const onAnyKey = useCallback(() => {
-        if (!firstSelectedCell) return;
+        if (!selectedCellId) return;
 
-        const cellFormula =
-            SpreadsheetData.get(
-                SpreadsheetUtils.cellCoordsToId(firstSelectedCell),
-            )?.formula ?? "";
+        const cellFormula = SpreadsheetData.get(selectedCellId)?.formula ?? "";
 
         formula.focus();
         formula.setValue(cellFormula);
@@ -314,7 +285,7 @@ export const Spreadsheet = ({ user, project, datasets }: SpreadsheetProps) => {
             cellFormula.length,
             cellFormula.length,
         );
-    }, [firstSelectedCell, formula]);
+    }, [selectedCellId, formula]);
 
     const onKeyDown = useCallback(
         (event: React.KeyboardEvent) => {
@@ -386,33 +357,6 @@ export const Spreadsheet = ({ user, project, datasets }: SpreadsheetProps) => {
         ],
     );
 
-    useEffect(() => {
-        if (!firstSelectedCell) return;
-        if (isChangingCell) {
-            return setIsChangingCell(false);
-        }
-
-        const cellId = SpreadsheetUtils.cellCoordsToId(firstSelectedCell);
-        SpreadsheetData.update(cellId, { formula: formula.value });
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [firstSelectedCell, formula.value]);
-
-    useEffect(() => {
-        if (formula.isFocused) return;
-        setIsEvaluating(true);
-        engine.reevaluate();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [spreadsheet.data, formula.isFocused, aliases.aliases]);
-
-    useEffect(() => {
-        if (isEvaluating) {
-            return setIsEvaluating(false);
-        }
-
-        engine.evaluate(stepper.step);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [stepper.step, isEvaluating, aliases.aliases]);
-
     const onDragRelease = useCallback(() => {
         if (
             !selection.normalized?.start ||
@@ -457,8 +401,10 @@ export const Spreadsheet = ({ user, project, datasets }: SpreadsheetProps) => {
                 );
 
                 SpreadsheetData.update(newCellId, { formula: newFormula });
+                engine.build(newCellId);
             }
         }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [selection]);
 
     return (

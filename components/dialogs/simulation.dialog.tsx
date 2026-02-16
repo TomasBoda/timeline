@@ -18,9 +18,10 @@ import { Parser } from "@/engine/parser";
 import { useAliases } from "@/hooks/useAliases";
 import { useLambdas } from "@/hooks/useLambdas";
 import { useSimulation } from "@/hooks/useSimulation";
+import { useStepper } from "@/hooks/useStepper";
 import { useSyntaxHighlighting } from "@/hooks/useSyntaxHighlighting";
 import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 interface SimulationDialogProps {
     onClose?: () => void;
@@ -30,7 +31,9 @@ export const SimulationDialog = ({ onClose }: SimulationDialogProps) => {
     const simulation = useSimulation();
     const aliases = useAliases();
     const lambdas = useLambdas();
+    const stepper = useStepper();
 
+    const [speed, setSpeed] = useState(stepper.speed.toString());
     const [resetCondition, setResetCondition] = useState<string>(
         simulation.resetCondition ?? "",
     );
@@ -75,6 +78,8 @@ export const SimulationDialog = ({ onClose }: SimulationDialogProps) => {
     };
 
     const save = async () => {
+        stepper.setSpeed(Number(speed));
+
         setResetConditionError(undefined);
         setStopConditionError(undefined);
 
@@ -102,6 +107,11 @@ export const SimulationDialog = ({ onClose }: SimulationDialogProps) => {
         onClose?.();
     };
 
+    const isSaveButtonDisabled = useMemo(() => {
+        const value = speed.trim();
+        return !/^[1-9]\d*$/.test(value);
+    }, [speed]);
+
     return (
         <DialogContent className="max-h-[500px] w-[1000px] overflow-hidden">
             <DialogHeader>
@@ -113,6 +123,25 @@ export const SimulationDialog = ({ onClose }: SimulationDialogProps) => {
             </DialogHeader>
 
             <div className="flex w-full flex-col gap-5">
+                <Field className="gap-2">
+                    <FieldLabel>Simulation Speed</FieldLabel>
+                    <FieldDescription>
+                        Set the speed of the simulation
+                    </FieldDescription>
+
+                    <Input
+                        id="width"
+                        value={speed}
+                        onChange={(e) => setSpeed(e.target.value)}
+                        className="col-span-2 h-8"
+                        placeholder="Speed in milliseconds per step"
+                    />
+
+                    {resetConditionError && (
+                        <FieldError>{resetConditionError}</FieldError>
+                    )}
+                </Field>
+
                 <Field className="gap-2">
                     <FieldLabel>Reset condition</FieldLabel>
                     <FieldDescription>
@@ -179,7 +208,11 @@ export const SimulationDialog = ({ onClose }: SimulationDialogProps) => {
                     </Button>
                 </DialogClose>
 
-                <Button onClick={save} className="rounded-full">
+                <Button
+                    onClick={save}
+                    className="rounded-full"
+                    disabled={isSaveButtonDisabled}
+                >
                     Save
                 </Button>
             </DialogFooter>

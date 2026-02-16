@@ -2,9 +2,9 @@
 
 import { ShapeType, ValueType } from "@/engine/runtime";
 import { DIALOGS, useDialog } from "@/hooks/useDialog";
+import { useEngine } from "@/hooks/useEngine";
 import { GraphCell as GraphCellType, useGraph } from "@/hooks/useGraph";
 import { useStepper } from "@/hooks/useStepper";
-import { useTimelapse } from "@/hooks/useTimelapse";
 import {
     CELL_HEIGHT,
     CELL_WIDTH,
@@ -29,7 +29,7 @@ const GraphCell = ({
     startCell,
     endCell,
 }: GraphCellType) => {
-    const timelapse = useTimelapse();
+    const engine = useEngine();
     const stepper = useStepper();
     const graph = useGraph();
     const dialog = useDialog();
@@ -49,8 +49,8 @@ const GraphCell = ({
     }, [startCell, endCell]);
 
     const value = useMemo(() => {
-        return timelapse.timelapse.get(cellId)?.get(stepper.step);
-    }, [timelapse.timelapse, cellId, stepper.step]);
+        return engine.get(cellId, stepper.step);
+    }, [engine, cellId, stepper.step]);
 
     useEffect(() => {
         if (!value || value?.type !== ValueType.Shape) return;

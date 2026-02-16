@@ -21,10 +21,10 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import { ValueType } from "@/engine/runtime";
+import { useEngine } from "@/hooks/useEngine";
 import { useGraph } from "@/hooks/useGraph";
 import { useSelection } from "@/hooks/useSelection";
 import { useStepper } from "@/hooks/useStepper";
-import { useTimelapse } from "@/hooks/useTimelapse";
 import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
 import { ChartColumn } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -37,7 +37,7 @@ interface GraphDialogProps {
 }
 
 export const GraphDialog = ({ id, onClose }: GraphDialogProps) => {
-    const timelapse = useTimelapse();
+    const engine = useEngine();
     const stepper = useStepper();
     const graph = useGraph();
     const selection = useSelection();
@@ -47,14 +47,15 @@ export const GraphDialog = ({ id, onClose }: GraphDialogProps) => {
     }, [graph.graphCells, id]);
 
     const graphCells = useMemo(() => {
-        const shapeCells = Array.from(timelapse.timelapse.entries())
+        // TODO: fix this
+        const shapeCells = Array.from(engine.values.entries())
             .filter(([key, values]) => {
-                return values.get(stepper.step)?.type === ValueType.Shape;
+                return values[stepper.step]?.type === ValueType.Shape;
             })
             .map(([cellId, values]) => cellId);
 
         return shapeCells;
-    }, [timelapse.timelapse, stepper.step]);
+    }, [engine.values, stepper.step]);
 
     const [title, setTitle] = useState<string>(graphCell?.title ?? "");
     const [graphCellId, setGraphCellId] = useState<string>(

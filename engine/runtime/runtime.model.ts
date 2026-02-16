@@ -1,5 +1,3 @@
-import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
-
 export enum ValueType {
     Number = "Number",
     Boolean = "Boolean",
@@ -107,12 +105,9 @@ export interface ErrorValue extends Value {
 
 export type FuncProps = {
     args: Value[];
-    timelapse: Timelapse;
     step: number;
     keyPress?: string;
     keyHold?: string;
 };
 
 export type FuncCall = (props: FuncProps) => Value;
-
-export type Timelapse = Map<CellId, Map<number, Value>>;
