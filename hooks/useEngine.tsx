@@ -155,6 +155,10 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
         }
     };
 
+    /**
+     * Builds a single cell and inserts it into the dependency graph
+     * @param cellId ID of the cell to build
+     */
     const build = (cellId: CellId) => {
         const newValues = Engine.build(
             cellId,
@@ -166,6 +170,9 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
         setValues(newValues);
     };
 
+    /**
+     * Runs a single step of the simulation
+     */
     const run = () => {
         const newValues = Engine.run(stepper.step, { keyPress, keyHold });
         setKeyPress(undefined);
@@ -175,6 +182,11 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
         checkStopCondition();
     };
 
+    /**
+     * Returns the value of a specific cell at a specific time step
+     * @param cellId ID of the cell return
+     * @param step time step to return the value of
+     */
     const get = useCallback(
         (cellId: CellId, step: number): Value | undefined => {
             const type = GRAPH.get(cellId)?.type;
@@ -206,6 +218,9 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
     );
 };
 
+/**
+ * Hook that manages and controls the simulation spreadsheet engine
+ */
 export const useEngine = () => {
     const context = useContext(EngineContext);
 

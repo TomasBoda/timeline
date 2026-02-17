@@ -53,12 +53,7 @@ export const SimulationOptions = () => {
         <>
             <div id="tour-steps" className="flex flex-row items-center">
                 <Hint label="Previous step">
-                    <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        onClick={prevStep}
-                        disabled={simulation.powerMode}
-                    >
+                    <Button variant="ghost" size="icon-sm" onClick={prevStep}>
                         <ArrowLeft />
                     </Button>
                 </Hint>

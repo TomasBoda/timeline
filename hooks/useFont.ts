@@ -5,7 +5,9 @@ import { useMemo } from "react";
 import { useSelection } from "./useSelection";
 import { useSpreadsheet } from "./useSpreadsheet";
 
-// helper hook that handles cell font formatting
+/**
+ * Hook that manages the font formatting of spreadsheet cells
+ */
 export const useFont = () => {
     const spreadsheet = useSpreadsheet();
     const selection = useSelection();

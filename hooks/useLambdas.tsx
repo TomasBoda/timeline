@@ -8,12 +8,19 @@ import {
     useState,
 } from "react";
 
+/**
+ * Type representing a lambda function
+ * @param identifier lambda function identifier
+ * @param args lambda function arguments
+ * @param body lambda function body
+ */
 export interface Lambda {
     identifier: string;
     args: string[];
     body: string;
 }
 
+/** Type representing a map of lambda functions */
 export type Lambdas = Map<string, Lambda>;
 
 type LambdasContextType = {
@@ -44,6 +51,10 @@ export const LambdasProvider = ({
         return newLambdas;
     });
 
+    /**
+     * Creates a new lambda function
+     * @param lambda lambda function to create
+     */
     const create = useCallback((lambda: Lambda) => {
         setLambdas((prev) => {
             const newLambdas = new Map(prev);
@@ -52,6 +63,10 @@ export const LambdasProvider = ({
         });
     }, []);
 
+    /**
+     * Remove a lambda function
+     * @param lambda lambda function identifier
+     */
     const remove = useCallback((lambda: string) => {
         setLambdas((prev) => {
             const newLambdas = new Map(prev);
@@ -69,6 +84,10 @@ export const LambdasProvider = ({
     );
 };
 
+/**
+ * Hook that manages the global state of spreadsheet lambdas
+ * @returns lambdas state
+ */
 export const useLambdas = () => {
     const context = useContext(LambdasContext);
 

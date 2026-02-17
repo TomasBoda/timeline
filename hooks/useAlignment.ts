@@ -7,7 +7,9 @@ import { useMemo } from "react";
 import { useSelection } from "./useSelection";
 import { useSpreadsheet } from "./useSpreadsheet";
 
-// helper hook that handles cell content alignment
+/**
+ * Hook that manages the alignment of spreadsheet cells
+ */
 export const useAlignment = () => {
     const spreadsheet = useSpreadsheet();
     const selection = useSelection();

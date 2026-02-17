@@ -4,8 +4,6 @@ import { Model } from "@/api/model";
 import { createContext, ReactNode, useContext, useState } from "react";
 
 type SimulationContextType = {
-    powerMode: boolean;
-    setPowerMode: (powerMode: boolean) => void;
     resetCondition?: string;
     setResetCondition: (resetCondition?: string | undefined) => void;
     stopCondition?: string;
@@ -25,8 +23,6 @@ export const SimulationProvider = ({
     project,
     children,
 }: SimulationProviderProps) => {
-    const [powerMode, setPowerMode] = useState<boolean>(false);
-
     const [resetCondition, setResetCondition] = useState<string | undefined>(
         project?.data?.config?.resetCondition,
     );
@@ -35,8 +31,6 @@ export const SimulationProvider = ({
     );
 
     const values = {
-        powerMode,
-        setPowerMode,
         resetCondition,
         setResetCondition,
         stopCondition,
@@ -50,6 +44,10 @@ export const SimulationProvider = ({
     );
 };
 
+/**
+ * Hook that manages simulation state
+ * @returns simulation state
+ */
 export const useSimulation = () => {
     const context = useContext(SimulationContext);
 

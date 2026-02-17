@@ -9,6 +9,7 @@ import {
     useState,
 } from "react";
 
+/** Type representing a map of aliases */
 export type Aliases = Map<string, CellId>;
 
 type AliasesContextType = {
@@ -39,6 +40,11 @@ export const AliasesProvider = ({
         return newAliases;
     });
 
+    /**
+     * Creates a new alias for a spreadsheet cell
+     * @param alias alias identifier
+     * @param cellId cell ID to assign the alias to
+     */
     const create = useCallback((alias: string, cellId: CellId) => {
         setAliases((prev) => {
             const newAliases = new Map(prev);
@@ -47,6 +53,10 @@ export const AliasesProvider = ({
         });
     }, []);
 
+    /**
+     * Remove an alias of a spreadsheet cell
+     * @param alias alias identifier
+     */
     const remove = useCallback((alias: string) => {
         setAliases((prev) => {
             const newAliases = new Map(prev);
@@ -64,6 +74,10 @@ export const AliasesProvider = ({
     );
 };
 
+/**
+ * Hook that manages the global state of spreadsheet aliases
+ * @returns aliases state
+ */
 export const useAliases = () => {
     const context = useContext(AliasesContext);
 

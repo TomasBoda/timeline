@@ -19,10 +19,6 @@ const SpreadsheetContext = createContext<SpreadsheetContextType | undefined>(
     undefined,
 );
 
-/**
- * context provider that listens to spreadsheet data changes
- * and emits updates to the spreadsheet data
- */
 export const SpreadsheetProvider = ({ children }: { children: ReactNode }) => {
     const [data, setData] = useState<SpreadsheetDataType>({});
     const [initialized, setInitialized] = useState(false);
@@ -49,6 +45,10 @@ export const SpreadsheetProvider = ({ children }: { children: ReactNode }) => {
     );
 };
 
+/**
+ * Hook that manages the global state of the spreadsheet cells
+ * @returns spreadsheet state
+ */
 export const useSpreadsheet = () => {
     const context = useContext(SpreadsheetContext);
 
