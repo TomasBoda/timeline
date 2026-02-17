@@ -1,9 +1,6 @@
-import { Button } from "@/components/ui/button";
 import {
-    DialogClose,
     DialogContent,
     DialogDescription,
-    DialogFooter,
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
@@ -14,6 +11,7 @@ import {
     EmptyMedia,
     EmptyTitle,
 } from "@/components/ui/empty";
+import { useEngine } from "@/hooks/useEngine";
 import { useGraph } from "@/hooks/useGraph";
 import { useSimulation } from "@/hooks/useSimulation";
 import { useStepper } from "@/hooks/useStepper";
@@ -29,6 +27,7 @@ export const ImportDialog = ({ onClose }: ImportDialogProps) => {
     const simulation = useSimulation();
     const graph = useGraph();
     const stepper = useStepper();
+    const engine = useEngine();
 
     const loadFromDevice = (callback: (data: any) => void) => {
         const file = document.createElement("input");
@@ -112,6 +111,7 @@ export const ImportDialog = ({ onClose }: ImportDialogProps) => {
                 };
 
                 SpreadsheetData.update(cellId, data);
+                engine.build(cellId);
             }
 
             onClose?.();
@@ -142,14 +142,6 @@ export const ImportDialog = ({ onClose }: ImportDialogProps) => {
                     </EmptyDescription>
                 </EmptyHeader>
             </Empty>
-
-            <DialogFooter>
-                <DialogClose asChild>
-                    <Button variant="outline" className="rounded-full">
-                        Cancel
-                    </Button>
-                </DialogClose>
-            </DialogFooter>
         </DialogContent>
     );
 };
