@@ -21,8 +21,6 @@ import {
     ValueType,
 } from "../runtime";
 
-// factory
-
 export const createNumber = (value: NumberType): NumberValue => ({
     type: ValueType.Number,
     value,
@@ -76,8 +74,6 @@ export const createError = (value: ErrorType): ErrorValue => ({
     type: ValueType.Error,
     value,
 });
-
-// assertions
 
 export const expectNumber = (args: Value[], index: number): NumberValue => {
     return expectArg(args, index, ValueType.Number) as NumberValue;
@@ -138,14 +134,21 @@ export const parseArgs = (args: Value[]): Value[] => {
     const parsedArgs: Value[] = [];
 
     for (let i = 0; i < args.length; i++) {
-        if (args[i].type === ValueType.Range) {
-            const range = args[i] as RangeValue;
+        const arg = args[i];
 
-            for (const value of range.value) {
-                parsedArgs.push(value);
+        switch (arg.type) {
+            case ValueType.Range: {
+                const range = arg as RangeValue;
+
+                for (const value of range.value) {
+                    parsedArgs.push(value);
+                }
+                break;
             }
-        } else {
-            parsedArgs.push(args[i]);
+            default: {
+                parsedArgs.push(arg);
+                break;
+            }
         }
     }
 

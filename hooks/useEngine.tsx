@@ -110,10 +110,10 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
 
         let expression: Expression;
 
+        const parser = new Parser(aliases.aliases, lambdas.lambdas);
+
         try {
-            expression = new Parser(aliases.aliases, lambdas.lambdas).parse(
-                formula,
-            ).expression;
+            expression = parser.parse(formula).expression;
         } catch (error) {
             console.warn(error);
             return;
@@ -139,10 +139,10 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
 
         let expression: Expression;
 
+        const parser = new Parser(aliases.aliases, lambdas.lambdas);
+
         try {
-            expression = new Parser(aliases.aliases, lambdas.lambdas).parse(
-                formula,
-            ).expression;
+            expression = parser.parse(formula).expression;
         } catch (error) {
             console.warn(error);
             return;

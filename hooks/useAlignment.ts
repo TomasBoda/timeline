@@ -1,3 +1,5 @@
+"use client";
+
 import { SpreadsheetData } from "@/screens/spreadsheet/spreadsheet.data";
 import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
 import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";

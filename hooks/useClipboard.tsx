@@ -6,9 +6,9 @@ import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
 import { createContext, ReactNode, useContext, useState } from "react";
 
 type ClipboardContextType = {
+    clipboard: CellId[];
     copy: (cells: CellId[]) => void;
     paste: (cell: CellId) => CellId[];
-    clipboard: CellId[];
 };
 
 const ClipboardContext = createContext<ClipboardContextType | undefined>(
@@ -70,11 +70,7 @@ export const ClipboardProvider = ({ children }: { children: ReactNode }) => {
         return pastedCells;
     };
 
-    const values = {
-        copy,
-        paste,
-        clipboard,
-    };
+    const values = { clipboard, copy, paste };
 
     return (
         <ClipboardContext.Provider value={values}>

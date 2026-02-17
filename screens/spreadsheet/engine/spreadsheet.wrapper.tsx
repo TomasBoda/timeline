@@ -7,7 +7,10 @@ import { useFormula } from "@/hooks/useFormula";
 import { useMetaKey } from "@/hooks/useMetaKey";
 import { useReference } from "@/hooks/useReference";
 import { useSelection } from "@/hooks/useSelection";
-import { VirtualizedSpreadsheet } from "@/screens/spreadsheet/engine/spreadsheet.virtualized";
+import {
+    Scroll,
+    VirtualizedSpreadsheet,
+} from "@/screens/spreadsheet/engine/spreadsheet.virtualized";
 import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
 import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
 import React, {
@@ -19,12 +22,6 @@ import React, {
 } from "react";
 import { CELL_HEIGHT, CELL_WIDTH } from "../spreadsheet.constants";
 import { Indicators } from "./spreadsheet.indicators";
-
-// helper type for scroll position
-interface Scroll {
-    x: number;
-    y: number;
-}
 
 interface SpreadsheetWrapperProps {
     onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => void;
@@ -61,7 +58,7 @@ export const SpreadsheetWrapper = ({
 
     const [scroll, setScroll] = useState<Scroll>({ x: 0, y: 0 });
 
-    // scroll row/column indicators on spreadsheet scroll
+    // listen to scroll changes and update the scroll position of the row/column indicators
     useEffect(() => {
         if (!leftIndicatorRef.current || !topIndicatorRef.current) return;
 

@@ -23,6 +23,7 @@ const FormulaContext = createContext<FormulaContextType | undefined>(undefined);
 
 export const FormulaProvider = ({ children }: { children: ReactNode }) => {
     const ref = useRef<HTMLInputElement>(null);
+
     const [formula, setFormula] = useState<string>("");
     const [isFocused, setIsFocused] = useState<boolean>(false);
 

@@ -66,9 +66,6 @@ export const SpreadsheetScreen = ({
                                                             <ReferenceProvider>
                                                                 <DialogProvider>
                                                                     <RightSidebarProvider
-                                                                        user={
-                                                                            user
-                                                                        }
                                                                         topContent={
                                                                             <>
                                                                                 <Toolbar
@@ -77,12 +74,11 @@ export const SpreadsheetScreen = ({
                                                                                 <Formula />
                                                                             </>
                                                                         }
-                                                                        sidebarContent={
-                                                                            <Spreadsheet
-                                                                                {...props}
-                                                                            />
-                                                                        }
-                                                                    />
+                                                                    >
+                                                                        <Spreadsheet
+                                                                            {...props}
+                                                                        />
+                                                                    </RightSidebarProvider>
                                                                 </DialogProvider>
                                                             </ReferenceProvider>
                                                         </EngineProvider>

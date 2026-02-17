@@ -1,6 +1,5 @@
 "use client";
 
-import { Model } from "@/api/model";
 import { GraphSidebar } from "@/components/sidebars/graph.sidebar";
 import {
     createContext,
@@ -23,16 +22,14 @@ const RightSidebarContext = createContext<RightSidebarContextType | undefined>(
     undefined,
 );
 interface RightSidebarProviderProps {
-    user?: Model.User;
     topContent?: ReactNode;
-    sidebarContent: ReactNode;
+    children?: ReactNode;
     defaultOpen?: boolean;
 }
 
 export function RightSidebarProvider({
-    user,
     topContent,
-    sidebarContent,
+    children,
     defaultOpen = false,
 }: RightSidebarProviderProps) {
     const tour = useTour();
@@ -67,7 +64,7 @@ export function RightSidebarProvider({
             {tour.isVisible ? (
                 <>
                     {topContent}
-                    {sidebarContent}
+                    {children}
                 </>
             ) : (
                 <div className="flex h-full w-full flex-col overflow-hidden">
@@ -81,7 +78,7 @@ export function RightSidebarProvider({
                         }}
                     >
                         <div className="flex w-full min-w-0 flex-1 flex-col overflow-hidden">
-                            {sidebarContent}
+                            {children}
                         </div>
 
                         <div className="bg-background w-full shrink-0 overflow-auto border-l transition-all duration-300 ease-in-out">

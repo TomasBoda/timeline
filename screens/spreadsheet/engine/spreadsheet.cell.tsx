@@ -45,6 +45,10 @@ interface BooleanCellProps {
     value: BooleanValue;
 }
 
+/**
+ * Component that renders a spreadsheet cell with a boolean value
+ * @param value boolean value of the cell
+ */
 const BooleanCell = ({ value }: BooleanCellProps) => {
     return (
         <Badge
@@ -65,6 +69,9 @@ const BooleanCell = ({ value }: BooleanCellProps) => {
     );
 };
 
+/**
+ * Component that renders a spreadsheet cell with a null value
+ */
 const NullCell = () => {
     return (
         <Badge
@@ -85,6 +92,10 @@ interface ShapeCellProps {
     value: ShapeValue;
 }
 
+/**
+ * Component that renders a spreadsheet cell with a shape value
+ * @param value shape value of the cell
+ */
 const ShapeCell = ({ value }: ShapeCellProps) => {
     return (
         <Badge
@@ -101,6 +112,9 @@ const ShapeCell = ({ value }: ShapeCellProps) => {
     );
 };
 
+/**
+ * Component that renders a spreadsheet cell with a point value
+ */
 const PointCell = () => {
     return (
         <Badge
@@ -122,6 +136,11 @@ interface SpreadsheetCellValueProps {
     runtimeValue?: Value;
 }
 
+/**
+ * Component that renders the value of a spreadsheet cell
+ * @param value textual representation of the cell's value
+ * @param runtimeValue runtime value of the cell (optional)
+ */
 const SpreadsheetCellValue = ({
     value,
     runtimeValue,
@@ -142,6 +161,12 @@ const SpreadsheetCellValue = ({
 
 /**
  * Renders the provided spreadsheet cell and its contents
+ * @param ri row index of the cell
+ * @param ci column index of the cell
+ * @param value textual representation of the cell's value
+ * @param runtimeValue runtime value of the cell (optional)
+ * @param isEditing whether the cell is being edited
+ * @param data cell data (styling, alignment, ...)
  */
 export const SpreadsheetCell = ({
     ri,
@@ -180,6 +205,7 @@ export const SpreadsheetCell = ({
         runtimeValue?.type === ValueType.Shape &&
         !!(runtimeValue as ShapeValue).isGraph;
 
+    // render the graph canvas if the cell is a graph cell
     useEffect(() => {
         if (!isGraph) return;
         if (

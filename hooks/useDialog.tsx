@@ -239,15 +239,17 @@ type DialogContextType = {
 
 const DialogContext = createContext<DialogContextType | undefined>(undefined);
 
-export function DialogProvider({
-    children,
-    registry = dialogRegistry,
-}: {
+interface DialogProviderProps {
     children: ReactNode;
     registry?: {
         [K in keyof DialogDefinitions]: DialogDefinitions[K]["component"];
     };
-}) {
+}
+
+export function DialogProvider({
+    children,
+    registry = dialogRegistry,
+}: DialogProviderProps) {
     const [dialog, setDialog] = useState<DialogState>(null);
     const [isOpen, setIsOpen] = useState(false);
 
@@ -269,10 +271,10 @@ export function DialogProvider({
             ? registry[dialog.key as DialogKey]
             : null;
 
-    const value = { open, close };
+    const values = { open, close };
 
     return (
-        <DialogContext.Provider value={value}>
+        <DialogContext.Provider value={values}>
             {children}
             <Dialog open={isOpen} onOpenChange={setIsOpen}>
                 {ActiveDialog && (
@@ -285,7 +287,10 @@ export function DialogProvider({
 
 export const useDialog = () => {
     const context = useContext(DialogContext);
-    if (!context)
+
+    if (!context) {
         throw new Error("useDialog must be used within a DialogProvider");
+    }
+
     return context;
 };

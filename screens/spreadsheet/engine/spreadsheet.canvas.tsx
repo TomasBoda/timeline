@@ -19,7 +19,13 @@ export interface Canvas {
 }
 
 /**
- * Renders one spreadsheet canvas and its grid lines
+ * Component that renders one spreadsheet canvas and its grid lines
+ * @param row row index of the canvas
+ * @param col column index of the canvas
+ * @param top top position of the canvas in pixels
+ * @param left left position of the canvas in pixels
+ * @param width width of the canvas in pixels
+ * @param height height of the canvas in pixels
  */
 export const SpreadsheetCanvas = ({
     row,

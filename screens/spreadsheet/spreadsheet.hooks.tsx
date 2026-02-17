@@ -14,13 +14,18 @@ interface UseInitializeOnboardingAndTourProps {
     user?: Model.User;
 }
 
+/**
+ * Hook that handles onboarding and tour initialization.
+ * Starts the onboarding if the user has not yet been onboarded.
+ * Starts the tour if the user has not yet completed it.
+ * Does nothing if the user has finished both the onboarding and the tour.
+ */
 export const useInitializeOnboardingAndTour = ({
     user,
 }: UseInitializeOnboardingAndTourProps) => {
     const tour = useTour();
     const dialog = useDialog();
 
-    // handle onboarding & tour
     useEffect(() => {
         if (!user) return;
 
@@ -41,6 +46,9 @@ interface UseInitializeDatasetsProps {
     datasets?: Model.Dataset[];
 }
 
+/**
+ * Hook that initializes the project's datasets
+ */
 export const useInitializeDatasets = ({
     datasets,
 }: UseInitializeDatasetsProps) => {
@@ -50,6 +58,7 @@ export const useInitializeDatasets = ({
 
         DATASETS.clear();
 
+        // append datasets to the global variable for datasets
         datasets.forEach((dataset) => {
             DATASETS.set(dataset.key, dataset);
         });
@@ -60,6 +69,9 @@ interface UseInitializeProjectProps {
     project?: Model.Project;
 }
 
+/**
+ * Hook that initializes the project's data into the spreadsheet
+ */
 export const useInitializeProject = ({
     project,
 }: UseInitializeProjectProps) => {
@@ -68,8 +80,11 @@ export const useInitializeProject = ({
 
     useEffect(() => {
         if (!project || !spreadsheet.initialized) return;
-        SpreadsheetData.init(project.data.data);
 
+        // initialize the spreadsheet data
+        SpreadsheetData.setData(project.data.data);
+
+        // build the dependency graph
         for (const cellId of Object.keys(project.data.data)) {
             engine.build(cellId as CellId);
         }

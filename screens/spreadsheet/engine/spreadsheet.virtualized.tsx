@@ -19,6 +19,7 @@ import {
     CANVAS_BUFFER,
     CANVAS_HEIGHT,
     CANVAS_WIDTH,
+    CELL_BUFFER,
     CELL_HEIGHT,
     CELL_WIDTH,
     COLS,
@@ -27,19 +28,19 @@ import {
     HORIZONTAL_CANVAS_COUNT,
     ROWS,
     VERTICAL_CANVAS_COUNT,
-    CELL_BUFFER,
 } from "../spreadsheet.constants";
 import { SpreadsheetUtils } from "../spreadsheet.utils";
 import { SpreadsheetCell } from "./spreadsheet.cell";
 
-// helper type for scroll position
-interface Scroll {
+/** Type representing horizontal and vertical scroll position inside the spreadsheet container */
+export interface Scroll {
     x: number;
     y: number;
 }
 
 /**
- * Helper hook that calculates the current width and height of the spreadsheet in pixels
+ * Hook that calculates the current width and height of the spreadsheet container in pixels
+ * @returns current width and height of the spreadsheet container in pixels
  */
 const useContainerSize = () => {
     const { spreadsheetRef } = useContainerRef();
@@ -71,6 +72,8 @@ interface UseCanvasesProps {
 
 /**
  * Calculates canvases that should be rendered onto the virtualized spreadsheet based on scroll position
+ * @param scroll horizontal and vertical scroll position inside the spreadsheet container
+ * @returns canvases that should be rendered onto the virtualized spreadsheet
  */
 const useCanvases = ({ scroll }: UseCanvasesProps) => {
     const size = useContainerSize();
@@ -134,7 +137,10 @@ interface UseCellsProps {
 }
 
 /**
- * Calculates cells that should be rendered onto the virtualized spreadsheet based on scroll position
+ * Hook that calculates cells that should be rendered onto the virtualized spreadsheet based on scroll position
+ * @param scroll horizontal and vertical scroll position inside the spreadsheet container
+ * @param data cell data
+ * @returns cells that should be rendered onto the virtualized spreadsheet
  */
 const useCells = ({ scroll, data }: UseCellsProps) => {
     const size = useContainerSize();
@@ -186,6 +192,10 @@ interface CanvasesProps {
     canvases: Canvas[];
 }
 
+/**
+ * Component that renders spreadsheet canvases onto the virtualized spreadsheet
+ * @param canvases canvases to render
+ */
 const Canvases = ({ canvases }: CanvasesProps) => {
     return (
         <List
@@ -201,6 +211,10 @@ interface CellsProps {
     cells: CellData[];
 }
 
+/**
+ * Component that renders spreadsheet cells onto the virtualized spreadsheet
+ * @param cells cells to render
+ */
 const Cells = ({ cells }: CellsProps) => {
     return (
         <List

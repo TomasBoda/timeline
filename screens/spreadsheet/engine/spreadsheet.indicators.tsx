@@ -12,7 +12,9 @@ import {
 } from "../spreadsheet.constants";
 import { SpreadsheetUtils } from "../spreadsheet.utils";
 
-// renders the top-left empty cell indicator
+/**
+ * Component that renders the top-left empty cell indicator
+ */
 const EmptyIndicatorCell = React.memo(() => {
     return (
         <div
@@ -28,7 +30,9 @@ interface RowIndicatorCellsProps {
     ref: React.RefObject<HTMLDivElement | null>;
 }
 
-// renders the static left column of row indicators (1, 2, 3, ...)
+/**
+ * Component that renders the left column of row indicators (1, 2, 3, ...)
+ */
 const RowIndicatorCells = React.memo(({ ref }: RowIndicatorCellsProps) => {
     return (
         <div
@@ -74,7 +78,9 @@ interface ColIndicatorCellsProps {
     ref: React.RefObject<HTMLDivElement | null>;
 }
 
-// renders the static top row of column indicators (A, B, C, ...)
+/**
+ * Component that renders the top row of column indicators (A, B, C, ...)
+ */
 const ColIndicatorCells = React.memo(({ ref }: ColIndicatorCellsProps) => {
     return (
         <div
@@ -125,16 +131,16 @@ interface IndicatorsProps {
     topIndicatorRef: React.RefObject<HTMLDivElement | null>;
 }
 
-// combines all indicators into a single component
+/**
+ * Component that renders all row/column indicators
+ */
 export const Indicators = ({
     leftIndicatorRef,
     topIndicatorRef,
-}: IndicatorsProps) => {
-    return (
-        <>
-            <EmptyIndicatorCell />
-            <RowIndicatorCells ref={leftIndicatorRef} />
-            <ColIndicatorCells ref={topIndicatorRef} />
-        </>
-    );
-};
+}: IndicatorsProps) => (
+    <>
+        <EmptyIndicatorCell />
+        <RowIndicatorCells ref={leftIndicatorRef} />
+        <ColIndicatorCells ref={topIndicatorRef} />
+    </>
+);

@@ -12,7 +12,9 @@ import { Cell, CellCoords, CellId } from "./spreadsheet.model";
 
 export namespace SpreadsheetUtils {
     /**
-     * Converts a column index to its textual representation
+     * Converts column index to its textual representation
+     * @param index index of the column
+     * @returns textual representation of the column (e.g. A, B, C, ...)
      */
     export const colIndexToText = (index: number): string => {
         let column = "";
@@ -29,7 +31,9 @@ export namespace SpreadsheetUtils {
     };
 
     /**
-     * Converts a column's textual representation into column index
+     * Converts column's textual representation into column index
+     * @param text textual representation of the column (e.g. A, B, C, ...)
+     * @returns index of the column
      */
     export const colTextToIndex = (text: string): number => {
         let index = 0;
@@ -43,6 +47,8 @@ export namespace SpreadsheetUtils {
 
     /**
      * Converts cell coordinates to cell ID
+     * @param coords cell coordinates
+     * @return ID of the cell (e.g. A1, B2, C3, ...)
      */
     export const cellCoordsToId = ({ ri, ci }: CellCoords): CellId => {
         const col = SpreadsheetUtils.colIndexToText(ci);
@@ -52,6 +58,8 @@ export namespace SpreadsheetUtils {
 
     /**
      * Converts cell ID to cell coordinates
+     * @param cellId ID of the cell (e.g. A1, B2, C3, ...)
+     * @returns cell coordinates
      */
     export const cellIdToCoords = (cellId: CellId): CellCoords => {
         const match = cellId.match(/(\D+)(\d+)$/);
@@ -70,8 +78,10 @@ export namespace SpreadsheetUtils {
     };
 
     /**
-     * Returns an array of cell IDS contained in a selection range
-     * specified by the start cell and the end cell
+     * Returns an array of cell IDS contained in a selection range specified by start cell and end cell
+     * @param start coordinates of the start cell
+     * @param end coordinates of the end cell
+     * @returns array of cell IDs contained in the selection range
      */
     export const getSelectedCells = (
         start: CellCoords,
@@ -81,7 +91,8 @@ export namespace SpreadsheetUtils {
 
         for (let ri = start.ri; ri <= end.ri; ri++) {
             for (let ci = start.ci; ci <= end.ci; ci++) {
-                cells.push(SpreadsheetUtils.cellCoordsToId({ ri, ci }));
+                const cellId = SpreadsheetUtils.cellCoordsToId({ ri, ci });
+                cells.push(cellId);
             }
         }
 
@@ -89,7 +100,9 @@ export namespace SpreadsheetUtils {
     };
 
     /**
-     * Parses cell formula as a raw string into the default formula and primary formula
+     * Parses raw cell formula string into the default formula and primary formula strings
+     * @param formula raw cell formula string
+     * @returns object containing default formula and primary formula strings
      */
     export const parseFormula = (
         formula: string,
@@ -124,6 +137,8 @@ export namespace SpreadsheetUtils {
 
     /**
      * Returns all cell references from a formula (both single and range references)
+     * @param formula cell formula string
+     * @returns array of cell references
      */
     export const getCellReferences = (formula: string): string[] => {
         // match either a range (A1:B2) or a single cell (A1)
@@ -152,6 +167,11 @@ export namespace SpreadsheetUtils {
         return references;
     };
 
+    /**
+     * Parses cell literal string into cell coordinates
+     * @param value cell literal string (e.g. A1, B2, C3, ...)
+     * @returns cell coordinates
+     */
     export const parseCellLiteral = (value: string): CellCoords | undefined => {
         const cellRegex = /^([$]?)([A-Z]{1,4})([$]?)(\d+)$/;
         const match = value.match(cellRegex);
@@ -169,6 +189,12 @@ export namespace SpreadsheetUtils {
         return { ri, ci };
     };
 
+    /**
+     * Returns the style object for a cell
+     * @param cell cell data (with optional styles)
+     * @param isSelected whether the cell is currently selected
+     * @returns style object for the cell
+     */
     export const getCellStyle = (
         cell: Cell,
         isSelected: boolean,
@@ -192,6 +218,13 @@ export namespace SpreadsheetUtils {
         };
     };
 
+    /**
+     * Converts cell reference string into a new reference string offseted by the given row and column offsets
+     * @param ref ID of the cell reference (e.g. A1, B2, C3, ...)
+     * @param colOffset column offset
+     * @param rowOffset row offset
+     * @returns new cell reference ID
+     */
     export const shiftCellReference = (
         ref: string,
         colOffset: number,
@@ -231,6 +264,8 @@ export namespace SpreadsheetUtils {
 
     /**
      * Returns a formatted string representation of a runtime value
+     * @param value runtime value
+     * @returns formatted string representation of the value
      */
     export const getFormattedCellValue = (value: Value): string => {
         switch (value.type) {
