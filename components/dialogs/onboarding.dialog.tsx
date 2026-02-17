@@ -11,8 +11,9 @@ import {
 import { MessageType, useMessage } from "@/hooks/useMessage";
 import { cn } from "@/lib/utils";
 import { Utils } from "@/utils/utils";
-import { ArrowLeft, ArrowRight, ChartNoAxesGantt } from "lucide-react";
-import { useState } from "react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ReactNode, useState } from "react";
+import { Logo } from "../logo.component";
 import { Button } from "../ui/button";
 import { Spinner } from "../ui/spinner";
 
@@ -51,31 +52,65 @@ export const CodeBlock = ({ className, code }: CodeBlockProps) => {
     );
 };
 
+interface ContainerProps {
+    children?: ReactNode;
+    className?: string;
+}
+
+const Container = ({ children, className }: ContainerProps) => {
+    return (
+        <div
+            className={cn("flex h-full w-full flex-col items-start", className)}
+        >
+            {children}
+        </div>
+    );
+};
+
+interface HeadingProps {
+    children?: ReactNode;
+    className?: string;
+}
+
+const Heading = ({ children, className }: HeadingProps) => {
+    return (
+        <h2 className={cn("text-3xl font-medium", className)}>{children}</h2>
+    );
+};
+
+interface ParagraphProps {
+    children?: ReactNode;
+    className?: string;
+}
+
+const Paragraph = ({ children, className }: ParagraphProps) => {
+    return (
+        <p className={cn("text-primary mt-4 text-lg", className)}>{children}</p>
+    );
+};
+
 const StepLogo = () => {
     return (
-        <ChartNoAxesGantt
-            className="text-primary mb-5 size-7"
-            strokeWidth={2}
-            color="var(--selection-border)"
-            fill="var(--selection-bg)"
-        />
+        <div className="mb-5">
+            <Logo variant="icon" />
+        </div>
     );
 };
 
 const Step1 = () => {
     return (
-        <div className="flex h-full w-full flex-col items-start">
+        <Container>
             <StepLogo />
 
-            <h2 className="text-3xl font-medium">Welcome to Timeline</h2>
+            <Heading>Welcome to Timeline</Heading>
 
-            <p className="text-primary mt-4 text-lg">
+            <Paragraph>
                 A new way to build dynamic, time-aware models and simulations
                 using the popular spreadsheet paradigm.
                 <br />
                 <br />
                 In this walkthrough, you&apos;ll explore how to:
-            </p>
+            </Paragraph>
 
             <ul className="mt-3 list-inside list-disc marker:text-(--selection-border) [&>li]:ml-1.5 [&>li]:text-lg">
                 <li>
@@ -90,206 +125,206 @@ const Step1 = () => {
                     <u>run and debug</u> a simulation
                 </li>
             </ul>
-        </div>
+        </Container>
     );
 };
 
 const Step2 = () => {
     return (
-        <div className="flex h-full w-full flex-col items-start">
+        <Container>
             <StepLogo />
 
-            <h2 className="text-3xl font-medium">Reference previous values</h2>
+            <Heading>Reference previous values</Heading>
 
-            <p className="text-primary mt-4 text-lg">
+            <Paragraph>
                 In Timeline, you can reference a <u>previous value</u> of a cell
                 using the following negative-index-based syntax:
-            </p>
+            </Paragraph>
 
             <CodeBlock code="= B2[-1]" className="mt-3" />
 
-            <p className="text-primary mt-4 text-lg">
+            <Paragraph>
                 You can go further into history by using any expression as the
                 index, for instance:
-            </p>
+            </Paragraph>
 
             <CodeBlock code="= B2[-MAX(A1:A5)]" className="mt-3" />
-        </div>
+        </Container>
     );
 };
 
 const Step3 = () => {
     return (
-        <div className="flex h-full w-full flex-col items-start">
+        <Container>
             <StepLogo />
 
-            <h2 className="text-3xl font-medium">Self-references</h2>
+            <Heading>Self-references</Heading>
 
-            <p className="text-primary mt-4 text-lg">
+            <Paragraph>
                 If a cell references its own previous value, it must specify its{" "}
                 <u>initial value</u> at time step 0. To do this, we use a
                 dual-assignment syntax:
-            </p>
+            </Paragraph>
 
             <CodeBlock code="= 1 => B2[-1] + 1" className="mt-3" />
 
-            <p className="text-primary mt-4 text-lg">
+            <Paragraph>
                 The first formula specifies the cell&apos;s value at the first
                 time step, whereas the second formula specifies the cell&apos;s
                 value at all subsequent steps.
-            </p>
-        </div>
+            </Paragraph>
+        </Container>
     );
 };
 
 const Step4 = () => {
     return (
-        <div className="flex h-full w-full flex-col items-start">
+        <Container>
             <StepLogo />
 
-            <h2 className="text-3xl font-medium">Time-aware ranges</h2>
+            <Heading>Time-aware ranges</Heading>
 
-            <p className="text-primary mt-4 text-lg">
+            <Paragraph>
                 Using the negative-index-based syntax, we can retrieve a{" "}
                 <b>range of previous values</b> of a cell.
-            </p>
+            </Paragraph>
 
             <CodeBlock code="= B2[-5:-10]" className="mt-3" />
 
-            <p className="text-primary mt-4 text-lg">
+            <Paragraph>
                 This retrieves an array of six historical values of cell{" "}
                 <Highlighted code="B2" />, starting from the fifth step
                 backwards to the tenth step backwards. This construct is
                 equivalent to a conventional cell range, for instance{" "}
                 <Highlighted code="B2:B8" />.
-            </p>
-        </div>
+            </Paragraph>
+        </Container>
     );
 };
 
 const Step5 = () => {
     return (
-        <div className="flex h-full w-full flex-col items-start">
+        <Container>
             <StepLogo />
 
-            <h2 className="text-3xl font-medium">Time-aware cell ranges</h2>
+            <Heading>Time-aware cell ranges</Heading>
 
-            <p className="text-primary mt-4 text-lg">
+            <Paragraph>
                 We can also retrieve historical values of a cell range using the
                 same syntax.
-            </p>
+            </Paragraph>
 
             <CodeBlock code="= B2:B5[-5]" className="mt-3" />
 
-            <p className="text-primary mt-4 text-lg">
+            <Paragraph>
                 This retrieves an array of six historical values of cells in the
                 range <Highlighted code="B2:B5" />.
-            </p>
-        </div>
+            </Paragraph>
+        </Container>
     );
 };
 
 const Step6 = () => {
     return (
-        <div className="flex h-full w-full flex-col items-start">
+        <Container>
             <StepLogo />
 
-            <h2 className="text-3xl font-medium">Three-dimensional ranges</h2>
+            <Heading>Three-dimensional ranges</Heading>
 
-            <p className="text-primary mt-4 text-lg">
+            <Paragraph>
                 We can combine time ranges with cell ranges to retrieve a{" "}
                 <u>three-dimensional range</u> of cell values.
-            </p>
+            </Paragraph>
 
             <CodeBlock code="= B2:B5[-5:-10]" className="mt-3" />
 
-            <p className="text-primary mt-4 text-lg">
+            <Paragraph>
                 This retrieves an array of 36 (6 cells x 6 time steps) previous
                 values of the cells in the range <Highlighted code="B2:B5" />,
                 starting from the fifth step backwards to the tenth step
                 backwards.
-            </p>
-        </div>
+            </Paragraph>
+        </Container>
     );
 };
 
 const Step7 = () => {
     return (
-        <div className="flex h-full w-full flex-col items-start">
+        <Container>
             <StepLogo />
 
-            <h2 className="text-3xl font-medium">Using ranges in functions</h2>
+            <Heading>Using ranges in functions</Heading>
 
-            <p className="text-primary mt-4 text-lg">
+            <Paragraph>
                 In Timeline, time ranges are equivalent to cell ranges. All
                 functions that accept cell ranges as arguments can also accept
                 time ranges and three-dimensional ranges.
-            </p>
+            </Paragraph>
 
             <CodeBlock code="= MAX(B2:B5[-5:-10])" className="mt-3" />
-        </div>
+        </Container>
     );
 };
 
 const Step8 = () => {
     return (
-        <div className="flex h-full w-full flex-col items-start">
+        <Container>
             <StepLogo />
 
-            <h2 className="text-3xl font-medium">Running the simulation</h2>
+            <Heading>Running the simulation</Heading>
 
-            <p className="text-primary mt-4 text-lg">
+            <Paragraph>
                 In the upper toolbar, you can <b>step through</b> individual
                 time steps and see the cell values evolve over time.
                 <br />
                 <br />
                 You can also use the <b>play/pause/stop buttons</b> to
                 automatically play the simulation at a given speed.
-            </p>
-        </div>
+            </Paragraph>
+        </Container>
     );
 };
 
 const Step9 = () => {
     return (
-        <div className="flex h-full w-full flex-col items-start">
+        <Container>
             <StepLogo />
 
-            <h2 className="text-3xl font-medium">Visualise your data</h2>
+            <Heading>Visualise your data</Heading>
 
-            <p className="text-primary mt-4 text-lg">
+            <Paragraph>
                 Timeline introduces a set of graph functions that you can use to
                 compose dynamic graphs from your data.
-            </p>
+            </Paragraph>
 
             <CodeBlock
                 code={"= GRAPH(LINE(POINT(1,A2),POINT(2,A3)))"}
                 className="mt-3"
             />
 
-            <p className="text-primary mt-4 text-lg">
+            <Paragraph>
                 This creates a line graph from the given set of points that you
                 can render directly in your spreadsheet.
-            </p>
-        </div>
+            </Paragraph>
+        </Container>
     );
 };
 
 const Step10 = () => {
     return (
-        <div className="flex h-full w-full flex-col items-start">
+        <Container>
             <StepLogo />
 
-            <h2 className="text-3xl font-medium">You&apos;re all set!</h2>
+            <Heading>You&apos;re all set!</Heading>
 
-            <p className="text-primary mt-4 text-lg">
+            <Paragraph>
                 That&apos;s it!. In case of any questions, feel free to refer to
                 the documentation page.
                 <br />
                 <br />
                 <u>Happy modeling!</u>
-            </p>
-        </div>
+            </Paragraph>
+        </Container>
     );
 };
 
@@ -338,7 +373,7 @@ interface OnboardingDialogProps {
     onClose?: () => void;
 }
 
-export const OnboardingDialog = ({ user, onClose }: OnboardingDialogProps) => {
+export const OnboardingDialog = ({ user }: OnboardingDialogProps) => {
     const message = useMessage();
 
     const [step, setStep] = useState<number>(0);
@@ -378,6 +413,7 @@ export const OnboardingDialog = ({ user, onClose }: OnboardingDialogProps) => {
             <PreloadImages images={images} />
 
             <DialogTitle className="sr-only">Onboarding</DialogTitle>
+
             <DialogDescription className="sr-only">
                 Customize your settings here.
             </DialogDescription>
