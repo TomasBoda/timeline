@@ -1,15 +1,23 @@
 "use client";
 
-import { FieldDescription } from "@/components/ui/field";
+import { Button } from "@/components/ui/button";
+import {
+    Field,
+    FieldDescription,
+    FieldGroup,
+    FieldLabel,
+} from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
 import { ChartNoAxesGantt } from "lucide-react";
 
-import { ReactNode, useState } from "react";
+import { ComponentProps, ReactNode, useState } from "react";
 
 /**
  * Hook that manages the state of the authentication form
  * @returns authentication form state (name, email, password, loading state)
  */
-export const useAuthForm = () => {
+const useAuthForm = () => {
     const [name, setName] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -23,6 +31,78 @@ export const useAuthForm = () => {
     };
 };
 
+interface AuthContainer {
+    children: ReactNode;
+}
+
+const AuthContainer = ({ children }: AuthContainer) => {
+    return <FieldGroup className="gap-3">{children}</FieldGroup>;
+};
+
+interface AuthInputProps {
+    value?: string;
+    onChange?: (value: string) => void;
+    type?: ComponentProps<"input">["type"];
+    placeholder?: string;
+    label: string;
+    id: string;
+    required?: boolean;
+}
+
+const AuthInput = ({
+    value = "",
+    onChange,
+    type = "text",
+    placeholder,
+    label,
+    id,
+    required = false,
+}: AuthInputProps) => {
+    return (
+        <Field className="gap-2">
+            <FieldLabel htmlFor={id}>{label}</FieldLabel>
+
+            <Input
+                id={id}
+                type={type}
+                placeholder={placeholder}
+                required={required}
+                value={value}
+                onChange={(e) => onChange?.(e.target.value)}
+            />
+        </Field>
+    );
+};
+
+interface AuthButtonProps {
+    onClick?: () => void;
+    disabled?: boolean;
+    loading?: boolean;
+    children: ReactNode;
+}
+
+const AuthButton = ({
+    onClick,
+    disabled,
+    loading,
+    children,
+}: AuthButtonProps) => {
+    return (
+        <Field className="mt-4">
+            <Button
+                type="submit"
+                onClick={onClick}
+                disabled={disabled}
+                className="rounded-full"
+                size="lg"
+            >
+                {loading && <Spinner />}
+                {children}
+            </Button>
+        </Field>
+    );
+};
+
 interface AuthFormProps {
     title: ReactNode;
     subtitle: ReactNode;
@@ -34,7 +114,7 @@ interface AuthFormProps {
  * @param title title of the auth form
  * @param subtitle subtitle of the auth form
  */
-export const AuthForm = ({ title, subtitle, children }: AuthFormProps) => {
+const AuthForm = ({ title, subtitle, children }: AuthFormProps) => {
     return (
         <div className="bg-background flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10">
             <div className="w-full max-w-sm">
@@ -73,4 +153,12 @@ export const AuthForm = ({ title, subtitle, children }: AuthFormProps) => {
             </div>
         </div>
     );
+};
+
+export const Auth = {
+    Form: AuthForm,
+    Container: AuthContainer,
+    Input: AuthInput,
+    Button: AuthButton,
+    useForm: useAuthForm,
 };

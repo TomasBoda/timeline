@@ -1,15 +1,11 @@
 "use client";
 
 import { Api } from "@/api/api";
-import { Button } from "@/components/ui/button";
-import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import { Spinner } from "@/components/ui/spinner";
 import { MessageType, useMessage } from "@/hooks/useMessage";
-import { AuthForm, useAuthForm } from "./auth.form";
+import { Auth } from "./auth.form";
 
 export const SignInScreen = () => {
-    const auth = useAuthForm();
+    const auth = Auth.useForm();
     const message = useMessage();
 
     const signIn = async () => {
@@ -40,7 +36,7 @@ export const SignInScreen = () => {
     };
 
     return (
-        <AuthForm
+        <Auth.Form
             title="Welcome back"
             subtitle={
                 <>
@@ -49,46 +45,35 @@ export const SignInScreen = () => {
                 </>
             }
         >
-            <FieldGroup className="gap-3">
-                <Field className="gap-2">
-                    <FieldLabel htmlFor="email">Email</FieldLabel>
+            <Auth.Container>
+                <Auth.Input
+                    type="email"
+                    value={auth.email.value}
+                    onChange={auth.email.set}
+                    placeholder="E-mail"
+                    label="E-mail"
+                    id="email"
+                    required
+                />
 
-                    <Input
-                        id="email"
-                        type="email"
-                        placeholder="E-mail"
-                        required
-                        value={auth.email.value}
-                        onChange={(e) => auth.email.set(e.target.value)}
-                    />
-                </Field>
+                <Auth.Input
+                    type="password"
+                    value={auth.password.value}
+                    onChange={auth.password.set}
+                    placeholder="Password"
+                    label="Password"
+                    id="password"
+                    required
+                />
 
-                <Field className="gap-2">
-                    <FieldLabel htmlFor="password">Password</FieldLabel>
-
-                    <Input
-                        id="password"
-                        type="password"
-                        placeholder="Password"
-                        required
-                        value={auth.password.value}
-                        onChange={(e) => auth.password.set(e.target.value)}
-                    />
-                </Field>
-
-                <Field className="mt-4">
-                    <Button
-                        type="submit"
-                        onClick={signIn}
-                        disabled={auth.loading.value}
-                        className="rounded-full"
-                        size="lg"
-                    >
-                        {auth.loading.value && <Spinner />}
-                        Sign in
-                    </Button>
-                </Field>
-            </FieldGroup>
-        </AuthForm>
+                <Auth.Button
+                    onClick={signIn}
+                    disabled={auth.loading.value}
+                    loading={auth.loading.value}
+                >
+                    Sign in
+                </Auth.Button>
+            </Auth.Container>
+        </Auth.Form>
     );
 };
