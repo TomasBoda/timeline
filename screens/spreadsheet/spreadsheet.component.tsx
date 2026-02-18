@@ -103,11 +103,12 @@ export const Spreadsheet = ({ user, project, datasets }: SpreadsheetProps) => {
             });
 
             const value = engine.get(cellId, stepper.step);
-            if (!value) return;
-            if (value.type !== ValueType.Error) return;
 
-            const errorValue = value as ErrorValue;
-            message.show(MessageType.Error, errorValue.value);
+            if (value?.type === ValueType.Error) {
+                const errorValue = value as ErrorValue;
+                message.show(MessageType.Error, errorValue.value);
+                return;
+            }
         },
         // eslint-disable-next-line react-hooks/exhaustive-deps
         [
@@ -156,10 +157,10 @@ export const Spreadsheet = ({ user, project, datasets }: SpreadsheetProps) => {
     const onBackspace = useCallback(() => {
         if (!selection.normalized?.start || !selection.normalized?.end) return;
 
-        const start = SpreadsheetUtils.cellIdToCoords(
-            selection.normalized.start,
-        );
-        const end = SpreadsheetUtils.cellIdToCoords(selection.normalized.end);
+        const [start, end] = [
+            SpreadsheetUtils.cellIdToCoords(selection.normalized.start),
+            SpreadsheetUtils.cellIdToCoords(selection.normalized.end),
+        ];
 
         for (const key of Object.keys(spreadsheet.data)) {
             const cellId = key as CellId;
@@ -181,11 +182,10 @@ export const Spreadsheet = ({ user, project, datasets }: SpreadsheetProps) => {
     }, [selection.selection, spreadsheet.data]);
 
     const onSelectAll = useCallback(() => {
-        const start = SpreadsheetUtils.cellCoordsToId({ ri: 0, ci: 0 });
-        const end = SpreadsheetUtils.cellCoordsToId({
-            ri: ROWS - 1,
-            ci: COLS - 1,
-        });
+        const [start, end] = [
+            SpreadsheetUtils.cellCoordsToId({ ri: 0, ci: 0 }),
+            SpreadsheetUtils.cellCoordsToId({ ri: ROWS - 1, ci: COLS - 1 }),
+        ];
 
         selection.select({ start, end });
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -195,10 +195,8 @@ export const Spreadsheet = ({ user, project, datasets }: SpreadsheetProps) => {
         (event: React.KeyboardEvent) => {
             if (!selectedCellId) return;
 
-            const { ri, ci } = SpreadsheetUtils.cellIdToCoords(selectedCellId);
-
-            let newRi = ri;
-            let newCi = ci;
+            let { ri: newRi, ci: newCi } =
+                SpreadsheetUtils.cellIdToCoords(selectedCellId);
 
             switch (event.key) {
                 case "ArrowUp": {

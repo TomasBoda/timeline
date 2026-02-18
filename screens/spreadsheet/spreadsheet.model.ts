@@ -1,22 +1,16 @@
 import { GraphCell } from "@/hooks/useGraph";
 import { Lambda } from "@/hooks/useLambdas";
 
-/**
- * Type representing a cell ID (e.g. A1, B2, C3, ...)
- */
+/** Type representing a cell ID (e.g. A1, B2, C3, ...) */
 export type CellId = `${string}${number}`;
 
-/**
- * Type representing cell coordinates (row index and column index)
- */
+/** Type representing cell coordinates (row index and column index) */
 export interface CellCoords {
     ri: number;
     ci: number;
 }
 
-/**
- * Type representing cell data (formula, styling, ...)
- */
+/** Type representing cell data (formula, styling, ...) */
 export interface Cell {
     formula: string;
     color: string;
@@ -28,14 +22,10 @@ export interface Cell {
     align: "left" | "center" | "right";
 }
 
-/**
- * Type representing spreadsheet data (cells and their contents)
- */
+/** Type representing spreadsheet data (cells and their contents) */
 export type SpreadsheetDataType = Record<CellId, Cell>;
 
-/**
- * Type representing spreadsheet project configuration
- */
+/** Type representing spreadsheet project configuration */
 export type SpreadsheetConfigType = {
     resetCondition?: string;
     stopCondition?: string;
@@ -46,9 +36,7 @@ export type SpreadsheetConfigType = {
     speed?: number;
 };
 
-/**
- * Type representing spreadsheet project contents
- */
+/** Type representing spreadsheet project contents */
 export type ProjectData = {
     data: SpreadsheetDataType;
     config: SpreadsheetConfigType;
