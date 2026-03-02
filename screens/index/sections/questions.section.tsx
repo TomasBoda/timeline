@@ -7,6 +7,7 @@ import {
 import { cn } from "@/lib/utils";
 import { Utils } from "@/utils/utils";
 import { ReactNode } from "react";
+import { Badge } from "../components/badge.component";
 
 export const Highlighted = ({
     className,
@@ -31,13 +32,16 @@ interface QuestionProps {
 
 const Question = ({ value, question, answer }: QuestionProps) => {
     return (
-        <AccordionItem value={value}>
-            <AccordionTrigger className="text-md py-5 md:text-lg">
+        <AccordionItem
+            value={value}
+            className="bg-primary/5 rounded-2xl border-none"
+        >
+            <AccordionTrigger className="text-md flex flex-row items-center px-5 py-5 md:text-base">
                 {question}
             </AccordionTrigger>
 
-            <AccordionContent>
-                <p className="text-primary/85 text-md md:text-lg">{answer}</p>
+            <AccordionContent className="px-5">
+                <p className="text-primary/85 text-base">{answer}</p>
             </AccordionContent>
         </AccordionItem>
     );
@@ -48,6 +52,10 @@ export const QuestionsSection = () => {
         <div className="flex w-screen flex-col items-center">
             <div className="grid w-full max-w-[1400px] grid-cols-1 items-start gap-15 p-5 pt-15 pb-15 md:p-20 lg:grid-cols-[auto_1fr] lg:gap-40">
                 <div className="flex w-full flex-col items-start">
+                    <div className="mb-8">
+                        <Badge variant="light" label="Learn more" />
+                    </div>
+
                     <h2 className="text-4xl leading-[110%] font-medium tracking-tighter text-[#181818] md:text-5xl">
                         Frequently
                         <br />
@@ -62,7 +70,11 @@ export const QuestionsSection = () => {
                 </div>
 
                 <div className="w-full">
-                    <Accordion type="single" collapsible>
+                    <Accordion
+                        type="single"
+                        collapsible
+                        className="flex flex-col gap-3"
+                    >
                         <Question
                             value="item-1"
                             question="How is Timeline different from other spreadsheets?"
