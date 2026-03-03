@@ -5,21 +5,11 @@ import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
 import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
 import { BOOLEAN_TRUE } from "../constants";
 import {
-    BinaryExpression,
-    BooleanLiteral,
-    CallExpression,
     CellLiteral,
     CellRangeLiteral,
-    CellReference,
     Expression,
     Identifier,
     NodeType,
-    NullLiteral,
-    NumericLiteral,
-    RelationalExpression,
-    StringLiteral,
-    TimeReference,
-    UnaryExpression,
 } from "./parser.model";
 import { ParserUtils } from "./parser.utils";
 
@@ -40,6 +30,11 @@ export class Parser {
         this.lambdas = lambdas;
     }
 
+    /**
+     * Parses the given formula and returns the parsed expression and dependencies
+     * @param formula formula to parse
+     * @returns parsed expression and dependencies
+     */
     public parse(formula: string): {
         expression: Expression;
         currDependencies: Set<CellId>;
@@ -70,7 +65,11 @@ export class Parser {
             const operator = this.next().value;
             const right = this.parseAdditiveExpression();
 
-            left = this.createRelationalExpression(left, right, operator);
+            left = ParserUtils.createRelationalExpression(
+                left,
+                right,
+                operator,
+            );
         }
 
         return left;
@@ -83,7 +82,7 @@ export class Parser {
             const operator = this.next().value;
             const right = this.parseMultiplicativeExpression();
 
-            left = this.createBinaryExpression(left, right, operator);
+            left = ParserUtils.createBinaryExpression(left, right, operator);
         }
 
         return left;
@@ -96,7 +95,7 @@ export class Parser {
             const operator = this.next().value;
             const right = this.parseCallExpression();
 
-            left = this.createBinaryExpression(left, right, operator);
+            left = ParserUtils.createBinaryExpression(left, right, operator);
         }
 
         return left;
@@ -120,7 +119,7 @@ export class Parser {
                 return this.parseLambdaCallExpression(identifier, args);
             }
 
-            return this.createCallExpression(identifier, args);
+            return ParserUtils.createCallExpression(identifier, args);
         }
 
         return result;
@@ -213,30 +212,30 @@ export class Parser {
     private parseNumericLiteral(): Expression {
         const value = this.expect(TokenType.Number).value;
         const numericValue = parseFloat(value);
-        return this.createNumericLiteral(numericValue);
+        return ParserUtils.createNumericLiteral(numericValue);
     }
 
     private parseBooleanLiteral(): Expression {
         const value = this.expect(TokenType.Boolean).value;
         const booleanValue = value.toUpperCase() === BOOLEAN_TRUE;
-        return this.createBooleanLiteral(booleanValue);
+        return ParserUtils.createBooleanLiteral(booleanValue);
     }
 
     private parseStringLiteral(): Expression {
         const value = this.expect(TokenType.String).value;
-        return this.createStringLiteral(value);
+        return ParserUtils.createStringLiteral(value);
     }
 
     private parseNullLiteral(): Expression {
         this.expect(TokenType.NullLiteral);
-        return this.createNullLiteral();
+        return ParserUtils.createNullLiteral();
     }
 
     private parseIdentifier(): CellLiteral | CellRangeLiteral | Identifier {
         const value = this.expect(TokenType.Identifier).value;
 
         if (this.at().type === TokenType.OpenParen) {
-            return this.createIdentifier(value);
+            return ParserUtils.createIdentifier(value);
         }
 
         const alias = this.aliases.get(value);
@@ -291,25 +290,25 @@ export class Parser {
                     const endTime = this.parseExpression();
                     this.expect(TokenType.CloseBracket);
 
-                    return this.createCellRangeLiteral(
-                        this.createCellReference(startCell as CellId),
-                        this.createCellReference(endCell as CellId),
-                        this.createTimeReference(startTime, endTime),
+                    return ParserUtils.createCellRangeLiteral(
+                        ParserUtils.createCellReference(startCell as CellId),
+                        ParserUtils.createCellReference(endCell as CellId),
+                        ParserUtils.createTimeReference(startTime, endTime),
                     );
                 }
 
                 this.expect(TokenType.CloseBracket);
 
-                return this.createCellRangeLiteral(
-                    this.createCellReference(startCell as CellId),
-                    this.createCellReference(endCell as CellId),
-                    this.createTimeReference(startTime),
+                return ParserUtils.createCellRangeLiteral(
+                    ParserUtils.createCellReference(startCell as CellId),
+                    ParserUtils.createCellReference(endCell as CellId),
+                    ParserUtils.createTimeReference(startTime),
                 );
             }
 
-            return this.createCellRangeLiteral(
-                this.createCellReference(startCell as CellId),
-                this.createCellReference(endCell as CellId),
+            return ParserUtils.createCellRangeLiteral(
+                ParserUtils.createCellReference(startCell as CellId),
+                ParserUtils.createCellReference(endCell as CellId),
             );
         } else if (this.at().type === TokenType.OpenBracket) {
             this.expect(TokenType.OpenBracket);
@@ -323,22 +322,22 @@ export class Parser {
                 const endTime = this.parseExpression();
                 this.expect(TokenType.CloseBracket);
 
-                return this.createCellLiteral(
-                    this.createCellReference(startCell as CellId),
-                    this.createTimeReference(startTime, endTime),
+                return ParserUtils.createCellLiteral(
+                    ParserUtils.createCellReference(startCell as CellId),
+                    ParserUtils.createTimeReference(startTime, endTime),
                 );
             }
 
             this.expect(TokenType.CloseBracket);
 
-            return this.createCellLiteral(
-                this.createCellReference(startCell as CellId),
-                this.createTimeReference(startTime),
+            return ParserUtils.createCellLiteral(
+                ParserUtils.createCellReference(startCell as CellId),
+                ParserUtils.createTimeReference(startTime),
             );
         }
 
-        return this.createCellLiteral(
-            this.createCellReference(startCell as CellId),
+        return ParserUtils.createCellLiteral(
+            ParserUtils.createCellReference(startCell as CellId),
         );
     }
 
@@ -352,7 +351,7 @@ export class Parser {
                 }
 
                 const value = this.parseExpression();
-                return this.createUnaryExpression(value, operator);
+                return ParserUtils.createUnaryExpression(value, operator);
             }
             case TokenType.BinOp: {
                 const operator = this.expect(TokenType.BinOp).value;
@@ -362,7 +361,7 @@ export class Parser {
                 }
 
                 const value = this.parseExpression();
-                return this.createUnaryExpression(value, operator);
+                return ParserUtils.createUnaryExpression(value, operator);
             }
             default:
                 throw new Error(
@@ -453,140 +452,6 @@ export class Parser {
                 ...dependencies,
             ]);
         }
-    }
-
-    // AST node factory utilities
-
-    private createIdentifier(value: string): Identifier {
-        return {
-            type: NodeType.Identifier,
-            value,
-        };
-    }
-
-    private createCellReference(id: CellId): CellReference {
-        const coords = SpreadsheetUtils.parseCellLiteral(id)!;
-        const cellId = SpreadsheetUtils.cellCoordsToId(coords);
-
-        if (!coords) {
-            throw new Error(`Invalid cell reference '${id}'`);
-        }
-
-        return { id: cellId, coords };
-    }
-
-    private createTimeReference(
-        start?: Expression,
-        end?: Expression,
-    ): TimeReference {
-        return { start, end };
-    }
-
-    private createCellLiteral(
-        value: CellReference,
-        time?: TimeReference,
-    ): CellLiteral {
-        return {
-            type: NodeType.CellLiteral,
-            value,
-            time,
-        };
-    }
-
-    private createCellRangeLiteral(
-        left: CellReference,
-        right: CellReference,
-        time?: TimeReference,
-    ): CellRangeLiteral {
-        if (
-            left.coords.ri > right.coords.ri ||
-            left.coords.ci > right.coords.ci
-        ) {
-            throw new Error("Invalid order of cells in cell range");
-        }
-
-        return {
-            type: NodeType.CellRangeLiteral,
-            left,
-            right,
-            time,
-        };
-    }
-
-    private createNumericLiteral(value: number): NumericLiteral {
-        return {
-            type: NodeType.NumericLiteral,
-            value,
-        };
-    }
-
-    private createBooleanLiteral(value: boolean): BooleanLiteral {
-        return {
-            type: NodeType.BooleanLiteral,
-            value,
-        };
-    }
-
-    private createStringLiteral(value: string): StringLiteral {
-        return {
-            type: NodeType.StringLiteral,
-            value,
-        };
-    }
-
-    private createNullLiteral(): NullLiteral {
-        return {
-            type: NodeType.NullLiteral,
-            value: null,
-        };
-    }
-
-    private createBinaryExpression(
-        left: Expression,
-        right: Expression,
-        operator: string,
-    ): BinaryExpression {
-        return {
-            type: NodeType.BinaryExpression,
-            left,
-            right,
-            operator,
-        };
-    }
-
-    private createUnaryExpression(
-        value: Expression,
-        operator: string,
-    ): UnaryExpression {
-        return {
-            type: NodeType.UnaryExpression,
-            value,
-            operator,
-        };
-    }
-
-    private createRelationalExpression(
-        left: Expression,
-        right: Expression,
-        operator: string,
-    ): RelationalExpression {
-        return {
-            type: NodeType.RelationalExpression,
-            left,
-            right,
-            operator,
-        };
-    }
-
-    private createCallExpression(
-        identifier: string,
-        args: Expression[],
-    ): CallExpression {
-        return {
-            type: NodeType.CallExpression,
-            identifier,
-            args,
-        };
     }
 
     // operator utilities

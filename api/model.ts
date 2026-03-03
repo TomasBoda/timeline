@@ -1,69 +1,61 @@
 import { ProjectData } from "@/screens/spreadsheet/spreadsheet.model";
 
-/**
- * Module for the API types
- */
+/**  Module for the API types */
 export namespace Model {
     export type ID = string;
     export type Timestamp = string;
 
-    /**
-     * User database model
-     * @param id user ID
-     * @param name user name
-     * @param email user email
-     * @param role user role
-     * @param onboarded whether the user has completed onboarding
-     * @param tour whether the user has completed the tour
-     * @param created_at user creation timestamp
-     */
+    /** User database model */
     export interface User {
+        /** ID of the user */
         id: ID;
+        /** Name of the user */
         name: string;
+        /** Email of the user */
         email: string;
+        /** Role of the user */
         role: string;
+        /** Whether the user has completed onboarding */
         onboarded: boolean;
+        /** Whether the user has completed the tour */
         tour: boolean;
+        /** User creation timestamp */
         created_at: Timestamp;
     }
 
-    /**
-     * Project database model
-     * @param id project ID
-     * @param user_id user ID
-     * @param title project title
-     * @param description project description
-     * @param data project data
-     * @param public whether the project is public
-     * @param created_at project creation timestamp
-     * @param updated_at project update timestamp
-     */
+    /** Project database model */
     export interface Project {
+        /** ID of the project */
         id: ID;
+        /** ID of the user the project belongs to */
         user_id: ID;
+        /** Title of the project */
         title: string;
+        /** Description of the project */
         description: string;
+        /** Data of the project */
         data: ProjectData;
+        /** Whether the project is public */
         public: boolean;
+        /** Project creation timestamp */
         created_at: Timestamp;
+        /** Project update timestamp */
         updated_at: Timestamp;
     }
 
-    /**
-     * Dataset database model
-     * @param id dataset ID
-     * @param project_id ID of the project the dataset belongs to
-     * @param title dataset title
-     * @param key dataset key
-     * @param data dataset data
-     * @param created_at dataset creation timestamp
-     */
+    /** Dataset database model */
     export interface Dataset {
+        /** ID of the dataset */
         id: ID;
+        /** ID of the project the dataset belongs to */
         project_id: ID;
+        /** Title of the dataset */
         title: string;
+        /** Key of the dataset */
         key: string;
+        /** Data of the dataset */
         data: DatasetData;
+        /** Dataset creation timestamp */
         created_at: Timestamp;
     }
 

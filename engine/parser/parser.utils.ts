@@ -1,3 +1,5 @@
+import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
+import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
 import { BOOLEAN_FALSE, BOOLEAN_TRUE } from "../constants";
 import {
     BinaryExpression,
@@ -5,6 +7,7 @@ import {
     CallExpression,
     CellLiteral,
     CellRangeLiteral,
+    CellReference,
     Expression,
     Identifier,
     NodeType,
@@ -12,6 +15,7 @@ import {
     NumericLiteral,
     RelationalExpression,
     StringLiteral,
+    TimeReference,
     UnaryExpression,
 } from "./parser.model";
 
@@ -175,5 +179,137 @@ export namespace ParserUtils {
         }
 
         return text;
+    };
+
+    export const createIdentifier = (value: string): Identifier => {
+        return {
+            type: NodeType.Identifier,
+            value,
+        };
+    };
+
+    export const createCellReference = (id: CellId): CellReference => {
+        const coords = SpreadsheetUtils.parseCellLiteral(id)!;
+        const cellId = SpreadsheetUtils.cellCoordsToId(coords);
+
+        if (!coords) {
+            throw new Error(`Invalid cell reference '${id}'`);
+        }
+
+        return { id: cellId, coords };
+    };
+
+    export const createTimeReference = (
+        start?: Expression,
+        end?: Expression,
+    ): TimeReference => {
+        return { start, end };
+    };
+
+    export const createCellLiteral = (
+        value: CellReference,
+        time?: TimeReference,
+    ): CellLiteral => {
+        return {
+            type: NodeType.CellLiteral,
+            value,
+            time,
+        };
+    };
+
+    export const createCellRangeLiteral = (
+        left: CellReference,
+        right: CellReference,
+        time?: TimeReference,
+    ): CellRangeLiteral => {
+        if (
+            left.coords.ri > right.coords.ri ||
+            left.coords.ci > right.coords.ci
+        ) {
+            throw new Error("Invalid order of cells in cell range");
+        }
+
+        return {
+            type: NodeType.CellRangeLiteral,
+            left,
+            right,
+            time,
+        };
+    };
+
+    export const createNumericLiteral = (value: number): NumericLiteral => {
+        return {
+            type: NodeType.NumericLiteral,
+            value,
+        };
+    };
+
+    export const createBooleanLiteral = (value: boolean): BooleanLiteral => {
+        return {
+            type: NodeType.BooleanLiteral,
+            value,
+        };
+    };
+
+    export const createStringLiteral = (value: string): StringLiteral => {
+        return {
+            type: NodeType.StringLiteral,
+            value,
+        };
+    };
+
+    export const createNullLiteral = (): NullLiteral => {
+        return {
+            type: NodeType.NullLiteral,
+            value: null,
+        };
+    };
+
+    export const createBinaryExpression = (
+        left: Expression,
+        right: Expression,
+        operator: string,
+    ): BinaryExpression => {
+        return {
+            type: NodeType.BinaryExpression,
+            left,
+            right,
+            operator,
+        };
+    };
+
+    export const createUnaryExpression = (
+        value: Expression,
+        operator: string,
+    ): UnaryExpression => {
+        return {
+            type: NodeType.UnaryExpression,
+            value,
+            operator,
+        };
+    };
+
+    export const createRelationalExpression = (
+        left: Expression,
+        right: Expression,
+        operator: string,
+    ): RelationalExpression => {
+        return {
+            type: NodeType.RelationalExpression,
+            left,
+            right,
+            operator,
+        };
+    };
+
+    export const createCallExpression = (
+        identifier: string,
+        args: Expression[],
+    ): CallExpression => {
+        return {
+            type: NodeType.CallExpression,
+            identifier,
+            args,
+        };
     };
 }

@@ -11,6 +11,11 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 export namespace Utils {
+    /**
+     * Applies syntax highlighting to a formula and returns highlighted HTML
+     * @param formula formula to highlight
+     * @returns highlighted HTML
+     */
     export const highlight = (formula: string) => {
         const highlighted = Prism.highlight(
             formula,
@@ -21,6 +26,11 @@ export namespace Utils {
         return highlighted;
     };
 
+    /**
+     * Returns a formatted string that represents the time ago from the given date
+     * @param date date to format
+     * @returns formatted string
+     */
     export const getFormattedTimeAgo = (date: Date) => {
         const now = new Date();
         const seconds = Math.floor((now.getTime() - date.getTime()) / 1000);
