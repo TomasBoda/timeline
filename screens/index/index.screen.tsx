@@ -6,16 +6,14 @@ import { HeroSection } from "./sections/hero.section";
 import { IntroductionSection } from "./sections/introduction.section";
 import { QuestionsSection } from "./sections/questions.section";
 
-export const IndexScreen = () => {
-    return (
-        <div className="landing-geist bg-muted">
-            <Header />
-            <HeroSection />
-            <IntroductionSection />
-            <FeaturesSection />
-            <GetStartedSection />
-            <QuestionsSection />
-            <FooterSection />
-        </div>
-    );
-};
+export const IndexScreen = () => (
+    <div className="landing-geist bg-muted">
+        <Header />
+        <HeroSection />
+        <IntroductionSection />
+        <FeaturesSection />
+        <GetStartedSection />
+        <QuestionsSection />
+        <FooterSection />
+    </div>
+);

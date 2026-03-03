@@ -24,7 +24,7 @@ interface ProjectMenuProps {
     datasets: Model.Dataset[];
 }
 
-export const ProjectMenu = ({ user, project, datasets }: ProjectMenuProps) => {
+export const ProjectMenu = ({ user, project }: ProjectMenuProps) => {
     const dialog = useDialog();
     const message = useMessage();
 

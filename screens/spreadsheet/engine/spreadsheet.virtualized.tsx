@@ -196,16 +196,14 @@ interface CanvasesProps {
  * Component that renders spreadsheet canvases onto the virtualized spreadsheet
  * @param canvases canvases to render
  */
-const Canvases = ({ canvases }: CanvasesProps) => {
-    return (
-        <List
-            items={canvases}
-            render={(canvas) => (
-                <SpreadsheetCanvas key={canvas.index} {...canvas} />
-            )}
-        />
-    );
-};
+const Canvases = ({ canvases }: CanvasesProps) => (
+    <List
+        items={canvases}
+        render={(canvas) => (
+            <SpreadsheetCanvas key={canvas.index} {...canvas} />
+        )}
+    />
+);
 
 interface CellsProps {
     cells: CellData[];
@@ -215,18 +213,16 @@ interface CellsProps {
  * Component that renders spreadsheet cells onto the virtualized spreadsheet
  * @param cells cells to render
  */
-const Cells = ({ cells }: CellsProps) => {
-    return (
-        <List
-            items={cells}
-            render={(cell) => {
-                const { ri, ci } = cell;
-                const cellId = SpreadsheetUtils.cellCoordsToId({ ri, ci });
-                return <SpreadsheetCell key={cellId} {...cell} />;
-            }}
-        />
-    );
-};
+const Cells = ({ cells }: CellsProps) => (
+    <List
+        items={cells}
+        render={(cell) => {
+            const { ri, ci } = cell;
+            const cellId = SpreadsheetUtils.cellCoordsToId({ ri, ci });
+            return <SpreadsheetCell key={cellId} {...cell} />;
+        }}
+    />
+);
 
 interface VirtualizedSpreadsheetProps {
     data: CellData[];

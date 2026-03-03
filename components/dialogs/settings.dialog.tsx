@@ -39,52 +39,48 @@ interface AccountTabProps {
     user: Model.User;
 }
 
-const AccountTab = ({ user }: AccountTabProps) => {
-    return (
-        <div className="flex h-full w-full flex-col items-start gap-1">
-            <h1 className="text-xl font-semibold">Account</h1>
-            <p className="text-muted-foreground text-sm">
-                Manage your account settings and preferences.
-            </p>
+const AccountTab = ({ user }: AccountTabProps) => (
+    <div className="flex h-full w-full flex-col items-start gap-1">
+        <h1 className="text-xl font-semibold">Account</h1>
+        <p className="text-muted-foreground text-sm">
+            Manage your account settings and preferences.
+        </p>
 
-            <FieldGroup className="mt-5">
-                <FieldSet className="gap-3">
-                    <FieldLegend className="mb-2">
-                        Account information
-                    </FieldLegend>
+        <FieldGroup className="mt-5">
+            <FieldSet className="gap-3">
+                <FieldLegend className="mb-2">Account information</FieldLegend>
 
-                    <FieldDescription>
-                        View your account information.
-                    </FieldDescription>
+                <FieldDescription>
+                    View your account information.
+                </FieldDescription>
 
-                    <FieldGroup className="grid grid-cols-2 gap-3">
-                        <Field className="gap-2">
-                            <FieldLabel>Name</FieldLabel>
+                <FieldGroup className="grid grid-cols-2 gap-3">
+                    <Field className="gap-2">
+                        <FieldLabel>Name</FieldLabel>
 
-                            <Input
-                                type="text"
-                                placeholder="Name"
-                                value={user.name}
-                                disabled
-                            />
-                        </Field>
+                        <Input
+                            type="text"
+                            placeholder="Name"
+                            value={user.name}
+                            disabled
+                        />
+                    </Field>
 
-                        <Field className="gap-2">
-                            <FieldLabel>E-mail</FieldLabel>
+                    <Field className="gap-2">
+                        <FieldLabel>E-mail</FieldLabel>
 
-                            <Input
-                                type="text"
-                                placeholder="E-mail"
-                                value={user.email}
-                                disabled
-                            />
-                        </Field>
-                    </FieldGroup>
-                </FieldSet>
-            </FieldGroup>
-        </div>
-    );
-};
+                        <Input
+                            type="text"
+                            placeholder="E-mail"
+                            value={user.email}
+                            disabled
+                        />
+                    </Field>
+                </FieldGroup>
+            </FieldSet>
+        </FieldGroup>
+    </div>
+);
 
 interface PasswordTabProps {
     user: Model.User;

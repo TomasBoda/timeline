@@ -6,11 +6,9 @@ interface HintProps {
     children?: ReactNode;
 }
 
-export const Hint = ({ label, children }: HintProps) => {
-    return (
-        <Tooltip delayDuration={500}>
-            <TooltipTrigger asChild>{children}</TooltipTrigger>
-            <TooltipContent>{label}</TooltipContent>
-        </Tooltip>
-    );
-};
+export const Hint = ({ label, children }: HintProps) => (
+    <Tooltip delayDuration={500}>
+        <TooltipTrigger asChild>{children}</TooltipTrigger>
+        <TooltipContent>{label}</TooltipContent>
+    </Tooltip>
+);

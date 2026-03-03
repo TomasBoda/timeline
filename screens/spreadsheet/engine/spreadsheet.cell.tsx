@@ -49,44 +49,38 @@ interface BooleanCellProps {
  * Component that renders a spreadsheet cell with a boolean value
  * @param value boolean value of the cell
  */
-const BooleanCell = ({ value }: BooleanCellProps) => {
-    return (
-        <Badge
-            variant="default"
-            className="border px-2 py-px text-[10px] font-semibold"
-            style={{
-                backgroundColor: value.value
-                    ? COLORS.GREEN.BACKGROUND
-                    : COLORS.RED.BACKGROUND,
-                color: value.value ? COLORS.GREEN.TEXT : COLORS.RED.TEXT,
-                borderColor: value.value
-                    ? COLORS.GREEN.BORDER
-                    : COLORS.RED.BORDER,
-            }}
-        >
-            {value.value ? "TRUE" : "FALSE"}
-        </Badge>
-    );
-};
+const BooleanCell = ({ value }: BooleanCellProps) => (
+    <Badge
+        variant="default"
+        className="border px-2 py-px text-[10px] font-semibold"
+        style={{
+            backgroundColor: value.value
+                ? COLORS.GREEN.BACKGROUND
+                : COLORS.RED.BACKGROUND,
+            color: value.value ? COLORS.GREEN.TEXT : COLORS.RED.TEXT,
+            borderColor: value.value ? COLORS.GREEN.BORDER : COLORS.RED.BORDER,
+        }}
+    >
+        {value.value ? "TRUE" : "FALSE"}
+    </Badge>
+);
 
 /**
  * Component that renders a spreadsheet cell with a null value
  */
-const NullCell = () => {
-    return (
-        <Badge
-            variant="default"
-            className="border px-2 py-px text-[10px] font-semibold"
-            style={{
-                backgroundColor: COLORS.BLUE.BACKGROUND,
-                color: COLORS.BLUE.TEXT,
-                borderColor: COLORS.BLUE.BORDER,
-            }}
-        >
-            NULL
-        </Badge>
-    );
-};
+const NullCell = () => (
+    <Badge
+        variant="default"
+        className="border px-2 py-px text-[10px] font-semibold"
+        style={{
+            backgroundColor: COLORS.BLUE.BACKGROUND,
+            color: COLORS.BLUE.TEXT,
+            borderColor: COLORS.BLUE.BORDER,
+        }}
+    >
+        NULL
+    </Badge>
+);
 
 interface ShapeCellProps {
     value: ShapeValue;
@@ -96,40 +90,36 @@ interface ShapeCellProps {
  * Component that renders a spreadsheet cell with a shape value
  * @param value shape value of the cell
  */
-const ShapeCell = ({ value }: ShapeCellProps) => {
-    return (
-        <Badge
-            variant="default"
-            className="border px-2 py-px text-[10px] font-semibold"
-            style={{
-                backgroundColor: COLORS.GRAY.BACKGROUND,
-                color: COLORS.GRAY.TEXT,
-                borderColor: COLORS.GRAY.BORDER,
-            }}
-        >
-            {value.label}
-        </Badge>
-    );
-};
+const ShapeCell = ({ value }: ShapeCellProps) => (
+    <Badge
+        variant="default"
+        className="border px-2 py-px text-[10px] font-semibold"
+        style={{
+            backgroundColor: COLORS.GRAY.BACKGROUND,
+            color: COLORS.GRAY.TEXT,
+            borderColor: COLORS.GRAY.BORDER,
+        }}
+    >
+        {value.label}
+    </Badge>
+);
 
 /**
  * Component that renders a spreadsheet cell with a point value
  */
-const PointCell = () => {
-    return (
-        <Badge
-            variant="default"
-            className="border px-2 py-px text-[10px] font-semibold"
-            style={{
-                backgroundColor: COLORS.GRAY.BACKGROUND,
-                color: COLORS.GRAY.TEXT,
-                borderColor: COLORS.GRAY.BORDER,
-            }}
-        >
-            POINT
-        </Badge>
-    );
-};
+const PointCell = () => (
+    <Badge
+        variant="default"
+        className="border px-2 py-px text-[10px] font-semibold"
+        style={{
+            backgroundColor: COLORS.GRAY.BACKGROUND,
+            color: COLORS.GRAY.TEXT,
+            borderColor: COLORS.GRAY.BORDER,
+        }}
+    >
+        POINT
+    </Badge>
+);
 
 interface SpreadsheetCellValueProps {
     value: string;

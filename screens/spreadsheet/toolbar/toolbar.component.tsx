@@ -8,11 +8,9 @@ interface ToolbarProps {
     datasets?: Model.Dataset[];
 }
 
-export const Toolbar = ({ user, project, datasets }: ToolbarProps) => {
-    return (
-        <div className="flex w-full flex-col items-start border-b">
-            <Menu user={user} project={project} datasets={datasets} />
-            <Options user={user} project={project} datasets={datasets} />
-        </div>
-    );
-};
+export const Toolbar = ({ user, project, datasets }: ToolbarProps) => (
+    <div className="flex w-full flex-col items-start border-b">
+        <Menu user={user} project={project} datasets={datasets} />
+        <Options user={user} project={project} datasets={datasets} />
+    </div>
+);

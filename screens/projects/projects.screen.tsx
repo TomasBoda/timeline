@@ -29,18 +29,16 @@ import {
 } from "lucide-react";
 import React from "react";
 
-const ProjectLogo = () => {
-    return (
-        <div className="flex h-8 w-8 cursor-default flex-col items-center justify-center rounded-lg bg-(--selection-border)">
-            <Folder
-                className="text-primary size-4"
-                strokeWidth={2}
-                color="white"
-                fill="var(--selection-bg)"
-            />
-        </div>
-    );
-};
+const ProjectLogo = () => (
+    <div className="flex h-8 w-8 cursor-default flex-col items-center justify-center rounded-lg bg-(--selection-border)">
+        <Folder
+            className="text-primary size-4"
+            strokeWidth={2}
+            color="white"
+            fill="var(--selection-bg)"
+        />
+    </div>
+);
 
 interface ProjectItemProps {
     project: Model.ProjectPartial;
@@ -121,108 +119,91 @@ interface ProjectsScreenProps {
 export const ProjectsScreen = ({
     projects,
     recentProjects,
-}: ProjectsScreenProps) => {
-    const dialog = useDialog();
+}: ProjectsScreenProps) => (
+    <div className="flex w-screen flex-col items-center">
+        <div className="flex w-full max-w-[900px] flex-col items-start p-20">
+            <h2 className="flex w-full flex-row items-center gap-3 text-2xl font-medium tracking-tight">
+                {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+                <a href="/spreadsheet">
+                    <Button variant="outline" size="icon-sm">
+                        <ArrowLeft />
+                    </Button>
+                </a>
+                Browse your projects
+                <div className="flex-1" />
+                {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+                <a href="/spreadsheet">
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        className="tracking-normal"
+                    >
+                        <Plus />
+                        New project
+                    </Button>
+                </a>
+            </h2>
 
-    const onDeleteProjectClick = (project: Model.ProjectPartial) => {
-        dialog.open(DIALOGS.PROJECT.DELETE, {
-            project,
-            callback: () => {
-                window.location.href = "/spreadsheet/projects";
-            },
-        });
-    };
+            <p className="text-md text-primary/65 mt-3 font-normal">
+                Browse through and manage your projects here.
+            </p>
 
-    return (
-        <div className="flex w-screen flex-col items-center">
-            <div className="flex w-full max-w-[900px] flex-col items-start p-20">
-                <h2 className="flex w-full flex-row items-center gap-3 text-2xl font-medium tracking-tight">
-                    {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-                    <a href="/spreadsheet">
-                        <Button variant="outline" size="icon-sm">
-                            <ArrowLeft />
-                        </Button>
-                    </a>
-                    Browse your projects
-                    <div className="flex-1" />
-                    {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-                    <a href="/spreadsheet">
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            className="tracking-normal"
-                        >
-                            <Plus />
-                            New project
-                        </Button>
-                    </a>
-                </h2>
+            {projects.length > 0 && recentProjects.length > 0 ? (
+                <>
+                    <h3 className="text-md mt-10 font-medium tracking-tight">
+                        Recent projects
+                    </h3>
 
-                <p className="text-md text-primary/65 mt-3 font-normal">
-                    Browse through and manage your projects here.
-                </p>
+                    <div className="mt-3 flex w-full flex-col">
+                        {recentProjects.map((project, index) => (
+                            <React.Fragment key={project.id}>
+                                <ProjectItem project={project} />
 
-                {projects.length > 0 && recentProjects.length > 0 ? (
-                    <>
-                        <h3 className="text-md mt-10 font-medium tracking-tight">
-                            Recent projects
-                        </h3>
+                                {index < projects.length - 1 && <Separator />}
+                            </React.Fragment>
+                        ))}
+                    </div>
 
-                        <div className="mt-3 flex w-full flex-col">
-                            {recentProjects.map((project, index) => (
-                                <React.Fragment key={project.id}>
-                                    <ProjectItem project={project} />
+                    <h3 className="text-md mt-10 font-medium tracking-tight">
+                        All projects
+                    </h3>
 
-                                    {index < projects.length - 1 && (
-                                        <Separator />
-                                    )}
-                                </React.Fragment>
-                            ))}
-                        </div>
+                    <div className="mt-3 flex w-full flex-col">
+                        {projects.map((project, index) => (
+                            <React.Fragment key={project.id}>
+                                <ProjectItem project={project} />
 
-                        <h3 className="text-md mt-10 font-medium tracking-tight">
-                            All projects
-                        </h3>
+                                {index < projects.length - 1 && <Separator />}
+                            </React.Fragment>
+                        ))}
+                    </div>
+                </>
+            ) : (
+                <Empty className="bg-sidebar mt-10 w-full cursor-default border border-solid py-8! transition-colors">
+                    <EmptyHeader>
+                        <EmptyMedia variant="icon" className="border">
+                            <Folder />
+                        </EmptyMedia>
 
-                        <div className="mt-3 flex w-full flex-col">
-                            {projects.map((project, index) => (
-                                <React.Fragment key={project.id}>
-                                    <ProjectItem project={project} />
+                        <EmptyTitle>No projects yet</EmptyTitle>
 
-                                    {index < projects.length - 1 && (
-                                        <Separator />
-                                    )}
-                                </React.Fragment>
-                            ))}
-                        </div>
-                    </>
-                ) : (
-                    <Empty className="bg-sidebar mt-10 w-full cursor-default border border-solid py-8! transition-colors">
-                        <EmptyHeader>
-                            <EmptyMedia variant="icon" className="border">
-                                <Folder />
-                            </EmptyMedia>
+                        <EmptyDescription>
+                            You don&apos;t have any projects yet.
+                        </EmptyDescription>
 
-                            <EmptyTitle>No projects yet</EmptyTitle>
-
-                            <EmptyDescription>
-                                You don&apos;t have any projects yet.
-                            </EmptyDescription>
-
-                            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-                            <a href="/spreadsheet">
-                                <Button
-                                    variant="outline"
-                                    className="mt-3 rounded-full"
-                                >
-                                    <Plus />
-                                    New project
-                                </Button>
-                            </a>
-                        </EmptyHeader>
-                    </Empty>
-                )}
-            </div>
+                        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+                        <a href="/spreadsheet">
+                            <Button
+                                variant="outline"
+                                className="mt-3 rounded-full"
+                            >
+                                <Plus />
+                                New project
+                            </Button>
+                        </a>
+                    </EmptyHeader>
+                </Empty>
+            )}
         </div>
-    );
-};
+    </div>
+);

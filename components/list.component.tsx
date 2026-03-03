@@ -4,6 +4,5 @@ interface ListProps<T> {
 }
 
 /** Component that renders a list of components */
-export const List = <T,>({ items, render }: ListProps<T>) => {
-    return items.map((item, index) => render(item, index));
-};
+export const List = <T,>({ items, render }: ListProps<T>) =>
+    items.map((item, index) => render(item, index));

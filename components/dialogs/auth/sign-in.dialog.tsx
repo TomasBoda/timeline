@@ -8,30 +8,28 @@ import {
     DialogTitle,
 } from "@/components/ui/dialog";
 
-export const SignInDialog = () => {
-    return (
-        <DialogContent className="max-h-[500px] w-[1000px] overflow-hidden">
-            <DialogHeader>
-                <DialogTitle>Sign in</DialogTitle>
+export const SignInDialog = () => (
+    <DialogContent className="max-h-[500px] w-[1000px] overflow-hidden">
+        <DialogHeader>
+            <DialogTitle>Sign in</DialogTitle>
 
-                <DialogDescription>
-                    Sign in to your account to have access to your projects.
-                </DialogDescription>
-            </DialogHeader>
+            <DialogDescription>
+                Sign in to your account to have access to your projects.
+            </DialogDescription>
+        </DialogHeader>
 
-            <DialogFooter>
-                <DialogClose asChild>
-                    <Button variant="outline" className="rounded-full">
-                        Cancel
-                    </Button>
-                </DialogClose>
+        <DialogFooter>
+            <DialogClose asChild>
+                <Button variant="outline" className="rounded-full">
+                    Cancel
+                </Button>
+            </DialogClose>
 
-                <a href="/auth/sign-in">
-                    <Button variant="default" className="rounded-full">
-                        Sign in
-                    </Button>
-                </a>
-            </DialogFooter>
-        </DialogContent>
-    );
-};
+            <a href="/auth/sign-in">
+                <Button variant="default" className="rounded-full">
+                    Sign in
+                </Button>
+            </a>
+        </DialogFooter>
+    </DialogContent>
+);

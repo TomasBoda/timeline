@@ -35,9 +35,9 @@ interface AuthContainer {
     children: ReactNode;
 }
 
-const AuthContainer = ({ children }: AuthContainer) => {
-    return <FieldGroup className="gap-3">{children}</FieldGroup>;
-};
+const AuthContainer = ({ children }: AuthContainer) => (
+    <FieldGroup className="gap-3">{children}</FieldGroup>
+);
 
 interface AuthInputProps {
     value?: string;
@@ -57,22 +57,20 @@ const AuthInput = ({
     label,
     id,
     required = false,
-}: AuthInputProps) => {
-    return (
-        <Field className="gap-2">
-            <FieldLabel htmlFor={id}>{label}</FieldLabel>
+}: AuthInputProps) => (
+    <Field className="gap-2">
+        <FieldLabel htmlFor={id}>{label}</FieldLabel>
 
-            <Input
-                id={id}
-                type={type}
-                placeholder={placeholder}
-                required={required}
-                value={value}
-                onChange={(e) => onChange?.(e.target.value)}
-            />
-        </Field>
-    );
-};
+        <Input
+            id={id}
+            type={type}
+            placeholder={placeholder}
+            required={required}
+            value={value}
+            onChange={(e) => onChange?.(e.target.value)}
+        />
+    </Field>
+);
 
 interface AuthButtonProps {
     onClick?: () => void;
@@ -86,22 +84,20 @@ const AuthButton = ({
     disabled,
     loading,
     children,
-}: AuthButtonProps) => {
-    return (
-        <Field className="mt-4">
-            <Button
-                type="submit"
-                onClick={onClick}
-                disabled={disabled}
-                className="rounded-full"
-                size="lg"
-            >
-                {loading && <Spinner />}
-                {children}
-            </Button>
-        </Field>
-    );
-};
+}: AuthButtonProps) => (
+    <Field className="mt-4">
+        <Button
+            type="submit"
+            onClick={onClick}
+            disabled={disabled}
+            className="rounded-full"
+            size="lg"
+        >
+            {loading && <Spinner />}
+            {children}
+        </Button>
+    </Field>
+);
 
 interface AuthFormProps {
     title: ReactNode;
@@ -114,46 +110,44 @@ interface AuthFormProps {
  * @param title title of the auth form
  * @param subtitle subtitle of the auth form
  */
-const AuthForm = ({ title, subtitle, children }: AuthFormProps) => {
-    return (
-        <div className="bg-background flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10">
-            <div className="w-full max-w-sm">
-                <div className="flex flex-col gap-6">
-                    <form className="flex flex-col gap-3">
-                        <div className="mb-4 flex flex-col items-center gap-2 text-center">
-                            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-                            <a href="/" className="mb-4 cursor-default">
-                                <div className="flex h-8 w-8 flex-col items-center justify-center rounded-lg bg-(--selection-border)">
-                                    <ChartNoAxesGantt
-                                        className="text-primary size-4.5"
-                                        strokeWidth={2}
-                                        color="white"
-                                        fill="var(--selection-bg)"
-                                    />
-                                </div>
-                            </a>
+const AuthForm = ({ title, subtitle, children }: AuthFormProps) => (
+    <div className="bg-background flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10">
+        <div className="w-full max-w-sm">
+            <div className="flex flex-col gap-6">
+                <form className="flex flex-col gap-3">
+                    <div className="mb-4 flex flex-col items-center gap-2 text-center">
+                        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+                        <a href="/" className="mb-4 cursor-default">
+                            <div className="flex h-8 w-8 flex-col items-center justify-center rounded-lg bg-(--selection-border)">
+                                <ChartNoAxesGantt
+                                    className="text-primary size-4.5"
+                                    strokeWidth={2}
+                                    color="white"
+                                    fill="var(--selection-bg)"
+                                />
+                            </div>
+                        </a>
 
-                            <h1 className="text-3xl font-medium">{title}</h1>
+                        <h1 className="text-3xl font-medium">{title}</h1>
 
-                            <FieldDescription className="text-primary/65 text-sm font-normal">
-                                {subtitle}
-                            </FieldDescription>
-                        </div>
+                        <FieldDescription className="text-primary/65 text-sm font-normal">
+                            {subtitle}
+                        </FieldDescription>
+                    </div>
 
-                        {children}
-                    </form>
+                    {children}
+                </form>
 
-                    <FieldDescription className="text-primary/65 px-6 text-center text-sm font-normal">
-                        By clicking continue, you agree to our
-                        <br />
-                        <a href="/terms-of-use">Terms of Use</a> and{" "}
-                        <a href="/privacy-policy">Privacy Policy</a>.
-                    </FieldDescription>
-                </div>
+                <FieldDescription className="text-primary/65 px-6 text-center text-sm font-normal">
+                    By clicking continue, you agree to our
+                    <br />
+                    <a href="/terms-of-use">Terms of Use</a> and{" "}
+                    <a href="/privacy-policy">Privacy Policy</a>.
+                </FieldDescription>
             </div>
         </div>
-    );
-};
+    </div>
+);
 
 export const Auth = {
     Form: AuthForm,
