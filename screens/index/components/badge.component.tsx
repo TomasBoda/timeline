@@ -1,5 +1,5 @@
 import { Logo } from "@/components/logo.component";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils/utils";
 
 type BadgeVariant = "light" | "dark";
 

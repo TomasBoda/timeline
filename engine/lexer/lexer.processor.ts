@@ -1,6 +1,7 @@
 import { Token, TokenType } from "@/engine/lexer";
 import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
 import { BOOLEAN_FALSE, BOOLEAN_TRUE } from "../constants";
+import { LexerUtils } from "./lexer.utils";
 
 export class Lexer {
     private formula: string = "";
@@ -31,7 +32,7 @@ export class Lexer {
         while (this.at()) {
             const value = this.at();
 
-            if (this.isSkippable(value)) {
+            if (LexerUtils.isSkippable(value)) {
                 this.next();
                 continue;
             }
@@ -77,13 +78,13 @@ export class Lexer {
                     break;
                 }
                 default: {
-                    if (this.isAlpha(value) || value === "$") {
+                    if (LexerUtils.isAlpha(value) || value === "$") {
                         this.next();
                         this.tokenizeIdentifier(value);
                         break;
                     }
 
-                    if (this.isNumber(value)) {
+                    if (LexerUtils.isNumber(value)) {
                         this.next();
                         this.tokenizeNumber(value);
                         break;
@@ -111,8 +112,8 @@ export class Lexer {
 
         while (
             !!this.at() &&
-            (this.isAlpha(this.at()) ||
-                this.isNumber(this.at()) ||
+            (LexerUtils.isAlpha(this.at()) ||
+                LexerUtils.isNumber(this.at()) ||
                 this.at() === "$" ||
                 this.at() === "_")
         ) {
@@ -140,7 +141,10 @@ export class Lexer {
         let number = value;
         let foundDot = false;
 
-        while (!!this.at() && (this.isNumber(this.at()) || this.at() === ".")) {
+        while (
+            !!this.at() &&
+            (LexerUtils.isNumber(this.at()) || this.at() === ".")
+        ) {
             if (this.at() === ".") {
                 if (foundDot)
                     throw new Error("Number cannot contain more than one dot.");
@@ -181,29 +185,5 @@ export class Lexer {
         const value = this.at();
         this.index++;
         return value;
-    }
-
-    // char utilities
-
-    private isAlpha(value: string): boolean {
-        const code = value.charCodeAt(0);
-        const isLowerCaseAlpha = code >= 97 && code <= 122;
-        const isUpperCaseAlpha = code >= 65 && code <= 90;
-        return isLowerCaseAlpha || isUpperCaseAlpha;
-    }
-
-    private isNumber(value: string): boolean {
-        const symbol = value.charCodeAt(0);
-
-        const bounds = {
-            lower: "0".charCodeAt(0),
-            upper: "9".charCodeAt(0),
-        };
-
-        return symbol >= bounds.lower && symbol <= bounds.upper;
-    }
-
-    private isSkippable(value: string): boolean {
-        return value === " ";
     }
 }

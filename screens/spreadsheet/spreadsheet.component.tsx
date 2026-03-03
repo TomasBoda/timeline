@@ -1,7 +1,7 @@
 "use client";
 
 import { Model } from "@/api/model";
-import { Engine } from "@/engine/engine/engine";
+import { Engine } from "@/engine/engine";
 import { ErrorValue, ValueType } from "@/engine/runtime/runtime.model";
 import { useClipboard } from "@/hooks/useClipboard";
 import { useContainerRef } from "@/hooks/useContainerRef";

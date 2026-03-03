@@ -1,5 +1,4 @@
-import { Engine } from "@/engine/engine/engine";
-import { GRAPH } from "@/engine/engine/graph";
+import { Engine, GRAPH } from "@/engine/engine";
 import { ValueType } from "@/engine/runtime";
 import { Values } from "@/hooks/useEngine";
 import { SpreadsheetData } from "@/screens/spreadsheet/spreadsheet.data";

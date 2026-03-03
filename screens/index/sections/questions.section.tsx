@@ -4,7 +4,7 @@ import {
     AccordionItem,
     AccordionTrigger,
 } from "@/components/ui/accordion";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils/utils";
 import { Utils } from "@/utils/utils";
 import { ReactNode } from "react";
 import { Badge } from "../components/badge.component";

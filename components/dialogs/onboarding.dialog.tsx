@@ -9,7 +9,7 @@ import {
     DialogTitle,
 } from "@/components/ui/dialog";
 import { MessageType, useMessage } from "@/hooks/useMessage";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils/utils";
 import { Utils } from "@/utils/utils";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { ReactNode, useState } from "react";

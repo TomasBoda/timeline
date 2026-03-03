@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils/utils";
 import { ChartNoAxesGantt } from "lucide-react";
 import { Header } from "../index/components/header.component";
 import { FooterSection } from "../index/sections/footer.section";

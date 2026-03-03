@@ -1,8 +1,14 @@
 import { LANGUAGE_GRAMMAR } from "@/engine/language";
 import "@/styles/syntax-highlighting.css";
 import Prism from "prismjs";
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
 
 Prism.languages.spreadsheet = LANGUAGE_GRAMMAR;
+
+export function cn(...inputs: ClassValue[]) {
+    return twMerge(clsx(inputs));
+}
 
 export namespace Utils {
     export const highlight = (formula: string) => {

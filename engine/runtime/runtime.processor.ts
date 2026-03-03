@@ -19,11 +19,11 @@ import {
     BooleanValue,
     NullValue,
     NumberValue,
-    RangeValue,
     StringValue,
     Value,
     ValueType,
 } from "../runtime/runtime.model";
+import { RuntimeUtils } from "./runtime.utils";
 
 export type DataContext = Map<CellId, Value[]>;
 
@@ -33,6 +33,15 @@ export class Runtime {
     private keyPress?: string;
     private keyHold?: string;
 
+    /**
+     * Evaluates the given expression and returns the result
+     * @param expression expression to evaluate
+     * @param step current step of the simulation
+     * @param dataContext cell IDs and evaluated values
+     * @param keyPress current pressed key
+     * @param keyHold current held key
+     * @returns evaluated runtime value
+     */
     public run(
         expression: Expression,
         step: number,
@@ -45,14 +54,10 @@ export class Runtime {
         this.keyPress = keyPress;
         this.keyHold = keyHold;
 
-        return this.runFormula(expression);
-    }
-
-    public runFormula(expression: Expression): Value {
         return this.runExpression(expression);
     }
 
-    public runExpression(expression: Expression): Value {
+    private runExpression(expression: Expression): Value {
         switch (expression.type) {
             case NodeType.CellLiteral:
                 return this.runCellLiteral(expression as CellLiteral);
@@ -87,7 +92,7 @@ export class Runtime {
         if (!!expression.time) {
             const startValue = expression.time.start
                 ? this.runExpression(expression.time.start)
-                : this.createNumber(0);
+                : RuntimeUtils.createNumber(0);
 
             if (startValue.type !== ValueType.Number) {
                 throw new Error("Start of time range must be a number");
@@ -125,7 +130,7 @@ export class Runtime {
                     step <= startNumber.value;
                     step++
                 ) {
-                    const value = this.getTimelapseValue(
+                    const value = this.getDataContextValue(
                         expression.value.id,
                         this.step + step,
                     );
@@ -133,26 +138,26 @@ export class Runtime {
                     if (value) values.push(value);
                 }
 
-                return this.createRange(values);
+                return RuntimeUtils.createRange(values);
             }
 
-            const value = this.getTimelapseValue(
+            const value = this.getDataContextValue(
                 expression.value.id,
                 this.step + startNumber.value,
             );
 
-            return value ?? this.createNumber(0);
+            return value ?? RuntimeUtils.createNumber(0);
         }
 
-        const value = this.getTimelapseValue(expression.value.id, this.step);
-        return value ?? this.createNumber(0);
+        const value = this.getDataContextValue(expression.value.id, this.step);
+        return value ?? RuntimeUtils.createNumber(0);
     }
 
     private runCellRangeLiteral(expression: CellRangeLiteral): Value {
         if (!!expression.time) {
             const startValue = expression.time.start
                 ? this.runExpression(expression.time.start)
-                : this.createNumber(0);
+                : RuntimeUtils.createNumber(0);
 
             if (startValue.type !== ValueType.Number) {
                 throw new Error("Start of time range must be a number");
@@ -195,7 +200,7 @@ export class Runtime {
                             ri,
                             ci,
                         });
-                        const value = this.getTimelapseValue(
+                        const value = this.getDataContextValue(
                             cellId,
                             this.step + step,
                         );
@@ -204,14 +209,14 @@ export class Runtime {
                     });
                 }
 
-                return this.createRange(values);
+                return RuntimeUtils.createRange(values);
             }
 
             const values: Value[] = [];
 
             this.forEachInRange(expression, (ri, ci) => {
                 const cellId = SpreadsheetUtils.cellCoordsToId({ ri, ci });
-                const value = this.getTimelapseValue(
+                const value = this.getDataContextValue(
                     cellId,
                     this.step + startNumber.value,
                 );
@@ -219,19 +224,19 @@ export class Runtime {
                 if (value) values.push(value);
             });
 
-            return this.createRange(values);
+            return RuntimeUtils.createRange(values);
         }
 
         const values: Value[] = [];
 
         this.forEachInRange(expression, (ri, ci) => {
             const cellId = SpreadsheetUtils.cellCoordsToId({ ri, ci });
-            const value = this.getTimelapseValue(cellId, this.step);
+            const value = this.getDataContextValue(cellId, this.step);
 
             if (value) values.push(value);
         });
 
-        return this.createRange(values);
+        return RuntimeUtils.createRange(values);
     }
 
     private forEachInRange(
@@ -248,21 +253,21 @@ export class Runtime {
 
     private runNumericLiteral(expression: NumericLiteral): NumberValue {
         const { value } = expression;
-        return this.createNumber(value);
+        return RuntimeUtils.createNumber(value);
     }
 
     private runBooleanLiteral(expression: BooleanLiteral): BooleanValue {
         const { value } = expression;
-        return this.createBoolean(value);
+        return RuntimeUtils.createBoolean(value);
     }
 
     private runStringLiteral(expression: StringLiteral): StringValue {
         const { value } = expression;
-        return this.createString(value);
+        return RuntimeUtils.createString(value);
     }
 
     private runNullLiteral(): NullValue {
-        return this.createNull();
+        return RuntimeUtils.createNull();
     }
 
     private runBinaryExpression(expression: BinaryExpression): NumberValue {
@@ -275,14 +280,14 @@ export class Runtime {
             leftValue.type === ValueType.Null ||
             leftValue.type === ValueType.Error
         ) {
-            leftValue = this.createNumber(0);
+            leftValue = RuntimeUtils.createNumber(0);
         }
 
         if (
             rightValue.type === ValueType.Null ||
             rightValue.type === ValueType.Error
         ) {
-            rightValue = this.createNumber(0);
+            rightValue = RuntimeUtils.createNumber(0);
         }
 
         if (
@@ -297,15 +302,25 @@ export class Runtime {
 
         switch (operator) {
             case "+":
-                return this.createNumber(leftNumber.value + rightNumber.value);
+                return RuntimeUtils.createNumber(
+                    leftNumber.value + rightNumber.value,
+                );
             case "-":
-                return this.createNumber(leftNumber.value - rightNumber.value);
+                return RuntimeUtils.createNumber(
+                    leftNumber.value - rightNumber.value,
+                );
             case "*":
-                return this.createNumber(leftNumber.value * rightNumber.value);
+                return RuntimeUtils.createNumber(
+                    leftNumber.value * rightNumber.value,
+                );
             case "/":
-                return this.createNumber(leftNumber.value / rightNumber.value);
+                return RuntimeUtils.createNumber(
+                    leftNumber.value / rightNumber.value,
+                );
             case "%":
-                return this.createNumber(leftNumber.value % rightNumber.value);
+                return RuntimeUtils.createNumber(
+                    leftNumber.value % rightNumber.value,
+                );
             default:
                 throw new Error(`Unsupported binary operator '${operator}'`);
         }
@@ -323,14 +338,14 @@ export class Runtime {
                     throw new Error("Expected boolean in unary expression");
 
                 const booleanValue = result as BooleanValue;
-                return this.createBoolean(!booleanValue.value);
+                return RuntimeUtils.createBoolean(!booleanValue.value);
             }
             case "-": {
                 if (result.type !== ValueType.Number)
                     throw new Error("Expected number in unary expression");
 
                 const numberValue = result as NumberValue;
-                return this.createNumber(-numberValue.value);
+                return RuntimeUtils.createNumber(-numberValue.value);
             }
             default:
                 throw new Error(`Unsupported unary operator '${operator}'`);
@@ -349,9 +364,9 @@ export class Runtime {
             if (leftValue.type !== rightValue.type) {
                 switch (operator) {
                     case "==":
-                        return this.createBoolean(false);
+                        return RuntimeUtils.createBoolean(false);
                     case "!=":
-                        return this.createBoolean(true);
+                        return RuntimeUtils.createBoolean(true);
                     default:
                         throw new Error(
                             `Unsupported relational operator '${operator}'`,
@@ -368,11 +383,11 @@ export class Runtime {
 
                 switch (operator) {
                     case "==":
-                        return this.createBoolean(
+                        return RuntimeUtils.createBoolean(
                             leftNumber.value === rightNumber.value,
                         );
                     case "!=":
-                        return this.createBoolean(
+                        return RuntimeUtils.createBoolean(
                             leftNumber.value !== rightNumber.value,
                         );
                     default:
@@ -391,11 +406,11 @@ export class Runtime {
 
                 switch (operator) {
                     case "==":
-                        return this.createBoolean(
+                        return RuntimeUtils.createBoolean(
                             leftBoolean.value === rightBoolean.value,
                         );
                     case "!=":
-                        return this.createBoolean(
+                        return RuntimeUtils.createBoolean(
                             leftBoolean.value !== rightBoolean.value,
                         );
                     default:
@@ -414,11 +429,11 @@ export class Runtime {
 
                 switch (operator) {
                     case "==":
-                        return this.createBoolean(
+                        return RuntimeUtils.createBoolean(
                             leftString.value === rightString.value,
                         );
                     case "!=":
-                        return this.createBoolean(
+                        return RuntimeUtils.createBoolean(
                             leftString.value !== rightString.value,
                         );
                     default:
@@ -432,7 +447,7 @@ export class Runtime {
                 leftValue.type === ValueType.Null &&
                 rightValue.type === ValueType.Null
             ) {
-                return this.createBoolean(true);
+                return RuntimeUtils.createBoolean(true);
             }
 
             throw new Error(
@@ -454,23 +469,27 @@ export class Runtime {
 
         switch (operator) {
             case "==":
-                return this.createBoolean(
+                return RuntimeUtils.createBoolean(
                     leftNumber.value === rightNumber.value,
                 );
             case "!=":
-                return this.createBoolean(
+                return RuntimeUtils.createBoolean(
                     leftNumber.value !== rightNumber.value,
                 );
             case ">":
-                return this.createBoolean(leftNumber.value > rightNumber.value);
+                return RuntimeUtils.createBoolean(
+                    leftNumber.value > rightNumber.value,
+                );
             case ">=":
-                return this.createBoolean(
+                return RuntimeUtils.createBoolean(
                     leftNumber.value >= rightNumber.value,
                 );
             case "<":
-                return this.createBoolean(leftNumber.value < rightNumber.value);
+                return RuntimeUtils.createBoolean(
+                    leftNumber.value < rightNumber.value,
+                );
             case "<=":
-                return this.createBoolean(
+                return RuntimeUtils.createBoolean(
                     leftNumber.value <= rightNumber.value,
                 );
             default:
@@ -499,9 +518,13 @@ export class Runtime {
         });
     }
 
-    // timelapse utilities
-
-    private getTimelapseValue(cellId: CellId, step: number) {
+    /**
+     * Retrieves a historical value from the data context based on the given cell ID and step
+     * @param cellId ID of the cell to retrieve
+     * @param step step to retrieve the value from
+     * @returns historical value from the data context
+     */
+    private getDataContextValue(cellId: CellId, step: number) {
         // cell doesn't exist in the data context
         if (!this.dataContext.has(cellId)) return undefined;
 
@@ -514,31 +537,9 @@ export class Runtime {
 
         switch (cellType) {
             case "constant":
-                return values[1] ?? values[0] ?? this.createNull();
+                return values[1] ?? values[0] ?? RuntimeUtils.createNull();
             case "stateful":
-                return values[step] ?? this.createNull();
+                return values[step] ?? RuntimeUtils.createNull();
         }
-    }
-
-    // runtime value factory utilities
-
-    private createNumber(value: number): NumberValue {
-        return { type: ValueType.Number, value };
-    }
-
-    private createBoolean(value: boolean): BooleanValue {
-        return { type: ValueType.Boolean, value };
-    }
-
-    private createString(value: string): StringValue {
-        return { type: ValueType.String, value };
-    }
-
-    private createNull(): NullValue {
-        return { type: ValueType.Null, value: null };
-    }
-
-    private createRange(values: Value[]): RangeValue {
-        return { type: ValueType.Range, value: values };
     }
 }

@@ -21,7 +21,7 @@ import {
     TimeReference,
     UnaryExpression,
 } from "./parser.model";
-import { expressionToString } from "./parser.utils";
+import { ParserUtils } from "./parser.utils";
 
 export class Parser {
     private lexer: Lexer = new Lexer();
@@ -160,7 +160,10 @@ export class Parser {
         let body = lambda.body;
 
         for (let i = 0; i < args.length; i++) {
-            body = body.replaceAll(lambda.args[i], expressionToString(args[i]));
+            body = body.replaceAll(
+                lambda.args[i],
+                ParserUtils.expressionToString(args[i]),
+            );
         }
 
         const parser = new Parser(this.aliases, this.lambdas);

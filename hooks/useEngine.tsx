@@ -1,7 +1,6 @@
 "use client";
 
-import { Engine } from "@/engine/engine/engine";
-import { GRAPH } from "@/engine/engine/graph";
+import { Engine, GRAPH } from "@/engine/engine";
 import { Expression, Parser } from "@/engine/parser";
 import { Runtime, Value, ValueType } from "@/engine/runtime";
 import { CellId } from "@/screens/spreadsheet/spreadsheet.model";

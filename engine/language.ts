@@ -17,6 +17,7 @@ const FUNCTION_PATTERN = new RegExp(
 
 const WHITESPACE_PATTERN = /\s+/g;
 
+/** Grammar of the spreadsheet formula language */
 export const LANGUAGE_GRAMMAR: Grammar = {
     string: {
         pattern: STRING_PATTERN,

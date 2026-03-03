@@ -7,7 +7,7 @@ import {
     ValueType,
 } from "@/engine/runtime";
 import { CellData } from "@/hooks/useCellData";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils/utils";
 import { useEffect } from "react";
 import { CELL_HEIGHT, CELL_WIDTH } from "../spreadsheet.constants";
 // @ts-ignore
