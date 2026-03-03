@@ -8,15 +8,13 @@ import {
     useState,
 } from "react";
 
-/**
- * Type representing a lambda function
- * @param identifier lambda function identifier
- * @param args lambda function arguments
- * @param body lambda function body
- */
+/** Type representing a lambda function */
 export interface Lambda {
+    /** Lambda function identifier */
     identifier: string;
+    /** Lambda function arguments */
     args: string[];
+    /** Lambda function body */
     body: string;
 }
 
