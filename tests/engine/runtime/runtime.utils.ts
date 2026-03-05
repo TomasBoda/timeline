@@ -51,9 +51,9 @@ export const useRuntime = () => {
 
         switch (type) {
             case "constant":
-                return value[1] ?? value[0];
+                return value.values[1] ?? value.values[0];
             case "stateful":
-                return value[step];
+                return value.values[step];
         }
     };
 
@@ -73,10 +73,10 @@ export const useRuntime = () => {
     };
 
     const expectError = (cellId: CellId, step = 0, error?: string) => {
-        expect(values.get(cellId)?.[step]?.type).toBe(ValueType.Error);
+        expect(values.get(cellId)?.values[step]?.type).toBe(ValueType.Error);
 
         if (error) {
-            expect(values.get(cellId)?.[step]?.value).toBe(error);
+            expect(values.get(cellId)?.values[step]?.value).toBe(error);
         }
     };
 

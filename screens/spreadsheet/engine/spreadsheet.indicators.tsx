@@ -6,131 +6,81 @@ import {
     COL_INDICATOR_CELLS,
     COLS,
     CONTAINER_HEIGHT,
-    CONTAINER_WIDTH,
     ROW_INDICATOR_CELLS,
     ROWS,
 } from "../spreadsheet.constants";
 import { SpreadsheetUtils } from "../spreadsheet.utils";
 
-/**
- * Component that renders the top-left empty cell indicator
- */
+/** Component that renders the top-left empty cell indicator */
 const EmptyIndicatorCell = React.memo(() => (
     <div
-        className="bg-muted absolute top-0 left-0 z-10 border-r border-b"
+        className="bg-muted sticky top-0 left-0 z-100 col-1 row-1 border-r border-b"
         style={{ width: CELL_WIDTH / 3, height: CELL_HEIGHT }}
     />
 ));
 
 EmptyIndicatorCell.displayName = "EmptyIndicatorCell";
 
-interface RowIndicatorCellsProps {
-    ref: React.RefObject<HTMLDivElement | null>;
-}
-
-/**
- * Component that renders the left column of row indicators (1, 2, 3, ...)
- */
-const RowIndicatorCells = React.memo(({ ref }: RowIndicatorCellsProps) => (
+/** Component that renders the left column of row indicators (1, 2, 3, ...) */
+const RowIndicatorCells = React.memo(() => (
     <div
-        ref={ref}
-        className="absolute h-full overflow-hidden"
-        style={{
-            left: 0,
-            top: 0,
-            width: CELL_WIDTH / 3,
-        }}
+        className="bg-sidebar sticky left-0 z-50 col-1 row-2 overflow-hidden"
+        style={{ width: CELL_WIDTH / 3, height: CONTAINER_HEIGHT }}
     >
-        <div
-            style={{
-                width: CELL_WIDTH / 3,
-                height: CONTAINER_HEIGHT + CELL_HEIGHT,
-            }}
-        >
-            <List
-                items={ROW_INDICATOR_CELLS}
-                render={(index) => (
-                    <div
-                        key={index}
-                        className="bg-sidebar text-primary/80 flex flex-col items-center justify-center border-r border-b text-xs select-none"
-                        style={{
-                            width: CELL_WIDTH / 3,
-                            height: CELL_HEIGHT,
-                            borderBottom: index === ROWS ? "none" : undefined,
-                        }}
-                    >
-                        {index}
-                    </div>
-                )}
-            />
-        </div>
+        <List
+            items={ROW_INDICATOR_CELLS.slice(1)}
+            render={(_, index) => (
+                <div
+                    key={index}
+                    className="text-primary/80 bg-sidebar flex flex-col items-center justify-center border-r border-b text-xs select-none"
+                    style={{
+                        width: CELL_WIDTH / 3,
+                        height: CELL_HEIGHT,
+                        borderBottom: index === ROWS - 1 ? "none" : undefined,
+                    }}
+                >
+                    {index + 1}
+                </div>
+            )}
+        />
     </div>
 ));
 
 RowIndicatorCells.displayName = "RowIndicatorCells";
 
-interface ColIndicatorCellsProps {
-    ref: React.RefObject<HTMLDivElement | null>;
-}
-
-/**
- * Component that renders the top row of column indicators (A, B, C, ...)
- */
-const ColIndicatorCells = React.memo(({ ref }: ColIndicatorCellsProps) => (
+/** Component that renders the top row of column indicators (A, B, C, ...) */
+const ColIndicatorCells = React.memo(() => (
     <div
-        ref={ref}
-        className="absolute w-full overflow-hidden"
-        style={{
-            left: 0,
-            top: 0,
-            height: CELL_HEIGHT,
-        }}
+        className="bg-sidebar sticky top-0 z-50 col-2 row-1 flex flex-row overflow-hidden"
+        style={{ height: CELL_HEIGHT }}
     >
-        <div
-            className="flex flex-row"
-            style={{
-                width: CONTAINER_WIDTH + CELL_WIDTH / 3 + 0.5,
-                height: CELL_HEIGHT,
-            }}
-        >
-            <List
-                items={COL_INDICATOR_CELLS}
-                render={(index) => (
-                    <div
-                        key={index}
-                        className="bg-sidebar text-primary/80 flex flex-col items-center justify-center border-r border-b text-xs select-none"
-                        style={{
-                            width:
-                                index === 0 ? CELL_WIDTH / 3 + 0.5 : CELL_WIDTH,
-                            height: CELL_HEIGHT,
-                            borderRight: index === COLS ? "none" : undefined,
-                        }}
-                    >
-                        {SpreadsheetUtils.colIndexToText(index - 1)}
-                    </div>
-                )}
-            />
-        </div>
+        <List
+            items={COL_INDICATOR_CELLS.slice(1)}
+            render={(_, index) => (
+                <div
+                    key={index}
+                    className="text-primary/80 bg-sidebar flex flex-col items-center justify-center border-r-[0.5px] border-b border-l-[0.5px] text-xs select-none"
+                    style={{
+                        width: CELL_WIDTH,
+                        height: CELL_HEIGHT,
+                        borderLeft: index === 0 ? "none" : undefined,
+                        borderRight: index === COLS - 1 ? "none" : undefined,
+                    }}
+                >
+                    {SpreadsheetUtils.colIndexToText(index)}
+                </div>
+            )}
+        />
     </div>
 ));
 
 ColIndicatorCells.displayName = "ColIndicatorCells";
 
-interface IndicatorsProps {
-    leftIndicatorRef: React.RefObject<HTMLDivElement | null>;
-    topIndicatorRef: React.RefObject<HTMLDivElement | null>;
-}
-
-/**
- * Component that renders all row/column indicators
- */
-export const Indicators = ({
-    leftIndicatorRef,
-    topIndicatorRef,
-}: IndicatorsProps) => (
+/** Component that renders all row/column indicators */
+export const Indicators = () => (
     <>
         <EmptyIndicatorCell />
-        <RowIndicatorCells ref={leftIndicatorRef} />
-        <ColIndicatorCells ref={topIndicatorRef} />
+        <RowIndicatorCells />
+        <ColIndicatorCells />
     </>
 );

@@ -51,7 +51,7 @@ export const COL_INDICATOR_CELLS = Array.from({ length: COLS + 1 }).map(
 export const CELL_FORMULA_DIVIDER = "=>";
 
 /** Number of decimal places for number formatting */
-export const NUMBER_DECIMALS = 3;
+export const NUMBER_DECIMALS = 6;
 
 /** Generic cell data */
 export const GENERIC_CELL: Cell = {

@@ -19,48 +19,25 @@ export namespace Engine {
      */
     const markDirtyDependents = (cellId: CellId) => {
         const queue: CellId[] = [cellId];
+        const visited = new Set<CellId>([cellId]);
+        let head = 0;
 
-        while (queue.length > 0) {
-            // get the next cell from the queue
-            const currentCellId = queue.shift();
-            if (!currentCellId) continue;
-
-            // get the cell graph node
+        while (head < queue.length) {
+            const currentCellId = queue[head++];
             const cellNode = GRAPH.get(currentCellId);
             if (!cellNode) continue;
 
-            // mark the cell as dirty if it is not the root cell (skip cycles)
             if (currentCellId !== cellId) {
                 cellNode.dirty = true;
             }
 
-            // push the current cell's dependents to the queue
-            const dependents = new Set(cellNode.currDependents);
-            dependents.delete(cellId);
-            queue.push(...dependents);
+            for (const dependent of cellNode.currDependents) {
+                if (dependent !== cellId && !visited.has(dependent)) {
+                    visited.add(dependent);
+                    queue.push(dependent);
+                }
+            }
         }
-    };
-
-    /**
-     * Constructs data context from the given cell's dependencies
-     * Data context is used for cell's evaluation
-     * @param dependencies dependencies of the cell
-     * @returns data context object
-     */
-    const getDataContext = (
-        dependencies: GraphNodeDependencies,
-    ): DataContext => {
-        const dataContext: DataContext = new Map();
-
-        for (const currDependency of dependencies) {
-            const currDepNode = GRAPH.get(currDependency);
-            if (!currDepNode) continue;
-
-            const currDepValues = currDepNode.values;
-            dataContext.set(currDependency, currDepValues);
-        }
-
-        return dataContext;
     };
 
     /**
@@ -71,7 +48,10 @@ export namespace Engine {
         const values: Values = new Map();
 
         for (const [cellId, cellNode] of GRAPH.getGraph()) {
-            values.set(cellId, cellNode.values);
+            values.set(cellId, {
+                values: cellNode.values,
+                type: cellNode.type,
+            });
         }
 
         return values;
@@ -281,10 +261,12 @@ export namespace Engine {
      * @returns values of spreadsheet cells
      */
     const runStep = (step: number, runContext: RunContext) => {
-        let cells = [...GRAPH.getNormalCells()];
+        const cells = GRAPH.getNormalCells();
+        const cycleCells = new Set<CellId>(GRAPH.getCycleCells());
+        const pendingCells = new Set<CellId>(cells);
+        const dataContext: DataContext = new Map();
 
         const runCell = (cellId: CellId) => {
-            // get current cell graph node
             const cellNode = GRAPH.get(cellId);
             if (!cellNode) return;
 
@@ -296,16 +278,13 @@ export namespace Engine {
                 return;
             }
 
-            // recursively evaluate dependencies
+            // recursively evaluate cell dependencies
             for (const currDependency of cellNode.currDependencies) {
                 // skip cyclic dependencies
-                if (GRAPH.getCycleCells().includes(currDependency)) continue;
-
-                // remove dependency from the cell queue
-                cells = cells.filter(
-                    (pendingCellId) => pendingCellId !== currDependency,
-                );
-
+                if (cycleCells.has(currDependency)) continue;
+                // delete cell from pending cells to avoid infinite recursion
+                pendingCells.delete(currDependency);
+                // evaluate dependency
                 runCell(currDependency);
             }
 
@@ -315,12 +294,22 @@ export namespace Engine {
                 cellNode.dirty = false;
             }
 
-            const dataContext: DataContext = getDataContext(
-                new Set([
-                    ...cellNode.currDependencies,
-                    ...cellNode.prevDependencies,
-                ]),
-            );
+            dataContext.clear();
+
+            for (const dependency of new Set([
+                ...cellNode.currDependencies,
+                ...cellNode.prevDependencies,
+            ])) {
+                if (dataContext.has(dependency)) continue;
+
+                const node = GRAPH.get(dependency);
+                if (!node) continue;
+
+                dataContext.set(dependency, {
+                    values: node.values,
+                    type: node.type,
+                });
+            }
 
             const props: RunCellProps = {
                 cellNode,
@@ -341,26 +330,27 @@ export namespace Engine {
             }
         };
 
-        // run all cells
-        while (cells.length > 0) {
-            const cellId = cells.pop();
+        while (pendingCells.size > 0) {
+            const cellId = pendingCells.values().next().value;
             if (!cellId) continue;
+
+            pendingCells.delete(cellId);
             runCell(cellId);
         }
+
+        const cycleErrorValue: ErrorValue = {
+            type: ValueType.Error,
+            value: "Cycle detected at " + GRAPH.getCycleCells().join(" → "),
+        };
 
         for (const cellId of GRAPH.getCycleCells()) {
             const cellNode = GRAPH.get(cellId);
             if (!cellNode) continue;
 
-            const errorValue: ErrorValue = {
-                type: ValueType.Error,
-                value: "Cycle detected at " + GRAPH.getCycleCells().join(" → "),
-            };
-
             if (cellNode.values.length > step) {
-                cellNode.values[step] = errorValue;
+                cellNode.values[step] = cycleErrorValue;
             } else {
-                cellNode.values.push(errorValue);
+                cellNode.values.push(cycleErrorValue);
             }
         }
 

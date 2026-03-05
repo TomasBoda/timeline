@@ -2,7 +2,7 @@
 
 import { Engine, GRAPH } from "@/engine/engine";
 import { Expression, Parser } from "@/engine/parser";
-import { Runtime, Value, ValueType } from "@/engine/runtime";
+import { DataContext, Runtime, Value, ValueType } from "@/engine/runtime";
 import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
 import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
 import {
@@ -77,7 +77,7 @@ const useRuntimeKeys = () => {
     return { keyPress, keyHold, setKeyPress, setKeyHold };
 };
 
-export type Values = Map<CellId, Value[]>;
+export type Values = DataContext;
 
 type EngineContextType = {
     run: () => void;
@@ -194,12 +194,12 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
             switch (type) {
                 case "constant":
                     return (
-                        values.get(cellId)?.[1] ??
-                        values.get(cellId)?.[0] ??
+                        values.get(cellId)?.values[1] ??
+                        values.get(cellId)?.values[0] ??
                         undefined
                     );
                 case "stateful":
-                    return values.get(cellId)?.[step] ?? undefined;
+                    return values.get(cellId)?.values[step] ?? undefined;
             }
         },
         [values],

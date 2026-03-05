@@ -13,15 +13,8 @@ import {
 } from "@/screens/spreadsheet/engine/spreadsheet.virtualized";
 import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
 import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
-import React, {
-    KeyboardEvent,
-    useCallback,
-    useEffect,
-    useRef,
-    useState,
-} from "react";
+import React, { KeyboardEvent, useCallback, useState } from "react";
 import { CELL_HEIGHT, CELL_WIDTH } from "../spreadsheet.constants";
-import { Indicators } from "./spreadsheet.indicators";
 
 interface SpreadsheetWrapperProps {
     onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => void;
@@ -53,36 +46,29 @@ export const SpreadsheetWrapper = ({
 
     const isReferencing = isMetaKeyDown && formula.isFocused;
 
-    const leftIndicatorRef = useRef<HTMLDivElement>(null);
-    const topIndicatorRef = useRef<HTMLDivElement>(null);
-
     const [scroll, setScroll] = useState<Scroll>({ x: 0, y: 0 });
 
-    // listen to scroll changes and update the scroll position of the row/column indicators
-    useEffect(() => {
-        if (!leftIndicatorRef.current || !topIndicatorRef.current) return;
+    const onScroll = useCallback((newScroll: Scroll) => {
+        setScroll(newScroll);
+    }, []);
 
-        leftIndicatorRef.current.scrollTop = scroll.y;
-        topIndicatorRef.current.scrollLeft = scroll.x;
-    }, [scroll]);
-
-    const onScroll = (scroll: Scroll) => {
-        setScroll(scroll);
-    };
-
-    // returns cell ID of the clicked cell based on mouse position
+    /** Grid starts at (CELL_WIDTH/3, CELL_HEIGHT) inside the scrollable content */
     const getCellIdFromMousePosition = useCallback(
         (xMouse: number, yMouse: number) => {
             const container = spreadsheetRef.current;
             if (!container) return undefined;
 
             const rect = container.getBoundingClientRect();
+            const xContent = scroll.x + (xMouse - rect.left);
+            const yContent = scroll.y + (yMouse - rect.top);
 
-            const x = xMouse - rect.left + scroll.x;
-            const y = yMouse - rect.top + scroll.y;
+            const gridLeft = CELL_WIDTH / 3;
+            const gridTop = CELL_HEIGHT;
 
-            const ri = Math.floor(y / CELL_HEIGHT);
-            const ci = Math.floor(x / CELL_WIDTH);
+            if (xContent < gridLeft || yContent < gridTop) return undefined;
+
+            const ri = Math.floor((yContent - gridTop) / CELL_HEIGHT);
+            const ci = Math.floor((xContent - gridLeft) / CELL_WIDTH);
 
             return SpreadsheetUtils.cellCoordsToId({ ri, ci });
         },
@@ -150,16 +136,10 @@ export const SpreadsheetWrapper = ({
     return (
         <div
             className="relative h-full w-full overflow-hidden outline-none focus:outline-none"
-            style={{ paddingLeft: CELL_WIDTH / 3, paddingTop: CELL_HEIGHT }}
             onKeyDown={onKeyDown}
             tabIndex={-1}
             ref={containerRef}
         >
-            <Indicators
-                leftIndicatorRef={leftIndicatorRef}
-                topIndicatorRef={topIndicatorRef}
-            />
-
             <VirtualizedSpreadsheet
                 data={data}
                 onMouseDown={onMouseDown}

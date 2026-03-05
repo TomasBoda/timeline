@@ -50,7 +50,7 @@ export const GraphDialog = ({ id, onClose }: GraphDialogProps) => {
         // TODO: fix this
         const shapeCells = Array.from(engine.values.entries())
             .filter(([key, values]) => {
-                return values[stepper.step]?.type === ValueType.Shape;
+                return values.values[stepper.step]?.type === ValueType.Shape;
             })
             .map(([cellId, values]) => cellId);
 

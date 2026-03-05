@@ -31,6 +31,7 @@ import {
 } from "../spreadsheet.constants";
 import { SpreadsheetUtils } from "../spreadsheet.utils";
 import { SpreadsheetCell } from "./spreadsheet.cell";
+import { Indicators } from "./spreadsheet.indicators";
 
 /** Type representing horizontal and vertical scroll position inside the spreadsheet container */
 export interface Scroll {
@@ -259,6 +260,24 @@ export const VirtualizedSpreadsheet = ({
         onScroll?.(scroll);
     };
 
+    const gridContainerStyle = useMemo(
+        () => ({
+            gridTemplateColumns: `${CELL_WIDTH / 3}px ${CONTAINER_WIDTH}px`,
+            gridTemplateRows: `${CELL_HEIGHT}px ${CONTAINER_HEIGHT}px`,
+            width: CONTAINER_WIDTH + CELL_WIDTH / 3,
+            height: CONTAINER_HEIGHT + CELL_HEIGHT,
+        }),
+        [],
+    );
+
+    const spreadsheetContainerStyle = useMemo(
+        () => ({
+            width: CONTAINER_WIDTH,
+            height: CONTAINER_HEIGHT,
+        }),
+        [],
+    );
+
     return (
         <div
             ref={spreadsheetRef}
@@ -267,15 +286,22 @@ export const VirtualizedSpreadsheet = ({
             style={{ overscrollBehavior: "none" }}
         >
             <div
-                className="relative"
+                className="relative grid"
                 onMouseDown={onMouseDown}
                 onMouseMove={onMouseMove}
                 onMouseUp={onMouseUp}
-                style={{ width: CONTAINER_WIDTH, height: CONTAINER_HEIGHT }}
+                style={gridContainerStyle}
             >
-                <Cells cells={cells} />
-                <Canvases canvases={canvases} />
-                {children}
+                <Indicators />
+
+                <div
+                    className="relative col-2 row-2"
+                    style={spreadsheetContainerStyle}
+                >
+                    <Cells cells={cells} />
+                    <Canvases canvases={canvases} />
+                    {children}
+                </div>
             </div>
         </div>
     );

@@ -1,7 +1,7 @@
 import { FunctionName, FUNCTIONS } from "@/engine/functions";
 import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
 import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
-import { GRAPH } from "../engine/graph";
+import { CellType } from "../engine/graph";
 import {
     BinaryExpression,
     BooleanLiteral,
@@ -25,7 +25,9 @@ import {
 } from "../runtime/runtime.model";
 import { RuntimeUtils } from "./runtime.utils";
 
-export type DataContext = Map<CellId, Value[]>;
+/** Entry stored per cell in DataContext so runtime doesn't need GRAPH lookups */
+export type DataContextEntry = { values: Value[]; type: CellType };
+export type DataContext = Map<CellId, DataContextEntry>;
 
 export class Runtime {
     private step: number = 0;
@@ -519,27 +521,23 @@ export class Runtime {
     }
 
     /**
-     * Retrieves a historical value from the data context based on the given cell ID and step
-     * @param cellId ID of the cell to retrieve
-     * @param step step to retrieve the value from
-     * @returns historical value from the data context
+     * Retrieves a historical value from the data context based on the given cell ID and step.
+     * Uses entry.type from DataContext to avoid GRAPH lookups in the hot path.
      */
     private getDataContextValue(cellId: CellId, step: number) {
-        // cell doesn't exist in the data context
-        if (!this.dataContext.has(cellId)) return undefined;
+        const entry = this.dataContext.get(cellId);
+        if (!entry) return undefined;
 
-        const values = this.dataContext.get(cellId) ?? [];
-
+        const { values, type } = entry;
         step = Math.max(0, step);
 
-        const cellType = GRAPH.get(cellId)?.type;
-        if (!cellType) return undefined;
-
-        switch (cellType) {
+        switch (type) {
             case "constant":
                 return values[1] ?? values[0] ?? RuntimeUtils.createNull();
             case "stateful":
                 return values[step] ?? RuntimeUtils.createNull();
+            default:
+                return undefined;
         }
     }
 }
