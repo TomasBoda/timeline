@@ -19,6 +19,86 @@ import { useLambdas } from "./useLambdas";
 import { useSimulation } from "./useSimulation";
 import { useStepper } from "./useStepper";
 
+export type Values = DataContext;
+
+interface UseSimulationConditionsProps {
+    values: Values;
+}
+
+const useSimulationConditions = ({ values }: UseSimulationConditionsProps) => {
+    const stepper = useStepper();
+    const simulation = useSimulation();
+    const aliases = useAliases();
+    const lambdas = useLambdas();
+
+    const checkResetCondition = () => {
+        if (!stepper.isPlaying) return;
+
+        const { resetCondition } = simulation;
+        if (!resetCondition || resetCondition.trim() === "") return;
+
+        const formula = SpreadsheetUtils.parseFormula(resetCondition).primary;
+        if (!formula) return;
+
+        let expression: Expression;
+
+        const parser = new Parser(aliases.aliases, lambdas.lambdas);
+
+        try {
+            expression = parser.parse(formula).expression;
+        } catch (error) {
+            console.warn(error);
+            return;
+        }
+
+        const value = new Runtime().run(expression, stepper.step, values);
+
+        if (value.type === ValueType.Boolean && value.value) {
+            stepper.stop();
+            stepper.setStep(0);
+            stepper.play();
+        }
+    };
+
+    const checkStopCondition = () => {
+        if (!stepper.isPlaying) return;
+
+        const { stopCondition } = simulation;
+        if (!stopCondition || stopCondition.trim() === "") return;
+
+        const formula = SpreadsheetUtils.parseFormula(stopCondition).primary;
+        if (!formula) return;
+
+        let expression: Expression;
+
+        const parser = new Parser(aliases.aliases, lambdas.lambdas);
+
+        try {
+            expression = parser.parse(formula).expression;
+        } catch (error) {
+            console.warn(error);
+            return;
+        }
+
+        const value = new Runtime().run(expression, stepper.step, values);
+
+        if (value.type === ValueType.Boolean && value.value) {
+            stepper.pause();
+        }
+    };
+
+    const checkAllConditions = () => {
+        checkResetCondition();
+        checkStopCondition();
+    };
+
+    return {
+        stop: { check: checkStopCondition },
+        reset: { check: checkResetCondition },
+        all: { check: checkAllConditions },
+    };
+};
+
 const useRuntimeKeys = () => {
     const stepper = useStepper();
 
@@ -77,8 +157,6 @@ const useRuntimeKeys = () => {
     return { keyPress, keyHold, setKeyPress, setKeyHold };
 };
 
-export type Values = DataContext;
-
 type EngineContextType = {
     run: () => void;
     build: (cellId: CellId) => void;
@@ -90,69 +168,13 @@ const EngineContext = createContext<EngineContextType | undefined>(undefined);
 
 export const EngineProvider = ({ children }: { children: ReactNode }) => {
     const stepper = useStepper();
-    const simulation = useSimulation();
     const aliases = useAliases();
     const lambdas = useLambdas();
 
-    const { keyPress, keyHold, setKeyPress } = useRuntimeKeys();
-
     const [values, setValues] = useState<Values>(new Map());
 
-    const checkResetCondition = () => {
-        if (!stepper.isPlaying) return;
-
-        const { resetCondition } = simulation;
-        if (!resetCondition || resetCondition.trim() === "") return;
-
-        const formula = SpreadsheetUtils.parseFormula(resetCondition).primary;
-        if (!formula) return;
-
-        let expression: Expression;
-
-        const parser = new Parser(aliases.aliases, lambdas.lambdas);
-
-        try {
-            expression = parser.parse(formula).expression;
-        } catch (error) {
-            console.warn(error);
-            return;
-        }
-
-        const value = new Runtime().run(expression, stepper.step, values);
-
-        if (value.type === ValueType.Boolean && value.value) {
-            stepper.stop();
-            stepper.setStep(0);
-            stepper.play();
-        }
-    };
-
-    const checkStopCondition = () => {
-        if (!stepper.isPlaying) return;
-
-        const { stopCondition } = simulation;
-        if (!stopCondition || stopCondition.trim() === "") return;
-
-        const formula = SpreadsheetUtils.parseFormula(stopCondition).primary;
-        if (!formula) return;
-
-        let expression: Expression;
-
-        const parser = new Parser(aliases.aliases, lambdas.lambdas);
-
-        try {
-            expression = parser.parse(formula).expression;
-        } catch (error) {
-            console.warn(error);
-            return;
-        }
-
-        const value = new Runtime().run(expression, stepper.step, values);
-
-        if (value.type === ValueType.Boolean && value.value) {
-            stepper.pause();
-        }
-    };
+    const { keyPress, keyHold, setKeyPress } = useRuntimeKeys();
+    const conditions = useSimulationConditions({ values });
 
     /**
      * Builds a single cell and inserts it into the dependency graph
@@ -165,20 +187,17 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
             { aliases: aliases.aliases, lambdas: lambdas.lambdas },
             { keyPress, keyHold },
         );
-        setKeyPress(undefined);
         setValues(newValues);
+        setKeyPress(undefined);
     };
 
-    /**
-     * Runs a single step of the simulation
-     */
+    /** Runs a single step of the simulation */
     const run = () => {
         const newValues = Engine.run(stepper.step, { keyPress, keyHold });
-        setKeyPress(undefined);
         setValues(newValues);
+        setKeyPress(undefined);
 
-        checkResetCondition();
-        checkStopCondition();
+        conditions.all.check();
     };
 
     /**

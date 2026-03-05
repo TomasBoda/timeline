@@ -10,4 +10,3 @@
 - one A4 page about evaluation engine implementation (for conference paper)
 
 - allow usage without authentication + public projects
-- create boids simulation
