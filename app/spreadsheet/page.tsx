@@ -41,12 +41,7 @@ const fetchUserData = async (): Promise<UserData | undefined> => {
 
 export default async function Page() {
     const userData = await fetchUserData();
-
     const user = userData?.user;
-
-    if (!user) {
-        return redirect("/auth/sign-in");
-    }
 
     return <SpreadsheetScreen user={user} />;
 }

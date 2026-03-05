@@ -253,20 +253,24 @@ interface TourProps {
 }
 
 export const Tour = ({ user, children }: TourProps) => {
-    if (!user) return children;
-
     return (
         <OnbordaProvider>
-            <Onborda
-                steps={steps}
-                showOnborda={true}
-                shadowRgb="0,0,0"
-                shadowOpacity="0.5"
-                cardComponent={(props) => <TourCard {...props} user={user} />}
-                cardTransition={{ duration: 0.5, type: "spring" }}
-            >
-                {children}
-            </Onborda>
+            {user ? (
+                <Onborda
+                    steps={steps}
+                    showOnborda={true}
+                    shadowRgb="0,0,0"
+                    shadowOpacity="0.5"
+                    cardComponent={(props) => (
+                        <TourCard {...props} user={user} />
+                    )}
+                    cardTransition={{ duration: 0.5, type: "spring" }}
+                >
+                    {children}
+                </Onborda>
+            ) : (
+                <>{children}</>
+            )}
         </OnbordaProvider>
     );
 };

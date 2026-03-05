@@ -74,33 +74,35 @@ export const Menu = ({ user, project, datasets }: MenuProps) => {
             )}
 
             <div className="flex flex-row items-center justify-end">
-                <Button
-                    id="tour-help"
-                    size="icon-sm"
-                    variant="ghost"
-                    onClick={onStartTourClick}
-                >
-                    <CircleQuestionMark />
-                </Button>
-
-                <Button
-                    size="icon-sm"
-                    variant="ghost"
-                    onClick={onSettingsClick}
-                >
-                    <Settings />
-                </Button>
-
                 {user ? (
-                    <Hint label="Sign out">
+                    <>
+                        <Button
+                            id="tour-help"
+                            size="icon-sm"
+                            variant="ghost"
+                            onClick={onStartTourClick}
+                        >
+                            <CircleQuestionMark />
+                        </Button>
+
                         <Button
                             size="icon-sm"
                             variant="ghost"
-                            onClick={onSignOutClick}
+                            onClick={onSettingsClick}
                         >
-                            <LogOut />
+                            <Settings />
                         </Button>
-                    </Hint>
+
+                        <Hint label="Sign out">
+                            <Button
+                                size="icon-sm"
+                                variant="ghost"
+                                onClick={onSignOutClick}
+                            >
+                                <LogOut />
+                            </Button>
+                        </Hint>
+                    </>
                 ) : (
                     <Hint label="Sign in">
                         <a href="/auth/sign-in">

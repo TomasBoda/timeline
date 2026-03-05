@@ -103,10 +103,6 @@ export default async function Page({ params }: PageProps) {
 
     const user = await getAuthUser();
 
-    if (!user) {
-        return redirect("/auth/sign-in");
-    }
-
     const project = await getRouteProject(id, user);
 
     if (!project) {
