@@ -61,7 +61,7 @@ export const Formula = () => {
             containerRef.current?.focus();
 
             const cellId = selection.selection?.start;
-            if (cellId) engine.build(cellId);
+            if (cellId) engine.build([cellId]);
 
             shiftCellDown();
             return;

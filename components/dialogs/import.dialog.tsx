@@ -92,6 +92,8 @@ export const ImportDialog = ({ onClose }: ImportDialogProps) => {
                 graph.setPinnedCell(data.config.pinnedCell);
             }
 
+            const cells: CellId[] = [];
+
             for (const [key, value] of Object.entries(data.data)) {
                 const cellId = key as CellId;
                 const cellData = value as any;
@@ -111,8 +113,10 @@ export const ImportDialog = ({ onClose }: ImportDialogProps) => {
                 };
 
                 SpreadsheetData.update(cellId, data);
-                engine.build(cellId);
+                cells.push(cellId);
             }
+
+            engine.build(cells);
 
             onClose?.();
         });

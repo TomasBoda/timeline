@@ -79,11 +79,9 @@ interface UseCanvasesProps {
 const useCanvases = ({ scroll }: UseCanvasesProps) => {
     const size = useContainerSize();
 
-    // returns canvases that should be rendered onto the virtualized spreadsheet
-    // takes into consideration a buffer for smoother rendering
-    const canvases = useMemo(() => {
+    const indexes = useMemo(() => {
         // if the container is not yet mounted, no canvases are rendered
-        if (size.width === 0 || size.height === 0) return [];
+        if (size.width === 0 || size.height === 0) return undefined;
 
         // index of the first column canvas inside the viewport
         const firstCanvasColIndex = Math.max(
@@ -107,6 +105,26 @@ const useCanvases = ({ scroll }: UseCanvasesProps) => {
             VERTICAL_CANVAS_COUNT - 1,
         );
 
+        return {
+            firstCanvasColIndex,
+            lastCanvasColIndex,
+            firstCanvasRowIndex,
+            lastCanvasRowIndex,
+        };
+    }, [size.width, size.height, scroll.x, scroll.y]);
+
+    // returns canvases that should be rendered onto the virtualized spreadsheet
+    // takes into consideration a buffer for smoother rendering
+    const canvases = useMemo(() => {
+        if (!indexes) return [];
+
+        const {
+            firstCanvasColIndex,
+            lastCanvasColIndex,
+            firstCanvasRowIndex,
+            lastCanvasRowIndex,
+        } = indexes;
+
         const canvasesInViewport: Canvas[] = [];
 
         // iterate over all canvases (indexes) in the viewport and generate their metadata
@@ -127,7 +145,7 @@ const useCanvases = ({ scroll }: UseCanvasesProps) => {
         }
 
         return canvasesInViewport;
-    }, [size, scroll]);
+    }, [indexes]);
 
     return { canvases };
 };
@@ -171,7 +189,7 @@ const useCells = ({ scroll, data }: UseCellsProps) => {
         );
 
         return { rowStart, rowEnd, colStart, colEnd };
-    }, [size, scroll]);
+    }, [size.width, size.height, scroll.x, scroll.y]);
 
     const cells = useMemo(() => {
         const { rowStart, rowEnd, colStart, colEnd } = visibleRange;

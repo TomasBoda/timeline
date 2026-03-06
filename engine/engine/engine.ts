@@ -177,9 +177,8 @@ export namespace Engine {
         dataContext,
         runContext,
     }: RunCellProps) => {
-        if (cellNode.values.length === 2) {
-            return;
-        }
+        if (cellNode.values.length > step) return;
+        if (cellNode.values.length === 2) return;
 
         const expression = EngineUtils.getCurrentExpression(cellNode, step);
 
@@ -387,12 +386,14 @@ export namespace Engine {
      * @returns values of spreadsheet cells
      */
     export const build = (
-        cellId: CellId,
+        cells: CellId[],
         step: number,
         buildContext: BuildContext,
         runContext: RunContext,
     ) => {
-        buildCell(cellId, buildContext);
+        for (const cellId of cells) {
+            buildCell(cellId, buildContext);
+        }
 
         let values: Values = new Map();
         for (let i = 0; i <= step; i++) {

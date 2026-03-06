@@ -29,7 +29,7 @@ export const useRuntime = () => {
             SpreadsheetData.update(cellId, { formula });
             cells.push(cellId);
 
-            Engine.build(cellId, 0, {}, {});
+            Engine.build([cellId], 0, {}, {});
         }
 
         for (let step = 0; step < steps; step++) {

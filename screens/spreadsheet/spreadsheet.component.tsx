@@ -147,9 +147,7 @@ export const Spreadsheet = ({ user, project, datasets }: SpreadsheetProps) => {
         const pastedCells = clipboard.paste(cellId);
         formula.setValue(SpreadsheetData.get(cellId).formula ?? "");
 
-        for (const cellId of pastedCells) {
-            engine.build(cellId);
-        }
+        engine.build(pastedCells);
 
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [selection.normalized?.start]);
@@ -375,6 +373,8 @@ export const Spreadsheet = ({ user, project, datasets }: SpreadsheetProps) => {
 
         const regex = /\$?[A-Z]+\$?\d+/g;
 
+        const cells: CellId[] = [];
+
         for (let ri = startCellCoords.ri; ri <= endCellCoords.ri; ri++) {
             for (let ci = startCellCoords.ci; ci <= endCellCoords.ci; ci++) {
                 if (ri === copyCellCoords.ri && ci === copyCellCoords.ci) {
@@ -399,9 +399,11 @@ export const Spreadsheet = ({ user, project, datasets }: SpreadsheetProps) => {
                 );
 
                 SpreadsheetData.update(newCellId, { formula: newFormula });
-                engine.build(newCellId);
+                cells.push(newCellId);
             }
         }
+
+        engine.build(cells);
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [selection]);
 

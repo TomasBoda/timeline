@@ -85,9 +85,7 @@ export const useInitializeProject = ({
         SpreadsheetData.setData(project.data.data);
 
         // build the dependency graph
-        for (const cellId of Object.keys(project.data.data)) {
-            engine.build(cellId as CellId);
-        }
+        engine.build(Object.keys(project.data.data) as CellId[]);
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [project, spreadsheet.initialized]);
 };

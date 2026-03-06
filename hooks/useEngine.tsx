@@ -159,7 +159,7 @@ const useRuntimeKeys = () => {
 
 type EngineContextType = {
     run: () => void;
-    build: (cellId: CellId) => void;
+    build: (cells: CellId[]) => void;
     get: (cellId: CellId, step: number) => Value | undefined;
     values: Values;
 };
@@ -180,9 +180,9 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
      * Builds a single cell and inserts it into the dependency graph
      * @param cellId ID of the cell to build
      */
-    const build = (cellId: CellId) => {
+    const build = (cells: CellId[]) => {
         const newValues = Engine.build(
-            cellId,
+            cells,
             stepper.step,
             { aliases: aliases.aliases, lambdas: lambdas.lambdas },
             { keyPress, keyHold },
