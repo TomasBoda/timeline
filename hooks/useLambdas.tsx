@@ -21,10 +21,13 @@ export interface Lambda {
 /** Type representing a map of lambda functions */
 export type Lambdas = Map<string, Lambda>;
 
+type CreateLambdaFunction = (lambda: Lambda) => void;
+type RemoveLambdaFunction = (lambda: string) => void;
+
 type LambdasContextType = {
     lambdas: Lambdas;
-    create: (lambda: Lambda) => void;
-    remove: (lambda: string) => void;
+    create: CreateLambdaFunction;
+    remove: RemoveLambdaFunction;
 };
 
 const LambdasContext = createContext<LambdasContextType | undefined>(undefined);
@@ -53,7 +56,7 @@ export const LambdasProvider = ({
      * Creates a new lambda function
      * @param lambda lambda function to create
      */
-    const create = useCallback((lambda: Lambda) => {
+    const create: CreateLambdaFunction = useCallback((lambda: Lambda) => {
         setLambdas((prev) => {
             const newLambdas = new Map(prev);
             newLambdas.set(lambda.identifier, lambda);
@@ -65,7 +68,7 @@ export const LambdasProvider = ({
      * Remove a lambda function
      * @param lambda lambda function identifier
      */
-    const remove = useCallback((lambda: string) => {
+    const remove: RemoveLambdaFunction = useCallback((lambda: string) => {
         setLambdas((prev) => {
             const newLambdas = new Map(prev);
             newLambdas.delete(lambda);
@@ -82,10 +85,7 @@ export const LambdasProvider = ({
     );
 };
 
-/**
- * Hook that manages the global state of spreadsheet lambdas
- * @returns lambdas state
- */
+/** Hook that manages the global state of spreadsheet lambdas */
 export const useLambdas = () => {
     const context = useContext(LambdasContext);
 

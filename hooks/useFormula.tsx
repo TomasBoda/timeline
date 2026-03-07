@@ -50,6 +50,7 @@ export const FormulaProvider = ({ children }: { children: ReactNode }) => {
     );
 };
 
+/** Hook that manages the global formula input state */
 export const useFormula = () => {
     const context = useContext(FormulaContext);
 

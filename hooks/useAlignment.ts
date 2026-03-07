@@ -7,12 +7,10 @@ import { useMemo } from "react";
 import { useSelection } from "./useSelection";
 import { useSpreadsheet } from "./useSpreadsheet";
 
-/**
- * Hook that manages the alignment of spreadsheet cells
- */
+/** Hook that manages the alignment of spreadsheet cells */
 export const useAlignment = () => {
-    const spreadsheet = useSpreadsheet();
     const selection = useSelection();
+    const spreadsheet = useSpreadsheet();
 
     const selectedCells: CellId[] = useMemo(() => {
         if (!selection.normalized?.start || !selection.normalized?.end) {

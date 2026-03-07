@@ -10,7 +10,7 @@ interface UseKeystrokesProps {
     project?: Model.Project;
 }
 
-// helper hook that handles spreadsheet keyboard shortcuts
+/** Hook that handles spreadsheet keyboard shortcuts */
 export const useKeystrokes = ({ user, project }: UseKeystrokesProps) => {
     const dialog = useDialog();
     const rightSidebar = useRightSidebar();

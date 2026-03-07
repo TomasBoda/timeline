@@ -20,6 +20,10 @@ import {
 } from "./parser.model";
 
 export namespace ParserUtils {
+    /**
+     * Retrieves the precedence of the given operator
+     * @param operator operator to get the precedence of
+     */
     const getOperatorPrecedence = (operator: string): number => {
         if (["*", "/", "%"].includes(operator)) {
             return 3;
@@ -56,6 +60,11 @@ export namespace ParserUtils {
         return false;
     };
 
+    /**
+     * Converts the given expression to a string
+     * @param expression expression to convert to a string
+     * @returns string representation of the expression
+     */
     export const expressionToString = (expression: Expression) => {
         let text = "";
 
@@ -181,6 +190,11 @@ export namespace ParserUtils {
         return text;
     };
 
+    /**
+     * Creates an identifier expression
+     * @param value value of the identifier
+     * @returns identifier expression
+     */
     export const createIdentifier = (value: string): Identifier => {
         return {
             type: NodeType.Identifier,
@@ -188,6 +202,11 @@ export namespace ParserUtils {
         };
     };
 
+    /**
+     * Creates a cell reference expression
+     * @param id id of the cell
+     * @returns cell reference expression
+     */
     export const createCellReference = (id: CellId): CellReference => {
         const coords = SpreadsheetUtils.parseCellLiteral(id)!;
         const cellId = SpreadsheetUtils.cellCoordsToId(coords);
@@ -199,6 +218,12 @@ export namespace ParserUtils {
         return { id: cellId, coords };
     };
 
+    /**
+     * Creates a time reference expression
+     * @param start start expression
+     * @param end end expression
+     * @returns time reference expression
+     */
     export const createTimeReference = (
         start?: Expression,
         end?: Expression,
@@ -206,6 +231,12 @@ export namespace ParserUtils {
         return { start, end };
     };
 
+    /**
+     * Creates a cell literal expression
+     * @param value value of the cell
+     * @param time time reference
+     * @returns cell literal expression
+     */
     export const createCellLiteral = (
         value: CellReference,
         time?: TimeReference,
@@ -217,6 +248,13 @@ export namespace ParserUtils {
         };
     };
 
+    /**
+     * Creates a cell range literal expression
+     * @param left left cell reference
+     * @param right right cell reference
+     * @param time time reference
+     * @returns cell range literal expression
+     */
     export const createCellRangeLiteral = (
         left: CellReference,
         right: CellReference,
@@ -237,6 +275,11 @@ export namespace ParserUtils {
         };
     };
 
+    /**
+     * Creates a numeric literal expression
+     * @param value value of the numeric literal
+     * @returns numeric literal expression
+     */
     export const createNumericLiteral = (value: number): NumericLiteral => {
         return {
             type: NodeType.NumericLiteral,
@@ -244,6 +287,11 @@ export namespace ParserUtils {
         };
     };
 
+    /**
+     * Creates a boolean literal expression
+     * @param value value of the boolean literal
+     * @returns boolean literal expression
+     */
     export const createBooleanLiteral = (value: boolean): BooleanLiteral => {
         return {
             type: NodeType.BooleanLiteral,
@@ -251,6 +299,11 @@ export namespace ParserUtils {
         };
     };
 
+    /**
+     * Creates a string literal expression
+     * @param value value of the string literal
+     * @returns string literal expression
+     */
     export const createStringLiteral = (value: string): StringLiteral => {
         return {
             type: NodeType.StringLiteral,
@@ -258,6 +311,10 @@ export namespace ParserUtils {
         };
     };
 
+    /**
+     * Creates a null literal expression
+     * @returns null literal expression
+     */
     export const createNullLiteral = (): NullLiteral => {
         return {
             type: NodeType.NullLiteral,
@@ -265,6 +322,13 @@ export namespace ParserUtils {
         };
     };
 
+    /**
+     * Creates a binary expression
+     * @param left left expression
+     * @param right right expression
+     * @param operator operator of the binary expression
+     * @returns binary expression
+     */
     export const createBinaryExpression = (
         left: Expression,
         right: Expression,
@@ -278,6 +342,12 @@ export namespace ParserUtils {
         };
     };
 
+    /**
+     * Creates a unary expression
+     * @param value value of the unary expression
+     * @param operator operator of the unary expression
+     * @returns unary expression
+     */
     export const createUnaryExpression = (
         value: Expression,
         operator: string,
@@ -289,6 +359,13 @@ export namespace ParserUtils {
         };
     };
 
+    /**
+     * Creates a relational expression
+     * @param left left expression
+     * @param right right expression
+     * @param operator operator of the relational expression
+     * @returns relational expression
+     */
     export const createRelationalExpression = (
         left: Expression,
         right: Expression,
@@ -302,6 +379,12 @@ export namespace ParserUtils {
         };
     };
 
+    /**
+     * Creates a call expression
+     * @param identifier identifier of the call expression
+     * @param args arguments of the call expression
+     * @returns call expression
+     */
     export const createCallExpression = (
         identifier: string,
         args: Expression[],

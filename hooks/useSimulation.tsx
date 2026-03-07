@@ -44,10 +44,7 @@ export const SimulationProvider = ({
     );
 };
 
-/**
- * Hook that manages simulation state
- * @returns simulation state
- */
+/** Hook that manages simulation state */
 export const useSimulation = () => {
     const context = useContext(SimulationContext);
 

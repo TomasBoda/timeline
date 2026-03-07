@@ -37,14 +37,15 @@ export interface GraphNode {
     dirty: boolean;
 }
 
+/** Class representing a spreadsheet dependency graph */
 export class Graph {
     private graph: Map<GraphKey, GraphNode> = new Map();
 
-    // all cells in the graph
+    /** all cells in the graph */
     private graphCells: CellId[] = [];
-    // cells that are part of a cycle
+    /** cells that are part of a cycle */
     private cycleCells: CellId[] = [];
-    // cells that are not part of a cycle
+    /** cells that are not part of a cycle */
     private normalCells: CellId[] = [];
 
     /**
@@ -120,6 +121,7 @@ export class Graph {
 
         for (const [nodeCellId] of this.graph) {
             if (visited.has(nodeCellId)) continue;
+
             const stack: CellId[] = [];
             const stackSet = new Set<CellId>();
 
@@ -147,6 +149,7 @@ export class Graph {
 
                 stack.pop();
                 stackSet.delete(cellId);
+
                 return [];
             };
 

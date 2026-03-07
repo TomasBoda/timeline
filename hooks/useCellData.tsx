@@ -10,17 +10,25 @@ import { useSelection } from "./useSelection";
 import { useSpreadsheet } from "./useSpreadsheet";
 import { useStepper } from "./useStepper";
 
+/** Type representing a cell data */
 export interface CellData {
+    /** Row index of the cell */
     ri: number;
+    /** Column index of the cell */
     ci: number;
+    /** String value of the cell */
     value: string;
+    /** Runtime value of the cell */
     runtimeValue?: Value;
+    /** Whether the cell has an error */
     isError: boolean;
+    /** Whether the cell is being edited */
     isEditing: boolean;
+    /** Data of the cell */
     data: Cell;
 }
 
-// helper hook that handles/generates spreadsheet cells data
+/** Helper hook that handles/generates spreadsheet cell data */
 export const useCellData = (): CellData[] => {
     const spreadsheet = useSpreadsheet();
     const formula = useFormula();

@@ -20,7 +20,7 @@ const getMessageIcon = (type: MessageType) => {
     }
 };
 
-// helper hook that handles displaying messages
+/** Hook that handles displaying messages */
 export const useMessage = () => {
     const show = useCallback((type: MessageType, message: string) => {
         const props = {

@@ -11,6 +11,7 @@ import { useSimulation } from "./useSimulation";
 import { useSpreadsheet } from "./useSpreadsheet";
 import { useStepper } from "./useStepper";
 
+/** Hook that manages the project data generation */
 export const useProject = () => {
     const spreadsheet = useSpreadsheet();
     const simulation = useSimulation();
@@ -19,7 +20,7 @@ export const useProject = () => {
     const graph = useGraph();
     const stepper = useStepper();
 
-    // generates the project data (for storing to the database)
+    /** Generates the project data (for storing to the database) */
     const getData = useCallback((): ProjectData => {
         const config: SpreadsheetConfigType = {
             resetCondition: simulation.resetCondition,

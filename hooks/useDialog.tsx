@@ -285,6 +285,7 @@ export function DialogProvider({
     );
 }
 
+/** Hook that manages the global state of dialogs */
 export const useDialog = () => {
     const context = useContext(DialogContext);
 

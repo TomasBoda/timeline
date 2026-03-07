@@ -157,10 +157,14 @@ const useRuntimeKeys = () => {
     return { keyPress, keyHold, setKeyPress, setKeyHold };
 };
 
+type RunFunction = () => void;
+type BuildFunction = (cells: CellId[]) => void;
+type GetFunction = (cellId: CellId, step: number) => Value | undefined;
+
 type EngineContextType = {
-    run: () => void;
-    build: (cells: CellId[]) => void;
-    get: (cellId: CellId, step: number) => Value | undefined;
+    run: RunFunction;
+    build: BuildFunction;
+    get: GetFunction;
     values: Values;
 };
 
@@ -180,7 +184,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
      * Builds a single cell and inserts it into the dependency graph
      * @param cellId ID of the cell to build
      */
-    const build = (cells: CellId[]) => {
+    const build: BuildFunction = (cells: CellId[]) => {
         const newValues = Engine.build(
             cells,
             stepper.step,
@@ -192,7 +196,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
     };
 
     /** Runs a single step of the simulation */
-    const run = () => {
+    const run: RunFunction = () => {
         const newValues = Engine.run(stepper.step, { keyPress, keyHold });
         setValues(newValues);
         setKeyPress(undefined);
@@ -205,7 +209,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
      * @param cellId ID of the cell return
      * @param step time step to return the value of
      */
-    const get = useCallback(
+    const get: GetFunction = useCallback(
         (cellId: CellId, step: number): Value | undefined => {
             const type = GRAPH.get(cellId)?.type;
             if (!type) return undefined;
@@ -236,9 +240,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
     );
 };
 
-/**
- * Hook that manages and controls the simulation spreadsheet engine
- */
+/** Hook that manages and controls the simulation spreadsheet engine */
 export const useEngine = () => {
     const context = useContext(EngineContext);
 

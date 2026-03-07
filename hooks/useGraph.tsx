@@ -19,16 +19,20 @@ export interface GraphCell {
     endCell: CellId;
 }
 
+type CreateGraphCellFunction = (data: Omit<GraphCell, "id">) => void;
+type UpdateGraphCellFunction = (
+    id: string,
+    data: Omit<GraphCell, "id" | "startCell" | "endCell">,
+) => void;
+type RemoveGraphCellFunction = (id: string) => void;
+
 type GraphContextType = {
     pinnedCell?: CellId;
     setPinnedCell: (pinnedCell?: CellId | undefined) => void;
     graphCells: GraphCell[];
-    create: (data: Omit<GraphCell, "id">) => void;
-    update: (
-        id: string,
-        data: Omit<GraphCell, "id" | "startCell" | "endCell">,
-    ) => void;
-    remove: (id: string) => void;
+    create: CreateGraphCellFunction;
+    update: UpdateGraphCellFunction;
+    remove: RemoveGraphCellFunction;
 };
 
 const GraphContext = createContext<GraphContextType | undefined>(undefined);
@@ -51,13 +55,16 @@ export const GraphProvider = ({
         defaultGraphCells ?? [],
     );
 
-    const create = useCallback((data: Omit<GraphCell, "id">) => {
-        const id = uuidv4();
-        const graphCell: GraphCell = { id, ...data };
-        setGraphCells((prev) => [...prev, graphCell]);
-    }, []);
+    const create: CreateGraphCellFunction = useCallback(
+        (data: Omit<GraphCell, "id">) => {
+            const id = uuidv4();
+            const graphCell: GraphCell = { id, ...data };
+            setGraphCells((prev) => [...prev, graphCell]);
+        },
+        [],
+    );
 
-    const update = useCallback(
+    const update: UpdateGraphCellFunction = useCallback(
         (id: string, data: Omit<GraphCell, "id" | "startCell" | "endCell">) => {
             setGraphCells((prev) =>
                 prev.map((graphCell) =>
@@ -68,7 +75,7 @@ export const GraphProvider = ({
         [],
     );
 
-    const remove = useCallback((id: string) => {
+    const remove: RemoveGraphCellFunction = useCallback((id: string) => {
         setGraphCells((prev) =>
             prev.filter((graphCell) => graphCell.id !== id),
         );
@@ -88,6 +95,7 @@ export const GraphProvider = ({
     );
 };
 
+/** Hook that manages the global state of spreadsheet cell graphs */
 export const useGraph = () => {
     const context = useContext(GraphContext);
 

@@ -45,10 +45,7 @@ export const SpreadsheetProvider = ({ children }: { children: ReactNode }) => {
     );
 };
 
-/**
- * Hook that manages the global state of the spreadsheet cells
- * @returns spreadsheet state
- */
+/**  Hook that manages the global state of the spreadsheet cells */
 export const useSpreadsheet = () => {
     const context = useContext(SpreadsheetContext);
 

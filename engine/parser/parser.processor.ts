@@ -58,6 +58,7 @@ export class Parser {
         return this.parseRelationalExpression();
     }
 
+    /** Parses a relational expression */
     private parseRelationalExpression(): Expression {
         let left: Expression = this.parseAdditiveExpression();
 
@@ -75,6 +76,7 @@ export class Parser {
         return left;
     }
 
+    /** Parses an additive binary expression */
     private parseAdditiveExpression(): Expression {
         let left: Expression = this.parseMultiplicativeExpression();
 
@@ -88,6 +90,7 @@ export class Parser {
         return left;
     }
 
+    /** Parses a multiplicative binary expression */
     private parseMultiplicativeExpression(): Expression {
         let left: Expression = this.parseCallExpression();
 
@@ -101,6 +104,7 @@ export class Parser {
         return left;
     }
 
+    /** Parses a call expression */
     private parseCallExpression(): Expression {
         const result = this.parsePrimaryExpression();
 
@@ -125,6 +129,7 @@ export class Parser {
         return result;
     }
 
+    /** Parses the arguments of a call expression */
     private parseCallExpressionArgs(): Expression[] {
         const args: Expression[] = [];
 
@@ -140,6 +145,7 @@ export class Parser {
         return args;
     }
 
+    /** Parses a lambda call expression */
     private parseLambdaCallExpression(
         identifier: string,
         args: Expression[],
@@ -181,6 +187,7 @@ export class Parser {
         return result.expression;
     }
 
+    /** Parses a primary expression */
     private parsePrimaryExpression(): Expression {
         switch (this.at().type) {
             case TokenType.Identifier:
@@ -209,28 +216,33 @@ export class Parser {
         }
     }
 
+    /** Parses a numeric literal */
     private parseNumericLiteral(): Expression {
         const value = this.expect(TokenType.Number).value;
         const numericValue = parseFloat(value);
         return ParserUtils.createNumericLiteral(numericValue);
     }
 
+    /** Parses a boolean literal */
     private parseBooleanLiteral(): Expression {
         const value = this.expect(TokenType.Boolean).value;
         const booleanValue = value.toUpperCase() === BOOLEAN_TRUE;
         return ParserUtils.createBooleanLiteral(booleanValue);
     }
 
+    /** Parses a string literal */
     private parseStringLiteral(): Expression {
         const value = this.expect(TokenType.String).value;
         return ParserUtils.createStringLiteral(value);
     }
 
+    /** Parses a null literal */
     private parseNullLiteral(): Expression {
         this.expect(TokenType.NullLiteral);
         return ParserUtils.createNullLiteral();
     }
 
+    /** Parses an identifier */
     private parseIdentifier(): CellLiteral | CellRangeLiteral | Identifier {
         const value = this.expect(TokenType.Identifier).value;
 
@@ -268,6 +280,7 @@ export class Parser {
         throw new Error("Invalid cell reference");
     }
 
+    /** Parses a cell reference */
     private parseCellReference(
         aliasedCellReference?: string,
     ): CellLiteral | CellRangeLiteral {
@@ -341,6 +354,7 @@ export class Parser {
         );
     }
 
+    /** Parses a unary expression */
     private parseUnaryExpression(): Expression {
         switch (this.at().type) {
             case TokenType.UnOp: {
@@ -370,6 +384,7 @@ export class Parser {
         }
     }
 
+    /** Parses a parenthesised expression */
     private parseParenthesisedExpression(): Expression {
         this.expect(TokenType.OpenParen);
         const expression = this.parseExpression();
@@ -377,8 +392,7 @@ export class Parser {
         return expression;
     }
 
-    // utilities
-
+    /** Retrieves the current token */
     private at(): Token {
         if (this.index > this.tokens.length - 1) {
             throw new Error("No more tokens to parse");
@@ -387,6 +401,7 @@ export class Parser {
         return this.tokens[this.index];
     }
 
+    /** Advances the index to the next token and returns the previous token */
     private next(): Token {
         if (this.index > this.tokens.length - 1) {
             throw new Error("No more tokens to parse");
@@ -397,6 +412,7 @@ export class Parser {
         return value;
     }
 
+    /** Expects a token of the given type, returns it and advances the index */
     private expect(type: TokenType): Token {
         if (this.at()?.type !== type) {
             throw new Error(
@@ -407,8 +423,7 @@ export class Parser {
         return this.next()!;
     }
 
-    // dependency utilities
-
+    /** Generates dependencies for the given cell reference or cell range */
     private generateDependencies(
         cellReference: CellLiteral | CellRangeLiteral,
     ) {
@@ -420,6 +435,7 @@ export class Parser {
         }
     }
 
+    /** Generates dependencies for a cell literal */
     private generateCellLiteralDependencies(cellLiteral: CellLiteral) {
         if (!!cellLiteral.time) {
             this.prevDependencies.add(cellLiteral.value.id);
@@ -428,6 +444,7 @@ export class Parser {
         }
     }
 
+    /** Generates dependencies for a cell range literal */
     private generateCellRangeLiteralDependencies(
         cellRangeLiteral: CellRangeLiteral,
     ) {
@@ -454,8 +471,7 @@ export class Parser {
         }
     }
 
-    // operator utilities
-
+    /** Checks if the current token is a relational operator */
     private isRelOp() {
         const token = this.at();
 
@@ -465,6 +481,7 @@ export class Parser {
         );
     }
 
+    /** Checks if the current token is an additive binary operator */
     private isAddBinOp() {
         const token = this.at();
 
@@ -473,6 +490,7 @@ export class Parser {
         );
     }
 
+    /** Checks if the current token is a multiplicative binary operator */
     private isMulBinOp() {
         const token = this.at();
 

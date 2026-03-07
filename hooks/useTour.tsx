@@ -1,5 +1,6 @@
 import { useOnborda } from "onborda";
 
+/** Hook that manages the tour of the application */
 export const useTour = () => {
     const onboarda = useOnborda();
 

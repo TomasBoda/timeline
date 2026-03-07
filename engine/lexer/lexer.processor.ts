@@ -24,6 +24,11 @@ export class Lexer {
         "%": TokenType.BinOp,
     };
 
+    /**
+     * Tokenizes the given formula into a list of tokens
+     * @param formula formula to tokenize
+     * @returns list of tokens
+     */
     public tokenize(formula: string): Token[] {
         this.formula = formula;
         this.tokens = [];
@@ -105,8 +110,10 @@ export class Lexer {
         return this.tokens;
     }
 
-    // tokenize utilities
-
+    /**
+     * Tokenizes an identifier
+     * @param value the first character of the identifier
+     */
     private tokenizeIdentifier(value: string): void {
         let identifier = value;
 
@@ -137,6 +144,10 @@ export class Lexer {
         this.token(TokenType.Identifier, identifier);
     }
 
+    /**
+     * Tokenizes a number
+     * @param value the first character of the number
+     */
     private tokenizeNumber(value: string): void {
         let number = value;
         let foundDot = false;
@@ -160,6 +171,9 @@ export class Lexer {
         this.token(TokenType.Number, number);
     }
 
+    /**
+     * Tokenizes a string
+     */
     private tokenizeString(): void {
         let string = "";
 
@@ -171,16 +185,21 @@ export class Lexer {
         this.token(TokenType.String, string);
     }
 
-    // lexer utilities
-
+    /**
+     * Generates a token object
+     * @param type type of the token
+     * @param value value of the token
+     */
     private token(type: TokenType, value: string): void {
         this.tokens.push({ type, value });
     }
 
+    /** Retrieves the current character in the formula */
     private at() {
         return this.formula[this.index];
     }
 
+    /** Advances the index to the next character in the formula and returns the previous character */
     private next() {
         const value = this.at();
         this.index++;

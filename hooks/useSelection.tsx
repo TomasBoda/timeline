@@ -13,11 +13,13 @@ type Selection = {
     end: CellId;
 };
 
+type SelectFunction = (selection: Selection) => void;
+
 type SelectionContextType = {
     selection?: Selection;
     normalized?: Selection;
     selectedCell?: CellId;
-    select: (selection: Selection) => void;
+    select: SelectFunction;
     Selection: () => ReactNode;
     isSelecting: boolean;
     setIsSelecting: (isSelecting: boolean) => void;
@@ -56,7 +58,7 @@ export const SelectionProvider = ({ children }: { children: ReactNode }) => {
         return { start: firstCellId, end: lastCellId };
     };
 
-    const select = (selection: Selection) => {
+    const select: SelectFunction = (selection: Selection) => {
         setSelection(selection);
     };
 
@@ -162,6 +164,7 @@ export const SelectionProvider = ({ children }: { children: ReactNode }) => {
     );
 };
 
+/** Hook that manages cell selection in the spreadsheet */
 export const useSelection = () => {
     const context = useContext(SelectionContext);
 

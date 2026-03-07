@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 
-// helper hook that handles meta key press detection
+/** Hook that handles meta key press detection */
 export const useMetaKey = () => {
     const [isMetaKeyDown, setIsMetaKeyDown] = useState<boolean>(false);
 

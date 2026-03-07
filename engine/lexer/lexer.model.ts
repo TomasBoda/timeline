@@ -1,3 +1,4 @@
+/** Types of tokens in the lexer */
 export enum TokenType {
     Identifier = "Identifier",
     CellLiteral = "CellLiteral",
@@ -23,7 +24,10 @@ export enum TokenType {
     EOF = "EndOfFile",
 }
 
+/** Token in the lexer */
 export type Token = {
+    /** Type of the token */
     type: TokenType;
+    /** Value of the token */
     value: string;
 };

@@ -1,3 +1,4 @@
+/** Hook that manages the local storage of the application */
 export const useLocalStorage = () => {
     const set = (key: string, value: any) => {
         localStorage.setItem(key, JSON.stringify(value));

@@ -40,23 +40,17 @@ export const StepperProvider = ({
     const [isPlaying, setIsPlaying] = useState<boolean>(false);
     const [speed, setSpeed] = useState<number>(defaultSpeed ?? DEFAULT_SPEED);
 
-    /**
-     * Goes to the previous time step
-     */
+    /** Goes to the previous time step */
     const prev = useCallback(() => {
         setStep((prev) => Math.max(prev - 1, 0));
     }, []);
 
-    /**
-     * Goes to the next time step
-     */
+    /** Goes to the next time step */
     const next = useCallback(() => {
         setStep((prev) => prev + 1);
     }, []);
 
-    /**
-     * Plays the simulation automatically
-     */
+    /** Plays the simulation automatically */
     const play = () => {
         if (intervalRef.current) return;
         setIsPlaying(true);
@@ -66,9 +60,7 @@ export const StepperProvider = ({
         }, speed);
     };
 
-    /**
-     * Pauses the simulation if it is being played
-     */
+    /** Pauses the simulation if it is being played */
     const pause = () => {
         if (!intervalRef.current) return;
         setIsPlaying(false);
@@ -79,9 +71,7 @@ export const StepperProvider = ({
         }
     };
 
-    /**
-     * Stops the simulation if it is being played and resets the time step to 0
-     */
+    /** Stops the simulation if it is being played and resets the time step to 0 */
     const stop = () => {
         setIsPlaying(false);
 
@@ -113,10 +103,7 @@ export const StepperProvider = ({
     );
 };
 
-/**
- * Hook that manages the time progression of the simulation
- * @returns stepper state
- */
+/** Hook that manages the time progression of the simulation */
 export const useStepper = () => {
     const context = useContext(StepperContext);
 

@@ -12,10 +12,13 @@ import { useTour } from "./useTour";
 
 export type RightSidebarType = "graph";
 
+type ToggleFunction = (type: RightSidebarType) => void;
+type CloseFunction = () => void;
+
 type RightSidebarContextType = {
     isOpen: boolean;
-    toggle: (type: RightSidebarType) => void;
-    close: () => void;
+    toggle: ToggleFunction;
+    close: CloseFunction;
 };
 
 const RightSidebarContext = createContext<RightSidebarContextType | undefined>(
@@ -37,7 +40,7 @@ export function RightSidebarProvider({
     const [isOpen, setIsOpen] = useState(defaultOpen);
     const [type, setType] = useState<RightSidebarType>("graph");
 
-    const toggle = useCallback(
+    const toggle: ToggleFunction = useCallback(
         (sidebarType: RightSidebarType) => {
             if (isOpen) {
                 if (sidebarType === type) {
@@ -53,7 +56,7 @@ export function RightSidebarProvider({
         [isOpen, type],
     );
 
-    const close = useCallback(() => {
+    const close: CloseFunction = useCallback(() => {
         setIsOpen(false);
     }, []);
 
@@ -91,6 +94,7 @@ export function RightSidebarProvider({
     );
 }
 
+/** Hook that manages the right sidebar of the application */
 export const useRightSidebar = () => {
     const context = useContext(RightSidebarContext);
 

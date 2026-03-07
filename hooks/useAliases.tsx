@@ -12,10 +12,13 @@ import {
 /** Type representing a map of aliases */
 export type Aliases = Map<string, CellId>;
 
+type CreateAliasFunction = (alias: string, cellId: CellId) => void;
+type RemoveAliasFunction = (alias: string) => void;
+
 type AliasesContextType = {
     aliases: Aliases;
-    create: (alias: string, cellId: CellId) => void;
-    remove: (alias: string) => void;
+    create: CreateAliasFunction;
+    remove: RemoveAliasFunction;
 };
 
 const AliasesContext = createContext<AliasesContextType | undefined>(undefined);
@@ -45,19 +48,22 @@ export const AliasesProvider = ({
      * @param alias alias identifier
      * @param cellId cell ID to assign the alias to
      */
-    const create = useCallback((alias: string, cellId: CellId) => {
-        setAliases((prev) => {
-            const newAliases = new Map(prev);
-            newAliases.set(alias, cellId);
-            return newAliases;
-        });
-    }, []);
+    const create: CreateAliasFunction = useCallback(
+        (alias: string, cellId: CellId) => {
+            setAliases((prev) => {
+                const newAliases = new Map(prev);
+                newAliases.set(alias, cellId);
+                return newAliases;
+            });
+        },
+        [],
+    );
 
     /**
      * Remove an alias of a spreadsheet cell
      * @param alias alias identifier
      */
-    const remove = useCallback((alias: string) => {
+    const remove: RemoveAliasFunction = useCallback((alias: string) => {
         setAliases((prev) => {
             const newAliases = new Map(prev);
             newAliases.delete(alias);
@@ -74,10 +80,7 @@ export const AliasesProvider = ({
     );
 };
 
-/**
- * Hook that manages the global state of spreadsheet aliases
- * @returns aliases state
- */
+/** Hook that manages the global state of spreadsheet aliases */
 export const useAliases = () => {
     const context = useContext(AliasesContext);
 

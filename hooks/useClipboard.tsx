@@ -5,10 +5,13 @@ import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
 import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
 import { createContext, ReactNode, useContext, useState } from "react";
 
+type CopyFunction = (cells: CellId[]) => void;
+type PasteFunction = (cell: CellId) => CellId[];
+
 type ClipboardContextType = {
     clipboard: CellId[];
-    copy: (cells: CellId[]) => void;
-    paste: (cell: CellId) => CellId[];
+    copy: CopyFunction;
+    paste: PasteFunction;
 };
 
 const ClipboardContext = createContext<ClipboardContextType | undefined>(
@@ -22,11 +25,11 @@ const ClipboardContext = createContext<ClipboardContextType | undefined>(
 export const ClipboardProvider = ({ children }: { children: ReactNode }) => {
     const [clipboard, setClipboard] = useState<CellId[]>([]);
 
-    const copy = (cells: CellId[]) => {
+    const copy: CopyFunction = (cells: CellId[]) => {
         setClipboard(cells);
     };
 
-    const paste = (cell: CellId): CellId[] => {
+    const paste: PasteFunction = (cell: CellId): CellId[] => {
         if (clipboard.length === 0) return [];
 
         const copyCellCoords = SpreadsheetUtils.cellIdToCoords(clipboard[0]);

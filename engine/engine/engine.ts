@@ -2,19 +2,32 @@ import { DataContext, Runtime } from "@/engine/runtime";
 import { Values } from "@/hooks/useEngine";
 import { SpreadsheetData } from "@/screens/spreadsheet/spreadsheet.data";
 import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
-import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
 import { Parser } from "../parser";
 import { ErrorValue, ValueType } from "../runtime";
-import { GRAPH, GraphNode, GraphNodeDependencies } from "./graph";
+import { GRAPH, GraphNode } from "./graph";
 import { BuildContext, RunContext } from "./types";
 import { EngineUtils } from "./utils";
 
+/** The spreadsheet engine module */
 export namespace Engine {
     const runtime = new Runtime();
 
+    const getValues = (): Values => {
+        const values: Values = new Map();
+
+        for (const [cellId, cellNode] of GRAPH.getGraph()) {
+            values.set(cellId, {
+                values: cellNode.values,
+                type: cellNode.type,
+            });
+        }
+
+        return values;
+    };
+
     /**
      * Recursively marks the dependency subgraph of the given cell as dirty
-     * Dirty cells need to be reevaluated as the root cell has been reconstructed
+     * Dirty cells need to be re-evaluated as the root cell has been reconstructed
      * @param cellId root cell of the dirty subgraph
      */
     const markDirtyDependents = (cellId: CellId) => {
@@ -40,37 +53,58 @@ export namespace Engine {
         }
     };
 
-    /**
-     * Constructs map of cell IDs and their values from the graph
-     * @returns values map
-     */
-    const getValues = (): Values => {
-        const values: Values = new Map();
+    /** Generates dependents of a cell node */
+    const generateCellNodeDependents = (cellNode: GraphNode) => {
+        const { cellId } = cellNode;
 
-        for (const [cellId, cellNode] of GRAPH.getGraph()) {
-            values.set(cellId, {
-                values: cellNode.values,
-                type: cellNode.type,
-            });
+        // add dependents to the current cell node
+        for (const graphNode of GRAPH.getGraph().values()) {
+            if (graphNode.currDependencies.has(cellId)) {
+                cellNode.currDependents.add(graphNode.cellId);
+            }
+
+            if (graphNode.prevDependencies.has(cellId)) {
+                cellNode.prevDependents.add(graphNode.cellId);
+            }
+
+            // IMPORTANT: remove possibly outdated dependents of this cell from other cells
+            if (graphNode.cellId !== cellId) {
+                graphNode.currDependents.delete(cellId);
+                graphNode.prevDependents.delete(cellId);
+            }
+        }
+    };
+
+    /** Generates dependents for the cell's dependencies */
+    const generateCellNodeDependencyDependents = (cellNode: GraphNode) => {
+        const { cellId } = cellNode;
+
+        // add current dependents to dependencies
+        for (const currDependency of cellNode.currDependencies) {
+            const graphNode = GRAPH.get(currDependency);
+            if (!graphNode) continue;
+            graphNode.currDependents.add(cellId);
         }
 
-        return values;
+        // add previous dependents to dependencies
+        for (const prevDependency of cellNode.prevDependencies) {
+            const graphNode = GRAPH.get(prevDependency);
+            if (!graphNode) continue;
+            graphNode.prevDependents.add(cellId);
+        }
     };
 
-    const getParsedFormula = (formula: string) => {
-        const parsedFormula = SpreadsheetUtils.parseFormula(formula);
-        const primaryFormula = parsedFormula.primary;
-        const defaultFormula = parsedFormula.default;
-
-        return { primaryFormula, defaultFormula };
-    };
-
-    // constructs a new cell node and adds it to the graph
+    /**
+     * Constructs a new cell node and inserts it into the dependency graph
+     * @param cellId ID of the cell to construct
+     * @param buildContext context for building
+     */
     const buildCell = (cellId: CellId, buildContext: BuildContext) => {
         const formula = SpreadsheetData.get(cellId)?.formula;
         if (!formula) return;
 
-        const { primaryFormula, defaultFormula } = getParsedFormula(formula);
+        const { primaryFormula, defaultFormula } =
+            EngineUtils.getParsedFormula(formula);
 
         if (!primaryFormula) return;
 
@@ -86,12 +120,19 @@ export namespace Engine {
                 error instanceof Error ? error.message : "Unknown error";
         }
 
+        const primaryExpression = parsedPrimaryFormula?.expression;
+
+        if (!primaryExpression) {
+            parserError = `Failed to parse primary expression for cell ${cellId}`;
+        }
+
         const cellNode: GraphNode = {
             cellId,
-            // dummy value for now, is updated below
-            type: "constant",
+            type: primaryExpression
+                ? EngineUtils.getCellType(primaryExpression)
+                : "stateful",
             values: [],
-            primaryExpression: parsedPrimaryFormula?.expression,
+            primaryExpression,
             parserError,
             currDependencies: new Set(parsedPrimaryFormula?.currDependencies),
             prevDependencies: new Set(parsedPrimaryFormula?.prevDependencies),
@@ -122,41 +163,16 @@ export namespace Engine {
             );
         }
 
-        // add dependents to the current cell node
-        for (const graphNode of GRAPH.getGraph().values()) {
-            if (graphNode.currDependencies.has(cellId)) {
-                cellNode.currDependents.add(graphNode.cellId);
-            }
-
-            if (graphNode.prevDependencies.has(cellId)) {
-                cellNode.prevDependents.add(graphNode.cellId);
-            }
-
-            // IMPORTANT: remove possibly outdated dependents of this cell from other cells
-            if (graphNode.cellId !== cellId) {
-                graphNode.currDependents.delete(cellId);
-                graphNode.prevDependents.delete(cellId);
-            }
+        if (
+            cellNode.prevDependencies.has(cellId) &&
+            !cellNode.defaultExpression
+        ) {
+            cellNode.parserError =
+                "Cannot self-reference a previous value without the default formula";
         }
 
-        // add current dependents to dependencies
-        for (const currDependency of cellNode.currDependencies) {
-            const graphNode = GRAPH.get(currDependency);
-            if (!graphNode) continue;
-            graphNode.currDependents.add(cellId);
-        }
-
-        // add previous dependents to dependencies
-        for (const prevDependency of cellNode.prevDependencies) {
-            const graphNode = GRAPH.get(prevDependency);
-            if (!graphNode) continue;
-            graphNode.prevDependents.add(cellId);
-        }
-
-        if (cellNode.primaryExpression) {
-            // IMPORTANT: cell type is important only for the primary formula
-            cellNode.type = EngineUtils.getCellType(cellNode.primaryExpression);
-        }
+        generateCellNodeDependents(cellNode);
+        generateCellNodeDependencyDependents(cellNode);
 
         GRAPH.add(cellId, cellNode);
 
@@ -170,7 +186,7 @@ export namespace Engine {
         runContext: RunContext;
     };
 
-    // evaluates a constant cell
+    /** Evaluates a constant cell at a specific time step */
     const runConstantCell = ({
         cellNode,
         step,
@@ -222,7 +238,7 @@ export namespace Engine {
         }
     };
 
-    // evaluates a stateful cell
+    /** Evaluates a stateful cell at a specific time step */
     const runStatefulCell = ({
         cellNode,
         step,
@@ -356,14 +372,12 @@ export namespace Engine {
         return getValues();
     };
 
-    // resets all cells values
+    /** Resets all cells values */
     const reset = () => {
         for (const cellNode of GRAPH.getGraph().values()) {
             cellNode.values = [];
         }
     };
-
-    // public API
 
     /**
      * Run a specific step of the simulation
