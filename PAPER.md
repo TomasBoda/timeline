@@ -1,12 +1,10 @@
-# Paper
+# Spreadsheet Engine
 
-## Spreadsheet Engine
+## Dependency Graph
 
-### Dependency Graph
+When we think about spreadsheets, there are only minor differences between real programming and spreadsheet modeling. Instead of declaring program instructions that are executed sequentially, we build a spreadsheet model by defining a set of data elements that live in cells together with their mutual relationships. To maintain consistency and correctness, the spreadsheet engine must determine the order in which cells are evaluated. For this purpose, it maintains a dependency graph - a directed acyclic graph (DAG) where each node represents a single cell and each edge represents a dependency between two cells. In Timeline, this dependency graph is implemented as a bi-directional graph, where each node maintains a set of its dependencies (cells that this cell links to) and a set of its dependents (cells that link to this cell). During spreadsheet evaluation, the spreadsheet engine processes cells in two main phases - the build phase and the run phase. During the build phase, the engine constructs a new graph node for a specific cell and inserts it into the dependency graph. During the run phase, the engine traverses the dependency graph and evaluates cell formulas, producing a new spreadsheet state.
 
-When we think about spreadsheets, there are only minor differences between real programming and spreadsheet modeling. Instead of declaring program instructions that are executed sequentially, we build a spreadsheet model by defining a set of data elements that live in cells together with their mutual relationships. To maintain consistency and correctness, the spreadsheet engine must determine the order in which cells are evaluated. For this purpose, it maintains a dependency graph - a directed acyclic graph (DAG) where each node represents a single cell and each edge represents a dependency between two cells. In Timeline, this dependency graph is implemented as a bi-directional graph, where each node maintains a set of its dependencies (cells that this cell links to) and a set of its dependents (cells that link to this cell). During spreadsheet evaluation, the spreadsheet engine processes cells in two main phases - the build phase and the run phase. During the build phase, the engine constructs a new graph node for a specific cell and inserts it into the dependency graph. During the run phase, on the other hand, the engine traverses the dependency graph and evaluates cell formulas, producing a new spreadsheet state.
-
-### Dependency Graph Construction
+## Dependency Graph Construction
 
 In Timeline, whenever we define a new cell or update an existing cell, the engine performs the build phase on the changed cell. First, it parses the cell's formula, extracts the cell's dependencies and constructs a new graph node. This node is then inserted into the dependency graph. During this insertion (or possibly deletion), the graph edges need to be handled with care, as each new node can render some existing edges obsolete while introducing new dependencies. During insertion, the new node creates a new directed edge for each of its dependencies. During deletion, the graph traverses all the node's dependencies and removes this node from their dependents sets. Finally, the engine attempts to detect and resolve new topological cycles that this cell potentially creates.
 
@@ -46,7 +44,7 @@ const buildCell = (cellId: CellId, formula: string) => {
 }
 ```
 
-### Spreadsheet Evaluation
+## Spreadsheet Evaluation
 
 After the graph is constructed, evaluation takes place. In directed acyclic graphs, a topological ordering exists, which suggest evaluating cells following this order. In practice, however, the evaluation can begin from any arbitrary cell, as we will describe in this section.
 
@@ -74,7 +72,13 @@ const evaluate = () => {
 
         pending.delete(cellId);
 
-        const cellValue = runtime.run(cell, dependencyValues);
+        let cellValue: Value = undefined;
+
+        if (cellNode.dirty) {
+            cellNode.dirty = false;
+            cellValue = runtime.run(cell, dependencyValues);
+        }
+
         return cellValue;
     }
 
@@ -90,7 +94,7 @@ const evaluate = () => {
 }
 ```
 
-### Extending the Model With Discrete Time
+## Extending the Model With Discrete Time
 
 Timeline extends the spreadsheet paradigm with discrete time, which introduces new considerations for consistency and correctness across time steps. One of these considerations is dependency cycle detection and resolution. To reflect the addition of time and maintain consistency, several changes need to be made to the core logic of the spreadsheet engine.
 
@@ -134,11 +138,11 @@ const evaluateCell = (cellId: CellId) => {
 }
 ```
 
-### Parser & Runtime
+## Parser & Runtime
 
-Parser and Runtime lie at the very heart of any spreadsheet engine, since the dependency graph uses them in its core to parse and evaluate cell formulas. Whereas parser is responsible for validating the correctness of formulas and producing their structured, semantic representation, runtime is used to evaluate these validated structures to computed runtime values displayed in the UI.
+Parser and Runtime lie at the very heart of any spreadsheet engine, since the dependency graph uses them in its core to parse and evaluate cell formulas. Parser is responsible for validating the correctness of formulas and producing their structured, semantic representation, whereas runtime is used to evaluate these validated structures to computed runtime values displayed in the UI.
 
-#### Parser
+### Parser
 
 The parser in Timeline is implemented as a recursive-descent parser built from the ground-up to ensure full control over the implementation and future modifications. The parser consists of a set of functions, each corresponding to a single grammar rule of the formula language. These functions call each other recursively to parse different parts of the expression, combining these subexpressions into a fully-formed Abstract Syntax Tree (AST). At the API level of the parser lies the `parse` function that accepts a single formula in a string format and produces a valid AST.
 
@@ -166,13 +170,13 @@ const parseAdditiveExpression = (): Expression => {
 }
 ```
 
-There are not much differences between traditional, well-known parsers and the parser Timeline implements. However, there is one interesting, non-trivial aspect of the Timeline parser that is worth mentioning, which are lambdas. Lambda is a user-defined, reusable function with a body (formula), a set of generic arguments and a unique identifier. Lambdas are used to simplify spreadsheet modeling, as they minimize the amount of duplicate formulas by putting them into a single, named, reusable function that can be called from multiple cell formulas. For instance, we can define a lambda called `POW2(x)` with the body of `= x * x` which calculates the generic argument called `x` to the power of two. Timeline handles lambdas at the parser level, simplifying runtime work. When a lambda is called within a formula, the parser replaces the generic arguments with the provided expressions, transforms them into a raw sub-formula string, instantiates a new parser object and parses the whole lambda body. Then, it inserts the parsed AST into the place where the lambda function was called.
+There are not many differences between traditional, well-known parsers and the parser Timeline implements. However, there is one interesting, non-trivial aspect of the Timeline parser that is worth mentioning, which are lambdas. Lambda is a user-defined, reusable function with a body (formula), a set of generic arguments and a unique identifier. Lambdas are used to simplify spreadsheet modeling, as they minimize the amount of duplicate formulas by putting them into a single, named, reusable function that can be called from multiple cell formulas. For instance, we can define a lambda called `POW2(x)` with the body of `= x * x` which uses the generic argument called `x` to compute its power of two. Timeline handles lambdas at the parser level, simplifying runtime work. When a lambda is called within a formula, the parser replaces the generic arguments with the provided expressions, transforms them into a raw sub-formula string, instantiates a new parser object and parses the whole lambda body. Then, it inserts the parsed AST into the place where the lambda function was called.
 
-It is worth to mention that Timeline also supports cell aliases, which are global identifiers referencing specific cells. These are handled similarly to lambda functions by replacing the alias by the cell reference.
+Last but not least, it is worth mentioning that Timeline also supports cell aliases, which are global identifiers referencing specific cells. These are handled similarly to lambda functions by replacing the alias by the cell reference during parsing.
 
-#### Runtime
+### Runtime
 
-The runtime engine is responsible for traversing a valid AST and producing a single, computed runtime value. It starts at the root node of the AST, recursively traversing its children and evaluating them on the fly. Apart from traditional data types, such as numbers, booleans and string, the runtime also deals with null values and errors. These values are optimized in a way that they do not break expressions such as binary, unary, relational and logical expressions in order to avoid as many undefined spreadsheet states as possible.
+The runtime engine is responsible for traversing a valid AST and producing a single, computed runtime value. It starts at the root node of the AST, recursively traversing its children and evaluating them on the fly. Apart from traditional data types, such as numbers, booleans and strings, the runtime also deals with null values and errors. These values are optimized in a way that they do not break expressions such as binary, unary, relational and logical expressions in order to avoid as many undefined spreadsheet states as possible.
 
 ```ts
 const runExpression = (expression: Expression): Value => {
