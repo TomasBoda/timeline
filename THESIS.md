@@ -13,7 +13,7 @@
 6. Spreadsheet Evaluation Engine
 7. Spreadsheet Rendering Engine
 8. Real-time Visualisation
-9. Case Studies (flappy bird, planetary orbit, trading strategies, boids algorithm)
+9. Case Studies
 10. Advanced Features
 11. References
 
@@ -830,6 +830,30 @@ When we plot the graphs and run the simulation, we can observe that at first, th
 Using Timeline and its built-in time engine, we can model real-time, dynamic agent-based simulations.
 
 ### Flappy Bird
+
+The last case study presents a fully playable Flappy Bird clone created directly inside the spreadsheet. It leverages all advantages of Timeline, combining them into a fully interactive simulation.
+
+Flappy bird is a mobile game developed in 2013 by a Vietnamese video game artist Dong Nguyen. It is a side-scroller game where the player controls a bird with the goal to jump through a series of pipes without hitting them. The bird is dragged down by gravity and jumps when the user taps the screen, while the pipes move from left to right in an infinite manner.
+
+In Timeline, creating the Flappy Bird game is possible thanks to the built-in discrete time, which serves as the main game loop. First, we create a table of three pairs of pipes. In each pair, there is the top and the bottom pipe with a gap between them that serves as the window for the bird to pass through. In each time step, we update the pipe's `x` position so that it moves from right to left in a continuous manner. If the pipe goes out of the viewport, it is relocated to the opposite end of the screen. This creates an effect that mimics an infinite number of pipes in the game. Moreover, we update the pipe's gap position during the relocation, so that each new pipe gets a new, randomly placed gap on the vertical axis.
+
+Since the movement of the game is modeled using the pipes, the bird stays on the same `x` position during the course of the game. However, its `y` position is affected by gravity and jumping. The gravity logic is straightforward, as it uses the most basic physics rules for this. To make the bird jump on user interaction, we needed to find a way for the spreadsheet to react to user actions. For this purpose, similarly to the dynamic data visualisations, we decided to embedd this functionality to the formulas directly. Timeline provides two new functions - `KEYPRESS` and `KEYHOLD` which react to keyboard events when the simulation is playing. The `KEYPRESS(KEY)` function returns true only once per user's key press event. In order to trigger it again, the user needs to first release the key before pressing it again. The `KEYHOLD(KEY)` function returns true for each time step the user holds the pressed key. For this purpose, we use the `KEYPRESS` function in the bird's velocity cell to set the velocity to a jump when the `A` key is pressed.
+
+Moreover, for each pipe, we check the collision of the bird with the corresponding pipe. We do this by comparing the rectangles of the pipes with the rectangle of the bird. If the bird intersects with any of the pipes, the game finishes.
+
+For the game graphics, we could have used simple rectangles. However, we decided to go one step further and implement custom sprites into the data visualisation engine. The formula language now supports the `IMAGE` function, which takes the image's URL and draws it onto the graph.
+
+Upon opening up the graph sidebar, we see the initial state of the game.
+
+![game-graph-01](/public/thesis/game-graph-01.png)
+
+After hitting the play button and interacting with the game by pressing the `A` key, we can play the game, control the bird and jump through the pipes.
+
+![game-graph-02](/public/thesis/game-graph-02.png)
+
+After intersecting with any of the pipes, the simulation resets to step `0` and start over.
+
+Using just the simple addition of the time dimension to the spreadsheet paradigm together with some minor changes, such as the `KEYPRESS` function and the dynamic graphing library, we are not only able to create more complex, dynamic models and simulation, but even simple, interactive games, with just a few tens of cells in the spreadsheet.
 
 ## References
 
