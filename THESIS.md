@@ -5,131 +5,104 @@
 
 ## Outline
 
-- spreadsheet rendering engine
-    - virtualized spreadsheet (canvases, cells)
-    - selection
-- spreadsheet evaluation engine
-    - lexer, parser, runtime
-    - dependency graph & dirty evaluation
-    - time references
-    - aliases, lambdas
-- discrete time
-    - time-aware cells
-    - time-aware ranges
-- real-time visualisation
-    - composable graphs
-    - graph sidebar, graph cells
-- advanced features
-    - datasets
-    - stop condition, reset condition
-    - keystrokes (keypress, keyhold)
-
-1. abstract
-2. introduction
-3. example (projectile motion)
-4. discrete time (time-aware cells & ranges)
-5. spreadsheet evaluation engine
-6. spreadsheet rendering engine
-7. real-time visualisation
-8. case studies (flappy bird, planetary orbit, trading strategies)
-9. advanced features
+1. Abstract
+2. Introduction
+3. Case Study
+4. Built-in Time
+5. Architecture
+6. Spreadsheet Evaluation Engine
+7. Spreadsheet Rendering Engine
+8. Real-time Visualisation
+9. Case Studies (flappy bird, planetary orbit, trading strategies, boids algorithm)
+10. Advanced Features
+11. References
 
 ## Abstract
 
-Spreadsheets are often described as the most widely used programming systems due to their direct and transparent approach for handling tabular data. However, their fundamentally two-dimensional structure limits their ability to express rich computations, such as analyses of historical data, time-aware physics simulations or other evolving systems. This thesis presents Timeline, a spreadsheet that introduces an abstraction layer of discrete time into the spreadsheet paradigm. Timeline extends the formula language with temporal references, enabling cells to evolve over time and access values from previous time steps. Its design draws on synchronous dataflow languages to structure computations over time as well as coeffect systems to statically determine and minimize the required historical state. Although this extension appears modest, our case studies reveal a broader insight - a wide range of programming language concepts can be directly applied in the spreadsheet setting. Using Timeline, it is possible to model various physics simulations, backtest trading strategies on historical data or even build simple, interactive games.
+Spreadsheets are often described as the most widely used programming systems due to their direct and transparent approach for handling tabular data. However, their fundamentally two-dimensional structure limits their ability to express rich computations, such as analyses of historical data, time-aware physics simulations or agent-based models. This thesis presents Timeline, a spreadsheet that introduces an abstraction layer of discrete time into the spreadsheet paradigm. Timeline extends the formula language with temporal references, enabling cells to access values from previous time steps and evolve over time. Its design draws on synchronous dataflow languages to structure computations over time as well as coeffect systems to statically determine and minimize the required historical state. Although this extension appears modest, our case studies reveal a broader insight - a wide range of programming language concepts can be directly applied in the spreadsheet setting. Using Timeline, it is possible to model various physics simulations, backtest trading strategies on historical data or even build simple, interactive games.
 
 Spreadsheets are often described as the most widely used programming systems in the world, mostly due to their transparent and accessible approach to handling two-dimensional, tabular data. However, their fundamentally two-dimensional structure limits their ability to express rich computations such as analyses of historical data, time-aware simulations and interactive, evolving systems. Building upon these limitations, this thesis presents Timeline, a spreadsheet system that provides an abstraction layer of discrete time into the spreadsheet paradigm. Timeline extends the formula language with temporal references, enabling cells to access values from previous time steps. Although this extension appears modest, it reveals a broader insight - a wide range of advanced programming language concepts can be directly applied in the spreadsheet setting. The design and implementation of the core evaluation engine draws on synchronous dataflow languages to structure computations over time, coeffect systems to statically determine and minimize the required historical state and functional reactive programming to support interactive behaviour. Using Timeline, it is possible to model dynamic analyses of historical data, time-aware physics simulations and even simple interactive games directly inside the spreadsheet. All in all, this work shows that established programming language techniques can be successfully adapted beyond their original domain, substantially increasing the expressive capabilities of spreadsheets without sacrificing their accessibility.
 
 ## Case Study
 
-Before diving into the core concepts and implementation of time-aware spreadsheet, let us showcase Timeline on a representative case study that highlights the benefits of our system. The case study represents a simple physics simulation of firing projectiles (cannonballs) in a two-dimensional space.
+Before diving into the core concepts and implementation details of our time-aware spreadsheet, let us showcase Timeline on a representative case study that highlights the benefits of our system. The case study represents a simple physics simulation about firing projectiles (cannonballs) in a two-dimensional space.
 
-In this case study, we want to introduce an arbitrary number of projectiles that are fired from a specific point in a two-dimensional environment. Each projectile is fired at a certain angle and with a certain speed. The environment uses basic physics concepts, such as gravity and air resistance, which make the projectiles slow down and eventually fall onto the ground using a bent curve trajectory of their flight.
+The case study introduces an arbitrary number of projectiles that are fired from a specific location in a two-dimensional environment. Each projectile is fired at a certain angle and with a certain speed. The environment uses basic physics laws, such as gravity and air resistance, which make the projectiles slow down and eventually fall onto the ground, resembling a skewed curve trajectory of their flight. 
 
-Although the position of each projectile at a specific point in time can be represented using an analytical formula, adding air resistance to the model requires building the simulation in a progressive manner, as the velocities of the projectiles need to be updated iteratively as time progresses. Due to these reasons, analytical approach to this problem is not sufficient. Timeline allows running the simulation progressively, calculating each new time step from the values in previous time steps, which allows us to capture these changes natively.
+Although the position of each projectile at a specific point in time can be represented using an analytical formula, adding air resistance to the model requires building the simulation in a progressive manner, as the velocities of the projectiles need to be updated iteratively as time progresses. Due to these reasons, analytical approach to this problem is not sufficient. Timeline allows running the simulation step by step, calculating each new time step from the values in previous time steps. This allows us to capture these changes natively inside the spreadsheet environment.
 
-Firstly, we define global constants, namely gravity and air resistance:
+First and foremost, we define a set of global constants.
 
-- `GRAVITY` is defined as `= 9.81`
-- `AIR_RESIST` is defined as `= 0.05`
+- gravity `G` equals `= 9.81`
+- air resistance `AR` equals `= 0.05`
 
 ![projectiles-01](/public/thesis/projectiles-01.png)
 
-Now let us define three projectiles together with their initial `x` and `y` positions, launch angles and speeds:
+Then, we define a table of three projectiles together with their initial `x` and `y` positions, launch angles and speeds:
 
-- `X_POS` is set to `= 0` for all projectiles
-- `Y_POS` is set to `= 100` for all projectiles
-- `ANGLE` is set to `= 15` for all projectiles
-- `SPEED` is set to `= 300`, `= 350` and `= 400` respectively
+- the `x` position `X_POS` is set to `= 0` for all projectiles
+- the `y` position `Y_POS` is set to `= 100` for all projectiles
+- the launch angle `ANGLE` is set to `= 15` for all projectiles
+- the launch speed `SPEED` is set to `= 300`, `= 350` and `= 400` respectively
 
 ![projectiles-02](/public/thesis/projectiles-02.png)
 
-Based on the projectiles' positions, angles and speeds, we can define their initial `x` and `y` velocities using basic trigonometry functions:
+Based on the projectiles' positions, angles and speeds, we can define their initial `x` and `y` velocities using basic trigonometry:
 
-- `X_VEL` is defined as `= SPEED * COS(RADIANS(ANGLE))`
-- `Y_VEL` is defined as `= SPEED * SIN(RADIANS(ANGLE))`
+- the `x` velocity `X_VEL` equals `= SPEED * COS(RADIANS(ANGLE))`
+- the `y` velocity `Y_VEL` equals `= SPEED * SIN(RADIANS(ANGLE))`
 
 ![projectiles-03](/public/thesis/projectiles-03.png)
 
-Since we want to handle air resistance, we need to define two new variables for each projectile, which are the `x` and `y` drags.
+Since we need to handle air resistance, we define two new `x` and `y` drag variables for each projectile.
 
-- `X_DRAG` is defined as `= -AIR_RESIST * X_VEL`
-- `Y_DRAG` is defined as `= -AIR RESIST * Y_VEL`
+- the `x` drag `X_DRAG` equals `= -AR * X_VEL`
+- the `y` drag `Y_DRAG` equals `= -AR * Y_VEL`
 
 ![projectiles-04](/public/thesis/projectiles-04.png)
 
-In each new time step, we need to update the `x` and `y` velocities and based on these velocities update the `x` and `y` positions of the projectiles. For this, we use the following formulas.
+In each new time step, we need to update the `x` and `y` velocities which then update the `x` and `y` positions of the projectiles.
 
 - `X_VEL` is updated as `=> X_VEL[-1] + X_DRAG` where `X_VEL[-1]` denotes the value of `X_VEL` at the previous time step
-- `Y_VEL` is updated as `=> Y_VEL[-1] + Y_DRAG - GRAVITY` where `Y_VEL[-1]` denotes the value of `Y_VEL` at the previous time step
+- `Y_VEL` is updated as `=> Y_VEL[-1] + Y_DRAG - G` where `Y_VEL[-1]` denotes the value of `Y_VEL` at the previous time step
 
-Now we can update the `x` and `y` positions of the projectiles using the updated velocities as follows.
+Finally we can update the `x` and `y` positions of the projectiles using the updated velocities as follows.
 
 - `X_POS` is updated as `=> X_POS[-1] + X_VEL` where `X_POS[-1]` denotes the value of `X_POS` at the previous time step
 - `Y_POS` is updated as `=> Y_POS[-1] + Y_VEL` where `Y_POS[-1]` denotes the value of `Y_POS` at the previous time step
 
-Now that the projectiles are correctly defined based on simple physics rules, we can step through time and observe how their properties, namely the `x` and `y` positions evolve in time. However, these numerical values are not sufficient for us to see how the projectiles move through space. Let us render a graph of their trajectories using the built-in visualisation engine, which will be introduced later in this paper.
+Now that the projectiles are correctly defined using a set simple physics laws, we can step through time and observe how their properties, namely the `x` and `y` positions, evolve over time. However, it is difficult to determine whether our simulation works correctly by reading these numeric values. Timeline provides data visualisation capabilities to render the data in our spreadsheet cells onto a dynamic graph. More about data visualisation will be explained in later sections.
 
 ![projectiles-05](/public/thesis/projectiles-05.png)
 
-As we can observe in the graph, the projectiles' trajectories shape a bent curve that becomes more skewed as time progresses, which is the result of applying air resistance to the projectiles' physics. Moreover, the initial speed affects the total distance of the projectile's trajectory. We can see that our simple physics simulation works as expected.
+As we can observe from the graph, the projectiles fly through the air and their trajectories resemble a skewed curve. This skewness is the result of applying air resistance to their motion. Moreover, the launch speed of the projectiles affects how far on the `x` axis the projectile lands. We can conclude that our simulation works as expected.
 
 ## Built-in Time
 
-The core innovation of Timeline is the integration of discrete time as a native feature of the spreadsheet environment. This addition introduces several fundamental changes to how cells and references behave and how they are interpreted.
-
-In Timeline, cells hold the history of their previous values for each point in time. When we step through time, each new computed value of a cell is appended to its history state. This addition allows us to reference not only current cell values, but also their previous values at any point in time. In practical terms, this is achieved by adding the ability to specify the index of the previous value of a cell we want to reference.
+The core innovation of Timeline is the integration of discrete time as a native feature of the spreadsheet. This addition introduces several fundamental changes to how cells and references behave and how they are interpreted. In Timeline, cells hold the history of their previous values for each point in time. As we step through time, each cells computes its value and appendeds it to its history state. This addition allows us to reference not only current cells, but also their previous values at any point in time. In practical terms, this is achieved by adding the ability to specify the index of the previous value of a cell we want to reference.
 
 ### Time-Aware Cells
 
-In order to reference a previous value of a cell, we can specify a numeric index to its history state. The index must be a negative number that represents the number of steps to go back in history from the current step in order to retrieve the cell's value. This numeric index is enclosed by brackets directly after specifying the cell reference. For instance:
+In order to reference a previous value of a cell, we can specify a numeric index to its history state. The index must be a negative number that represents the number of steps to go back in history starting from the current step. This numeric index is enclosed by brackets directly after specifying the cell reference.
 
 - `B2` references the current value of `B2`, just like in conventional spreadsheets
 - `B2[-1]` references the previous value of `B2`
 - `B2[-5]` references the fifth last previous value of `B2`
-- `B2[-RANDBETWEEN(5, 10)]` computes a random index between `-5` and `-10`
+- `B2[-RANDBETWEEN(5, 10)]` computes a random time index between `-5` and `-10`
 
-If the index goes beyond the current time step (e.g. `-10` when the current time step is `5`), a pre-defined default value is used instead of an error.
+If the index spans beyond the current time step (e.g. `-10` when the current time step is `5`), a pre-defined default value is used instead of an error.
 
 ### Time-Aware Ranges
 
-Just as we are able to reference a single previous value of a cell, we can also reference previous values of an entire cell range using the same syntax. For instance, `B1:B5[-5]` references the cell range `B1:B5`, but it takes the fifth last previous value of all cells in that range.
-
-Moreover, we can reference a range of previous values of a single cell using two indexes. For instance, `B2[-2:-5]` references the second, third, fourth and fifth previous value of cell `B2`, resulting in an array of values.
-
-Last but not least, we can combine these two approaches to reference a three-dimensional, cuboid range of values. For instance, `B2:B5[-2:-5]` references the range `B2:B5` and for each cell in that range, it retrieves the second, third, fourth and fifth previous value, resulting in 16 values in total (4 for all cells in the range times 4 previous values for each of the cells).
+Just as we are able to reference the previous value of a single cell, we can also reference previous values of an entire cell range using the same syntax. For instance, `B1:B5[-5]` references the cell range `B1:B5`, but it takes the fifth last previous value of each cell in that range. Furthermore, we can reference a range of previous values of a single cell using two indexes. For instance, `B2[-2:-5]` references the second, third, fourth and fifth previous values of cell `B2`. Last but not least, we can combine these two approaches to reference a three-dimensional range of values. For instance, `B2:B5[-2:-5]` references the range `B2:B5` and for each cell in that range, it retrieves the second, third, fourth and fifth previous values, resulting in an array of 16 values - 4 for all cells in the range multiplied by 4 historical values for each cell.
 
 ### Self-References
 
-With the introduction of time-aware references naturally comes the question of what happens if a cell attempts to calculate its new value based on its own previous value. In an intuitive sense, this created an infinite cycle and the cell cannot be evaluated. There are several ways how to handle this problem and in this section, we are going to explain how Timeline copes with it.
+With the introduction of time-aware references naturally comes the question of what happens if a cell attempts to calculate its new value based on its own previous value. In an intuitive sense, this creates an infinite cycle and the cell cannot be evaluated trivially. There are several ways how to handle this problem and in this section, we will explain how Timeline handles this situation.
 
-When a cell attempts to reference itself, Timeline raises an error and the cell is not evaluated. However, Timeline provides a way to tackle this issue using a language construct called the dual-assignment syntax. In Timeline, each cell can have either one or two formulas. If only one formula is provided, it is treated as the primary formula. If two formulas are provided, the first one is treated as the default formula, whereas the second one is treated as the primary formula. The default formula is evaluated and used only in the very first time step of the simulation. In all subsequent steps, the primary formula is used for evaluation.
+When a cell attempts to reference its own previous state, Timeline raises an error and the cell is not evaluated. However, Timeline provides a way to deal with this issue using a language construct called the dual-assignment syntax. In Timeline, each cell can have either one or two formulas. If only one formula is provided, it is treated as the primary formula. If two formulas are provided, the first one is treated as the default formula, whereas the second one is treated as the primary formula. The default formula is evaluated only in the first time step of the simulation, whereas in all subsequent time steps, the primary formula is used for evaluation.
 
-When a cell wants to reference its own previous value, it must provide a default formula, which is used as the base value for which the new values are generated for. Let us showcase this mechanism on a simple example:
-
-- `A1` has the formula `= 1 => A1[-1] + 1`
-
-In the first time step, `A1` is evaluated to `1` using its default formula. In the next step, `A1` attempts to retrieve its previous value, and since this previous value is already evaluated, this evaluation is safe to perform. Therefore, in the second time step, `A1` will evaluate to `1 + 1`, which is `2`. In the next time step, `A2` will be evaluated to `2 + 1` which is `3`. In this example, we created a simple counter that starts at `1` and is incremented by `1` in each new time step.
+If a cell wants to reference its own previous state, it must provide a default formula, which is used as the base value for which the new values are generated for. For demonstration, let the formula of `A1` be `= 1 => A1[-1] + 1`. In the first time step, `A1` is evaluated to `1` using its default formula. In the next step, `A1` attempts to retrieve its previous value, and since this previous value is already computed, this access is safe to perform. Therefore, in the second time step, `A1` will evaluate to `1 + 1`, which is `2`. In the next time step, `A2` will be evaluated to `2 + 1` which is `3`. In this example, we created a simple counter that starts at `1` and is incremented by `1` in each new time step.
 
 ### Topological Cycles
 
@@ -139,51 +112,350 @@ If `A1` references `B2` and `B2` references `A1`, this scenario cannot be evalua
 
 With the introduction of built-in time, there are several such nuances that are handled explicitely by the spreadsheet evaluation engine. More on these special cases in the later sections of this paper.
 
+## Spreadsheet Evaluation Engine
+
+When we think about spreadsheets, there are only minor differences between real programming and spreadsheet modeling. Instead of declaring program instructions that are executed sequentially, we build a spreadsheet model by defining a set of data elements that live in cells together with their mutual relationships. To maintain consistency and correctness, the spreadsheet engine must determine the order in which cells are evaluated. For this purpose, it maintains a dependency graph - a directed acyclic graph (DAG) where each node represents a single cell and each edge represents a dependency between two cells. During evaluation, the spreadsheet engine traverses the dependency graph and computes cell values on the fly.
+
+### Dependency Graph
+
+The dependency graph in Timeline is a directed, bi-directional graph, where each node represents a single cell and each edge represents a dependency between two cells. The bi-directional nature of the graph means that apart from storing a set of dependencies, each node also maintains a set of its dependents - cells that reference this node. Moreover, instead of storing only a generic sets of dependencies and dependents, we divide them into two sets, one for the current dependencies/dependents and one for the previous dependencies/dependents. This later helps us tackle various scenarious, such as invalid access to previous values. Below is the structure of a dependency graph node in Timeline.
+
+```ts
+interface GraphNode {
+    cellId: CellId;
+    values: Value[];
+    dirty: boolean;
+    primaryExpression: Expression;
+    defaultExpression?: Expression;
+    parserError?: string;
+    currDependencies: GraphNodeDependencies;
+    prevDependencies: GraphNodeDependencies;
+    currDependents: GraphNodeDependencies;
+    prevDependents: GraphNodeDependencies;
+}
+```
+
+The dependency graph is represented as a map with cell IDs as keys and graph nodes as values.
+
+```ts
+type DependencyGraph = Map<CellId, GraphNode>;
+```
+
+### Graph Construction
+
+Whenever we define a new cell or update an existing cell, the spreadsheet engine constructs a new node and inserts it into the dependency graph. First, it parses the cell formula and extracts the cell's dependencies. During node insertion or deletion, the graph edges needs to be handled with proper care, as each graph reconstruction may render some existing edges obsolete while introducing new dependencies. During insertion, the new node creates an edge for all of its dependencies as well as adds this node to the list of dependents for each dependency. During deletion, the graph traverses all the node's dependencies and removes it from the set of their dependents.
+
+```ts
+const parser = new Parser();
+
+const buildCellNode = (cellId: CellId, formula: string) => {
+    const { primaryFormula, defaultFormula } = parseFormula(formula);
+
+    const parsedPrimaryFormula = parser.parse(primaryFormula);
+
+    const node: GraphNode = {
+        cellId,
+        values: [],
+        dirty: false,
+        primaryExpression: parsedPrimaryExpression.expression,
+        currDependencies: parsedPrimaryFormula.currDependencies,
+        prevDependencies: parsedPrimaryFormula.prevDependencies,
+        currDependents: new Set(),
+        prevDependents: new Set(),
+    }
+
+    if (defaultFormula) {
+        const parsedDefaultFormula = parser.parse(defaultFormula);
+
+        node.defaultExpression = parsedDefaultFormula.expression;
+        node.currDependencies = node.currDependencies.union(parsedDefaultFormula.currDependencies);
+        node.prevDependencies = node.prevDependencies.union(parsedDefaultFormula.prevDependencies);
+    }
+
+    generateCellNodeDependents(node);
+    generateCellNodeDependencyDependents(node);
+
+    graph.add(cellId, node);
+
+    markDirtyDependents(cellId);
+}
+```
+
+The `generateCellNodeDependents` function loops through all graph nodes, checks the set of their dependencies and if it contains our cell, we add it as dependents to our cell.
+
+```ts
+const generateCellNodeDependents = (cellNode: GraphNode) => {
+    const { cellId } = cellNode;
+
+    for (const graphNode of GRAPH.getGraph().values()) {
+        if (graphNode.currDependencies.has(cellId)) {
+            cellNode.currDependents.add(graphNode.cellId);
+        }
+
+        if (graphNode.prevDependencies.has(cellId)) {
+            cellNode.prevDependents.add(graphNode.cellId);
+        }
+
+        if (graphNode.cellId !== cellId) {
+            graphNode.currDependents.delete(cellId);
+            graphNode.prevDependents.delete(cellId);
+        }
+    }
+};
+```
+
+The `generateCellNodeDependencyDependents` function loops through our cell's current and previous dependencies and adds our cell to the sets of their dependents.
+
+```ts
+const generateCellNodeDependencyDependents = (cellNode: GraphNode) => {
+    const { cellId } = cellNode;
+
+    for (const currDependency of cellNode.currDependencies) {
+        const graphNode = GRAPH.get(currDependency);
+        if (!graphNode) continue;
+        graphNode.currDependents.add(cellId);
+    }
+
+    for (const prevDependency of cellNode.prevDependencies) {
+        const graphNode = GRAPH.get(prevDependency);
+        if (!graphNode) continue;
+        graphNode.prevDependents.add(cellId);
+    }
+};
+```
+
+In large spreadsheets, re-evaluating the entire spreadsheet after modifying a single cell may be computationally expensive. Altough optimization for evaluation belong primarily to the runtime and evaluation topic, certain measures can be applied during the build phase to improve efficiency. More specifically, if a cell gets reconstructed, we only need to reevaluate those cells that reference this cell in their formulas. Therefore, we recursively traverse all the cell's dependents, their dependents and so on and mark all of these cells as dirty. If a cell is dirty, it discards its previously computed values and is re-evaluated from scratch in the next evaluation pass. This approach ensures efficient evaluation in large spreadsheets with hundreds to thousands of cells.
+
+```ts
+const markDirtyDependents = (cellId: CellId) => {
+    const queue: CellId[] = [cellId];
+    const visited = new Set<CellId>([cellId]);
+    let head = 0;
+
+    while (head < queue.length) {
+        const currentCellId = queue[head++];
+        const cellNode = GRAPH.get(currentCellId);
+        if (!cellNode) continue;
+
+        if (currentCellId !== cellId) {
+            cellNode.dirty = true;
+        }
+
+        for (const dependent of cellNode.currDependents) {
+            if (dependent !== cellId && !visited.has(dependent)) {
+                visited.add(dependent);
+                queue.push(dependent);
+            }
+        }
+    }
+};
+```
+
+### Graph Evaluation
+
+After the dependency graph is constructed and cell formulas are parsed, evaluation takes place. In directed acyclic graphs, a topological ordering exists which determines the order in which cells need to be evaluated so that all dependencies of a cell are evaluated prior to evaluating that cell. This ensures correctness and consistency. One approach we could take is to generate this topological ordering from the dependency graph and evaluate cells following this ordering. However, Timeline employs a slightly different technique.
+
+The spreadsheet engine start the evaluation by selecting any arbitrary cell from the dependency graph. Without the loss of generality, let's assume that this cell has at least one dependency. Prior to evaluating our cell, the engine first evaluates all of the cell's dependencies and stores their computed values. This evaluation is recursive, so all dependencies of the dependencies are evaluated as well, until there are no more dependencies to evaluate. Then, the engine evaluates our cell's formula using the computed values of its dependencies and marks this cell as visited. Finally, the engine picks a new, non-visited cell from the dependency graph and starts this process over. If there are no more non-visited cells in the dependency graph, the evaluation finishes.
+
+```ts
+const runtime = new Runtime();
+
+const evaluate = (step: number) => {
+    const cells = graph.getCells();
+    const pending = new Set(cells);
+
+    const evaluateCell = (cellId: CellId) => {
+        const cell = graph.get(cellId);
+
+        const dependencyValues: Value[] = [];
+
+        for (const dependency of cell.dependencies) {
+            pending.delete(dependency);
+            const dependencyValue = evaluateCell(dependency);
+            dependencyValues.push(dependencyValue);
+        }
+
+        pending.delete(cellId);
+
+        if (cellNode.dirty || cell.values.length <= step) {
+            cellNode.dirty = false;
+            const value = runtime.run(cell, step, dependencyValues);
+            cell.values.push(value);
+        }
+
+        return cell.values[step];
+    }
+
+    const values: Value[] = [];
+
+    while (!pending.empty()) {
+        const cellId = pending.next();
+        const value = evaluateCell(cellId);
+        values.push(value);
+    }
+
+    return values;
+}
+```
+
+During evaluation, if a cell is dirty or if its value has not been computed yet, we evaluate it. Otherwise we return the already computed value of this cell.
+
+### Time & History
+
+With the introduction of discrete time, each cell needs to hold a history of their previous computed values. In Timeline, these values are stored directly inside the dependency graph nodes. First, the cells start with empty history states. When the graph is evaluated, each cell computes its value and appends it to their history. This repeats when the user steps forward through time. When going back in time, the cells return their previously cached values from their history. If a cell is dirty from graph construction, it clears its history state before computing or retrieving any values.
+
+In Timeline, there are two types of cells - constant and stateful. Stateful cells are cells that store their entire history state, whereas constant cells only keep up to two values in their history. This is because constant cells do not reference any other cells in their formulas as well as only use constant expressions. For instance, a cell with formula `10 * 2 - 5` doesn't need to be recomputed in every time step. These cells only require up to two computations, one for the potential default formula and one for the primary formula. To retrieve a cell's value at a specific point in time, Timeline uses the following logic.
+
+```ts
+const get: = (cellId: CellId, step: number): Value | undefined => {
+    const type = GRAPH.get(cellId)?.type;
+    if (!type) return undefined;
+
+    switch (type) {
+        case "constant":
+            return values.get(cellId)?.values[1] ?? values.get(cellId)?.values[0];
+        case "stateful":
+            return values.get(cellId)?.values[step];
+    }
+};
+```
+
+To determine whether a cell is constant or not, the spreadsheet engine flattens the cell's expression AST, checks whether it contains only constant AST nodes and classifies the cell accordingly.
+
+```ts
+const getFlatAST = (expression: Expression) => {
+    const queue: Expression[] = [expression];
+    const nodes: Expression[] = [];
+
+    while (queue.length > 0) {
+        const expression = queue.shift();
+        if (!expression) continue;
+
+        nodes.push(expression);
+
+        switch (expression.type) {
+            case NodeType.BinaryExpression: {
+                const binaryExpression = expression as BinaryExpression;
+                queue.push(binaryExpression.left);
+                queue.push(binaryExpression.right);
+                break;
+            }
+            // ...
+        }
+    }
+
+    return nodes;
+};
+
+const constantNodeTypes = [
+    NodeType.BinaryExpression,
+    NodeType.UnaryExpression,
+    NodeType.RelationalExpression,
+    NodeType.NumericLiteral,
+    NodeType.BooleanLiteral,
+    NodeType.StringLiteral,
+];
+
+const isCellConstant = (expression: Expression) => {
+    const flatAST = getFlatAST(expression);
+
+    const isConstant = flatAST.every((node) =>
+        constantNodeTypes.includes(node.type),
+    );
+
+    return isConstant;
+};
+```
+
+### Topological Cycles
+
+In traditional spreadsheet systems, the notion of dependency cycles is quite straightforward to understand. If a set of cells reference each other in a way that together they form a directed cycle, they create a scenario that cannot be evaluated in a trivial way, since there is no origin to start the evaluation from. Modern spreadsheets provide various workarounds for this challenge. One example is iterative recalculation, which uses a finite amount of steps that the engine calculates to converge to a final value for each cell in the cycle. In Timeline, dependency cycles pose a challenge of a slightly different nature, since cells can now reference previous values, spanning their dependency edges through multiple layers of time.
+
+If `A1` depends on `B2` and `B2` depends on `A1`, this naturally creates a cycle. However, if `A1` depends on `B1[-1]` instead of `B1`, the dependency edge spans from time step `t` to `t - 1`, breaking what would otherwise be a cycle. Interestingly enough, cycles can also happen across time steps, if a single cell depends on its own previous value. This is also called self-referencing. If `A1` depends on `A1[-1]`, this dependency creates a cycle that cannot be evaluated reasonably. To deal with this problem, Timeline provides a dual-assignment syntax mechanism, where a cell can specify its value in the first time step, allowing subsequent time steps to safely access this value. If the formula of `A1` becomes `= 1 => A1[-1] + 1`, `A1` can safely access `A1[-1]`, since it has already been evaluated to `1` in the previous time step.
+
+In Timeline, the cycle detection mechanism is triggered during graph construction, i.e. when a cell gets inserted, updated or removed from the dependency graph. The engine traverses the graph and attempts to find a cycle path. If such path exists, the graph is split into two subsets of nodes - nodes that are part of the cycle, and the rest. During evaluation, only nodes that are not part of a topological cycle are evaluated. Afterwards, an erronous value is appended to the history state of all nodes that are part of a cycle. This error is then displayed to the user inside the spreadsheet grid interface.
+
+```ts
+private getDependencyCyclePath(): CellId[] {
+    const visited = new Set<CellId>();
+
+    for (const [nodeCellId] of this.graph) {
+        if (visited.has(nodeCellId)) continue;
+
+        const stack: CellId[] = [];
+        const stackSet = new Set<CellId>();
+
+        const visit = (cellId: CellId): CellId[] => {
+            const node = this.graph.get(cellId);
+            if (!node) return [];
+
+            visited.add(cellId);
+            stack.push(cellId);
+            stackSet.add(cellId);
+
+            const deps = new Set(node.currDependencies);
+
+            for (const dep of deps) {
+                if (!this.graph.get(dep)) continue;
+
+                if (stackSet.has(dep)) {
+                    const startIndex = stack.indexOf(dep);
+                    return [...stack.slice(startIndex), dep];
+                }
+
+                const result = visit(dep);
+                if (result) return result;
+            }
+
+            stack.pop();
+            stackSet.delete(cellId);
+
+            return [];
+        };
+
+        const result = visit(nodeCellId);
+        if (result) return result;
+    }
+
+    return [];
+}
+```
+
 ## Spreadsheet Rendering Engine
 
-The rendering engine is a module responsible for rendering a grid of cells of arbitrary dimensions in the browser with heavy focus on speed and performance. For the purposes of this thesis, we decided to provide our own implementation of the underlying rendering engine to provide full customization support tailored to our use case. Let us briefly explain the motivation behind this decision.
+The spreadsheet rendering engine in Timeline is responsible for rendering a grid of cells of arbitrary dimensions in the browser with heavy focus on speed and performance. For the purposes of this thesis, we decided to provide our own implementation of the underlying rendering engine to provide full customization support tailored to our use cases and further modifications. Let us briefly explain the motivation behind this decision.
 
 ### Motivation
 
-In today's JavaScript and React ecosystem, there are various libraries focused on DOM virtualisation, performance optimisation or even production-ready spreadsheet rendering engines. First and foremost, there is the open-source library called [React Grid](https://github.com/silevis/reactgrid) which provides a spreadsheet grid component for React with a rich set of Excel-like functionality such as cell styling, copy/paste options, resizing of rows and columns and many others. Some similar libraries also include [JSpreadsheet](https://jspreadsheet.com/) and [React Spreadsheet](https://github.com/iddan/react-spreadsheet), which are quite performant and provide the basic spreadsheet options for users. Apart from these production-ready spreadsheet libraries, there are several low-level libraries that provide pure DOM virtualisation, such as [React Virtualized](https://github.com/bvaughn/react-virtualized) or [React Window](https://github.com/bvaughn/react-window). These libraries handle DOM optimisations, so that only visible content is truly rendered, optimizing performance and load time.
+In today's JavaScript and React ecosystem, there are various libraries focused on DOM virtualisation, performance optimisation or even production-ready spreadsheet rendering engines. First and foremost, there is an open-source library called [React Grid](https://github.com/silevis/reactgrid) which provides a spreadsheet grid component for React with a rich set of Excel-like functionality such as cell styling, copy/paste options, resizing of rows and columns, etc. Some similar libraries also include [JSpreadsheet](https://jspreadsheet.com/) and [React Spreadsheet](https://github.com/iddan/react-spreadsheet), which are fairly performant and provide a set of basic spreadsheet capabilities for users. Apart from these production-ready spreadsheet libraries, there are several low-level libraries that provide pure DOM virtualisation, such as [React Virtualized](https://github.com/bvaughn/react-virtualized) or [React Window](https://github.com/bvaughn/react-window). These libraries handle DOM optimisations, so that only visible content is truly rendered and DOM elements are reused, optimizing performance and load time.
 
-We have tried several of these tools to see if we could use them to implement the spreadsheet rendering engine for Timeline. As far as the production-ready spreadsheet grid libraries are concerned, we have found these to not suite our use case, since it is difficult to adjust them to the needs of the built-in time of Timeline. We needed full, low-level control of the underlying components, which these often don't provide or are difficult to manage. As far as the DOM virtualisation libraries are concerned, we were able to make them work quite easily. However, they come with some pitfalls that we couldn't manage to work around, which are mostly some special rendering bugs or performance issues. Due to these reasons, we decided to implement the underlying spreadsheet rendering engine with DOM virtualization from the ground-up, which results in a smooth and seamless experience.
+Before implementing our own rendering engine, we have investigated several of these tools to see if we could utilise them for the spreadsheet rendering engine in Timeline. As far as the production-ready spreadsheet grid libraries are concerned, we have found these to not suite our use cases, since it was difficult to adjust them to the needs of the built-in time in Timeline. We needed full, low-level control of the underlying components, which these often don't provide or are difficult to manage. As far as the DOM virtualisation libraries are concerned, we were able to make them work quite easily. However, they come with some pitfalls that we couldn't manage to find workarounds for. These were mostly some special rendering bugs or performance issues. Due to these reasons, we decided to implement the underlying spreadsheet rendering engine with DOM virtualization from the ground-up, which results in a smooth and seamless experience.
 
 ### Architecture
 
-At architectural level, there are several layers to a virtualized spreadsheet grid. Each layer aims to optimize the performance in order to handle an arbitrary number of cells without affecting performace.
+At the architectural level, there are several layers to a virtualized spreadsheet grid. Each layer aims to optimize the performance in order to handle an arbitrary number of cells without affecting performace.
 
-#### High-level Overview
+#### Naive Approach
 
-##### Naive Approach
+In an intuitive sense, a spreadsheet is a simple grid of cells rendered onto the DOM. To create this grid, we could naively loop through all rows and columns and render a `div` element for each cell onto the container. However, we have found that with larger numbers of cells, it takes several seconds for the browser to load and render this grid, only to discover that scrolling and interacting with it is even less performant and introduces heavy lagging. This is naturally not the correct way to implement a performant, generalized spreadsheet rendering engine and several fundamental changes needed to be made to its core inner implementation.
 
-In an intuitive sense, a spreadsheet is just a grid of cells rendered onto the DOM. To create this grid, we could naively loop through all rows and all columns and render a `div` element for each cell onto the container.
+#### Virtualized Grid
 
-However, we have found that with higher numbers of cells, it takes several seconds for the browser to load and render this grid, only to discover that scrolling and interacting with it is even less performant and introduces heavy lagging.
+The first fundamental optimization we did was to render only the set of cells visible inside the viewport. This is also called virtualization and is one of the most important optimization as it limits the total number of rendered cells at each point in time to a constant amount, limited by the screen dimensions. In terms of implementation, we divided the grid into a set of panels, each holding a subset of cells and each having roughly the size of the viewport. Then, we render only the panels that intersect with our screen viewport. In this way, at most four panels are rendered at all times. This approach is much more performant than the naive implementation, but could still be optimized further.
 
-This is naturally not the correct way to implement a performant, generalized spreadsheet rendering engine and several fundamental changes need to be made to its core inner implementation.
+#### Canvases
 
-##### Virtualized Grid
+The second fundamental optimization is how we represent cells in the DOM. In most real-world spreadsheets, the majority of cells are empty (not holding any formula or value). Therefore, we do not need to render a `div` element for each cell in the grid, since re-rendering DOM elements is quite expensive. Instead, we could represents the grid in a way that it mimics a real spreadsheet grid, but limits the number of DOM elements rendered to it. For these reasons, we represent the grid panels using `canvas` elements. Each canvas paints vertical and horizontal lines representing the row and column dividers, mimicking the look of a spreadsheet grid while rendering only one HTML element per panel. This massively reduces rendering time and improves scrolling smoothness.
 
-The first fundamental optimization we could make is to render only the cells visible in the viewport. This is also called virtualization and is one of the most important optimization as it limits the total number of rendered cells at each point in time to a constant amount. In terms of implementation, we could split the grid to a set of panels, each holding a subset of cells and each having roughly the size of the viewport. Then, we could render only the panels that intersect with this viewport. In this way, at most four panels will be rendered at all times. This approach is much more performant than the naive implementation, but could still be optimized further.
+#### Cells
 
-##### Canvases
-
-The second fundamental optimization is how we represent cells in the DOM. In most real-world spreadsheets, the majority of cells are empty (not holding any formula or value). Therefore, we do not need to render a `div` element for each cell in the grid, since re-rendering DOM elements is quite expensive. Instead, we could represents the grid in a way that it mimics a real spreadsheet grid, but limits the number of DOM elements rendered to it.
-
-For these reasons, we represent the grid panels using `canvas` elements. Each canvas draws the vertical and horizontal lines representing the row and column dividers, mimicking the look of a spreadsheet grid while rendering only one HTML element per panel. This massively reduces rendering time and improves the smoothness of scrolling.
-
-##### Cells
-
-To further improve the performance of the spreadsheet rendering engine, we render only cells that hold a formula or a value, since we want to display this value in the grid. In technical terms, every time a cell is created, we create a `div` element for it and place it on top of the virtualized grid with absolute positioning, specifically where it belongs. In this way, only the really used cells are rendered, minimizing the rendering time. Similarly to the virtualization of the grid panels, if a cell is not visible in the viewport, we can skip its rendering altogether, reducing the total number of rendered cells only to the viewport dimensions.
+To further improve the performance of the spreadsheet rendering engine, we render only the cells that hold a formula or a value, since we want to display this value in the grid. In technical terms, every time a cell is created, we create a `div` element for it and place it on top of the virtualized grid with absolute positioning, exactly where it belongs. In this way, only used cells are rendered, minimizing rendering time and generally optimizing performance. Similarly to the virtualization of the grid panels, if a cell is not visible in the viewport, we can skip its rendering altogether, reducing the total number of rendered cells only to the viewport dimensions.
 
 ### Technical Details
 
 #### Virtualized Spreadsheet
 
-The main purpose of the `spreadsheet.virtualized.tsx` component is to capture the current scroll position inside the spreadsheet grid container and calculate the visible canvases and cells which need to be rendered.
-
-Based on the current `x` and `y` scroll position, it calculates the row/column index of the first, top-left canvas as well as the last, bottom-right canvas. Then it loops through all visible canvases (from the top-left canvas indexes to the bottom-right canvas indexes) and generates an array of all canvases visible inside the viewport that it needs to render. In this calculation, we need to be extra careful to not depend on total spreadsheet dimensions and looping through them, as it would slow down performance rapidly.
+The spreadsheet grid virtualization is implemented in the `spreadsheet.virtualized.tsx` component, whose main goal is to capture the current scroll position inside the spreadsheet grid container and calculate the visible canvases and cells which need to be rendered. Based on the current `x` and `y` scroll position, it calculates the row/column index of the top-left canvas as well as the bottom-right canvas. Then it loops through all visible canvases, from the top-left canvas indexes to the bottom-right canvas indexes, and generates an array of canvases visible inside the viewport that the engine needs to render. In this calculation, we need to be extra careful to not depend on total spreadsheet dimensions and looping through them, as it would slow down performance rapidly.
 
 First, we calculate the row/column indexes of the two boundary canvases.
 
@@ -230,7 +502,7 @@ for (let i = firstCanvasColIndex; i <= lastCanvasColIndex; i++) {
 return canvasesInViewport;
 ```
 
-Then, we loop through all canvases calculated canvases and render them onto the spreadsheet container.
+Then, we loop through all visible canvases and render them onto the spreadsheet container.
 
 ```ts
 interface CanvasesProps {
@@ -250,9 +522,7 @@ const Canvases = ({ canvases }: CanvasesProps) => (
 );
 ```
 
-As far as cells are concerned, we can employ the same mechanism to render only the subset of cells that are visible in the viewport.
-
-First, we calculate the visible range of cells in the viewport.
+As far as cells are concerned, we can employ the same mechanism to render only the subset of cells that are visible in the viewport. First, we calculate the visible range of cells in the viewport.
 
 ```ts
 const visibleRange = useMemo(() => {
@@ -313,9 +583,9 @@ const Cells = ({ cells }: CellsProps) => {
 };
 ```
 
-#### Canvas
+#### Canvases
 
-The `spreadsheet.canvas.tsx` component is responsible for rendering a single `canvas` element representing one panel of the spreadsheet grid. It accepts the row and column indexes as props, calculates the CSS `top`, `left`, `width` and `height` values, draws colored row/columns divider lines onto the canvas and renders it onto the spreadsheet container.
+The `spreadsheet.canvas.tsx` component is responsible for rendering a single `canvas` element representing one panel of the spreadsheet grid. It accepts the row and column indexes as props, calculates the CSS `top`, `left`, `width` and `height` properties, draws colored row/columns divider lines onto the canvas and renders it onto the spreadsheet container.
 
 ```jsx
 <canvas
@@ -331,7 +601,7 @@ The `spreadsheet.cell.tsx` component is responsible for rendering a single cell 
 
 #### Spreadsheet Wrapper
 
-The main purpose of the `spreadsheet.wrapper.tsx` component is to render additional, spreadsheet-related components and logic on top of the virtualized spreadsheet. Under the hood, it uses the virtualized spreadsheet and builds on top of it by extending it with cell selection, highlighting cell references or rendering the left row indicators and top column indicators.
+The main purpose of the `spreadsheet.wrapper.tsx` component is to render additional, spreadsheet-related components and logic on top of the virtualized spreadsheet. Under the hood, it uses the virtualized spreadsheet and builds on top of it by extending it with cell selection, highlighting cell references or rendering the left row and top column indicators.
 
 ```tsx
 const { Selection } = useSelection();
@@ -340,12 +610,226 @@ const { Reference } = useReference();
 ...
 
 <VirtualizedSpreadsheet {...props}>
+    <Indicators />
     <Selection />
     <Reference />
 </VirtualizedSpreadsheet>
 ```
 
 This component further handles `onMouseDown`, `onMouseMove` and `onMouseUp` functions that update the `useSelection` hook to capture user cell selection.
+
+## Real-time Visualisation
+
+With any data processing or modeling tool, visualisations are essential for observing and examining the results. This is especially true for spreadsheets and most modern spreadsheet interfaces offer advanced tools for plotting charts based on the data stored in cells. In Timeline, the introduction of discrete time allows users to model real-time simulations, which opens doors for new possibilites in terms of data visualisation. Due to these new capabilities, we have brainstormed several ways how to approach data visualisation in Timeline and we have converged to a solution that combines the formula language with graphs, allowing the user to define and plot graphs directly inside the spreadsheet cells.
+
+### Compost.js
+
+[Compost.js](https://compostjs.github.io/compost/) is a data visualisation library for Node.js that lets users compose data visualisations using a relatively small number of basic primitives. The library follows the functional programming pattern, where each function accepts a graph object, modifies it and produces a new graph object. The following piece of code produces a basic bar chart of UK political parties and their election results.
+
+```ts
+import { compost } from "compostjs";
+
+const barChart = compost.axes(
+    "left bottom",
+    compost.scaleY(
+        s.continuous(0, 410),
+        compost.overlay(
+            elections.map(e =>
+                compost.padding(0, 10, 0, 10, compost.fillColor(e.color, compost.column(e.party, e.y17)))
+            )
+        )
+    )
+);
+
+compost.render("graph", barChart)
+```
+
+The functional approach of the Compost.js library is a great match for spreadsheet integration, as it follows the same principles as the spreadsheet formula language. Each formula is an expression, usually a set of nested function calls. As Compost.js produces graph objects as a set of nested function calls, the idea of using Compost.js function directly inside cell formulas is very appealing. The idea is simple - provide a new set of functions to the formula language that directly copy functions from the Compost.js library. Each of these functions produces a graph object. The user can select a cell that is evaluated to a graph datatype and render this Compost.js graph inside the Timeline UI. In this way, data visualisation becomes a built-in part of the formula language itself, allowing to mix data with graphs natively and offering the user full control over their visualisations.
+
+### The Graph Datatype
+
+To integrate Compost.js into the formula language, we extend the spreadsheet engine with a new datatype called `Shape`. The `Shape` datatype is a generic graph object that internally holds the Compost.js graph data. The formula language is further extended by a set of functions that directly copy the names and arguments of the functions provided by Compost.js.
+
+In Compost.js, we create a simple line chart by calling the `line` function with a set of points:
+
+```ts
+import { compost } from "compostjs";
+
+const lineChart = c.line([[0, 0], [1, 5], [2, 3], [3, 4]])
+c.render("graph", lineChart)
+```
+
+In Timeline, we can do the same directly inside the cell formulas:
+
+```
+= LINE(POINT(0, 0), POINT(1, 5), POINT(2, 3), POINT(3, 4))
+```
+
+Internally, the `LINE` function calls the Compost.js `line` function to generate the graph data, which is stored into the internal runtime value of the cell.
+
+```ts
+export const line = ({ args }: FuncProps): Value => {
+    const points = parseArgs(args, ValueType.Point);
+
+    const compostPoints = points.map((point) => [
+        point.value.x,
+        point.value.y,
+    ]);
+
+    const graph = c.line(compostPoints) as ShapeType;
+    return createShape(graph, "LINE");
+};
+```
+
+## Case Studies
+
+The following sections provide four case studies modelled in Timeline in order to showcase its capabilities on real-world examples. The first case study is a physics simulation representing the solar system, where planets orbit around the sun. The second case study is a simulation of a trading strategy called Moving Average Crossover, which uses real historical Bitcoin price data. The third case study is an agent-based simulation of the Boids algorithm which models bird flocking. The fourth case study is a fully playable Flappy Bird game clone.
+
+### Planetary Orbit
+
+Planetary orbit is a physics simulation that models the orbit of the planets in the solar system around the Sun. It uses real astronomical units as well as measurements about the planets' masses, distances from the sun, orbit speeds etc. For simplification, this model simulates only the first four planets (Mercury, Venus, Earth and Mars) and the Sun.
+
+First, we define global constants for the simulation:
+
+- astronomical unit `AU` which equals `= 149.6 * POWER(10, 6) * 1000`
+- gravity `G` which equals `= 6.67428 * POWER(10, -11)`
+- scale `S` (in pixels), which equals `= 200 / AU`
+- timestep `T` (speed of the orbit), which equals `= 60 * 60 * 24`
+
+Using the default formula, we define the starting `X_POS` and `Y_POS`, `X_VEL` and `Y_VEL` properties for each of the planets. These values are real astronomical measurements and will not be used in our description of the model for simplification. For instance, when we state that `X_POS` equals `= SOMETHING`, it is safe to assume that in the real model it equals `= X_POS_INIT => SOMETHING`.
+
+In high-level terms, what we want to do is to calculate the forces that the Sun poses on the planets, which makes them orbit. Therefore, we need to calculate the distances of the planets from the sun, use them to model the forces the Sun has on the planets and based on these forces update the planets' `x` and `y` velocities. Finally, we update their `x` and `y` positions based on these velocities. Let's start by calculating their distances and angles.
+
+- the `x` distance from the sun `X_DIST` equals `= X_SUN - X_POS`
+- the `y` distance from the sun `Y_DIST` equals `= Y_SUN - Y_POS`
+- real distance from the sun `DIST` equals `= SQRT(X_DIST * X_DIST + Y_DIST * Y_DIST)`
+- planet's angle `THETA` equals `= ATAN(Y_DIST, X_DIST)`
+
+Now, let's calculate the force.
+
+- the overall force `FORCE` equals `= G * MASS * SUN_MASS / (DIST * DIST)`
+- the `x` force `X_FORCE` equals `= COS(THETA) * FORCE`
+- the `y` force `Y_FORCE` equals `= SIN(THETA) * FORCE`
+
+Finally, we can calculate the planets' velocities and update their positions accordingly.
+
+- the `x` velocity `X_VEL` equals `= X_VEL[-1] + X_FORCE / MASS * T`
+- the `y` velocity `Y_VEL` equals `= Y_VEL[-1] + Y_FORCE / MASS * T`
+- the `x` position `X_POS` equals `= X_POS[-1] + X_VEL * T`
+- the `y` position `Y_POS` equals `= Y_POS[-1] + Y_VEL * T`
+
+When we plot the simulation, we can see the planets properly aligned at their starting positions.
+
+![planets-graph-01](/public/thesis/planets-graph-01.png)
+
+As we step through time, we can see them orbiting correctly at different rates.
+
+![planets-graph-02](/public/thesis/planets-graph-02.png)
+
+### Moving Average Crossover
+
+Moving Average Crossover is a widely used rule-based trading strategy in quantitative finance. It relies on the interaction between two moving averages of different length, typically a short-term moving average and a long-term moving average, to generate trading signals. When the short-term moving average crosses above the long-term moving average, it produces a bullish signal, often interpreted as the beginning of an upward price trend and a potential buying opportunity. Conversely, when the short-term moving average crosses below the long-term moving average, it generates a bearish signal, suggesting weakening momentum and a possible selling or exit point. The underlying rationale of the strategy is grounded in trend-following principles - by smoothing price data over time, moving averages help filter out short-term market noise and highlight sustained directional movements. Despite its simplicity and widespread adoption in algorithmic trading, the strategy is sensitive to parameter selection and may produce false signals in sideways or highly volatile markets, which can reduce profitability due to transaction costs and whipsaw effects. Consequently, researchers often evaluate moving average crossover strategies using historical backtesting to assess their statistical and economic significance.
+
+The approach of historical backtesting is exactly what we tried to achieve in this case study. Since trading strategies rely heavily on time-based datasets, this was an ideal use case for Timeline. First, we needed to find and import real historical price data to Timeline. For this purpose, we chose a dataset of Bitcoin's historical prices, where each entry represents a single day and the Bitcoin's price that day. In order to use this dataset directly inside a cell, we used the built-in `DATASET(NAME, KEY)` function that Timeline provides, which enables us to import a `.csv` dataset into the spreadsheet and retrieve data from a single column using its header key.
+
+To model the moving average crossover strategy itself, we started by defining the slow and fast moving averages:
+
+- the price `PRICE` equals `= DATASET("btc", "price")`
+- the fast moving average `MAFAST` equals `= AVERAGE(PRICE[:-5])`
+- the slow moving average `MASLOW` equals `= AVERAGE(PRICE[:-20])`
+
+The signal is modeled by simple rules that work upon our slow and fast moving averages. If the fast moving average crosses over the slow moving average, we enter the `1` signal. On the contrary, if the fast moving average crosses below the slow moving average, we enter the `-1` signal. Otherwise we enter the `0` signal, where we neither buy nor sell.
+
+- the signal `SIGNAL` equals `= IF(AND(MAFAST > MASLOW, MAFAST[-1] <= MASLOW[-1]), 1, IF(AND(MAFAST < MASLOW, MAFAST[-1] >= MASLOW[-1]), -1, 0))`
+
+The position variable represents the current market exposure of the strategy, that is whether the strategy is holding the asset, not holding it or potentially short selling it. If the position is `1`, the asset is held, whereas if the position is `0`, the strategy exits the market.
+
+- the position `POSITION` equals `= 0 => IF(SIGNAL == 1, 1, IF(SIGNAL == -1, 0, POSITION[-1]))`
+
+Finally, we model the P&L (Profit and Loss), which represents the financial result of the trading strategy over a given period, i.e. the gains and losses generated from holding the position in the asset. In the context of the moving average crossover strategy, P&L measures how much the strategy earns or loses depending on whether it holds the asset when prices change.
+
+- the P&L `PL` equals `= POSITION * (PRICE - PRICE[-1])`
+
+Finally, we define our equity, which represents the total value of our trading portfolio over time, reflecting the cumulative effect of the strategy's profits and losses.
+
+- the equity `EQUITY` equals `= 0 => EQUITY[-1] + PL`
+
+To visualise our trading strategy and see how it performs, we plot two graphs:
+
+1. a multi-line chart of the current price (black), the slow moving average (red) and the fast moving average (green)
+2. a multi-line chart of the current price (black) and our total equity (blue)
+
+Based on whether the equity is above or below the price line, we can see whether our strategy performs well or poorly.
+
+![trading-graph-01](/public/thesis/trading-graph-01.png)
+
+As we can observe from our graph, around the 210th time step, our equity is around twice the value of the current price, which means that our strategy is working.
+
+### Boids Algorithm
+
+#### Agent-based Modeling
+
+Agent-based modeling is a simulation technique used in many scientific fields to model and understand complex simulations. In an agent-based model, a system is modeled using a set of autonomous entities called agents. An agent represents a fundamental meaningful unit of a system, such as a person in an epidemic or a bird in a flock. Each agent individually assesses the current situation, both of itself as well as of other agents and makes decisions based on a set of defined rules. It’s important to note that agent-based modeling is more of a mindset than a technology. The main idea behind it is to describe a system from the perspective of its constituent units. If we can assess and understand the behaviour of a fundamental unit of the system, we can define the model or structure of this unit, generate a set of these units and let their behaviour and interaction among themselves determine the outcome of the simulation. The advantage of such models is their simplicity in terms of understanding and implementation. However, even a simple agent-based model can portray complex behavioral patterns and provide insights into the dynamics of the system that it emulates.
+
+#### Boids Algorithm
+
+Boids is an algorithm developed by Craig Reynolds in 1986 used to simulate the flocking behaviour of birds. It is an artificial life program, which studies the emergent behaviour of birds and how they flock. The complexity of Boids arises from the interaction of individual boids adhering to a set of simple rules, which state the following:
+
+- **Separation** - Each boid steers away from other boids in their close proximity.
+- **Cohesion** - Each boid flies towards the average position of local flockmates in their visual range.
+- **Alignment** - Each boids tries to match the vector (speed and direction) of other boids in their visual range.
+
+In our case study, we used the agent-based modeling technique for defining the behaviour of individual boids to observe the emergent collective behaviour of the flock. First, we created a table for the boids, each with the `x` and `y` poisitions, `x` and `y` velocities, and `x` and `y` values for all of the three flocking rules - separation, cohesion and alignment. The rules have the following logic:
+
+- **Separation** - We sum the differences between our boid's `x` and `y` positions and the `x` and `y` positions of boids in close proximity, divide it by the total number of boids in close proximity and multiply it by the avoid factor (`0.05`)
+- **Cohesion** - We sum the `x` and `y` positions of boids within the visual range, divide it by the total number of boids within the visual range and multiply it by the centering factor (`0.0005`)
+- **Alignment** - We sum the `x` and `y` velocities of boids within the visual range, divide it by the total number of boids within the visual range and multiply it by the matching factor (`0.05`)
+
+![boids-table](/public/thesis/boids-boids-table.png)
+
+In order to model these three rules, we need to calculate the distances of each boid to all other boids. In this way, for each boid, we can retrieve a list of boids within their visual range as well as in their close proximity. For this purpose, we created a distance matrix, where each cell represents the distance between the two boids of the corresponding row and column. The distance function is modeled as `SQRT((x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y1))`. Based on this distance matrix, we created the visual range matrix, where we compare the distance between the two corresponding boids and put `1` if they are in their mutual visual range, `0` otherwise. We do the same for the close proximity matrix.
+
+![distance-matrix](/public/thesis/boids-distance-matrix.png)
+
+![visual-range-matrix](/public/thesis/boids-visual-range-matrix.png)
+
+![close-proximity-matrix](/public/thesis/boids-close-proximity-matrix.png)
+
+Then, we created a few more similar matrices that retrieve the `x` and `y` positions and `x` and `y` velocities for each boid that is within the visual range or in close proximity of our boid, so that we can work with these values to model the three rules for each boid.
+
+For separation, we sum the `x` and `y` velocities of all boids in close proximity and multiply it by the avoid factor.
+
+![boids-separation](/public/thesis/boids-separation-table.png)
+
+For cohesion, we sum the `x` and `y` positions of all boids within the visual range, divide it by the total number of boids within the visual range and multiply it by the centering factor.
+
+![boids-cohesion](/public/thesis/boids-cohesion-table.png)
+
+For alignment, we sum the `x` and `y` velocities of all boids within the visual range, divide it by the total number of boids within the visual range and multiply it by the matching factor.
+
+![boids-alignment](/public/thesis/boids-alignment-table.png)
+
+Then, we update the boid's `x` and `y` velocities by the following formulas:
+
+- `X_VEL` becomes `= RAND_VEL() => X_VEL[-1] + X_SEPARATION + X_COHESION + X_ALIGNMENT`
+- `Y_VEL` becomes `= RAND_VEL() => Y_VEL[-1] + Y_SEPARATION + Y_COHESION + Y_ALIGNMENT`
+
+Finally, we update the boid's `x` and `y` positions by the following formulas:
+
+- `X_POS` becomes `= RAND_POS() => X_POS[-1] + X_VEL`
+- `Y_POS` becomes `= RAND_POS() => Y_POS[-1] + Y_VEL`
+
+When we plot the graphs and run the simulation, we can observe that at first, the boids are spawned at random positions, but as the simulation progresses, they form flocks which merge together as time passes.
+
+![boids-graph-01](/public/thesis/boids-graph-01.png)
+
+![boids-graph-02](/public/thesis/boids-graph-02.png)
+
+![boids-graph-03](/public/thesis/boids-graph-03.png)
+
+Using Timeline and its built-in time engine, we can model real-time, dynamic agent-based simulations.
+
+### Flappy Bird
 
 ## References
 
