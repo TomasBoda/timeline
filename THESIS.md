@@ -3,6 +3,14 @@
 **Author**: Bc. Tomáš Boďa \
 **Supervisor**: Mgr. Tomáš Petříček, Ph.D.
 
+Spreadsheets are often described as the most widely used programming systems [1] due to their direct and transparent approach for handling tabular data. However, their fundamentally two-dimensional structure limits their ability to express rich computations, such as analyses of historical data, time-aware physics simulations or other evolving systems.
+
+The aim of this thesis is to design Timeline, a spreadsheet system that introduces the notion of discrete time into the spreadsheet paradigm. Timeline will extend the formula language with temporal references, enabling cells to evolve over time and access values from previous time steps. Its design may draw on synchronous dataflow languages [2] to structure computations over time as well as coeffect systems to statically determine and minimize the required historical state [3]. The student will evaluate the extension through a number of case studies that assess the applicability of the system in a wide range of problem domains, including physics simulations, financial modelling, agent-based modelling and the development of simple interactive games.
+
+[1] Abraham, R., Burnett, M., & Erwig, M. (2009). Spreadsheet programming. In Wiley encyclopedia of computer science and engineering (pp. 2804–2810). John Wiley & Sons, Ltd. https://doi.org/10.1002/9780470050118.ecse415
+[2] Benveniste, A., Caspi, P., Edwards, S. A., Halbwachs, N., Le Guernic, P., & De Simone, R. (2003). The synchronous languages 12 years later. Proceedings of the IEEE, 91(1), 64-83.
+[3] Petricek, T., Orchard, D., & Mycroft, A. (2013, July). Coeffects: Unified static analysis of context-dependence. In International Colloquium on Automata, Languages, and Programming (pp. 385-397). Berlin, Heidelberg: Springer Berlin Heidelberg.
+
 ## Outline
 
 1. Abstract
@@ -10,18 +18,35 @@
 3. Case Study
 4. Built-in Time
 5. Architecture
-6. Spreadsheet Evaluation Engine
-7. Spreadsheet Rendering Engine
+6. Spreadsheet Engine
+7. Rendering Engine
 8. Real-time Visualisation
-9. Case Studies
-10. Advanced Features
+9. Other Features
+10. Case Studies
+11. Limitations & Future Work
 11. References
 
 ## Abstract
 
-Spreadsheets are often described as the most widely used programming systems due to their direct and transparent approach for handling tabular data. However, their fundamentally two-dimensional structure limits their ability to express rich computations, such as analyses of historical data, time-aware physics simulations or agent-based models. This thesis presents Timeline, a spreadsheet that introduces an abstraction layer of discrete time into the spreadsheet paradigm. Timeline extends the formula language with temporal references, enabling cells to access values from previous time steps and evolve over time. Its design draws on synchronous dataflow languages to structure computations over time as well as coeffect systems to statically determine and minimize the required historical state. Although this extension appears modest, our case studies reveal a broader insight - a wide range of programming language concepts can be directly applied in the spreadsheet setting. Using Timeline, it is possible to model various physics simulations, backtest trading strategies on historical data or even build simple, interactive games.
+Spreadsheets are often described as the most widely used programming system due to their direct and transparent approach to working with tabular data. However, their fundamentally two-dimensional structure limits their ability to express rich computations, such as analyses of historical data, time-aware physics simulations, agent-based models or other evolving systems. In response to these limitations, this thesis presents Timeline, a spreadsheet software that introduces the dimension of discrete time into the spreadsheet paradigm. Timeline extends the formula language with temporal references, enabling cells to evolve over time and access and aggregate values from previous time steps. Using a set of case studies from various domains, this thesis shows that established programming techniques can be successfully adapted beyond their original domain, substantially increasing the expressive capabilities of spreadsheets without sacrificing their accessibility, ultimately providing a new approach to data modeling.
 
-Spreadsheets are often described as the most widely used programming systems in the world, mostly due to their transparent and accessible approach to handling two-dimensional, tabular data. However, their fundamentally two-dimensional structure limits their ability to express rich computations such as analyses of historical data, time-aware simulations and interactive, evolving systems. Building upon these limitations, this thesis presents Timeline, a spreadsheet system that provides an abstraction layer of discrete time into the spreadsheet paradigm. Timeline extends the formula language with temporal references, enabling cells to access values from previous time steps. Although this extension appears modest, it reveals a broader insight - a wide range of advanced programming language concepts can be directly applied in the spreadsheet setting. The design and implementation of the core evaluation engine draws on synchronous dataflow languages to structure computations over time, coeffect systems to statically determine and minimize the required historical state and functional reactive programming to support interactive behaviour. Using Timeline, it is possible to model dynamic analyses of historical data, time-aware physics simulations and even simple interactive games directly inside the spreadsheet. All in all, this work shows that established programming language techniques can be successfully adapted beyond their original domain, substantially increasing the expressive capabilities of spreadsheets without sacrificing their accessibility.
+## Introduction
+
+Spreadsheets are among the most widely used tools for various data modeling and analysis tasks due to their flexibility, accessibility and low barrier to entry. Spreadsheets offer a familiar interface based on a two-dimensional grid of cells organized into rows and columns, which makes them ideal for a broad range of applications, such as planning, budgeting, financial reporting, forecasting, inventory tracking, scheduling and project management across businesses, education, research and personal finance. However, their core structural simplicity also introduces some limitations, particularly when representing models that extend beyond two dimensions.
+
+In recent years, several research efforts have explored ways to expand the capabilities of spreadsheets to address more complex computational needs. [Espalier](https://sdg.csail.mit.edu/project/espalier/) for instance introduces a novel paradigm that combines spreadsheet usability with SQL-like expressiveness, enabling users to build rich organizational applications while editing hierarchical structured data within a visual environment. [Netz](https://dl.acm.org/doi/10.1145/3191697.3214343) offers a live programming environment inspired by spreadsheets but enhanced with hierarchical cells and reusable custom functions, aiming to support application prototyping and scientific computing with greater expressiveness. Addressing the growing importance of real-time applications, a prototype [spreadsheet model for streaming data](https://dl.acm.org/doi/10.1145/2702123.2702587) demonstrates how users can stream and manipulate web-based data within a spreadsheet using temporal metadata and dynamic formulas. Last but not least, [this paper](https://ieeexplore.ieee.org/abstract/document/7476773) looks at spreadsheets from a broader perspective and treats them as a programming language, highlighting their liveliness, directness and ease of deployment, while surveying research directions in spreadsheet software engineering such as testing, refactoring and clone detection.
+
+In this thesis, we focus on the idea of extending the traditional spreadsheet paradigm with discrete time as the third dimension of the spreadsheet. There are multiple domains where discrete time simulations are ubiquitous. These include physics simulations, agent-based modeling, financial markets analyses or trading strategy backtesting. Physics simulations often work with time, as they simulate the evolution and behavior of physics objects and the forces applied to them as time progresses. Quantitative traders often work with historical, timestamped asset price data to backtest various trading strategies. In terms of agent-based modeling scientists, they observe the emergent phenomena that arise over time based on the behavioral rules of the fundamental units of the simulation - agents. The typical approach to modeling time inside spreadsheets is to reserve one of the available dimensions (either rows or columns) for modeling the discrete time steps. However, reserving one of the two available dimensions for time leaves the spreadsheet with only one dimension for the other aspects of the model, eventually making it difficult to model even simpler domains. Due to the popularity of spreadsheet systems in various scientific fields, including those mentioned above, there is a strong motivation for directly supporting time-aware modeling inside the spreadsheet environment.
+
+Timeline aims to provide a new approach to modeling time-aware simulations directly inside the spreadsheet environment. This is possible due to several fundamental architectural decisions. First and foremost, Timeline does not interfere with the traditional spreadsheet paradigm. This means that it is fully possible to create the same models as in traditional spreadsheets, such as [Microsoft Excel](https://www.microsoft.com/en/microsoft-365) or [Google Sheets](https://workspace.google.com/products/sheets), without using the time functionality at all. Secondly, Timeline needs a way to embed the notion of discrete time natively, without affecting the system's usability. For this purpose, each spreadsheet cell stores the history of its computed values for each discrete time step. Using a set of UI controls, the user can step back and forth through the simulation, computing the cells' new values and displaying them in the grid in real-time. Finally, the formula language offers extended syntax for referencing the previous values of cells in order to work with the historical data. This is possible using a simple indexing syntax, such as `B2[-5]`, `C5[-5:-10]` or `A5:A10[-10:-20]`. The first example retrives the fifth last historical value of cell `B2`, the second example retrieves an array of historical values of cell `C5` and the last example retrives a three-dimensional range of historical values of a range of cells. Thanks to these additions, Timeline offers a new spreadsheet system that makes it possible to create time-aware, dynamic simulations that evolve in real-time.
+
+In conclusion, this paper makes the following contributions:
+
+- identification of gaps in traditional spreadsheet modeling
+- design and implementation of a time-extended spreadsheet model and system
+- demonstration of the system's benefits through a series of case studies
+
+Apart from these contributions, the system offers additional features commonly found in modern spreadsheet systems in order to make it fully usable on a wide range of applications. These include importing custom datasets, defining cell aliases and reusable lambda functions, basic cell styling and formatting and plotting dynamic graphs. Apart from the spreadsheet features, the system supports exporting and importing spreadsheet projects, authentication, saving projects to the cloud and comprehensive web-based documentation. All of these features will be introduced later in this paper.
 
 ## Case Study
 
@@ -112,7 +137,9 @@ If `A1` references `B2` and `B2` references `A1`, this scenario cannot be evalua
 
 With the introduction of built-in time, there are several such nuances that are handled explicitely by the spreadsheet evaluation engine. More on these special cases in the later sections of this paper.
 
-## Spreadsheet Evaluation Engine
+## Architecture
+
+## Spreadsheet Engine
 
 When we think about spreadsheets, there are only minor differences between real programming and spreadsheet modeling. Instead of declaring program instructions that are executed sequentially, we build a spreadsheet model by defining a set of data elements that live in cells together with their mutual relationships. To maintain consistency and correctness, the spreadsheet engine must determine the order in which cells are evaluated. For this purpose, it maintains a dependency graph - a directed acyclic graph (DAG) where each node represents a single cell and each edge represents a dependency between two cells. During evaluation, the spreadsheet engine traverses the dependency graph and computes cell values on the fly.
 
@@ -421,7 +448,7 @@ private getDependencyCyclePath(): CellId[] {
 }
 ```
 
-## Spreadsheet Rendering Engine
+## Rendering Engine
 
 The spreadsheet rendering engine in Timeline is responsible for rendering a grid of cells of arbitrary dimensions in the browser with heavy focus on speed and performance. For the purposes of this thesis, we decided to provide our own implementation of the underlying rendering engine to provide full customization support tailored to our use cases and further modifications. Let us briefly explain the motivation behind this decision.
 
@@ -681,6 +708,8 @@ export const line = ({ args }: FuncProps): Value => {
 };
 ```
 
+## Other Features
+
 ## Case Studies
 
 The following sections provide four case studies modelled in Timeline in order to showcase its capabilities on real-world examples. The first case study is a physics simulation representing the solar system, where planets orbit around the sun. The second case study is a simulation of a trading strategy called Moving Average Crossover, which uses real historical Bitcoin price data. The third case study is an agent-based simulation of the Boids algorithm which models bird flocking. The fourth case study is a fully playable Flappy Bird game clone.
@@ -854,6 +883,8 @@ After hitting the play button and interacting with the game by pressing the `A` 
 After intersecting with any of the pipes, the simulation resets to step `0` and start over.
 
 Using just the simple addition of the time dimension to the spreadsheet paradigm together with some minor changes, such as the `KEYPRESS` function and the dynamic graphing library, we are not only able to create more complex, dynamic models and simulation, but even simple, interactive games, with just a few tens of cells in the spreadsheet.
+
+## Limitations & Future Work
 
 ## References
 
