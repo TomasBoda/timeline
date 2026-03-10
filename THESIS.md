@@ -50,11 +50,7 @@ Apart from these contributions, the system offers additional features commonly f
 
 ## Case Study
 
-Before diving into the core concepts and implementation details of our time-aware spreadsheet, let us showcase Timeline on a representative case study that highlights the benefits of our system. The case study represents a simple physics simulation about firing projectiles (cannonballs) in a two-dimensional space.
-
-The case study introduces an arbitrary number of projectiles that are fired from a specific location in a two-dimensional environment. Each projectile is fired at a certain angle and with a certain speed. The environment uses basic physics laws, such as gravity and air resistance, which make the projectiles slow down and eventually fall onto the ground, resembling a skewed curve trajectory of their flight. 
-
-Although the position of each projectile at a specific point in time can be represented using an analytical formula, adding air resistance to the model requires building the simulation in a progressive manner, as the velocities of the projectiles need to be updated iteratively as time progresses. Due to these reasons, analytical approach to this problem is not sufficient. Timeline allows running the simulation step by step, calculating each new time step from the values in previous time steps. This allows us to capture these changes natively inside the spreadsheet environment.
+Before diving into the core concepts and implementation details, let us showcase Timeline on a representative case study that highlights the benefits of our system. This case study represents a simple physics simulation that simulates the firing of projectiles (cannonballs) in a two-dimensional space. The case study introduces an arbitrary number of projectiles that are fired from a specific location in a two-dimensional environment. Each projectile is fired at a certain angle and with a certain speed. The environment uses basic physics laws, such as gravity and air resistance, which make the projectiles slow down and eventually fall onto the ground, generating a skewed curve trajectory of their flight. Although the position of each projectile at a specific point in time can be represented using an analytical formula, adding air resistance to the model requires building the simulation in a progressive manner, as the velocities of the projectiles need to be updated iteratively, every time step. Due to these reasons, analytical approach to this problem is not sufficient. Timeline allows running the simulation step by step, calculating each new cell value from its previous values. This allows us to capture these changes natively inside the spreadsheet environment.
 
 First and foremost, we define a set of global constants.
 
@@ -65,42 +61,42 @@ First and foremost, we define a set of global constants.
 
 Then, we define a table of three projectiles together with their initial `x` and `y` positions, launch angles and speeds:
 
-- the `x` position `X_POS` is set to `= 0` for all projectiles
-- the `y` position `Y_POS` is set to `= 100` for all projectiles
-- the launch angle `ANGLE` is set to `= 15` for all projectiles
-- the launch speed `SPEED` is set to `= 300`, `= 350` and `= 400` respectively
+- the `x` position `X_POS` equals `= 0` for all projectiles
+- the `y` position `Y_POS` equals `= 100` for all projectiles
+- the launch angle `ANGLE` equals `= 15` for all projectiles
+- the launch speed `SPEED` equals `= 300`, `= 350` and `= 400` respectively
 
 ![projectiles-02](/public/thesis/projectiles-02.png)
 
-Based on the projectiles' positions, angles and speeds, we can define their initial `x` and `y` velocities using basic trigonometry:
+Based on the projectiles' initial positions, launch angles and speeds, we can define their initial `x` and `y` velocities using basic trigonometry:
 
 - the `x` velocity `X_VEL` equals `= SPEED * COS(RADIANS(ANGLE))`
 - the `y` velocity `Y_VEL` equals `= SPEED * SIN(RADIANS(ANGLE))`
 
 ![projectiles-03](/public/thesis/projectiles-03.png)
 
-Since we need to handle air resistance, we define two new `x` and `y` drag variables for each projectile.
+For handling air resistance, we define two new `x` and `y` drag variables for each projectile:
 
 - the `x` drag `X_DRAG` equals `= -AR * X_VEL`
 - the `y` drag `Y_DRAG` equals `= -AR * Y_VEL`
 
 ![projectiles-04](/public/thesis/projectiles-04.png)
 
-In each new time step, we need to update the `x` and `y` velocities which then update the `x` and `y` positions of the projectiles.
+In each new time step, we need to update the `X_VEL` and `Y_VEL` cells, which are then used to update the projectiles' `X_POS` and `Y_POS` values:
 
 - `X_VEL` is updated as `=> X_VEL[-1] + X_DRAG` where `X_VEL[-1]` denotes the value of `X_VEL` at the previous time step
 - `Y_VEL` is updated as `=> Y_VEL[-1] + Y_DRAG - G` where `Y_VEL[-1]` denotes the value of `Y_VEL` at the previous time step
 
-Finally we can update the `x` and `y` positions of the projectiles using the updated velocities as follows.
+Finally, we update the projectiles' `X_POS` and `Y_POS` cells using the updated velocities as follows:
 
 - `X_POS` is updated as `=> X_POS[-1] + X_VEL` where `X_POS[-1]` denotes the value of `X_POS` at the previous time step
 - `Y_POS` is updated as `=> Y_POS[-1] + Y_VEL` where `Y_POS[-1]` denotes the value of `Y_POS` at the previous time step
 
-Now that the projectiles are correctly defined using a set simple physics laws, we can step through time and observe how their properties, namely the `x` and `y` positions, evolve over time. However, it is difficult to determine whether our simulation works correctly by reading these numeric values. Timeline provides data visualisation capabilities to render the data in our spreadsheet cells onto a dynamic graph. More about data visualisation will be explained in later sections.
+Now that the projectiles are correctly modelled using a set of simple physics laws, we can step through time and observe how their properties, namely the `x` and `y` positions, evolve over time. However, it is difficult to determine whether our simulation works correctly by reading these numerical properties. Fortunately, Timeline provides data visualisation capabilities to render the data in our spreadsheet cells onto dynamic graphs. More about data visualisation will be explained in later sections.
 
 ![projectiles-05](/public/thesis/projectiles-05.png)
 
-As we can observe from the graph, the projectiles fly through the air and their trajectories resemble a skewed curve. This skewness is the result of applying air resistance to their motion. Moreover, the launch speed of the projectiles affects how far on the `x` axis the projectile lands. We can conclude that our simulation works as expected.
+After plotting the trajectory graphs, we can observe that the projectiles fly through the air and their trajectories resemble a skewed curve. This skewness is the result of applying air resistance to their motion. Moreover, the launch speeds of the projectiles affect how far on the `x` axis the projectiles land. We can conclude that our simulation works as we expected.
 
 ## Built-in Time
 
