@@ -243,6 +243,18 @@ const Cells = ({ cells }: CellsProps) => (
     />
 );
 
+const gridContainerStyle = {
+    gridTemplateColumns: `${CELL_WIDTH / 3}px ${CONTAINER_WIDTH}px`,
+    gridTemplateRows: `${CELL_HEIGHT}px ${CONTAINER_HEIGHT}px`,
+    width: CONTAINER_WIDTH + CELL_WIDTH / 3,
+    height: CONTAINER_HEIGHT + CELL_HEIGHT,
+};
+
+const spreadsheetContainerStyle = {
+    width: CONTAINER_WIDTH,
+    height: CONTAINER_HEIGHT,
+};
+
 interface VirtualizedSpreadsheetProps {
     data: CellData[];
     onScroll?: (scroll: Scroll) => void;
@@ -277,24 +289,6 @@ export const VirtualizedSpreadsheet = ({
         setScroll(scroll);
         onScroll?.(scroll);
     };
-
-    const gridContainerStyle = useMemo(
-        () => ({
-            gridTemplateColumns: `${CELL_WIDTH / 3}px ${CONTAINER_WIDTH}px`,
-            gridTemplateRows: `${CELL_HEIGHT}px ${CONTAINER_HEIGHT}px`,
-            width: CONTAINER_WIDTH + CELL_WIDTH / 3,
-            height: CONTAINER_HEIGHT + CELL_HEIGHT,
-        }),
-        [],
-    );
-
-    const spreadsheetContainerStyle = useMemo(
-        () => ({
-            width: CONTAINER_WIDTH,
-            height: CONTAINER_HEIGHT,
-        }),
-        [],
-    );
 
     return (
         <div
