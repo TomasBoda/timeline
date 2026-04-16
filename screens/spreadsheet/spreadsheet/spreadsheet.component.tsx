@@ -51,6 +51,7 @@ export const Spreadsheet = ({ user, project, datasets }: SpreadsheetProps) => {
 
     const selectedCellId = selection.selection?.start;
 
+    // set formula input value when selected cell changes
     useEffect(() => {
         if (!selectedCellId) return;
         const cellId = selectedCellId;
@@ -59,6 +60,7 @@ export const Spreadsheet = ({ user, project, datasets }: SpreadsheetProps) => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [selectedCellId]);
 
+    // triggers when the user clicks on a cell while holding the shift key
     const onReferenceClick = useCallback(
         (cellId: CellId) => {
             if (!formula.ref.current) return;
@@ -95,6 +97,7 @@ export const Spreadsheet = ({ user, project, datasets }: SpreadsheetProps) => {
         [formula, selectedCellId],
     );
 
+    // triggers when the user clicks on a cell
     const onClick = useCallback(
         (cellId: CellId) => {
             // build and evaluate previously selected cell
@@ -107,8 +110,8 @@ export const Spreadsheet = ({ user, project, datasets }: SpreadsheetProps) => {
                 containerRef.current?.focus();
             });
 
+            // show error message if the clicked cell has errors
             const value = engine.get(cellId, stepper.step);
-
             if (value?.type === ValueType.Error) {
                 const errorValue = value as ErrorValue;
                 message.show(MessageType.Error, errorValue.value);
