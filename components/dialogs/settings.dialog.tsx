@@ -2,7 +2,7 @@
 
 import { Lock, LogOut, UserRound } from "lucide-react";
 
-import { Api } from "@/api/api";
+import { ClientApi } from "@/api/api.client";
 import { Model } from "@/api/model";
 import {
     DialogContent,
@@ -107,7 +107,7 @@ const PasswordTab = ({ user }: PasswordTabProps) => {
 
         setLoading(true);
 
-        const response = await Api.Auth.changePassword({
+        const response = await ClientApi.Auth.changePassword({
             user,
             oldPassword: oldPassword.trim(),
             newPassword: newPassword.trim(),

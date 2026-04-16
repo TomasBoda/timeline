@@ -1,6 +1,6 @@
 "use client";
 
-import { Api } from "@/api/api";
+import { ClientApi } from "@/api/api.client";
 import { MessageType, useMessage } from "@/hooks/useMessage";
 import { Auth } from "./auth.form";
 
@@ -24,7 +24,7 @@ export const SignInScreen = () => {
 
         auth.loading.set(true);
 
-        const response = await Api.Auth.signIn({ email, password });
+        const response = await ClientApi.Auth.signIn({ email, password });
 
         if (response.error) {
             auth.loading.set(false);

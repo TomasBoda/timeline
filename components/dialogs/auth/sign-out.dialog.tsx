@@ -1,4 +1,4 @@
-import { Api } from "@/api/api";
+import { ClientApi } from "@/api/api.client";
 import { Button } from "@/components/ui/button";
 import {
     DialogClose,
@@ -20,7 +20,7 @@ export const SignOutDialog = () => {
     const signOut = async () => {
         setLoading(true);
 
-        const response = await Api.Auth.signOut();
+        const response = await ClientApi.Auth.signOut();
 
         if (response.error) {
             setLoading(false);

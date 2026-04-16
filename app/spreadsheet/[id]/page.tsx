@@ -1,6 +1,5 @@
-import { Model } from "@/api/model";
+import { ServerApi } from "@/api/api.server";
 import { SpreadsheetScreen } from "@/screens/spreadsheet/spreadsheet.screen";
-import { getServerSupabase } from "@/utils/supabase/server";
 import { Metadata } from "next";
 import { redirect } from "next/navigation";
 
@@ -13,8 +12,8 @@ export async function generateMetadata({
 }: PageProps): Promise<Metadata> {
     const { id } = await params;
 
-    const user = await getAuthUser();
-    const project = await getRouteProject(id, user);
+    const user = await ServerApi.Auth.getAuthUser();
+    const project = await ServerApi.Projects.getProject(id, user?.id);
 
     return {
         title: project?.title
@@ -24,92 +23,17 @@ export async function generateMetadata({
     };
 }
 
-const getAuthUser = async (): Promise<Model.User | undefined> => {
-    const supabase = await getServerSupabase();
-    const getAuthUserRequest = await supabase.auth.getUser();
-
-    if (getAuthUserRequest.error || !getAuthUserRequest.data.user.id) {
-        return undefined;
-    }
-
-    const getUserResponse = await supabase
-        .from("users")
-        .select("*")
-        .eq("id", getAuthUserRequest.data.user.id)
-        .overrideTypes<Model.User[]>();
-
-    if (
-        getUserResponse.error ||
-        !getUserResponse.data ||
-        getUserResponse.data.length !== 1
-    ) {
-        return undefined;
-    }
-
-    return getUserResponse.data[0];
-};
-
-const getRouteProject = async (
-    id: string,
-    user: Model.User | undefined,
-): Promise<Model.Project | undefined> => {
-    const supabase = await getServerSupabase();
-
-    const getProjectResponse = await supabase
-        .from("projects")
-        .select("*")
-        .eq("id", id)
-        .overrideTypes<Model.Project[]>();
-
-    if (
-        getProjectResponse.error ||
-        !getProjectResponse.data ||
-        getProjectResponse.data.length !== 1
-    ) {
-        return undefined;
-    }
-
-    const project = getProjectResponse.data[0];
-
-    if (project.user_id !== user?.id && !project.public) {
-        return undefined;
-    }
-
-    return project;
-};
-
-const getDatasets = async (
-    project: Model.Project | undefined,
-): Promise<Model.Dataset[] | undefined> => {
-    if (!project) return undefined;
-
-    const supabase = await getServerSupabase();
-
-    const getDatasetsResponse = await supabase
-        .from("datasets")
-        .select("*")
-        .eq("project_id", project.id)
-        .overrideTypes<Model.Dataset[]>();
-
-    if (getDatasetsResponse.error || !getDatasetsResponse.data) {
-        return undefined;
-    }
-
-    return getDatasetsResponse.data as Model.Dataset[];
-};
-
 export default async function Page({ params }: PageProps) {
     const { id } = await params;
 
-    const user = await getAuthUser();
-
-    const project = await getRouteProject(id, user);
+    const user = await ServerApi.Auth.getAuthUser();
+    const project = await ServerApi.Projects.getProject(id, user?.id);
 
     if (!project) {
         return redirect("/spreadsheet");
     }
 
-    const datasets = await getDatasets(project);
+    const datasets = await ServerApi.Datasets.getProjectDatasets(project.id);
 
     return (
         <SpreadsheetScreen user={user} project={project} datasets={datasets} />

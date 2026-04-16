@@ -1,4 +1,4 @@
-import { Api } from "@/api/api";
+import { ClientApi } from "@/api/api.client";
 import { Model } from "@/api/model";
 import { MessageType, useMessage } from "@/hooks/useMessage";
 import { ProjectDialog } from "./project.dialog";
@@ -17,7 +17,7 @@ export const DeleteProjectDialog = ({
     const onConfirm = ProjectDialog.createConfirmFunction(async (props) => {
         props.loading.setValue(true);
 
-        const response = await Api.Projects.deleteProject({ project });
+        const response = await ClientApi.Projects.deleteProject({ project });
 
         if (response.error) {
             props.loading.setValue(false);

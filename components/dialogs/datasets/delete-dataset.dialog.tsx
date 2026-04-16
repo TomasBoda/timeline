@@ -1,4 +1,4 @@
-import { Api } from "@/api/api";
+import { ClientApi } from "@/api/api.client";
 import { Model } from "@/api/model";
 import { Button } from "@/components/ui/button";
 import {
@@ -25,7 +25,7 @@ export const DeleteDatasetDialog = ({ dataset }: DeleteDatasetDialogProps) => {
     const onDeleteClick = async () => {
         setLoading(true);
 
-        const response = await Api.Datasets.deleteDataset({ dataset });
+        const response = await ClientApi.Datasets.deleteDataset({ dataset });
 
         if (response.error) {
             setLoading(false);

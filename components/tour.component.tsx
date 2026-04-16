@@ -1,6 +1,6 @@
 "use client";
 
-import { Api } from "@/api/api";
+import { ClientApi } from "@/api/api.client";
 import { Model } from "@/api/model";
 import { MessageType, useMessage } from "@/hooks/useMessage";
 import {
@@ -199,7 +199,7 @@ export const TourCard = ({
 
         setLoading(true);
 
-        const response = await Api.User.finishTour({ user });
+        const response = await ClientApi.User.finishTour({ user });
 
         if (response.error) {
             setLoading(false);

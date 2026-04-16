@@ -3,10 +3,8 @@ import { ProjectData } from "@/screens/spreadsheet/spreadsheet.model";
 import { getClientSupabase } from "@/utils/supabase/client";
 import { Model } from "./model";
 
-/**
- * Module for API calls to the database
- */
-export namespace Api {
+/** Module for client-side API calls to the database */
+export namespace ClientApi {
     /**
      * API response interface
      * @param T type of the data
@@ -32,9 +30,7 @@ export namespace Api {
      */
     const createSuccess = <T>(data?: T): Response<T> => ({ data });
 
-    /**
-     * Auth module of the API
-     */
+    /** Auth module of the API */
     export namespace Auth {
         export interface SignInProps {
             email: string;
@@ -54,6 +50,7 @@ export namespace Api {
             password,
         }: SignInProps): SignInResponse => {
             const supabase = getClientSupabase();
+            if (!supabase) return createError("Supabase not initialized");
 
             const signInRequest = await supabase.auth.signInWithPassword({
                 email,
@@ -90,6 +87,7 @@ export namespace Api {
             password,
         }: SignUpProps): SignUpResponse => {
             const supabase = getClientSupabase();
+            if (!supabase) return createError("Supabase not initialized");
 
             const signUpRequest = await supabase.auth.signUp({
                 email,
@@ -127,6 +125,8 @@ export namespace Api {
          */
         export const signOut = async (): SignOutResponse => {
             const supabase = getClientSupabase();
+            if (!supabase) return createError("Supabase not initialized");
+
             const signOutRequest = await supabase.auth.signOut();
 
             if (signOutRequest.error) {
@@ -157,6 +157,7 @@ export namespace Api {
             newPassword,
         }: ChangePasswordProps): ChangePasswordResponse => {
             const supabase = getClientSupabase();
+            if (!supabase) return createError("Supabase not initialized");
 
             const signInRequest = await supabase.auth.signInWithPassword({
                 email: user.email,
@@ -179,9 +180,7 @@ export namespace Api {
         };
     }
 
-    /**
-     * User module of the API
-     */
+    /** User module of the API */
     export namespace User {
         export interface FinishOnboardingProps {
             user: Model.User;
@@ -198,6 +197,7 @@ export namespace Api {
             user,
         }: FinishOnboardingProps): FinishOnboardingResponse => {
             const supabase = getClientSupabase();
+            if (!supabase) return createError("Supabase not initialized");
 
             const request = await supabase
                 .from("users")
@@ -228,6 +228,7 @@ export namespace Api {
             user,
         }: FinishTourProps): FinishTourResponse => {
             const supabase = getClientSupabase();
+            if (!supabase) return createError("Supabase not initialized");
 
             const finishTourRequest = await supabase
                 .from("users")
@@ -242,9 +243,7 @@ export namespace Api {
         };
     }
 
-    /**
-     * Projects module of the API
-     */
+    /** Projects module of the API */
     export namespace Projects {
         interface CreateProjectProps {
             user: Model.User;
@@ -273,6 +272,7 @@ export namespace Api {
             data,
         }: CreateProjectProps): CreateProjectResponse => {
             const supabase = getClientSupabase();
+            if (!supabase) return createError("Supabase not initialized");
 
             const createProjectRequest = await supabase
                 .from("projects")
@@ -328,6 +328,7 @@ export namespace Api {
             data,
         }: UpdateProjectProps): UpdateProjectResponse => {
             const supabase = getClientSupabase();
+            if (!supabase) return createError("Supabase not initialized");
 
             const response = await supabase
                 .from("projects")
@@ -369,6 +370,7 @@ export namespace Api {
             project,
         }: DeleteProjectProps): DeleteProjectResponse => {
             const supabase = getClientSupabase();
+            if (!supabase) return createError("Supabase not initialized");
 
             const deleteProjectRequest = await supabase
                 .from("projects")
@@ -420,6 +422,7 @@ export namespace Api {
             user,
         }: CloneProjectProps): CloneProjectResponse => {
             const supabase = getClientSupabase();
+            if (!supabase) return createError("Supabase not initialized");
 
             const response = await supabase
                 .from("projects")
@@ -487,6 +490,7 @@ export namespace Api {
             user,
         }: DuplicateProjectProps): DuplicateProjectResponse => {
             const supabase = getClientSupabase();
+            if (!supabase) return createError("Supabase not initialized");
 
             const duplicateProjectRequest = await supabase
                 .from("projects")
@@ -530,9 +534,7 @@ export namespace Api {
         };
     }
 
-    /**
-     * Datasets module of the API
-     */
+    /** Datasets module of the API */
     export namespace Datasets {
         interface CreateDatasetProps {
             project: Model.Project;
@@ -558,6 +560,7 @@ export namespace Api {
             data,
         }: CreateDatasetProps): CreateDatasetResponse => {
             const supabase = getClientSupabase();
+            if (!supabase) return createError("Supabase not initialized");
 
             const createDatasetRequest = await supabase
                 .from("datasets")
@@ -590,6 +593,7 @@ export namespace Api {
             dataset,
         }: DeleteDatasetProps): DeleteDatasetResponse => {
             const supabase = getClientSupabase();
+            if (!supabase) return createError("Supabase not initialized");
 
             const response = await supabase
                 .from("datasets")

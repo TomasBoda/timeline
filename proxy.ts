@@ -1,8 +1,9 @@
 import { type NextRequest } from "next/server";
 import { updateSession } from "@/utils/supabase/middleware";
+import { NextResponse } from "next/server";
 
 export async function proxy(request: NextRequest) {
-    return await updateSession(request);
+    return (await updateSession(request)) ?? NextResponse.next({ request });
 }
 
 export const config = {

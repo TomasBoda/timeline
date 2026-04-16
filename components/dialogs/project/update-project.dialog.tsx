@@ -1,4 +1,4 @@
-import { Api } from "@/api/api";
+import { ClientApi } from "@/api/api.client";
 import { Model } from "@/api/model";
 import { MessageType, useMessage } from "@/hooks/useMessage";
 import { useProject } from "@/hooks/useProject";
@@ -40,7 +40,7 @@ export const UpdateProjectDialog = ({
 
         props.loading.setValue(true);
 
-        const response = await Api.Projects.updateProject({
+        const response = await ClientApi.Projects.updateProject({
             user,
             project,
             title,

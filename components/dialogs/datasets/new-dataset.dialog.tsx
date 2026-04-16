@@ -1,4 +1,4 @@
-import { Api } from "@/api/api";
+import { ClientApi } from "@/api/api.client";
 import { Model } from "@/api/model";
 import { Button } from "@/components/ui/button";
 import {
@@ -38,7 +38,7 @@ export const NewDatasetDialog = ({
     const onCreateClick = async () => {
         setLoading(true);
 
-        const response = await Api.Datasets.createDataset({
+        const response = await ClientApi.Datasets.createDataset({
             project,
             title,
             key,

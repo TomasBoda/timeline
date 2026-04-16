@@ -1,6 +1,6 @@
 "use client";
 
-import { Api } from "@/api/api";
+import { ClientApi } from "@/api/api.client";
 import { MessageType, useMessage } from "@/hooks/useMessage";
 import { Auth } from "./auth.form";
 
@@ -30,7 +30,7 @@ export const SignUpScreen = () => {
 
         auth.loading.set(true);
 
-        const response = await Api.Auth.signUp({ name, email, password });
+        const response = await ClientApi.Auth.signUp({ name, email, password });
 
         if (response.error) {
             auth.loading.set(false);

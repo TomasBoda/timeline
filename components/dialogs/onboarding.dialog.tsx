@@ -1,6 +1,6 @@
 "use client";
 
-import { Api } from "@/api/api";
+import { ClientApi } from "@/api/api.client";
 import { Model } from "@/api/model";
 import { ButtonGroup } from "@/components/ui/button-group";
 import {
@@ -9,14 +9,13 @@ import {
     DialogTitle,
 } from "@/components/ui/dialog";
 import { MessageType, useMessage } from "@/hooks/useMessage";
-import { cn } from "@/utils/utils";
-import { Utils } from "@/utils/utils";
+import { cn, Utils } from "@/utils/utils";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { ReactNode, useState } from "react";
+import { List } from "../list.component";
 import { Logo } from "../logo.component";
 import { Button } from "../ui/button";
 import { Spinner } from "../ui/spinner";
-import { List } from "../list.component";
 
 interface HighlightedProps {
     className?: string;
@@ -354,7 +353,7 @@ export const OnboardingDialog = ({ user }: OnboardingDialogProps) => {
     const onCloseClick = async () => {
         setLoading(true);
 
-        const response = await Api.User.finishOnboarding({ user });
+        const response = await ClientApi.User.finishOnboarding({ user });
 
         if (response.error) {
             setLoading(false);
