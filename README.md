@@ -24,6 +24,15 @@ npm install
 npm run dev
 ```
 
+## Demo Projects
+
+Below is a list of demo projects created in Timeline:
+
+- [The Boids Algorithm](https://timelinesheets.com/spreadsheet/c9b53ee9-0f1b-4d5d-a73e-19f0d201e204)
+- [Planetary Orbit](https://timelinesheets.com/spreadsheet/1fdc6e97-b1fd-4f49-9623-d885dd541199)
+- [Flappy Bird](https://timelinesheets.com/spreadsheet/1187c0bd-fe59-4efd-9541-622f35587031)
+- [Moving Average Crossover](https://timelinesheets.com/spreadsheet/e653e57b-9ba9-463d-9f2b-44ddd5a426d3)
+
 ## Tests
 
 To run the unit test suite, run `npm run test` from the project root inside your terminal.
