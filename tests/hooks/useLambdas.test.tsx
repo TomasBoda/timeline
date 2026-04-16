@@ -1,4 +1,4 @@
-import { LambdasProvider, useLambdas } from "@/hooks/useLambdas";
+import { LambdasProvider, useLambdas } from "@/hooks/spreadsheet/useLambdas";
 import { act, renderHook } from "@testing-library/react";
 import { ReactNode } from "react";
 

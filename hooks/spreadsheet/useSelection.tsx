@@ -6,7 +6,7 @@ import { createContext, ReactNode, useContext, useMemo, useState } from "react";
 import {
     CELL_HEIGHT,
     CELL_WIDTH,
-} from "../screens/spreadsheet/spreadsheet.constants";
+} from "../../screens/spreadsheet/spreadsheet.constants";
 
 type Selection = {
     start: CellId;

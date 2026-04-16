@@ -9,11 +9,11 @@ import {
 } from "@/components/ui/dialog";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { useAliases } from "@/hooks/useAliases";
-import { useGraph } from "@/hooks/useGraph";
-import { useLambdas } from "@/hooks/useLambdas";
-import { useSimulation } from "@/hooks/useSimulation";
-import { useSpreadsheet } from "@/hooks/useSpreadsheet";
+import { useAliases } from "@/hooks/spreadsheet/useAliases";
+import { useGraph } from "@/hooks/spreadsheet/useGraph";
+import { useLambdas } from "@/hooks/spreadsheet/useLambdas";
+import { useSimulation } from "@/hooks/spreadsheet/useSimulation";
+import { useSpreadsheet } from "@/hooks/engine/useSpreadsheet";
 import { ProjectData } from "@/screens/spreadsheet/spreadsheet.model";
 import { useState } from "react";
 

@@ -15,8 +15,8 @@ import {
     TimeReference,
     UnaryExpression,
 } from "@/engine/parser";
-import { Aliases } from "@/hooks/useAliases";
-import { Lambdas } from "@/hooks/useLambdas";
+import { Aliases } from "@/hooks/spreadsheet/useAliases";
+import { Lambdas } from "@/hooks/spreadsheet/useLambdas";
 import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
 import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
 

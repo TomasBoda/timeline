@@ -14,9 +14,9 @@ import {
     useRef,
     useState,
 } from "react";
-import { useAliases } from "./useAliases";
-import { useLambdas } from "./useLambdas";
-import { useSimulation } from "./useSimulation";
+import { useAliases } from "../spreadsheet/useAliases";
+import { useLambdas } from "../spreadsheet/useLambdas";
+import { useSimulation } from "../spreadsheet/useSimulation";
 import { useStepper } from "./useStepper";
 
 export type Values = DataContext;

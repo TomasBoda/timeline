@@ -16,7 +16,7 @@ import {
 } from "react";
 import { useFormula } from "./useFormula";
 import { useSelection } from "./useSelection";
-import { useSpreadsheet } from "./useSpreadsheet";
+import { useSpreadsheet } from "../engine/useSpreadsheet";
 
 type ReferenceContextType = {
     references?: Map<string, string>;

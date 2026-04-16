@@ -8,7 +8,7 @@ import {
     useContext,
     useState,
 } from "react";
-import { useTour } from "./useTour";
+import { useTour } from "../misc/useTour";
 
 export type RightSidebarType = "graph";
 

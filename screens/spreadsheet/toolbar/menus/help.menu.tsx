@@ -4,7 +4,7 @@ import {
     MenubarMenu,
     MenubarTrigger,
 } from "@/components/ui/menubar";
-import { DIALOGS, useDialog } from "@/hooks/useDialog";
+import { DIALOGS, useDialog } from "@/hooks/ui/useDialog";
 import { Github, GraduationCap, Sigma } from "lucide-react";
 
 export const HelpMenu = () => {

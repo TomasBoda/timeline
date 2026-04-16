@@ -11,10 +11,10 @@ import {
     EmptyMedia,
     EmptyTitle,
 } from "@/components/ui/empty";
-import { useEngine } from "@/hooks/useEngine";
-import { useGraph } from "@/hooks/useGraph";
-import { useSimulation } from "@/hooks/useSimulation";
-import { useStepper } from "@/hooks/useStepper";
+import { useEngine } from "@/hooks/engine/useEngine";
+import { useGraph } from "@/hooks/spreadsheet/useGraph";
+import { useSimulation } from "@/hooks/spreadsheet/useSimulation";
+import { useStepper } from "@/hooks/engine/useStepper";
 import { SpreadsheetData } from "@/screens/spreadsheet/spreadsheet.data";
 import { Cell, CellId } from "@/screens/spreadsheet/spreadsheet.model";
 import { Files } from "lucide-react";

@@ -1,4 +1,7 @@
-import { SpreadsheetProvider, useSpreadsheet } from "@/hooks/useSpreadsheet";
+import {
+    SpreadsheetProvider,
+    useSpreadsheet,
+} from "@/hooks/engine/useSpreadsheet";
 import { GENERIC_CELL } from "@/screens/spreadsheet/spreadsheet.constants";
 import { SpreadsheetData } from "@/screens/spreadsheet/spreadsheet.data";
 import { act, renderHook } from "@testing-library/react";

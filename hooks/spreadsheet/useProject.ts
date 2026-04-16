@@ -8,8 +8,8 @@ import { useAliases } from "./useAliases";
 import { useGraph } from "./useGraph";
 import { useLambdas } from "./useLambdas";
 import { useSimulation } from "./useSimulation";
-import { useSpreadsheet } from "./useSpreadsheet";
-import { useStepper } from "./useStepper";
+import { useSpreadsheet } from "../engine/useSpreadsheet";
+import { useStepper } from "../engine/useStepper";
 
 /** Hook that manages the project data generation */
 export const useProject = () => {

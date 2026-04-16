@@ -1,12 +1,12 @@
 "use client";
 
 import { GraphCells } from "@/components/graph/graph-cell.component";
-import { useCellData } from "@/hooks/useCellData";
-import { useContainerRef } from "@/hooks/useContainerRef";
-import { useFormula } from "@/hooks/useFormula";
-import { useMetaKey } from "@/hooks/useMetaKey";
-import { useReference } from "@/hooks/useReference";
-import { useSelection } from "@/hooks/useSelection";
+import { useCellData } from "@/hooks/engine/useCellData";
+import { useContainerRef } from "@/hooks/misc/useContainerRef";
+import { useFormula } from "@/hooks/spreadsheet/useFormula";
+import { useMetaKey } from "@/hooks/misc/useMetaKey";
+import { useReference } from "@/hooks/spreadsheet/useReference";
+import { useSelection } from "@/hooks/spreadsheet/useSelection";
 import {
     Scroll,
     VirtualizedSpreadsheet,

@@ -2,7 +2,7 @@
 
 import { Hint } from "@/components/hint.component";
 import { Button } from "@/components/ui/button";
-import { useAlignment } from "@/hooks/useAlignment";
+import { useAlignment } from "@/hooks/spreadsheet/useAlignment";
 import { TextAlignCenter, TextAlignEnd, TextAlignStart } from "lucide-react";
 
 export const AlignmentOptions = () => {

@@ -10,7 +10,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
-import { useFont } from "@/hooks/useFont";
+import { useFont } from "@/hooks/spreadsheet/useFont";
 import { Bold, Italic, Underline } from "lucide-react";
 import { FONT_SIZES } from "../../spreadsheet.constants";
 

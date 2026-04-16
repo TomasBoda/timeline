@@ -6,9 +6,9 @@ import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
 import "@/styles/syntax-highlighting.css";
 import Prism from "prismjs";
 import { useMemo } from "react";
-import { useFormula } from "./useFormula";
-import { useReference } from "./useReference";
-import { useSelection } from "./useSelection";
+import { useFormula } from "../spreadsheet/useFormula";
+import { useReference } from "../spreadsheet/useReference";
+import { useSelection } from "../spreadsheet/useSelection";
 
 Prism.languages.spreadsheet = LANGUAGE_GRAMMAR;
 

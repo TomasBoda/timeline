@@ -1,4 +1,4 @@
-import { StepperProvider, useStepper } from "@/hooks/useStepper";
+import { StepperProvider, useStepper } from "@/hooks/engine/useStepper";
 import { act, renderHook } from "@testing-library/react";
 import { ReactNode } from "react";
 

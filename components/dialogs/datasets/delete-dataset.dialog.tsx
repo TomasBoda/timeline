@@ -10,7 +10,7 @@ import {
     DialogTitle,
 } from "@/components/ui/dialog";
 import { Spinner } from "@/components/ui/spinner";
-import { MessageType, useMessage } from "@/hooks/useMessage";
+import { MessageType, useMessage } from "@/hooks/ui/useMessage";
 import { useState } from "react";
 
 interface DeleteDatasetDialogProps {

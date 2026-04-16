@@ -1,7 +1,7 @@
 "use client";
 
 import { ClientApi } from "@/api/api.client";
-import { MessageType, useMessage } from "@/hooks/useMessage";
+import { MessageType, useMessage } from "@/hooks/ui/useMessage";
 import { Auth } from "./auth.form";
 
 export const SignUpScreen = () => {

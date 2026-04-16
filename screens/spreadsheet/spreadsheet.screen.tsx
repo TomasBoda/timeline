@@ -1,6 +1,6 @@
 import { Model } from "@/api/model";
 import { Tour } from "@/components/tour.component";
-import { RightSidebarProvider } from "@/hooks/useRightSidebar";
+import { RightSidebarProvider } from "@/hooks/ui/useRightSidebar";
 import { Formula } from "./formula/formula.component";
 import { Spreadsheet } from "./spreadsheet.component";
 import { SpreadsheetProviders } from "./spreadsheet.providers";

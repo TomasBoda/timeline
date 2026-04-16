@@ -8,7 +8,7 @@ import {
     DialogDescription,
     DialogTitle,
 } from "@/components/ui/dialog";
-import { MessageType, useMessage } from "@/hooks/useMessage";
+import { MessageType, useMessage } from "@/hooks/ui/useMessage";
 import { cn, Utils } from "@/utils/utils";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { ReactNode, useState } from "react";

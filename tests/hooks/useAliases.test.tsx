@@ -1,4 +1,4 @@
-import { AliasesProvider, useAliases } from "@/hooks/useAliases";
+import { AliasesProvider, useAliases } from "@/hooks/spreadsheet/useAliases";
 import { act, renderHook } from "@testing-library/react";
 import { ReactNode } from "react";
 

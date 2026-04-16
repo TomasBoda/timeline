@@ -1,9 +1,9 @@
 import { Model } from "@/api/model";
 import { useCallback, useEffect } from "react";
-import { DIALOGS, useDialog } from "./useDialog";
+import { DIALOGS, useDialog } from "../ui/useDialog";
 import { useFont } from "./useFont";
-import { useRightSidebar } from "./useRightSidebar";
-import { useStepper } from "./useStepper";
+import { useRightSidebar } from "../ui/useRightSidebar";
+import { useStepper } from "../engine/useStepper";
 
 interface UseKeystrokesProps {
     user?: Model.User;

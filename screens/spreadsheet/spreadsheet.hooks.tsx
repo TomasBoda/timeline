@@ -2,10 +2,10 @@
 
 import { Model } from "@/api/model";
 import { DATASETS } from "@/engine/datasets";
-import { DIALOGS, useDialog } from "@/hooks/useDialog";
-import { useEngine } from "@/hooks/useEngine";
-import { useSpreadsheet } from "@/hooks/useSpreadsheet";
-import { useTour } from "@/hooks/useTour";
+import { DIALOGS, useDialog } from "@/hooks/ui/useDialog";
+import { useEngine } from "@/hooks/engine/useEngine";
+import { useSpreadsheet } from "@/hooks/engine/useSpreadsheet";
+import { useTour } from "@/hooks/misc/useTour";
 import { useEffect } from "react";
 import { SpreadsheetData } from "./spreadsheet.data";
 import { CellId } from "./spreadsheet.model";

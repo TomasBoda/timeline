@@ -6,10 +6,10 @@ import {
     MenubarShortcut,
     MenubarTrigger,
 } from "@/components/ui/menubar";
-import { useClipboard } from "@/hooks/useClipboard";
-import { useFormula } from "@/hooks/useFormula";
-import { MessageType, useMessage } from "@/hooks/useMessage";
-import { useSelection } from "@/hooks/useSelection";
+import { useClipboard } from "@/hooks/spreadsheet/useClipboard";
+import { useFormula } from "@/hooks/spreadsheet/useFormula";
+import { MessageType, useMessage } from "@/hooks/ui/useMessage";
+import { useSelection } from "@/hooks/spreadsheet/useSelection";
 import { Clipboard, Copy, RotateCcw } from "lucide-react";
 import { useCallback } from "react";
 import { SpreadsheetData } from "../../spreadsheet.data";

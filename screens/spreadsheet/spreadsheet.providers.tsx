@@ -1,18 +1,18 @@
 import { Model } from "@/api/model";
-import { AliasesProvider } from "@/hooks/useAliases";
-import { ClipboardProvider } from "@/hooks/useClipboard";
-import { ContainerRefProvider } from "@/hooks/useContainerRef";
-import { DialogProvider } from "@/hooks/useDialog";
-import { EngineProvider } from "@/hooks/useEngine";
-import { FormulaProvider } from "@/hooks/useFormula";
-import { GraphProvider } from "@/hooks/useGraph";
-import { LambdasProvider } from "@/hooks/useLambdas";
-import { ReferenceProvider } from "@/hooks/useReference";
-import { SimulationProvider } from "@/hooks/useSimulation";
-import { SpreadsheetProvider } from "@/hooks/useSpreadsheet";
-import { StepperProvider } from "@/hooks/useStepper";
+import { AliasesProvider } from "@/hooks/spreadsheet/useAliases";
+import { ClipboardProvider } from "@/hooks/spreadsheet/useClipboard";
+import { ContainerRefProvider } from "@/hooks/misc/useContainerRef";
+import { DialogProvider } from "@/hooks/ui/useDialog";
+import { EngineProvider } from "@/hooks/engine/useEngine";
+import { FormulaProvider } from "@/hooks/spreadsheet/useFormula";
+import { GraphProvider } from "@/hooks/spreadsheet/useGraph";
+import { LambdasProvider } from "@/hooks/spreadsheet/useLambdas";
+import { ReferenceProvider } from "@/hooks/spreadsheet/useReference";
+import { SimulationProvider } from "@/hooks/spreadsheet/useSimulation";
+import { SpreadsheetProvider } from "@/hooks/engine/useSpreadsheet";
+import { StepperProvider } from "@/hooks/engine/useStepper";
 import { ReactNode } from "react";
-import { SelectionProvider } from "../../hooks/useSelection";
+import { SelectionProvider } from "../../hooks/spreadsheet/useSelection";
 
 interface SpreadsheetProvidersProps {
     project?: Model.Project;

@@ -22,8 +22,8 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table";
-import { DIALOGS, useDialog } from "@/hooks/useDialog";
-import { useLambdas } from "@/hooks/useLambdas";
+import { DIALOGS, useDialog } from "@/hooks/ui/useDialog";
+import { useLambdas } from "@/hooks/spreadsheet/useLambdas";
 import { Database, Parentheses, Plus, Trash2 } from "lucide-react";
 
 interface LambdasDialogProps {

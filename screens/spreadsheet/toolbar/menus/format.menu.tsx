@@ -6,9 +6,9 @@ import {
     MenubarShortcut,
     MenubarTrigger,
 } from "@/components/ui/menubar";
-import { useAlignment } from "@/hooks/useAlignment";
-import { useFont } from "@/hooks/useFont";
-import { useRightSidebar } from "@/hooks/useRightSidebar";
+import { useAlignment } from "@/hooks/spreadsheet/useAlignment";
+import { useFont } from "@/hooks/spreadsheet/useFont";
+import { useRightSidebar } from "@/hooks/ui/useRightSidebar";
 import {
     Bold,
     ChartColumn,

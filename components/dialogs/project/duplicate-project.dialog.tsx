@@ -1,7 +1,7 @@
 import { ClientApi } from "@/api/api.client";
 import { Model } from "@/api/model";
-import { MessageType, useMessage } from "@/hooks/useMessage";
-import { useProject } from "@/hooks/useProject";
+import { MessageType, useMessage } from "@/hooks/ui/useMessage";
+import { useProject } from "@/hooks/spreadsheet/useProject";
 import { ProjectDialog } from "./project.dialog";
 
 interface DuplicateProjectDialogProps {

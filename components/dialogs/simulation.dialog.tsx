@@ -15,11 +15,11 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Parser } from "@/engine/parser";
-import { useAliases } from "@/hooks/useAliases";
-import { useLambdas } from "@/hooks/useLambdas";
-import { useSimulation } from "@/hooks/useSimulation";
-import { useStepper } from "@/hooks/useStepper";
-import { useSyntaxHighlighting } from "@/hooks/useSyntaxHighlighting";
+import { useAliases } from "@/hooks/spreadsheet/useAliases";
+import { useLambdas } from "@/hooks/spreadsheet/useLambdas";
+import { useSimulation } from "@/hooks/spreadsheet/useSimulation";
+import { useStepper } from "@/hooks/engine/useStepper";
+import { useSyntaxHighlighting } from "@/hooks/ui/useSyntaxHighlighting";
 import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
 import { useMemo, useState } from "react";
 

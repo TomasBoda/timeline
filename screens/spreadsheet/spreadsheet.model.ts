@@ -1,5 +1,5 @@
-import { GraphCell } from "@/hooks/useGraph";
-import { Lambda } from "@/hooks/useLambdas";
+import { GraphCell } from "@/hooks/spreadsheet/useGraph";
+import { Lambda } from "@/hooks/spreadsheet/useLambdas";
 
 /** Type representing a cell ID (e.g. A1, B2, C3, ...) */
 export type CellId = `${string}${number}`;

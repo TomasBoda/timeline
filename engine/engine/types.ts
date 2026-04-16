@@ -1,5 +1,5 @@
-import { Aliases } from "@/hooks/useAliases";
-import { Lambdas } from "@/hooks/useLambdas";
+import { Aliases } from "@/hooks/spreadsheet/useAliases";
+import { Lambdas } from "@/hooks/spreadsheet/useLambdas";
 
 /** Context for constructing a spreadsheet cell */
 export type BuildContext = {

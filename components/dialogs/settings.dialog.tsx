@@ -28,8 +28,8 @@ import {
     SidebarMenuItem,
     SidebarProvider,
 } from "@/components/ui/sidebar";
-import { DIALOGS, useDialog } from "@/hooks/useDialog";
-import { MessageType, useMessage } from "@/hooks/useMessage";
+import { DIALOGS, useDialog } from "@/hooks/ui/useDialog";
+import { MessageType, useMessage } from "@/hooks/ui/useMessage";
 import { MouseEvent, useState } from "react";
 import { Button } from "../ui/button";
 import { Separator } from "../ui/separator";

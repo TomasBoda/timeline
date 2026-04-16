@@ -5,8 +5,8 @@ import { Cell, CellId } from "@/screens/spreadsheet/spreadsheet.model";
 import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
 import { useMemo } from "react";
 import { useEngine } from "./useEngine";
-import { useFormula } from "./useFormula";
-import { useSelection } from "./useSelection";
+import { useFormula } from "../spreadsheet/useFormula";
+import { useSelection } from "../spreadsheet/useSelection";
 import { useSpreadsheet } from "./useSpreadsheet";
 import { useStepper } from "./useStepper";
 

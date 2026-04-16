@@ -9,7 +9,7 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useSelection } from "@/hooks/useSelection";
+import { useSelection } from "@/hooks/spreadsheet/useSelection";
 import {
     CELL_BACKGROUNDS,
     CELL_COLORS,

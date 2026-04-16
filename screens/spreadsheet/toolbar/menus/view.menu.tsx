@@ -6,8 +6,8 @@ import {
     MenubarShortcut,
     MenubarTrigger,
 } from "@/components/ui/menubar";
-import { DIALOGS, useDialog } from "@/hooks/useDialog";
-import { useRightSidebar } from "@/hooks/useRightSidebar";
+import { DIALOGS, useDialog } from "@/hooks/ui/useDialog";
+import { useRightSidebar } from "@/hooks/ui/useRightSidebar";
 import {
     AtSign,
     ChartColumn,

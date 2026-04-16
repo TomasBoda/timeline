@@ -2,16 +2,16 @@
 
 import { Hint } from "@/components/hint.component";
 import { Button } from "@/components/ui/button";
-import { useClipboard } from "@/hooks/useClipboard";
-import { useFormula } from "@/hooks/useFormula";
-import { useSelection } from "@/hooks/useSelection";
+import { useClipboard } from "@/hooks/spreadsheet/useClipboard";
+import { useFormula } from "@/hooks/spreadsheet/useFormula";
+import { useSelection } from "@/hooks/spreadsheet/useSelection";
 import { Check, Clipboard, Copy } from "lucide-react";
 import { useCallback } from "react";
 import { toast } from "sonner";
 import { SpreadsheetData } from "../../spreadsheet.data";
 import { CellId } from "../../spreadsheet.model";
 import { SpreadsheetUtils } from "../../spreadsheet.utils";
-import { MessageType, useMessage } from "@/hooks/useMessage";
+import { MessageType, useMessage } from "@/hooks/ui/useMessage";
 
 export const ClipboardOptions = () => {
     const selection = useSelection();

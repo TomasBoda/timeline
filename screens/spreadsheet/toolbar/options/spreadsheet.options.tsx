@@ -3,8 +3,8 @@
 import { Model } from "@/api/model";
 import { Hint } from "@/components/hint.component";
 import { Button } from "@/components/ui/button";
-import { DIALOGS, useDialog } from "@/hooks/useDialog";
-import { useSelection } from "@/hooks/useSelection";
+import { DIALOGS, useDialog } from "@/hooks/ui/useDialog";
+import { useSelection } from "@/hooks/spreadsheet/useSelection";
 import { AtSign, ChartColumn, Database, Parentheses } from "lucide-react";
 
 interface SpreadsheetOptionsProps {

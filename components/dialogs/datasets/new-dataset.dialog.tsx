@@ -12,7 +12,7 @@ import {
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
-import { MessageType, useMessage } from "@/hooks/useMessage";
+import { MessageType, useMessage } from "@/hooks/ui/useMessage";
 import { Check, X } from "lucide-react";
 import { useState } from "react";
 

@@ -21,10 +21,10 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import { ValueType } from "@/engine/runtime";
-import { useEngine } from "@/hooks/useEngine";
-import { useGraph } from "@/hooks/useGraph";
-import { useSelection } from "@/hooks/useSelection";
-import { useStepper } from "@/hooks/useStepper";
+import { useEngine } from "@/hooks/engine/useEngine";
+import { useGraph } from "@/hooks/spreadsheet/useGraph";
+import { useSelection } from "@/hooks/spreadsheet/useSelection";
+import { useStepper } from "@/hooks/engine/useStepper";
 import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
 import { ChartColumn } from "lucide-react";
 import { useMemo, useState } from "react";

@@ -14,8 +14,8 @@ import {
     FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { useAliases } from "@/hooks/useAliases";
-import { useSelection } from "@/hooks/useSelection";
+import { useAliases } from "@/hooks/spreadsheet/useAliases";
+import { useSelection } from "@/hooks/spreadsheet/useSelection";
 import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
 import { useState } from "react";
 

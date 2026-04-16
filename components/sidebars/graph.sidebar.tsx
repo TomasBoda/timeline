@@ -8,11 +8,11 @@ import {
     EmptyTitle,
 } from "@/components/ui/empty";
 import { ShapeValue, ValueType } from "@/engine/runtime";
-import { useEngine } from "@/hooks/useEngine";
-import { useGraph } from "@/hooks/useGraph";
-import { useRightSidebar } from "@/hooks/useRightSidebar";
-import { useSelection } from "@/hooks/useSelection";
-import { useStepper } from "@/hooks/useStepper";
+import { useEngine } from "@/hooks/engine/useEngine";
+import { useGraph } from "@/hooks/spreadsheet/useGraph";
+import { useRightSidebar } from "@/hooks/ui/useRightSidebar";
+import { useSelection } from "@/hooks/spreadsheet/useSelection";
+import { useStepper } from "@/hooks/engine/useStepper";
 // @ts-ignore
 import { compost } from "compostjs";
 import { ChartColumn, Pin, PinOff, X } from "lucide-react";

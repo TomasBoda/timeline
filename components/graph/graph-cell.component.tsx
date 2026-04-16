@@ -1,10 +1,13 @@
 "use client";
 
 import { ShapeType, ValueType } from "@/engine/runtime";
-import { DIALOGS, useDialog } from "@/hooks/useDialog";
-import { useEngine } from "@/hooks/useEngine";
-import { GraphCell as GraphCellType, useGraph } from "@/hooks/useGraph";
-import { useStepper } from "@/hooks/useStepper";
+import { DIALOGS, useDialog } from "@/hooks/ui/useDialog";
+import { useEngine } from "@/hooks/engine/useEngine";
+import {
+    GraphCell as GraphCellType,
+    useGraph,
+} from "@/hooks/spreadsheet/useGraph";
+import { useStepper } from "@/hooks/engine/useStepper";
 import {
     CELL_HEIGHT,
     CELL_WIDTH,

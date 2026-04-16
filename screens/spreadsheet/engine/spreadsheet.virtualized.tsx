@@ -1,8 +1,8 @@
 "use client";
 
 import { List } from "@/components/list.component";
-import { CellData } from "@/hooks/useCellData";
-import { useContainerRef } from "@/hooks/useContainerRef";
+import { CellData } from "@/hooks/engine/useCellData";
+import { useContainerRef } from "@/hooks/misc/useContainerRef";
 import {
     Canvas,
     SpreadsheetCanvas,

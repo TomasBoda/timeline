@@ -1,12 +1,12 @@
 "use client";
 
 import { Input } from "@/components/ui/input";
-import { useContainerRef } from "@/hooks/useContainerRef";
-import { useEngine } from "@/hooks/useEngine";
-import { useFormula } from "@/hooks/useFormula";
-import { useSyntaxHighlighting } from "@/hooks/useSyntaxHighlighting";
+import { useContainerRef } from "@/hooks/misc/useContainerRef";
+import { useEngine } from "@/hooks/engine/useEngine";
+import { useFormula } from "@/hooks/spreadsheet/useFormula";
+import { useSyntaxHighlighting } from "@/hooks/ui/useSyntaxHighlighting";
 import { useMemo } from "react";
-import { useSelection } from "../../../hooks/useSelection";
+import { useSelection } from "../../../hooks/spreadsheet/useSelection";
 import { CELL_WIDTH, ROWS } from "../spreadsheet.constants";
 import { SpreadsheetData } from "../spreadsheet.data";
 import { SpreadsheetUtils } from "../spreadsheet.utils";
