@@ -8,14 +8,13 @@ import {
 } from "@/components/ui/menubar";
 import { useClipboard } from "@/hooks/useClipboard";
 import { useFormula } from "@/hooks/useFormula";
+import { MessageType, useMessage } from "@/hooks/useMessage";
 import { useSelection } from "@/hooks/useSelection";
-import { Check, Clipboard, Copy, RotateCcw } from "lucide-react";
+import { Clipboard, Copy, RotateCcw } from "lucide-react";
 import { useCallback } from "react";
-import { toast } from "sonner";
 import { SpreadsheetData } from "../../spreadsheet.data";
 import { CellId } from "../../spreadsheet.model";
 import { SpreadsheetUtils } from "../../spreadsheet.utils";
-import { MessageType, useMessage } from "@/hooks/useMessage";
 
 export const EditMenu = () => {
     const selection = useSelection();

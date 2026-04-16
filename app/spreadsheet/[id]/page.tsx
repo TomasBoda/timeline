@@ -15,12 +15,12 @@ export async function generateMetadata({
     const user = await ServerApi.Auth.getAuthUser();
     const project = await ServerApi.Projects.getProject(id, user?.id);
 
-    return {
-        title: project?.title
-            ? `${project.title} | Timeline`
-            : "Spreadsheet | Timeline",
-        description: project?.description ?? "The New Era Spreadsheet",
-    };
+    const title = project?.title
+        ? `${project.title} | Timeline`
+        : "Spreadsheet | Timeline";
+    const description = project?.description ?? "The New Era Spreadsheet";
+
+    return { title, description };
 }
 
 export default async function Page({ params }: PageProps) {

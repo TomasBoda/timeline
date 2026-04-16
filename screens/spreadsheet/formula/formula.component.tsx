@@ -24,14 +24,14 @@ export const Formula = () => {
         if (!selection.normalized?.start && !selection.normalized?.end)
             return "";
 
-        const startCellid = selection.normalized.start;
-        const endCellid = selection.normalized.end;
+        const startCellId = selection.normalized.start;
+        const endCellId = selection.normalized.end;
 
-        if (startCellid === endCellid) {
-            return startCellid;
+        if (startCellId === endCellId) {
+            return startCellId;
         }
 
-        return `${startCellid}:${endCellid}`;
+        return `${startCellId}:${endCellId}`;
     }, [selection.normalized]);
 
     const shiftCellDown = () => {

@@ -207,8 +207,6 @@ describe("Functions", () => {
                 A1: "= RAND()",
             });
 
-            // TODO: fix this
-            //expect(randMock).toHaveBeenCalledTimes(1);
             expectValue("A1", 0, ValueType.Number, randValue);
         });
     });
@@ -228,8 +226,6 @@ describe("Functions", () => {
                 A1: `= RANDBETWEEN(${minValue}, ${maxValue})`,
             });
 
-            // TODO: fix this
-            //expect(randMock).toHaveBeenCalledTimes(1);
             expectValue("A1", 0, ValueType.Number, result);
         });
     });
@@ -247,8 +243,6 @@ describe("Functions", () => {
                 A1: `= CHOICE(${values.join(", ")})`,
             });
 
-            // TODO: fix this
-            //expect(choiceMock).toHaveBeenCalledTimes(1);
             expectValue("A1", 0, ValueType.Number, values[index]);
         });
     });

@@ -39,6 +39,12 @@ export interface Scroll {
     y: number;
 }
 
+/** Type representing the width and height of the spreadsheet container in pixels */
+interface ContainerSize {
+    width: number;
+    height: number;
+}
+
 /**
  * Hook that calculates the current width and height of the spreadsheet container in pixels
  * @returns current width and height of the spreadsheet container in pixels
@@ -46,7 +52,10 @@ export interface Scroll {
 const useContainerSize = () => {
     const { spreadsheetRef } = useContainerRef();
 
-    const [containerSize, setContainerSize] = useState({ width: 0, height: 0 });
+    const [size, setSize] = useState<ContainerSize>({
+        width: 0,
+        height: 0,
+    });
 
     const updateContainerSize = useCallback(() => {
         const container = spreadsheetRef.current;
@@ -55,7 +64,7 @@ const useContainerSize = () => {
         const width = container.clientWidth;
         const height = container.clientHeight;
 
-        setContainerSize({ width, height });
+        setSize({ width, height });
     }, [spreadsheetRef]);
 
     useEffect(() => {
@@ -64,11 +73,12 @@ const useContainerSize = () => {
         return () => window.removeEventListener("resize", updateContainerSize);
     }, [updateContainerSize]);
 
-    return containerSize;
+    return { size };
 };
 
 interface UseCanvasesProps {
     scroll: Scroll;
+    size: ContainerSize;
 }
 
 /**
@@ -76,9 +86,7 @@ interface UseCanvasesProps {
  * @param scroll horizontal and vertical scroll position inside the spreadsheet container
  * @returns canvases that should be rendered onto the virtualized spreadsheet
  */
-const useCanvases = ({ scroll }: UseCanvasesProps) => {
-    const size = useContainerSize();
-
+const useCanvases = ({ scroll, size }: UseCanvasesProps) => {
     const indexes = useMemo(() => {
         // if the container is not yet mounted, no canvases are rendered
         if (size.width === 0 || size.height === 0) return undefined;
@@ -134,10 +142,6 @@ const useCanvases = ({ scroll }: UseCanvasesProps) => {
                     row: j,
                     col: i,
                     index: j * HORIZONTAL_CANVAS_COUNT + i,
-                    top: j * CANVAS_HEIGHT,
-                    left: i * CANVAS_WIDTH,
-                    width: CANVAS_WIDTH,
-                    height: CANVAS_HEIGHT,
                 };
 
                 canvasesInViewport.push(canvas);
@@ -152,6 +156,7 @@ const useCanvases = ({ scroll }: UseCanvasesProps) => {
 
 interface UseCellsProps {
     scroll: Scroll;
+    size: ContainerSize;
     data: CellData[];
 }
 
@@ -161,9 +166,7 @@ interface UseCellsProps {
  * @param data cell data
  * @returns cells that should be rendered onto the virtualized spreadsheet
  */
-const useCells = ({ scroll, data }: UseCellsProps) => {
-    const size = useContainerSize();
-
+const useCells = ({ scroll, size, data }: UseCellsProps) => {
     // calculates the start and end indexes of rows and columns that are visible in the viewport
     // takes into consideration a buffer of cells to render before and after the visible range
     const visibleRange = useMemo(() => {
@@ -277,11 +280,12 @@ export const VirtualizedSpreadsheet = ({
     onMouseUp,
 }: VirtualizedSpreadsheetProps) => {
     const { spreadsheetRef } = useContainerRef();
+    const { size } = useContainerSize();
 
     const [scroll, setScroll] = useState<Scroll>({ x: 0, y: 0 });
 
-    const { canvases } = useCanvases({ scroll });
-    const { cells } = useCells({ scroll, data });
+    const { canvases } = useCanvases({ scroll, size });
+    const { cells } = useCells({ scroll, size, data });
 
     const onSpreadsheetScroll = (event: UIEvent<HTMLDivElement>) => {
         const { scrollTop, scrollLeft } = event.currentTarget;

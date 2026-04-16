@@ -2,9 +2,7 @@ import { Observable, Subject } from "rxjs";
 import { GENERIC_CELL } from "./spreadsheet.constants";
 import { Cell, CellId, SpreadsheetDataType } from "./spreadsheet.model";
 
-/**
- * Class that holds the spreadsheet cells and their contents (formula, styling, ...)
- */
+/** Class that holds the spreadsheet cells and their contents (formula, styling, ...) */
 export class SpreadsheetData {
     // object holding the spreadsheet data
     private static data: SpreadsheetDataType = {};
