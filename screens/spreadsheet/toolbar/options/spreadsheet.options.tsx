@@ -45,7 +45,13 @@ export const SpreadsheetOptions = ({
 
     return (
         <>
-            <Hint label="Create graph">
+            <Hint
+                label={
+                    isCreateGraphDisabled
+                        ? "Select a range of cells to create a graph"
+                        : "Create graph"
+                }
+            >
                 <Button
                     variant="ghost"
                     size="icon-sm"

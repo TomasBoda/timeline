@@ -12,11 +12,11 @@ import { useEngine } from "@/hooks/engine/useEngine";
 import { useSpreadsheet } from "@/hooks/engine/useSpreadsheet";
 import { useStepper } from "@/hooks/engine/useStepper";
 import { useContainerRef } from "@/hooks/general/useContainerRef";
+import { MessageType, useMessage } from "@/hooks/general/useMessage";
 import { useClipboard } from "@/hooks/spreadsheet/useClipboard";
 import { useFormula } from "@/hooks/spreadsheet/useFormula";
 import { useKeystrokes } from "@/hooks/spreadsheet/useKeystrokes";
 import { useSelection } from "@/hooks/spreadsheet/useSelection";
-import { MessageType, useMessage } from "@/hooks/general/useMessage";
 import { useCallback, useEffect } from "react";
 import { SpreadsheetCell } from "./spreadsheet.cell";
 import {
@@ -52,13 +52,6 @@ export const Spreadsheet = ({ user, project, datasets }: SpreadsheetProps) => {
     const selectedCellId = selection.selection?.start;
 
     useEffect(() => {
-        if (!formula.isFocused) return;
-        if (!selectedCellId) return;
-        const cellId = selectedCellId;
-        SpreadsheetData.update(cellId, { formula: formula.value });
-    }, [formula.isFocused, formula.value, selectedCellId]);
-
-    useEffect(() => {
         if (!selectedCellId) return;
         const cellId = selectedCellId;
         const formulaValue = SpreadsheetData.get(cellId).formula;
@@ -85,6 +78,10 @@ export const Spreadsheet = ({ user, project, datasets }: SpreadsheetProps) => {
 
             formula.setValue(value);
 
+            if (selectedCellId) {
+                SpreadsheetData.update(selectedCellId, { formula: value });
+            }
+
             requestAnimationFrame(() => {
                 formula.focus();
 
@@ -100,6 +97,11 @@ export const Spreadsheet = ({ user, project, datasets }: SpreadsheetProps) => {
 
     const onClick = useCallback(
         (cellId: CellId) => {
+            // build and evaluate previously selected cell
+            if (selectedCellId) {
+                engine.build([selectedCellId]);
+            }
+
             // needs to be here to focus the container again on cell click
             requestAnimationFrame(() => {
                 containerRef.current?.focus();
@@ -115,6 +117,7 @@ export const Spreadsheet = ({ user, project, datasets }: SpreadsheetProps) => {
         },
         // eslint-disable-next-line react-hooks/exhaustive-deps
         [
+            selectedCellId,
             spreadsheet.data,
             formula,
             containerRef,

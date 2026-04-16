@@ -8,7 +8,9 @@ interface HintProps {
 
 export const Hint = ({ label, children }: HintProps) => (
     <Tooltip delayDuration={500}>
-        <TooltipTrigger asChild>{children}</TooltipTrigger>
+        <TooltipTrigger asChild>
+            <span>{children}</span>
+        </TooltipTrigger>
         <TooltipContent>{label}</TooltipContent>
     </Tooltip>
 );

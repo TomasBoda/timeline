@@ -6,9 +6,9 @@ import { CELL_WIDTH, ROWS } from "@/core/rendering-engine";
 import { SpreadsheetUtils } from "@/core/utils";
 import { useEngine } from "@/hooks/engine/useEngine";
 import { useContainerRef } from "@/hooks/general/useContainerRef";
+import { useSyntaxHighlighting } from "@/hooks/general/useSyntaxHighlighting";
 import { useFormula } from "@/hooks/spreadsheet/useFormula";
 import { useSelection } from "@/hooks/spreadsheet/useSelection";
-import { useSyntaxHighlighting } from "@/hooks/general/useSyntaxHighlighting";
 import { useMemo } from "react";
 
 export const Formula = () => {
@@ -33,6 +33,16 @@ export const Formula = () => {
 
         return `${startCellId}:${endCellId}`;
     }, [selection.normalized]);
+
+    const onFormulaChange = (value: string) => {
+        formula.setValue(value);
+
+        const selectedCellId = selection.selection?.start;
+
+        if (selectedCellId) {
+            SpreadsheetData.update(selectedCellId, { formula: value });
+        }
+    };
 
     const shiftCellDown = () => {
         if (!selection.normalized?.start || !selection.normalized?.end) return;
@@ -102,7 +112,7 @@ export const Formula = () => {
                     type="text"
                     // eslint-disable-next-line react-hooks/refs
                     value={formula.value}
-                    onChange={(e) => formula.setValue(e.target.value)}
+                    onChange={(e) => onFormulaChange(e.target.value)}
                     onKeyDown={onKeyDown}
                     placeholder="fx"
                     className="caret-primary absolute top-0 left-0 w-full rounded-none border-0 border-b bg-transparent font-mono text-transparent shadow-none"

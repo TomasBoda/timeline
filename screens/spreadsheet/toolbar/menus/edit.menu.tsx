@@ -9,10 +9,11 @@ import {
 import { SpreadsheetData } from "@/core/data";
 import { CellId } from "@/core/types";
 import { SpreadsheetUtils } from "@/core/utils";
+import { useEngine } from "@/hooks/engine/useEngine";
+import { MessageType, useMessage } from "@/hooks/general/useMessage";
 import { useClipboard } from "@/hooks/spreadsheet/useClipboard";
 import { useFormula } from "@/hooks/spreadsheet/useFormula";
 import { useSelection } from "@/hooks/spreadsheet/useSelection";
-import { MessageType, useMessage } from "@/hooks/general/useMessage";
 import { Clipboard, Copy, RotateCcw } from "lucide-react";
 import { useCallback } from "react";
 
@@ -21,6 +22,7 @@ export const EditMenu = () => {
     const clipboard = useClipboard();
     const formula = useFormula();
     const message = useMessage();
+    const engine = useEngine();
 
     const onCopyClick = useCallback(() => {
         if (!selection.normalized?.start || !selection.normalized?.end) return;
@@ -46,8 +48,9 @@ export const EditMenu = () => {
     const onPasteClick = useCallback(() => {
         if (!selection.normalized?.start) return;
         const cellId = selection.normalized.start;
-        clipboard.paste(cellId);
+        const pastedCells = clipboard.paste(cellId);
         formula.setValue(SpreadsheetData.get(cellId).formula ?? "");
+        engine.build(pastedCells);
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [selection.normalized?.start]);
 
