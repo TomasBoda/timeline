@@ -1,6 +1,6 @@
 import { ClientApi } from "@/api/api.client";
 import { Model } from "@/api/model";
-import { MessageType, useMessage } from "@/hooks/ui/useMessage";
+import { MessageType, useMessage } from "@/hooks/general/useMessage";
 import { useProject } from "@/hooks/spreadsheet/useProject";
 import { ProjectDialog } from "./project.dialog";
 

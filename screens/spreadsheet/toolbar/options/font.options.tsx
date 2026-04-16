@@ -10,9 +10,9 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
+import { FONT_SIZES } from "@/core/constants";
 import { useFont } from "@/hooks/spreadsheet/useFont";
 import { Bold, Italic, Underline } from "lucide-react";
-import { FONT_SIZES } from "../../spreadsheet.constants";
 
 export const FontOptions = () => {
     const font = useFont();

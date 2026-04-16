@@ -16,7 +16,10 @@ import {
     SidebarMenuItem,
     SidebarProvider,
 } from "@/components/ui/sidebar";
-import { FunctionInfo, FUNCTIONS_INFO_LIST } from "@/engine/functions";
+import {
+    FunctionInfo,
+    FUNCTIONS_INFO_LIST,
+} from "@/core/spreadsheet-engine/functions";
 import { Utils } from "@/utils/utils";
 import { useMemo, useState } from "react";
 

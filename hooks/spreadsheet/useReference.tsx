@@ -1,12 +1,9 @@
 "use client";
 
-import {
-    CELL_HEIGHT,
-    CELL_WIDTH,
-    REFERENCE_COLORS,
-} from "@/screens/spreadsheet/spreadsheet.constants";
-import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
-import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
+import { REFERENCE_COLORS } from "@/core/constants";
+import { CELL_HEIGHT, CELL_WIDTH } from "@/core/rendering-engine";
+import { CellId } from "@/core/types";
+import { SpreadsheetUtils } from "@/core/utils";
 import {
     createContext,
     ReactNode,
@@ -14,9 +11,9 @@ import {
     useContext,
     useMemo,
 } from "react";
+import { useSpreadsheet } from "../engine/useSpreadsheet";
 import { useFormula } from "./useFormula";
 import { useSelection } from "./useSelection";
-import { useSpreadsheet } from "../engine/useSpreadsheet";
 
 type ReferenceContextType = {
     references?: Map<string, string>;

@@ -1,6 +1,6 @@
 import { ServerApi } from "@/api/api.server";
-import { DialogProvider } from "@/hooks/ui/useDialog";
-import { ProjectsScreen } from "@/screens/projects/projects.screen";
+import { DialogProvider } from "@/hooks/general/useDialog";
+import { ProjectsScreen } from "@/screens/projects";
 import { Metadata } from "next";
 import { redirect } from "next/navigation";
 

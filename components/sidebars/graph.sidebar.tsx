@@ -7,12 +7,12 @@ import {
     EmptyMedia,
     EmptyTitle,
 } from "@/components/ui/empty";
-import { ShapeValue, ValueType } from "@/engine/runtime";
+import { ShapeValue, ValueType } from "@/core/spreadsheet-engine/runtime";
 import { useEngine } from "@/hooks/engine/useEngine";
-import { useGraph } from "@/hooks/spreadsheet/useGraph";
-import { useRightSidebar } from "@/hooks/ui/useRightSidebar";
-import { useSelection } from "@/hooks/spreadsheet/useSelection";
 import { useStepper } from "@/hooks/engine/useStepper";
+import { useGraph } from "@/hooks/spreadsheet/useGraph";
+import { useSelection } from "@/hooks/spreadsheet/useSelection";
+import { useRightSidebar } from "@/hooks/general/useRightSidebar";
 // @ts-ignore
 import { compost } from "compostjs";
 import { ChartColumn, Pin, PinOff, X } from "lucide-react";

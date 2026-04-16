@@ -3,7 +3,7 @@
 import { Model } from "@/api/model";
 import { Hint } from "@/components/hint.component";
 import { Button } from "@/components/ui/button";
-import { DIALOGS, useDialog } from "@/hooks/ui/useDialog";
+import { DIALOGS, useDialog } from "@/hooks/general/useDialog";
 import { useSelection } from "@/hooks/spreadsheet/useSelection";
 import { AtSign, ChartColumn, Database, Parentheses } from "lucide-react";
 

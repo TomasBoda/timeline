@@ -1,17 +1,19 @@
 "use client";
 
-import { Value, ValueType } from "@/engine/runtime";
-import { Cell, CellId } from "@/screens/spreadsheet/spreadsheet.model";
-import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
+import { Value, ValueType } from "@/core/spreadsheet-engine/runtime";
+import { Cell, CellId } from "@/core/types";
+import { SpreadsheetUtils } from "@/core/utils";
 import { useMemo } from "react";
-import { useEngine } from "./useEngine";
 import { useFormula } from "../spreadsheet/useFormula";
 import { useSelection } from "../spreadsheet/useSelection";
+import { useEngine } from "./useEngine";
 import { useSpreadsheet } from "./useSpreadsheet";
 import { useStepper } from "./useStepper";
 
 /** Type representing a cell data */
 export interface CellData {
+    /** Cell ID */
+    cellId: CellId;
     /** Row index of the cell */
     ri: number;
     /** Column index of the cell */
@@ -71,6 +73,7 @@ export const useCellData = (): CellData[] => {
                 : (formattedValue ?? formulaValue ?? "");
 
             return {
+                cellId,
                 ri,
                 ci,
                 value,

@@ -1,5 +1,5 @@
 import { Separator } from "@/components/ui/separator";
-import { FUNCTIONS_INFO_LIST } from "@/engine/functions";
+import { FUNCTIONS_INFO_LIST } from "@/core/spreadsheet-engine/functions";
 import React, { useMemo } from "react";
 import {
     CodeBlock,

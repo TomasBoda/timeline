@@ -1,18 +1,15 @@
 "use client";
 
-import { ShapeType, ValueType } from "@/engine/runtime";
-import { DIALOGS, useDialog } from "@/hooks/ui/useDialog";
+import { CELL_HEIGHT, CELL_WIDTH } from "@/core/rendering-engine";
+import { ShapeType, ValueType } from "@/core/spreadsheet-engine/runtime";
+import { SpreadsheetUtils } from "@/core/utils";
 import { useEngine } from "@/hooks/engine/useEngine";
+import { useStepper } from "@/hooks/engine/useStepper";
 import {
     GraphCell as GraphCellType,
     useGraph,
 } from "@/hooks/spreadsheet/useGraph";
-import { useStepper } from "@/hooks/engine/useStepper";
-import {
-    CELL_HEIGHT,
-    CELL_WIDTH,
-} from "@/screens/spreadsheet/spreadsheet.constants";
-import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
+import { DIALOGS, useDialog } from "@/hooks/general/useDialog";
 import { useEffect, useMemo } from "react";
 // @ts-ignore
 import { compost } from "compostjs";

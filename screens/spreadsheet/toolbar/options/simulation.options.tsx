@@ -3,9 +3,9 @@
 import { Hint } from "@/components/hint.component";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { DIALOGS, useDialog } from "@/hooks/ui/useDialog";
-import { useSimulation } from "@/hooks/spreadsheet/useSimulation";
 import { useStepper } from "@/hooks/engine/useStepper";
+import { useSimulation } from "@/hooks/spreadsheet/useSimulation";
+import { DIALOGS, useDialog } from "@/hooks/general/useDialog";
 import {
     ArrowLeft,
     ArrowRight,

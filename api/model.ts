@@ -1,4 +1,4 @@
-import { ProjectData } from "@/screens/spreadsheet/spreadsheet.model";
+import { ProjectData } from "@/core/types";
 
 /**  Module for the API types */
 export namespace Model {

@@ -1,9 +1,9 @@
+import { GENERIC_CELL } from "@/core/constants";
+import { SpreadsheetData } from "@/core/data";
 import {
     SpreadsheetProvider,
     useSpreadsheet,
 } from "@/hooks/engine/useSpreadsheet";
-import { GENERIC_CELL } from "@/screens/spreadsheet/spreadsheet.constants";
-import { SpreadsheetData } from "@/screens/spreadsheet/spreadsheet.data";
 import { act, renderHook } from "@testing-library/react";
 import { ReactNode } from "react";
 

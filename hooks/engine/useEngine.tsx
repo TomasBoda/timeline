@@ -1,10 +1,15 @@
 "use client";
 
-import { Engine, GRAPH } from "@/engine/engine";
-import { Expression, Parser } from "@/engine/parser";
-import { DataContext, Runtime, Value, ValueType } from "@/engine/runtime";
-import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
-import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
+import { Engine, GRAPH } from "@/core/spreadsheet-engine/engine";
+import { Expression, Parser } from "@/core/spreadsheet-engine/parser";
+import {
+    DataContext,
+    Runtime,
+    Value,
+    ValueType,
+} from "@/core/spreadsheet-engine/runtime";
+import { CellId } from "@/core/types";
+import { SpreadsheetUtils } from "@/core/utils";
 import {
     createContext,
     ReactNode,

@@ -1,5 +1,5 @@
-import { DATASETS } from "@/engine/datasets";
-import { ProjectData } from "@/screens/spreadsheet/spreadsheet.model";
+import { DATASETS } from "@/core/spreadsheet-engine/datasets";
+import { ProjectData } from "@/core/types";
 import { getClientSupabase } from "@/utils/supabase/client";
 import { Model } from "./model";
 

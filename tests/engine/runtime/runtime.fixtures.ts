@@ -1,4 +1,4 @@
-import { ValueType } from "@/engine/runtime";
+import { ValueType } from "@/core/spreadsheet-engine/runtime";
 
 export const NUMERIC_LITERALS = [
     {

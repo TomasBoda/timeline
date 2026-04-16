@@ -14,9 +14,9 @@ import {
     FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { CellId } from "@/core/types";
 import { useAliases } from "@/hooks/spreadsheet/useAliases";
 import { useSelection } from "@/hooks/spreadsheet/useSelection";
-import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
 import { useState } from "react";
 
 interface NewAliasDialogProps {

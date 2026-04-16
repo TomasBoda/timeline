@@ -1,11 +1,11 @@
 "use client";
 
-import { SpreadsheetData } from "@/screens/spreadsheet/spreadsheet.data";
-import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
-import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
+import { SpreadsheetData } from "@/core/data";
+import { CellId, TextAlign } from "@/core/types";
+import { SpreadsheetUtils } from "@/core/utils";
 import { useMemo } from "react";
-import { useSelection } from "./useSelection";
 import { useSpreadsheet } from "../engine/useSpreadsheet";
+import { useSelection } from "./useSelection";
 
 /** Hook that manages the alignment of spreadsheet cells */
 export const useAlignment = () => {
@@ -35,7 +35,7 @@ export const useAlignment = () => {
         return new Set(alignments).size > 1 ? undefined : alignments[0];
     }, [selectedCells, spreadsheet.data]);
 
-    const onAlignmentChange = (value: "left" | "center" | "right") => {
+    const onAlignmentChange = (value: TextAlign) => {
         for (const cellId of selectedCells) {
             SpreadsheetData.update(cellId, { align: value });
         }

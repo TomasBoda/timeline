@@ -14,13 +14,13 @@ import {
     FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Parser } from "@/engine/parser";
+import { Parser } from "@/core/spreadsheet-engine/parser";
+import { SpreadsheetUtils } from "@/core/utils";
+import { useStepper } from "@/hooks/engine/useStepper";
 import { useAliases } from "@/hooks/spreadsheet/useAliases";
 import { useLambdas } from "@/hooks/spreadsheet/useLambdas";
 import { useSimulation } from "@/hooks/spreadsheet/useSimulation";
-import { useStepper } from "@/hooks/engine/useStepper";
-import { useSyntaxHighlighting } from "@/hooks/ui/useSyntaxHighlighting";
-import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
+import { useSyntaxHighlighting } from "@/hooks/general/useSyntaxHighlighting";
 import { useMemo, useState } from "react";
 
 interface SimulationDialogProps {

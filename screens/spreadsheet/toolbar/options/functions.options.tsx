@@ -2,7 +2,7 @@
 
 import { Hint } from "@/components/hint.component";
 import { Button } from "@/components/ui/button";
-import { DIALOGS, useDialog } from "@/hooks/ui/useDialog";
+import { DIALOGS, useDialog } from "@/hooks/general/useDialog";
 import { Sigma } from "lucide-react";
 
 export const FunctionsOptions = () => {

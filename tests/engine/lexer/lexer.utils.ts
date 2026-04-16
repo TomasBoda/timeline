@@ -1,4 +1,4 @@
-import { Lexer, Token, TokenType } from "@/engine/lexer";
+import { Lexer, Token, TokenType } from "@/core/spreadsheet-engine/lexer";
 
 export const expectTokens = (formula: string, tokens: Token[]) => {
     const actualTokens = new Lexer().tokenize(formula);

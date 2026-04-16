@@ -1,6 +1,6 @@
 "use client";
 
-import { DEFAULT_SPEED } from "@/screens/spreadsheet/spreadsheet.constants";
+import { DEFAULT_SPEED } from "@/core/constants";
 import {
     createContext,
     ReactNode,

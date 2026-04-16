@@ -1,5 +1,5 @@
 import { ServerApi } from "@/api/api.server";
-import { SpreadsheetScreen } from "@/screens/spreadsheet/spreadsheet.screen";
+import { SpreadsheetScreen } from "@/screens/spreadsheet";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {

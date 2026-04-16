@@ -1,8 +1,8 @@
-import { Engine, GRAPH } from "@/engine/engine";
-import { ValueType } from "@/engine/runtime";
+import { SpreadsheetData } from "@/core/data";
+import { Engine, GRAPH } from "@/core/spreadsheet-engine/engine";
+import { ValueType } from "@/core/spreadsheet-engine/runtime";
+import { CellId } from "@/core/types";
 import { Values } from "@/hooks/engine/useEngine";
-import { SpreadsheetData } from "@/screens/spreadsheet/spreadsheet.data";
-import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
 
 type SpreadsheetState = Record<CellId, string>;
 

@@ -1,4 +1,4 @@
-import { IndexScreen } from "@/screens/index/index.screen";
+import { IndexScreen } from "@/screens/index";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {

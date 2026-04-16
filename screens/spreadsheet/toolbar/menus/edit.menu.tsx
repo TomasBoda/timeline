@@ -6,15 +6,15 @@ import {
     MenubarShortcut,
     MenubarTrigger,
 } from "@/components/ui/menubar";
+import { SpreadsheetData } from "@/core/data";
+import { CellId } from "@/core/types";
+import { SpreadsheetUtils } from "@/core/utils";
 import { useClipboard } from "@/hooks/spreadsheet/useClipboard";
 import { useFormula } from "@/hooks/spreadsheet/useFormula";
-import { MessageType, useMessage } from "@/hooks/ui/useMessage";
 import { useSelection } from "@/hooks/spreadsheet/useSelection";
+import { MessageType, useMessage } from "@/hooks/general/useMessage";
 import { Clipboard, Copy, RotateCcw } from "lucide-react";
 import { useCallback } from "react";
-import { SpreadsheetData } from "../../spreadsheet.data";
-import { CellId } from "../../spreadsheet.model";
-import { SpreadsheetUtils } from "../../spreadsheet.utils";
 
 export const EditMenu = () => {
     const selection = useSelection();

@@ -20,12 +20,12 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
-import { ValueType } from "@/engine/runtime";
+import { ValueType } from "@/core/spreadsheet-engine/runtime";
+import { CellId } from "@/core/types";
 import { useEngine } from "@/hooks/engine/useEngine";
+import { useStepper } from "@/hooks/engine/useStepper";
 import { useGraph } from "@/hooks/spreadsheet/useGraph";
 import { useSelection } from "@/hooks/spreadsheet/useSelection";
-import { useStepper } from "@/hooks/engine/useStepper";
-import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
 import { ChartColumn } from "lucide-react";
 import { useMemo, useState } from "react";
 import { List } from "../list.component";

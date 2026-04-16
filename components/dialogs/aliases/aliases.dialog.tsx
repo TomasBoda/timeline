@@ -22,8 +22,8 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table";
+import { DIALOGS, useDialog } from "@/hooks/general/useDialog";
 import { useAliases } from "@/hooks/spreadsheet/useAliases";
-import { DIALOGS, useDialog } from "@/hooks/ui/useDialog";
 import { AtSign, Database, Plus, Trash2 } from "lucide-react";
 
 interface AliasesDialogProps {

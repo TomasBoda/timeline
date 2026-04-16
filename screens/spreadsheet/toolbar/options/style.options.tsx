@@ -9,14 +9,11 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { SpreadsheetData } from "@/core/data";
+import { CellId } from "@/core/types";
+import { SpreadsheetUtils } from "@/core/utils";
 import { useSelection } from "@/hooks/spreadsheet/useSelection";
-import {
-    CELL_BACKGROUNDS,
-    CELL_COLORS,
-} from "@/screens/spreadsheet/spreadsheet.constants";
-import { SpreadsheetData } from "@/screens/spreadsheet/spreadsheet.data";
-import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
-import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
+import { CELL_BACKGROUNDS, CELL_COLORS } from "@/core/constants";
 import { PaintBucket, Type } from "lucide-react";
 import { useMemo } from "react";
 

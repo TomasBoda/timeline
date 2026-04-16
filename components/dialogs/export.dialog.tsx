@@ -9,12 +9,12 @@ import {
 } from "@/components/ui/dialog";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { ProjectData } from "@/core/types";
+import { useSpreadsheet } from "@/hooks/engine/useSpreadsheet";
 import { useAliases } from "@/hooks/spreadsheet/useAliases";
 import { useGraph } from "@/hooks/spreadsheet/useGraph";
 import { useLambdas } from "@/hooks/spreadsheet/useLambdas";
 import { useSimulation } from "@/hooks/spreadsheet/useSimulation";
-import { useSpreadsheet } from "@/hooks/engine/useSpreadsheet";
-import { ProjectData } from "@/screens/spreadsheet/spreadsheet.model";
 import { useState } from "react";
 
 interface ExportDialogProps {

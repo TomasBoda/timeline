@@ -1,8 +1,10 @@
+"use client";
+
 import { Model } from "@/api/model";
 import { useCallback, useEffect } from "react";
-import { DIALOGS, useDialog } from "../ui/useDialog";
+import { DIALOGS, useDialog } from "../general/useDialog";
 import { useFont } from "./useFont";
-import { useRightSidebar } from "../ui/useRightSidebar";
+import { useRightSidebar } from "../general/useRightSidebar";
 import { useStepper } from "../engine/useStepper";
 
 interface UseKeystrokesProps {

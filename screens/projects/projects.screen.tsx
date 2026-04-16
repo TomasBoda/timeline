@@ -17,7 +17,7 @@ import {
     EmptyTitle,
 } from "@/components/ui/empty";
 import { Separator } from "@/components/ui/separator";
-import { DIALOGS, useDialog } from "@/hooks/ui/useDialog";
+import { DIALOGS, useDialog } from "@/hooks/general/useDialog";
 import { Utils } from "@/utils/utils";
 import {
     ArrowLeft,

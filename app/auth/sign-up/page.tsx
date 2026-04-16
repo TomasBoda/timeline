@@ -1,4 +1,4 @@
-import { SignUpScreen } from "@/screens/auth/sign-up.screen";
+import { SignUpScreen } from "@/screens/auth";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {

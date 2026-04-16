@@ -1,4 +1,4 @@
-import { ValueType } from "@/engine/runtime";
+import { ValueType } from "@/core/spreadsheet-engine/runtime";
 import {
     ADDITIVE_BINARY_EXPRESSIONS,
     BINARY_EXPRESSIONS,

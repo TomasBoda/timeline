@@ -9,7 +9,7 @@ import {
     DialogTitle,
 } from "@/components/ui/dialog";
 import { Spinner } from "@/components/ui/spinner";
-import { MessageType, useMessage } from "@/hooks/ui/useMessage";
+import { MessageType, useMessage } from "@/hooks/general/useMessage";
 import { useState } from "react";
 
 export const SignOutDialog = () => {

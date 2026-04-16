@@ -7,7 +7,7 @@ import {
     MenubarShortcut,
     MenubarTrigger,
 } from "@/components/ui/menubar";
-import { DIALOGS, useDialog } from "@/hooks/ui/useDialog";
+import { DIALOGS, useDialog } from "@/hooks/general/useDialog";
 import { Download, Plus, Save, Settings, Upload } from "lucide-react";
 
 interface FileMenuProps {

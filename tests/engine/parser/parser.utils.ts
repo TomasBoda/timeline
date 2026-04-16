@@ -14,11 +14,11 @@ import {
     StringLiteral,
     TimeReference,
     UnaryExpression,
-} from "@/engine/parser";
+} from "@/core/spreadsheet-engine/parser";
+import { CellId } from "@/core/types";
+import { SpreadsheetUtils } from "@/core/utils";
 import { Aliases } from "@/hooks/spreadsheet/useAliases";
 import { Lambdas } from "@/hooks/spreadsheet/useLambdas";
-import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
-import { SpreadsheetUtils } from "@/screens/spreadsheet/spreadsheet.utils";
 
 export const expectParse = (
     formula: string,

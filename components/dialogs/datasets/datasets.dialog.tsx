@@ -23,11 +23,11 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table";
-import { DIALOGS, useDialog } from "@/hooks/ui/useDialog";
-import { MessageType, useMessage } from "@/hooks/ui/useMessage";
+import { DIALOGS, useDialog } from "@/hooks/general/useDialog";
+import { MessageType, useMessage } from "@/hooks/general/useMessage";
+
 import { Database, Download, Plus, Trash2 } from "lucide-react";
 import Papa from "papaparse";
-import { useEffect } from "react";
 
 interface DatasetsDialogProps {
     user?: Model.User;

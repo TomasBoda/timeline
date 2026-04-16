@@ -1,7 +1,7 @@
-import { LANGUAGE_GRAMMAR } from "@/engine/language";
+import { LANGUAGE_GRAMMAR } from "@/core/spreadsheet-engine/language";
 import "@/styles/syntax-highlighting.css";
-import Prism from "prismjs";
 import { clsx, type ClassValue } from "clsx";
+import Prism from "prismjs";
 import { twMerge } from "tailwind-merge";
 
 Prism.languages.spreadsheet = LANGUAGE_GRAMMAR;

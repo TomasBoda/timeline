@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useLambdas } from "@/hooks/spreadsheet/useLambdas";
-import { useSyntaxHighlighting } from "@/hooks/ui/useSyntaxHighlighting";
+import { useSyntaxHighlighting } from "@/hooks/general/useSyntaxHighlighting";
 import { Parentheses, Plus, X } from "lucide-react";
 import { useState } from "react";
 

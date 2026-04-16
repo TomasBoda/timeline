@@ -1,6 +1,6 @@
 "use client";
 
-import { CellId } from "@/screens/spreadsheet/spreadsheet.model";
+import { CellId } from "@/core/types";
 import {
     createContext,
     ReactNode,

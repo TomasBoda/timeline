@@ -1,0 +1,99 @@
+"use client";
+
+import { LANGUAGE_GRAMMAR } from "@/core/spreadsheet-engine/language";
+import { CellId } from "@/core/types";
+import { SpreadsheetUtils } from "@/core/utils";
+import "@/styles/syntax-highlighting.css";
+import Prism from "prismjs";
+import { useMemo } from "react";
+import { useFormula } from "../spreadsheet/useFormula";
+import { useReference } from "../spreadsheet/useReference";
+import { useSelection } from "../spreadsheet/useSelection";
+
+Prism.languages.spreadsheet = LANGUAGE_GRAMMAR;
+
+interface UseSyntaxHighlightingProps {
+    value: string;
+}
+
+export const useSyntaxHighlighting = ({
+    value,
+}: UseSyntaxHighlightingProps) => {
+    const formula = useFormula();
+    const selection = useSelection();
+    const { references } = useReference();
+
+    const highlighted = Prism.highlight(
+        value,
+        Prism.languages.spreadsheet,
+        "spreadsheet",
+    );
+
+    const isCell = (element: Element) => element.classList.contains("cell");
+    const isRange = (element: Element) => element.classList.contains("range");
+
+    const getPureCellId = (cellId: string): CellId | undefined => {
+        const cellCoords = SpreadsheetUtils.parseCellLiteral(cellId);
+        if (!cellCoords) return undefined;
+
+        return SpreadsheetUtils.cellCoordsToId(cellCoords);
+    };
+
+    const getPureCellRangeId = (cellRangeId: string): string => {
+        const [startCellId, endCellId] = cellRangeId.split(":");
+        return `${getPureCellId(startCellId)}:${getPureCellId(endCellId)}`;
+    };
+
+    const setElementColor = (element: Element, color: string) => {
+        element.setAttribute("style", "color: " + color);
+    };
+
+    const highlightReferences = (
+        elements: NodeListOf<Element>,
+        references: Map<string, string>,
+    ) => {
+        for (const element of elements) {
+            if (isCell(element)) {
+                const cellId = getPureCellId(element.textContent);
+                if (!cellId) continue;
+
+                if (references.has(cellId)) {
+                    setElementColor(element, references.get(cellId)!);
+                }
+
+                continue;
+            }
+
+            if (isRange(element)) {
+                const cellRangeId = getPureCellRangeId(element.textContent);
+
+                if (references.has(cellRangeId)) {
+                    setElementColor(element, references.get(cellRangeId)!);
+                }
+
+                continue;
+            }
+        }
+    };
+
+    const highlightedWithReference = useMemo(() => {
+        if (!formula.isFocused) return highlighted;
+        if (!references) return highlighted;
+        if (typeof window === "undefined") return highlighted;
+
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(highlighted, "text/html");
+        const elements = doc.querySelectorAll("span.cell, span.range");
+
+        highlightReferences(elements, references);
+
+        return doc.body.innerHTML;
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [highlighted, formula.isFocused, selection.selectedCell, references]);
+
+    if (!value.trim().startsWith("=")) {
+        return { highlighted: value };
+    }
+
+    return { highlighted: highlightedWithReference };
+};

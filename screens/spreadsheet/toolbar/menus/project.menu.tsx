@@ -7,8 +7,8 @@ import {
     MenubarSeparator,
     MenubarTrigger,
 } from "@/components/ui/menubar";
-import { DIALOGS, useDialog } from "@/hooks/ui/useDialog";
-import { MessageType, useMessage } from "@/hooks/ui/useMessage";
+import { DIALOGS, useDialog } from "@/hooks/general/useDialog";
+import { MessageType, useMessage } from "@/hooks/general/useMessage";
 import {
     CopyPlus,
     Lock,

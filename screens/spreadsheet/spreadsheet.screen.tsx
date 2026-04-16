@@ -1,9 +1,9 @@
 import { Model } from "@/api/model";
 import { Tour } from "@/components/tour.component";
-import { RightSidebarProvider } from "@/hooks/ui/useRightSidebar";
+import { RightSidebarProvider } from "@/hooks/general/useRightSidebar";
 import { Formula } from "./formula/formula.component";
-import { Spreadsheet } from "./spreadsheet.component";
 import { SpreadsheetProviders } from "./spreadsheet.providers";
+import { Spreadsheet } from "./spreadsheet/spreadsheet.component";
 import { Toolbar } from "./toolbar/toolbar.component";
 
 interface SpreadsheetScreenProps {

@@ -1,4 +1,4 @@
-import { NotFoundScreen } from "@/screens/not-found/not-found.screen";
+import { NotFoundScreen } from "@/screens/not-found";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {

@@ -8,10 +8,8 @@ import {
 } from "@/components/ui/menubar";
 import { useAlignment } from "@/hooks/spreadsheet/useAlignment";
 import { useFont } from "@/hooks/spreadsheet/useFont";
-import { useRightSidebar } from "@/hooks/ui/useRightSidebar";
 import {
     Bold,
-    ChartColumn,
     Italic,
     TextAlignCenter,
     TextAlignEnd,
