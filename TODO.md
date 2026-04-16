@@ -6,7 +6,3 @@
 - B2: = 0 => C2
 - C2: = B2 => 0
     = throws dependency cycle error
-
-- one A4 page about evaluation engine implementation (for conference paper)
-
-- allow usage without authentication + public projects
