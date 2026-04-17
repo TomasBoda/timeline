@@ -6,6 +6,7 @@ import {
     ReactNode,
     useCallback,
     useContext,
+    useMemo,
     useRef,
     useState,
 } from "react";
@@ -83,7 +84,20 @@ export const StepperProvider = ({
         }
     };
 
-    const values = {
+    const context = useMemo(() => {
+        return {
+            step,
+            prev,
+            next,
+            setStep,
+            isPlaying,
+            play,
+            pause,
+            stop,
+            speed,
+            setSpeed,
+        };
+    }, [
         step,
         prev,
         next,
@@ -94,10 +108,10 @@ export const StepperProvider = ({
         stop,
         speed,
         setSpeed,
-    };
+    ]);
 
     return (
-        <StepperContext.Provider value={values}>
+        <StepperContext.Provider value={context}>
             {children}
         </StepperContext.Provider>
     );
