@@ -161,13 +161,14 @@ const SpreadsheetCellValue = ({
  * @param data cell data (styling, alignment, ...)
  */
 export const SpreadsheetCell = ({
-    ri,
-    ci,
+    coords,
     value,
     runtimeValue,
     isEditing,
     data,
 }: CellData) => {
+    const { ri, ci } = coords;
+
     const top = ri * CELL_HEIGHT - 0.7;
     const left = ci * CELL_WIDTH;
     const width = CELL_WIDTH;

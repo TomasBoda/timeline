@@ -1,10 +1,11 @@
 "use client";
 
 import { CellData } from "@/hooks/engine/useCellData";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { CELL_BUFFER, CELL_HEIGHT, CELL_WIDTH, COLS, ROWS } from "../constants";
 import { Scroll } from "../types";
 import { ContainerSize } from "./useContainerSize";
+import { useVirtualization } from "./useVirtualization";
 
 interface UseCellsProps {
     scroll: Scroll;
@@ -19,6 +20,8 @@ interface UseCellsProps {
  * @returns cells that should be rendered onto the virtualized spreadsheet
  */
 export const useCells = ({ scroll, size, data }: UseCellsProps) => {
+    const virtualization = useVirtualization();
+
     // calculates the start and end indexes of rows and columns that are visible in the viewport
     // takes into consideration a buffer of cells to render before and after the visible range
     const visibleRange = useMemo(() => {
@@ -46,18 +49,9 @@ export const useCells = ({ scroll, size, data }: UseCellsProps) => {
         return { rowStart, rowEnd, colStart, colEnd };
     }, [size.width, size.height, scroll.x, scroll.y]);
 
-    const cells = useMemo(() => {
-        const { rowStart, rowEnd, colStart, colEnd } = visibleRange;
+    useEffect(() => {
+        virtualization.setVisibleRange(visibleRange);
+    }, [visibleRange, virtualization]);
 
-        return data.filter((cell) => {
-            return (
-                cell.ri >= rowStart &&
-                cell.ri < rowEnd &&
-                cell.ci >= colStart &&
-                cell.ci < colEnd
-            );
-        });
-    }, [data, visibleRange]);
-
-    return { cells };
+    return { cells: data };
 };

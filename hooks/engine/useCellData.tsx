@@ -1,7 +1,8 @@
 "use client";
 
+import { useVirtualization } from "@/core/rendering-engine";
 import { Value, ValueType } from "@/core/spreadsheet-engine/runtime";
-import { Cell, CellId } from "@/core/types";
+import { Cell, CellCoords, CellId } from "@/core/types";
 import { SpreadsheetUtils } from "@/core/utils";
 import { useMemo } from "react";
 import { useFormula } from "../spreadsheet/useFormula";
@@ -14,10 +15,8 @@ import { useStepper } from "./useStepper";
 export interface CellData {
     /** Cell ID */
     cellId: CellId;
-    /** Row index of the cell */
-    ri: number;
-    /** Column index of the cell */
-    ci: number;
+    /** Cell coords */
+    coords: CellCoords;
     /** String value of the cell */
     value: string;
     /** Runtime value of the cell */
@@ -37,6 +36,7 @@ export const useCellData = (): CellData[] => {
     const selection = useSelection();
     const engine = useEngine();
     const stepper = useStepper();
+    const virtualization = useVirtualization();
 
     const selectedCellId = useMemo(() => {
         if (!selection.selection?.start) return undefined;
@@ -44,46 +44,55 @@ export const useCellData = (): CellData[] => {
     }, [selection]);
 
     const cellData: CellData[] = useMemo(() => {
-        return Object.entries(spreadsheet.data).map(([key, data]) => {
-            const cellId = key as CellId;
-            const { ri, ci } = SpreadsheetUtils.cellIdToCoords(cellId);
+        const { rowStart, rowEnd, colStart, colEnd } =
+            virtualization.visibleRange;
 
-            const formulaValue = data?.formula ?? undefined;
+        const cells: CellData[] = [];
 
-            const timelapseValue = engine.get(cellId, stepper.step);
+        for (let ri = rowStart; ri <= rowEnd; ri++) {
+            for (let ci = colStart; ci <= colEnd; ci++) {
+                const cellId = SpreadsheetUtils.cellCoordsToId({ ri, ci });
+                const data = spreadsheet.data[cellId];
+                if (!data) continue;
 
-            const formattedValue = !formulaValue.trim().startsWith("=")
-                ? formulaValue
-                : SpreadsheetUtils.getFormattedCellValue(
-                      timelapseValue ?? {
-                          type: ValueType.Error,
-                          value: "#ERROR",
-                      },
-                  );
+                const formulaValue = data.formula;
+                const timelapseValue = engine.get(cellId, stepper.step);
 
-            const isError = timelapseValue?.type === ValueType.Error;
+                const formattedValue = !formulaValue.trim().startsWith("=")
+                    ? formulaValue
+                    : SpreadsheetUtils.getFormattedCellValue(
+                          timelapseValue ?? {
+                              type: ValueType.Error,
+                              value: "#ERROR",
+                          },
+                      );
 
-            const isEditing =
-                formula.isFocused &&
-                ri == selectedCellId?.ri &&
-                ci == selectedCellId?.ci;
+                const isError = timelapseValue?.type === ValueType.Error;
 
-            const value = isEditing
-                ? formulaValue
-                : (formattedValue ?? formulaValue ?? "");
+                const isEditing =
+                    formula.isFocused &&
+                    ri == selectedCellId?.ri &&
+                    ci == selectedCellId?.ci;
 
-            return {
-                cellId,
-                ri,
-                ci,
-                value,
-                runtimeValue: timelapseValue,
-                isError,
-                isEditing,
-                data,
-            };
-        });
+                const value = isEditing
+                    ? formulaValue
+                    : (formattedValue ?? formulaValue ?? "");
+
+                cells.push({
+                    cellId,
+                    coords: { ri, ci },
+                    value,
+                    runtimeValue: timelapseValue,
+                    isError,
+                    isEditing,
+                    data,
+                });
+            }
+        }
+
+        return cells;
     }, [
+        virtualization.visibleRange,
         spreadsheet.data,
         engine,
         stepper.step,

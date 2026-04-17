@@ -1,5 +1,6 @@
 import { Model } from "@/api/model";
 import { Tour } from "@/components/tour.component";
+import { VirtualizationProvider } from "@/core/rendering-engine";
 import { RightSidebarProvider } from "@/hooks/general/useRightSidebar";
 import { Formula } from "./formula/formula.component";
 import { SpreadsheetProviders } from "./spreadsheet.providers";
@@ -23,16 +24,18 @@ export const SpreadsheetScreen = ({
         <Tour user={user}>
             <div className="overscroll-disabled fixed h-full w-full overflow-hidden">
                 <SpreadsheetProviders project={project}>
-                    <RightSidebarProvider
-                        topContent={
-                            <>
-                                <Toolbar {...props} />
-                                <Formula />
-                            </>
-                        }
-                    >
-                        <Spreadsheet {...props} />
-                    </RightSidebarProvider>
+                    <VirtualizationProvider>
+                        <RightSidebarProvider
+                            topContent={
+                                <>
+                                    <Toolbar {...props} />
+                                    <Formula />
+                                </>
+                            }
+                        >
+                            <Spreadsheet {...props} />
+                        </RightSidebarProvider>
+                    </VirtualizationProvider>
                 </SpreadsheetProviders>
             </div>
         </Tour>
