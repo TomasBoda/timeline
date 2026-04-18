@@ -94,6 +94,26 @@ export namespace Engine {
         }
     };
 
+    const checkDependencyErrors = (cellNode: GraphNode) => {
+        if (cellNode.currDependencies.has(cellNode.cellId)) {
+            cellNode.parserError = `Not allowed self-reference`;
+        }
+
+        if (
+            cellNode.prevDependencies.has(cellNode.cellId) &&
+            !cellNode.defaultExpression
+        ) {
+        }
+
+        if (
+            cellNode.prevDependencies.has(cellNode.cellId) &&
+            !cellNode.defaultExpression
+        ) {
+            cellNode.parserError =
+                "Cannot self-reference a previous value without the default formula";
+        }
+    };
+
     /**
      * Constructs a new cell node and inserts it into the dependency graph
      * @param cellId ID of the cell to construct
@@ -153,22 +173,31 @@ export namespace Engine {
                     error instanceof Error ? error.message : "Unknown error";
             }
 
-            cellNode.defaultExpression = parsedDefaultFormula?.expression;
+            if (!!parsedDefaultFormula) {
+                cellNode.defaultExpression = parsedDefaultFormula.expression;
+                cellNode.currDependencies = cellNode.currDependencies.union(
+                    parsedDefaultFormula.currDependencies,
+                );
+                cellNode.prevDependencies = cellNode.prevDependencies.union(
+                    parsedDefaultFormula.prevDependencies,
+                );
 
-            cellNode.currDependencies = cellNode.currDependencies.union(
-                parsedDefaultFormula?.currDependencies ?? new Set(),
-            );
-            cellNode.prevDependencies = cellNode.prevDependencies.union(
-                parsedDefaultFormula?.prevDependencies ?? new Set(),
-            );
+                if (parsedDefaultFormula.prevDependencies.size > 0) {
+                    cellNode.parserError = `Cannot use previous references in the default formula`;
+                }
+            }
+        }
+
+        if (cellNode.currDependencies.has(cellNode.cellId)) {
+            cellNode.parserError = `Cannot self-reference current values`;
         }
 
         if (
-            cellNode.prevDependencies.has(cellId) &&
+            cellNode.prevDependencies.has(cellNode.cellId) &&
             !cellNode.defaultExpression
         ) {
             cellNode.parserError =
-                "Cannot self-reference a previous value without the default formula";
+                "Cannot self-reference previous values without the default formula";
         }
 
         generateCellNodeDependents(cellNode);
