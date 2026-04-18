@@ -16,7 +16,6 @@ import {
     useCallback,
     useContext,
     useEffect,
-    useMemo,
     useRef,
     useState,
 } from "react";
@@ -239,9 +238,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [stepper.step]);
 
-    const context = useMemo(() => {
-        return { run, build, get, values };
-    }, [run, build, get, values]);
+    const context = { run, build, get, values };
 
     return (
         <EngineContext.Provider value={context}>

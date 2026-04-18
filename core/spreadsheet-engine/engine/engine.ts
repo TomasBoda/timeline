@@ -26,7 +26,7 @@ export namespace Engine {
     };
 
     /**
-     * Recursively marks the dependency subgraph of the given cell as dirty
+     * Recursively marks the dependency subgraph of the given cell as dirty.
      * Dirty cells need to be re-evaluated as the root cell has been reconstructed
      * @param cellId root cell of the dirty subgraph
      */
@@ -91,26 +91,6 @@ export namespace Engine {
             const graphNode = GRAPH.get(prevDependency);
             if (!graphNode) continue;
             graphNode.prevDependents.add(cellId);
-        }
-    };
-
-    const checkDependencyErrors = (cellNode: GraphNode) => {
-        if (cellNode.currDependencies.has(cellNode.cellId)) {
-            cellNode.parserError = `Not allowed self-reference`;
-        }
-
-        if (
-            cellNode.prevDependencies.has(cellNode.cellId) &&
-            !cellNode.defaultExpression
-        ) {
-        }
-
-        if (
-            cellNode.prevDependencies.has(cellNode.cellId) &&
-            !cellNode.defaultExpression
-        ) {
-            cellNode.parserError =
-                "Cannot self-reference a previous value without the default formula";
         }
     };
 

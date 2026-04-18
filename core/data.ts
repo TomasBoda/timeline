@@ -6,7 +6,7 @@ import { Observable, Subject } from "rxjs";
 export class SpreadsheetData {
     // object holding the spreadsheet data
     private static data: SpreadsheetDataType = {};
-    // RxJS data subject that emits changes to the spreadsheet data
+    // data subject that emits changes to the spreadsheet data
     private static dataSubject = new Subject<SpreadsheetDataType>();
 
     /**

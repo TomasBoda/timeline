@@ -14,10 +14,10 @@ interface UseCellsProps {
 }
 
 /**
- * Hook that calculates cells that should be rendered onto the virtualized spreadsheet based on scroll position
+ * Calculates visible range of cells that should be rendered onto the virtualized grid based on scroll position
  * @param scroll horizontal and vertical scroll position inside the spreadsheet container
  * @param data cell data
- * @returns cells that should be rendered onto the virtualized spreadsheet
+ * @returns cells that should be rendered onto the virtualized grid
  */
 export const useCells = ({ scroll, size, data }: UseCellsProps) => {
     const virtualization = useVirtualization();
@@ -50,6 +50,7 @@ export const useCells = ({ scroll, size, data }: UseCellsProps) => {
     }, [size.width, size.height, scroll.x, scroll.y]);
 
     useEffect(() => {
+        // update the global virtualization state
         virtualization.setVisibleRange(visibleRange);
     }, [visibleRange, virtualization]);
 

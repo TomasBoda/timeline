@@ -11,7 +11,7 @@ import {
 import { SpreadsheetUtils } from "@/core/utils";
 import React from "react";
 
-/** Component that renders the top-left empty cell indicator */
+/** Renders the top-left empty cell indicator */
 const EmptyIndicatorCell = React.memo(() => (
     <div
         className="bg-muted sticky top-0 left-0 z-100 col-1 row-1 border-r border-b"
@@ -21,7 +21,7 @@ const EmptyIndicatorCell = React.memo(() => (
 
 EmptyIndicatorCell.displayName = "EmptyIndicatorCell";
 
-/** Component that renders the left column of row indicators (1, 2, 3, ...) */
+/** Renders the left column of row indicators (1, 2, 3, ...) */
 const RowIndicatorCells = React.memo(() => (
     <div
         className="bg-sidebar sticky left-0 z-50 col-1 row-2 overflow-hidden"
@@ -48,7 +48,7 @@ const RowIndicatorCells = React.memo(() => (
 
 RowIndicatorCells.displayName = "RowIndicatorCells";
 
-/** Component that renders the top row of column indicators (A, B, C, ...) */
+/** Renders the top row of column indicators (A, B, C, ...) */
 const ColIndicatorCells = React.memo(() => (
     <div
         className="bg-sidebar sticky top-0 z-50 col-2 row-1 flex flex-row overflow-hidden"
@@ -76,7 +76,7 @@ const ColIndicatorCells = React.memo(() => (
 
 ColIndicatorCells.displayName = "ColIndicatorCells";
 
-/** Component that renders all row/column indicators */
+/** Renders all row/column indicators */
 export const Indicators = () => (
     <>
         <EmptyIndicatorCell />

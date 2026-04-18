@@ -53,7 +53,6 @@ export const SpreadsheetWrapper = ({
         setScroll(newScroll);
     }, []);
 
-    /** Grid starts at (CELL_WIDTH/3, CELL_HEIGHT) inside the scrollable content */
     const getCellIdFromMousePosition = useCallback(
         (xMouse: number, yMouse: number) => {
             const container = spreadsheetRef.current;
@@ -63,6 +62,7 @@ export const SpreadsheetWrapper = ({
             const xContent = scroll.x + (xMouse - rect.left);
             const yContent = scroll.y + (yMouse - rect.top);
 
+            // the grid starts at (CELL_WIDTH / 3, CELL_HEIGHT) inside the scrollable content
             const gridLeft = CELL_WIDTH / 3;
             const gridTop = CELL_HEIGHT;
 
@@ -86,7 +86,7 @@ export const SpreadsheetWrapper = ({
             if (!cellId) return;
 
             // if the formula is focused, meta key is pressed and cell is clicked
-            // handle cell reference click and return from the function
+            // handle cell reference click and return early
             if (isReferencing) {
                 return onReferenceClick(cellId);
             }

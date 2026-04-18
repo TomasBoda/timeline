@@ -5,12 +5,14 @@ import { useCallback, useEffect, useState } from "react";
 
 /** Type representing the width and height of the spreadsheet container in pixels */
 export interface ContainerSize {
+    /** Width of the spreadsheet container in pixels */
     width: number;
+    /** Height of the spreadsheet container in pixels */
     height: number;
 }
 
 /**
- * Hook that calculates the current width and height of the spreadsheet container in pixels
+ * Calculates the current width and height of the spreadsheet container in pixels
  * @returns current width and height of the spreadsheet container in pixels
  */
 export const useContainerSize = () => {

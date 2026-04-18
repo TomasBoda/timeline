@@ -28,7 +28,7 @@ interface CanvasesProps {
 }
 
 /**
- * Component that renders spreadsheet canvases onto the virtualized spreadsheet
+ * Renders spreadsheet canvases onto the virtualized grid
  * @param canvases canvases to render
  */
 const Canvases = ({ canvases }: CanvasesProps) => (
@@ -46,7 +46,7 @@ interface CellsProps {
 }
 
 /**
- * Component that renders spreadsheet cells onto the virtualized spreadsheet
+ * Renders spreadsheet cells onto the virtualized grid
  * @param cells cells to render
  */
 const Cells = ({ cells, renderCell }: CellsProps) => (

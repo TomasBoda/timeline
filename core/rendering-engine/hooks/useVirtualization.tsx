@@ -5,15 +5,19 @@ import {
     ReactNode,
     useCallback,
     useContext,
-    useEffect,
     useMemo,
     useState,
 } from "react";
 
+/** Type representing the visible range of cells inside the virtualized grid */
 export interface VisibleRange {
+    /** Index of the first row inside the visible range */
     rowStart: number;
+    /** Index of the last row inside the visible range */
     rowEnd: number;
+    /** Index of the first column inside the visible range */
     colStart: number;
+    /** Index of the last column inside the visible range */
     colEnd: number;
 }
 

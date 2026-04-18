@@ -19,7 +19,7 @@ export interface Canvas {
 }
 
 /**
- * Component that renders one spreadsheet canvas and its grid lines
+ * Renders a single spreadsheet canvas and its grid lines
  * @param row row index of the canvas
  * @param col column index of the canvas
  * @param index global index of the canvas
@@ -51,7 +51,7 @@ export const SpreadsheetCanvas = ({ row, col }: Canvas) => {
         const isLeftMost = col === 0;
         const isRightMost = col === HORIZONTAL_CANVAS_COUNT - 1;
         const isTopMost = row === 0;
-        const isBottoMmost = row === VERTICAL_CANVAS_COUNT - 1;
+        const isBottomMost = row === VERTICAL_CANVAS_COUNT - 1;
 
         // iterate over columns and render the column grid lines
         for (let col = 0; col <= CANVAS_COLS; col++) {
@@ -73,7 +73,7 @@ export const SpreadsheetCanvas = ({ row, col }: Canvas) => {
             // skip the top-most line if this is the top-most canvas
             if (row === 0 && isTopMost) continue;
             // skip the bottom-most line if this is the bottom-most canvas
-            if (row === CANVAS_ROWS && isBottoMmost) continue;
+            if (row === CANVAS_ROWS && isBottomMost) continue;
 
             const y = row * CELL_HEIGHT - 0.5;
 

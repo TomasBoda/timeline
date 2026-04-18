@@ -4,9 +4,11 @@ import { Lambda } from "@/hooks/spreadsheet/useLambdas";
 /** Type representing a cell ID (e.g. A1, B2, C3, ...) */
 export type CellId = `${string}${number}`;
 
-/** Type representing cell coordinates (row index and column index) */
+/** Type representing cell coordinates */
 export interface CellCoords {
+    /** Row index */
     ri: number;
+    /** Column index */
     ci: number;
 }
 
