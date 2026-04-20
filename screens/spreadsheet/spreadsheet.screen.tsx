@@ -26,6 +26,9 @@ export const SpreadsheetScreen = ({
                 <SpreadsheetProviders project={project}>
                     <VirtualizationProvider>
                         <RightSidebarProvider
+                            defaultOpen={
+                                project?.data.config.pinnedCell !== undefined
+                            }
                             topContent={
                                 <>
                                     <Toolbar {...props} />

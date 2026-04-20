@@ -125,8 +125,9 @@ const FUNCTIONS_INFO: {
     },
     DATASET: {
         name: "DATASET",
-        description: "This function retrieves a dataset by key.",
-        example: '= DATASET("bitcoin")',
+        description:
+            "This function retrieves an array of values of the corresponding column of the provided CSV dataset.",
+        example: '= DATASET("btc", "price")',
         category: "Special",
     },
     STEP: {
@@ -589,7 +590,7 @@ const FUNCTIONS_INFO: {
     GRAPH: {
         name: "GRAPH",
         description:
-            "This function returns a graph. The first argument is the value to render.",
+            "This function returns an inline graph object that is rendered inside the spreadsheet cell.",
         example: "= GRAPH(A2)",
         category: "Graph",
     },
