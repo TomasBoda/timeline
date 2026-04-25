@@ -112,22 +112,22 @@ const FUNCTIONS_INFO: {
     KEYPRESS: {
         name: "KEYPRESS",
         description:
-            "This function is used for user interaction using the keyboard while the simulation is running. Returns true if the provided key is pressed. This function returns true only in the step it was pressed in and its subsequent press required to release it first.",
+            "This function is used for user interaction using the keyboard while the simulation is running. The function returns true if the provided key is pressed. This function returns true only in the step it was pressed in and its subsequent press requires to release it first.",
         example: '= KEYPRESS("A")',
         category: "Special",
     },
     KEYHOLD: {
         name: "KEYHOLD",
         description:
-            "This function is used for user interaction using the keyboard while the simulation is running. Returns true if the provided key is pressed. This function returns true until the key is released.",
+            "This function is used for user interaction using the keyboard while the simulation is running. This function returns true if the provided key is pressed. This function returns true in all steps, up until the key is released.",
         example: '= KEYHOLD("A")',
         category: "Special",
     },
     DATASET: {
         name: "DATASET",
         description:
-            "This function retrieves an array of values of the corresponding column of the provided CSV dataset.",
-        example: '= DATASET("btc", "price")',
+            "This function retrieves the imported dataset using its key, more specifically the values of the corresponding column.",
+        example: '= DATASET("bitcoin", "price")',
         category: "Special",
     },
     STEP: {
@@ -141,7 +141,7 @@ const FUNCTIONS_INFO: {
     ABS: {
         name: "ABS",
         description:
-            "This function returns the absolute value of the provided numeric value.",
+            "This function returns the absolute value of the provided number.",
         example: "= ABS(-12.5)",
         category: "Math",
     },
@@ -196,14 +196,14 @@ const FUNCTIONS_INFO: {
     ATAN: {
         name: "ATAN",
         description:
-            "This function returns the arctangent of the provided numeric value.",
+            "This function returns the arctangent of the provided vertical and horizontal components of a vector.",
         example: "= ATAN(45, 45)",
         category: "Math",
     },
     HYPOT: {
         name: "HYPOT",
         description:
-            "This function returns the hypotenuse of the provided numeric values.",
+            "This function returns the hypotenuse of the provided horizontal and vertical components of a vector.",
         example: "= HYPOT(45, 45)",
         category: "Math",
     },
@@ -315,14 +315,14 @@ const FUNCTIONS_INFO: {
     COUNT: {
         name: "COUNT",
         description:
-            "This function returns the number of numeric values in the provided list.",
+            "This function returns the number of numeric values in the provided list of values.",
         example: "= COUNT(A2:A5)",
         category: "Range",
     },
     COUNTIF: {
         name: "COUNTIF",
         description:
-            "This function returns the number of values in the provided list that meet the provided condition.",
+            "This function returns the number of values in the provided list that are equal to the provided value.",
         example: "= COUNTIF(A2:A5, TRUE)",
         category: "Range",
     },
@@ -359,7 +359,7 @@ const FUNCTIONS_INFO: {
     INDEX: {
         name: "INDEX",
         description:
-            "This function returns the value at the provided index in the provided list.",
+            "This function returns a value from the list of values at the provided index",
         example: "= INDEX(A2:A5, 2)",
         category: "Range",
     },
@@ -408,13 +408,13 @@ const FUNCTIONS_INFO: {
     // convert functions
     NUMBER: {
         name: "NUMBER",
-        description: "This function returns the provided value as a number.",
+        description: "This function converts the provided value as a number.",
         example: '= NUMBER("10")',
         category: "Convert",
     },
     BOOLEAN: {
         name: "BOOLEAN",
-        description: "This function returns the provided value as a boolean.",
+        description: "This function converts the provided value as a boolean.",
         example: '= BOOLEAN("TRUE")',
         category: "Convert",
     },
@@ -422,176 +422,176 @@ const FUNCTIONS_INFO: {
     IMAGE: {
         name: "IMAGE",
         description:
-            "This function returns an image. The first argument is the image name, the second argument is the first point, and the third argument is the second point.",
-        example: '= IMAGE("image.png", 10, 20, 30)',
+            "This function loads the image from the provided URL and renders it inside the boundaries specified by the the POINT values.",
+        example: '= IMAGE("image.png", POINT(10, 10), POINT(50, 50))',
         category: "Graph",
     },
     ASPECTRATIO: {
         name: "ASPECTRATIO",
         description:
-            "This function returns an aspect ratio. The first argument is the image name, the second argument is the shape.",
-        example: '= ASPECTRATIO("image.png", 10, 20, 30)',
+            "This function renders the provided image using the specified aspect ratio.",
+        example: '= ASPECTRATIO("none", "image.png")',
         category: "Graph",
     },
     CONTINUOUS: {
         name: "CONTINUOUS",
         description:
-            "This function returns a continuous scale. The first argument is the minimum value and the second argument is the maximum value.",
+            "This function returns a continuous scale that can contain value in the specified range.",
         example: "= CONTINUOUS(10, 20)",
         category: "Graph",
     },
     CATEGORICAL: {
         name: "CATEGORICAL",
         description:
-            "This function returns a categorical scale. The first argument is the minimum value and the second argument is the maximum value.",
-        example: "= CATEGORICAL(10, 20)",
+            "This function returns a categorical scale that can contain categorical values specified in the given array of strings.",
+        example: '= CATEGORICAL("red", "green", "blue")',
         category: "Graph",
     },
     TEXT: {
         name: "TEXT",
         description:
-            "This function returns the provided value as a text string.",
-        example: '= TEXT("Hello")',
+            "This function renders the provided text string at the specified point.",
+        example: '= TEXT(POINT(10, 20), "Hello, World!")',
         category: "Graph",
     },
     BUBBLE: {
         name: "BUBBLE",
         description:
-            "This function returns a bubble chart. The first argument is the x value, the second argument is the y value, and the third argument is the size value.",
-        example: "= BUBBLE(10, 20, 30)",
+            "This function renders a bubble at the specified point. The last two parameters specify the width and height of the bubble in pixels.",
+        example: "= BUBBLE(POINT(50, 50), 20, 20)",
         category: "Graph",
     },
     SHAPE: {
         name: "SHAPE",
         description:
-            "This function returns a shape. The first argument is the x value, the second argument is the y value, and the third argument is the size value.",
-        example: "= SHAPE(10, 20, 30)",
+            "This function creates a generic shape specified by the provided array of points.",
+        example: "= SHAPE(POINT(10, 10), POINT(20, 20), POINT(15, 15))",
         category: "Graph",
     },
     LINE: {
         name: "LINE",
         description:
-            "This function returns a line. The first argument is the x value, the second argument is the y value, and the third argument is the size value.",
-        example: "= LINE(10, 20, 30)",
+            "This function renders a line specified by the provided array of points",
+        example: "= LINE(POINT(1, 10), POINT(2, 15), POINT(3, 5))",
         category: "Graph",
     },
     COLUMN: {
         name: "COLUMN",
         description:
-            "This function returns a column. The first argument is the x value, the second argument is the y value, and the third argument is the size value.",
-        example: "= COLUMN(10, 20, 30)",
+            "This function renders a filled rectangle for use in a column chart. It creates a rectangle that fills the whole area for a given categorical value and has a specified height.",
+        example: '= COLUMN("apple", 75)',
         category: "Graph",
     },
     BAR: {
         name: "BAR",
         description:
-            "This function returns a bar. The first argument is the x value, the second argument is the y value, and the third argument is the size value.",
-        example: "= BAR(10, 20, 30)",
+            "This function renders a rectangle for use in a bar chart. It creates a rectangle that fills the whole area for a given categorical value and has a specified width.",
+        example: '= BAR(50, "Germany")',
         category: "Graph",
     },
     FILLCOLOR: {
         name: "FILLCOLOR",
         description:
-            "This function returns a fill color. The first argument is the color name.",
-        example: '= FILLCOLOR("red")',
+            "This function is used to specify the color of the provided graph.",
+        example: '= FILLCOLOR("RED", B5)',
         category: "Graph",
     },
     STROKECOLOR: {
         name: "STROKECOLOR",
         description:
-            "This function returns a stroke color. The first argument is the color name.",
-        example: '= STROKECOLOR("red")',
+            "This function is used to specify the stroke color of the provided graph.",
+        example: '= STROKECOLOR("RED", B5)',
         category: "Graph",
     },
     FONT: {
         name: "FONT",
         description:
-            "This function returns a font. The first argument is the font name.",
-        example: '= FONT("Arial")',
+            "This function is used to specify the font of the provided graph.",
+        example: '= FONT("Arial", "BLACK", B5)',
         category: "Graph",
     },
     NEST: {
         name: "NEST",
         description:
-            "This function returns a nest. The first argument is the x value, the second argument is the y value, and the third argument is the size value.",
-        example: "= NEST(10, 20, 30)",
+            "This function creates a shape that occupies an explicitly specified space using the four coordinates as left and right X value and top and bottom Y values. Inside this explicitly specified space, the nested shape is drawn, using its own scales.",
+        example: "= NEST(POINT(10, 10), POINT(50, 50), B5)",
         category: "Graph",
     },
     NESTX: {
         name: "NESTX",
         description:
-            "This function returns a nest x. The first argument is the x value, the second argument is the y value, and the third argument is the size value.",
-        example: "= NESTX(10, 20, 30)",
+            "Same as with the NEST function, but this primitive only overrides the X scale of the nested shape while the Y scale is left unchanged and can be shared with other shapes.",
+        example: "= NESTX(50, 75, B5)",
         category: "Graph",
     },
     NESTY: {
         name: "NESTY",
         description:
-            "This function returns a nest y. The first argument is the x value, the second argument is the y value, and the third argument is the size value.",
-        example: "= NESTY(10, 20, 30)",
+            "Same as with the NEST function, but this primitive only overrides the Y scale of the nested shape while the X scale is left unchanged and can be shared with other shapes.",
+        example: "= NESTY(50, 75, B5)",
         category: "Graph",
     },
     SCALE: {
         name: "SCALE",
         description:
-            "This function returns a scale. The first argument is the x value, the second argument is the y value, and the third argument is the size value.",
-        example: "= SCALE(10, 20, 30)",
+            "This function overrides the automatically inferred scale with an explicitly specified one. You can use this to define a custom minimal and maximal value. To create scales use either CONTINUOUS or CATEGORICAL functions.",
+        example: "= SCALE(CONTINUOUS(0, 100), CONTINUOUS(25, 50), B5)",
         category: "Graph",
     },
     SCALEX: {
         name: "SCALEX",
         description:
-            "This function returns a scale x. The first argument is the x value, the second argument is the y value, and the third argument is the size value.",
-        example: "= SCALEX(10, 20, 30)",
+            "Same as with the scale function, but overrides the automatically inferred X scale.",
+        example: "= SCALEX(CONTINUOUS(0, 100), B5)",
         category: "Graph",
     },
     SCALEY: {
         name: "SCALEY",
         description:
-            "This function returns a scale y. The first argument is the x value, the second argument is the y value, and the third argument is the size value.",
-        example: "= SCALEY(10, 20, 30)",
+            "Same as with the scale function, but overrides the automatically inferred Y scale.",
+        example: "= SCALEY(CONTINUOUS(25, 50), B5)",
         category: "Graph",
     },
     PADDING: {
         name: "PADDING",
         description:
-            "This function returns a padding. The first argument is the top padding, the second argument is the right padding, the third argument is the bottom padding, and the fourth argument is the left padding.",
-        example: "= PADDING(10, 20, 30, 40)",
+            "This function adds a padding around the given shape. The padding is specified as top, right, bottom, left. This will subtract the padding from the available space and draw the nested shape into the smaller space.",
+        example: "= PADDING(10, 10, 10, 10, B5)",
         category: "Graph",
     },
     OVERLAY: {
         name: "OVERLAY",
         description:
-            "This function returns an overlay. The first argument is the x value, the second argument is the y value, and the third argument is the size value.",
-        example: "= OVERLAY(10, 20, 30)",
+            "This function composes the given array of shapes by drawing them all in the same chart area. This calculates the scale of all nested shapes and those are then automatically aligned based on their coordinates.",
+        example: "= OVERLAY(B1, B2, B3)",
         category: "Graph",
     },
     AXES: {
         name: "AXES",
         description:
-            "This function returns an axes. The first argument is the x value, the second argument is the y value, and the third argument is the size value.",
-        example: '= AXES("x", "y")',
+            "This function draw axes around a given shape. The string parameter can be any string containing the words left, right, bottom and/or top, for example using space as a separator.",
+        example: '= AXES("bottom right", B5)',
         category: "Graph",
     },
     POINT: {
         name: "POINT",
         description:
-            "This function returns a point. The first argument is the x value, the second argument is the y value, and the third argument is the size value.",
+            "This function creates a point specified by the provided x and y coordinates. The point object can be used e.g. in composing line charts.",
         example: "= POINT(10, 20)",
         category: "Graph",
     },
     COORD: {
         name: "COORD",
         description:
-            "This function returns a categorical coord. The first argument is the x value, the second argument is the y value, and the third argument is the size value.",
-        example: '= COORD("x", 10)',
+            "This function returns a categorical coordinate. It accepts either a string and a number, or a number and a string.",
+        example: '= COORD("population", 10)',
         category: "Graph",
     },
     GRAPH: {
         name: "GRAPH",
         description:
-            "This function returns an inline graph object that is rendered inside the spreadsheet cell.",
-        example: "= GRAPH(A2)",
+            "This function converts the provided graph object into an inline graph displayed inside the spreadsheet cell.",
+        example: "= GRAPH(B5)",
         category: "Graph",
     },
 };
