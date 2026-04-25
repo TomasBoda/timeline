@@ -1,53 +1,5 @@
-import { Separator } from "@/components/ui/separator";
-import { Heading1, Heading2, Paragraph, Spacing, Video } from "../../layout";
+import { LambdasScreen } from "@/screens/docs/features/lambdas.screen";
 
 export default function Page() {
-    return (
-        <div className="flex w-full flex-col items-start">
-            <Heading1>Lambdas</Heading1>
-
-            <Spacing />
-
-            <Paragraph>
-                Lambdas are a way to create custom reusable functions with
-                custom arguments and logic in your spreadsheet.
-            </Paragraph>
-
-            <Spacing />
-            <Spacing />
-            <Separator />
-            <Spacing />
-            <Spacing />
-
-            <Heading2>Creating a Lambda</Heading2>
-
-            <Spacing />
-
-            <Paragraph>
-                To create a lambda, follow the instructions in the dialog to
-                define the lambda&apos;s identifier, arguments and body.
-            </Paragraph>
-
-            <Spacing />
-
-            <Video src="/docs/lambdas-01.mp4" />
-
-            <Spacing />
-            <Spacing />
-            <Spacing />
-
-            <Heading2>Managing Lambdas</Heading2>
-
-            <Spacing />
-
-            <Paragraph>
-                You can manage (create, delete) your lambdas in the lambdas
-                dialog.
-            </Paragraph>
-
-            <Spacing />
-
-            <Video src="/docs/lambdas-02.mp4" />
-        </div>
-    );
+    return <LambdasScreen />;
 }
