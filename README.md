@@ -31,10 +31,6 @@ The easiest way to try out Timeline is to navigate to [timelinesheets.com](https
 To run the project locally, follow the below steps:
 
 ```sh
-# clone the project
-git clone https://github.com/TomasBoda/timeline.git
-# navigate to the project root
-cd timeline
 # install dependencies
 npm install
 # run the local dev server
@@ -47,10 +43,6 @@ npm run dev
 To run the project using Docker, follow the below steps:
 
 ```sh
-# clone the project
-git clone https://github.com/TomasBoda/timeline.git
-# navigate to the project root
-cd timeline
 # build and run the Docker container
 docker compose up --build
 # open http://localhost:3000
