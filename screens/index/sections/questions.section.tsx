@@ -42,7 +42,7 @@ const Question = ({ value, question, answer }: QuestionProps) => (
 );
 
 export const QuestionsSection = () => (
-    <div className="flex w-screen flex-col items-center">
+    <div className="flex w-full flex-col items-center">
         <div className="grid w-full max-w-[1400px] grid-cols-1 items-start gap-15 p-5 pt-15 pb-15 md:p-20 lg:grid-cols-[auto_1fr] lg:gap-40">
             <div className="flex w-full flex-col items-start">
                 <div className="mb-8">

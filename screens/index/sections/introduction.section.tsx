@@ -37,7 +37,7 @@ const Feature = ({ title, text, video, className }: FeatureProps) => (
 );
 
 export const IntroductionSection = () => (
-    <div className="flex w-screen flex-col items-center">
+    <div className="flex w-full flex-col items-center">
         <div className="flex w-full max-w-[1400px] flex-col items-start p-5 pt-20 md:items-center md:p-20">
             <div className="mb-8">
                 <Badge variant="light" label="Meet Timeline" />

@@ -25,7 +25,7 @@ const Column = ({ title, items }: ColumnProps) => (
 );
 
 export const FooterSection = () => (
-    <div className="flex w-screen flex-col items-center p-3 lg:p-5">
+    <div className="flex w-full flex-col items-center p-3 lg:p-5">
         <div className="bg-primary/5 flex w-full flex-col items-center rounded-3xl border">
             <div className="flex w-full max-w-[1400px] flex-col p-5 pb-10 md:p-20">
                 <div className="lex w-full flex-col">

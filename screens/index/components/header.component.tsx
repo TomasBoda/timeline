@@ -84,7 +84,7 @@ const List = ({ items }: ListProps) => (
 );
 
 export const Header = () => (
-    <div className="fixed top-0 left-0 z-100 flex w-screen flex-row items-center justify-center px-5 pt-3 md:px-0 md:pt-6">
+    <div className="fixed top-0 left-0 z-100 flex w-full flex-row items-center justify-center px-5 pt-3 md:px-0 md:pt-6">
         <div className="glass-header flex w-full flex-row items-center justify-between rounded-full border bg-white p-1 md:w-auto">
             <div className="ml-2">
                 <Logo variant="full" href="/" />

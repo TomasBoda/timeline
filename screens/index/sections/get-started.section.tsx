@@ -3,7 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { Badge } from "../components/badge.component";
 
 export const GetStartedSection = () => (
-    <div className="flex w-screen flex-col items-center">
+    <div className="flex w-full flex-col items-center">
         <div className="flex w-full max-w-[1400px] flex-col items-center p-5 md:p-20">
             <div className="bg-primary/98 flex w-full flex-col items-center rounded-3xl p-10 md:p-20">
                 <div className="mb-8">
