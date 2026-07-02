@@ -101,7 +101,7 @@ export const Spreadsheet = ({ user, project, datasets }: SpreadsheetProps) => {
     const onClick = useCallback(
         (cellId: CellId) => {
             // build and evaluate previously selected cell
-            if (selectedCellId) {
+            if (selectedCellId && formula.isFocused) {
                 engine.build([selectedCellId]);
             }
 
