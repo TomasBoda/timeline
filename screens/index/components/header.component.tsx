@@ -5,20 +5,9 @@ import {
     HoverCardContent,
     HoverCardTrigger,
 } from "@/components/ui/hover-card";
-import {
-    BookOpen,
-    ChartCandlestick,
-    ChartColumn,
-    ChartNoAxesGantt,
-    GraduationCap,
-    Hammer,
-    House,
-    LibraryBig,
-    LucideIcon,
-    Mails,
-    UsersRound,
-} from "lucide-react";
+import { LucideIcon } from "lucide-react";
 import { ReactNode } from "react";
+
 interface HeaderButtonProps {
     label: string;
     href?: string;
@@ -37,17 +26,19 @@ const HeaderButton = ({ label, href, children }: HeaderButtonProps) => {
     }
 
     return (
-        <HoverCard openDelay={0} closeDelay={50}>
-            <HoverCardTrigger asChild>
-                <Button variant="ghost" className="rounded-full px-3">
-                    {label}
-                </Button>
-            </HoverCardTrigger>
+        <a href={href}>
+            <HoverCard openDelay={0} closeDelay={50}>
+                <HoverCardTrigger asChild>
+                    <Button variant="ghost" className="rounded-full px-3">
+                        {label}
+                    </Button>
+                </HoverCardTrigger>
 
-            <HoverCardContent className="mt-2 w-auto rounded-2xl p-0 shadow-none">
-                {children}
-            </HoverCardContent>
-        </HoverCard>
+                <HoverCardContent className="mt-2 w-auto rounded-2xl p-0 shadow-none">
+                    {children}
+                </HoverCardContent>
+            </HoverCard>
+        </a>
     );
 };
 
@@ -91,88 +82,14 @@ export const Header = () => (
             </div>
 
             <div className="mx-6 hidden flex-row items-center md:flex">
-                <HeaderButton label="Product">
-                    <List
-                        items={[
-                            {
-                                title: "For Traders",
-                                text: "Simulate trading strategies in real-time.",
-                                icon: ChartCandlestick,
-                                href: "/for-traders",
-                            },
-                            {
-                                title: "For Founders",
-                                text: "Build simple games and simulations.",
-                                icon: UsersRound,
-                                href: "/for-founders",
-                            },
-                            {
-                                title: "For Educators",
-                                text: "Build simple games and simulations.",
-                                icon: GraduationCap,
-                                href: "/for-educators",
-                            },
-                            {
-                                title: "For Researchers",
-                                text: "Build time-aware physics models.",
-                                icon: LibraryBig,
-                                href: "/for-researchers",
-                            },
-                        ]}
-                    />
-                </HeaderButton>
+                <HeaderButton label="About" href="/docs" />
 
-                <HeaderButton label="Pricing" href="/pricing" />
+                <HeaderButton label="Features" href="/docs/features/projects" />
 
-                <HeaderButton label="About">
-                    <List
-                        items={[
-                            {
-                                title: "Why Timeline",
-                                text: "Simulate trading strategies in real-time.",
-                                icon: ChartNoAxesGantt,
-                                href: "/why-timeline",
-                            },
-                            {
-                                title: "Company",
-                                text: "Build simple games and simulations.",
-                                icon: House,
-                                href: "/company",
-                            },
-                            {
-                                title: "Newsroom",
-                                text: "Build simple games and simulations.",
-                                icon: Mails,
-                                href: "/newsroom",
-                            },
-                        ]}
-                    />
-                </HeaderButton>
-
-                <HeaderButton label="Docs">
-                    <List
-                        items={[
-                            {
-                                title: "Fundamentals",
-                                text: "Simulate trading strategies in real-time.",
-                                icon: BookOpen,
-                                href: "/docs",
-                            },
-                            {
-                                title: "Features",
-                                text: "Build simple games and simulations.",
-                                icon: Hammer,
-                                href: "/docs/features/projects",
-                            },
-                            {
-                                title: "Visualisation",
-                                text: "Build simple games and simulations.",
-                                icon: ChartColumn,
-                                href: "/docs/visualisation/line-charts",
-                            },
-                        ]}
-                    />
-                </HeaderButton>
+                <HeaderButton
+                    label="Visualisation"
+                    href="/docs/visualisation/line-charts"
+                />
             </div>
 
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}

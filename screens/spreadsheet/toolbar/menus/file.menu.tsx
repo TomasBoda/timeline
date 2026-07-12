@@ -82,7 +82,7 @@ export const FileMenu = ({ user, project }: FileMenuProps) => {
 
                 <MenubarSeparator />
 
-                <MenubarItem onClick={onSettingsClick}>
+                <MenubarItem onClick={onSettingsClick} disabled={!user}>
                     <Settings />
                     Settings
                 </MenubarItem>

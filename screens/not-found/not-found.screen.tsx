@@ -26,7 +26,7 @@ export const NotFoundScreen = () => (
                 </div>
 
                 <h1 className="text-center text-4xl leading-[110%] font-medium tracking-tighter text-[#181818] md:text-6xl">
-                    We're working on it
+                    We&apos;re working on it
                 </h1>
 
                 <p className="text-primary/85 mt-4 text-center text-lg">

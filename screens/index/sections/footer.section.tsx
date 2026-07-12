@@ -29,85 +29,28 @@ export const FooterSection = () => (
         <div className="bg-primary/5 flex w-full flex-col items-center rounded-3xl border">
             <div className="flex w-full max-w-[1400px] flex-col p-5 pb-10 md:p-20">
                 <div className="lex w-full flex-col">
-                    <div className="mb-8">
-                        <Logo variant="icon" href="/" />
+                    <div className="flex w-full flex-row items-end">
+                        <div className="flex flex-col items-start">
+                            <div className="mb-8">
+                                <Logo variant="icon" href="/" />
+                            </div>
+
+                            <h2 className="text-primary text-3xl leading-[110%] font-medium tracking-tighter lg:text-5xl">
+                                Start using sheets
+                                <br />
+                                that understand time.
+                            </h2>
+                        </div>
+
+                        <div className="flex-1" />
+
+                        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+                        <a href="/spreadsheet">
+                            <Button size="lg" className="mt-15 rounded-full">
+                                Get started
+                            </Button>
+                        </a>
                     </div>
-
-                    <h2 className="text-primary text-3xl leading-[110%] font-medium tracking-tighter lg:text-5xl">
-                        Start using sheets
-                        <br />
-                        that understand time.
-                    </h2>
-
-                    <div className="mt-20 grid w-full grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-4">
-                        <Column
-                            title="Product"
-                            items={[
-                                {
-                                    label: "Why Timeline",
-                                    href: "/why-timeline",
-                                },
-                                { label: "Platform", href: "/platform" },
-                                { label: "Pricing", href: "/pricing" },
-                                { label: "What's new", href: "/whats-new" },
-                            ]}
-                        />
-
-                        <Column
-                            title="Solutions"
-                            items={[
-                                {
-                                    label: "For traders",
-                                    href: "/for-traders",
-                                },
-                                {
-                                    label: "For founders",
-                                    href: "/for-founders",
-                                },
-                                {
-                                    label: "For educators",
-                                    href: "/for-educators",
-                                },
-                                {
-                                    label: "For researchers",
-                                    href: "/for-researchers",
-                                },
-                            ]}
-                        />
-
-                        <Column
-                            title="Company"
-                            items={[
-                                { label: "About us", href: "/about" },
-                                { label: "Contact", href: "/contact" },
-                                { label: "Newsroom", href: "/newsroom" },
-                                { label: "Privacy", href: "/privacy" },
-                            ]}
-                        />
-
-                        <Column
-                            title="Resources"
-                            items={[
-                                { label: "Blog", href: "/blog" },
-                                { label: "Documentation", href: "/docs" },
-                                {
-                                    label: "Terms of Use",
-                                    href: "/terms-of-use",
-                                },
-                                {
-                                    label: "Privacy Policy",
-                                    href: "/privacy-policy",
-                                },
-                            ]}
-                        />
-                    </div>
-
-                    {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-                    <a href="/spreadsheet">
-                        <Button size="lg" className="mt-15 rounded-full">
-                            Get started
-                        </Button>
-                    </a>
 
                     <div className="mt-15 flex w-full flex-col-reverse justify-between gap-10 lg:flex-row lg:items-center lg:gap-0">
                         <p className="text-primary/60 text-md">
@@ -115,17 +58,26 @@ export const FooterSection = () => (
                         </p>
 
                         <div className="flex flex-row items-center gap-5">
-                            <p className="text-primary/60 text-md hover:text-primary cursor-default">
-                                Twitter
-                            </p>
+                            <a
+                                href="/docs"
+                                className="text-primary/60 text-md hover:text-primary cursor-default"
+                            >
+                                About
+                            </a>
 
-                            <p className="text-primary/60 text-md hover:text-primary cursor-default">
-                                LinkedIn
-                            </p>
+                            <a
+                                href="/docs/features/projects"
+                                className="text-primary/60 text-md hover:text-primary cursor-default"
+                            >
+                                Features
+                            </a>
 
-                            <p className="text-primary/60 text-md hover:text-primary cursor-default">
-                                GitHub
-                            </p>
+                            <a
+                                href="/docs/visualisation/line-charts"
+                                className="text-primary/60 text-md hover:text-primary cursor-default"
+                            >
+                                Visualisation
+                            </a>
                         </div>
                     </div>
                 </div>

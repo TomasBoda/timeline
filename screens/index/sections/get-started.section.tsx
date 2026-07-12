@@ -22,14 +22,10 @@ export const GetStartedSection = () => (
                         size="lg"
                         className="mt-10 rounded-full"
                     >
-                        Try it, it&apos;s free
+                        Get started
                         <ArrowRight />
                     </Button>
                 </a>
-
-                <p className="text-primary-foreground/65 text-md mt-4 text-center">
-                    No credit card required.
-                </p>
             </div>
         </div>
     </div>
