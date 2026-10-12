@@ -23,6 +23,7 @@ export const useProject = () => {
     /** Generates the project data (for storing to the database) */
     const getData = useCallback((): ProjectData => {
         const config: SpreadsheetConfigType = {
+            sheets: spreadsheet.sheets,
             resetCondition: simulation.resetCondition,
             stopCondition: simulation.stopCondition,
             pinnedCell: graph.pinnedCell,
@@ -43,6 +44,7 @@ export const useProject = () => {
         lambdas.lambdas,
         graph.graphCells,
         spreadsheet.data,
+        spreadsheet.sheets,
         stepper.speed,
     ]);
 

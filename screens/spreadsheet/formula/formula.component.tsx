@@ -5,6 +5,7 @@ import { SpreadsheetData } from "@/core/data";
 import { CELL_WIDTH, ROWS } from "@/core/rendering-engine";
 import { SpreadsheetUtils } from "@/core/utils";
 import { useEngine } from "@/hooks/engine/useEngine";
+import { useSpreadsheet } from "@/hooks/engine/useSpreadsheet";
 import { useContainerRef } from "@/hooks/general/useContainerRef";
 import { useSyntaxHighlighting } from "@/hooks/general/useSyntaxHighlighting";
 import { useFormula } from "@/hooks/spreadsheet/useFormula";
@@ -15,6 +16,7 @@ export const Formula = () => {
     const formula = useFormula();
     const selection = useSelection();
     const engine = useEngine();
+    const { toSheetCellId } = useSpreadsheet();
 
     const { containerRef } = useContainerRef();
 
@@ -40,7 +42,9 @@ export const Formula = () => {
         const selectedCellId = selection.selection?.start;
 
         if (selectedCellId) {
-            SpreadsheetData.update(selectedCellId, { formula: value });
+            SpreadsheetData.update(toSheetCellId(selectedCellId), {
+                formula: value,
+            });
         }
     };
 
@@ -60,7 +64,7 @@ export const Formula = () => {
             ci: newCi,
         });
         selection.select({ start: newCellId, end: newCellId });
-        formula.setValue(SpreadsheetData.get(newCellId).formula);
+        formula.setValue(SpreadsheetData.get(toSheetCellId(newCellId)).formula);
     };
 
     const onKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
@@ -71,7 +75,7 @@ export const Formula = () => {
             containerRef.current?.focus();
 
             const cellId = selection.selection?.start;
-            if (cellId) engine.build([cellId]);
+            if (cellId) engine.build([toSheetCellId(cellId)]);
 
             shiftCellDown();
             return;

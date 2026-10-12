@@ -1,3 +1,4 @@
+import { DEFAULT_SHEET } from "@/core/constants";
 import {
     BINARY_EXPRESSION,
     BOOLEAN_LITERAL,
@@ -101,7 +102,7 @@ export const IDENTIFIERS = [
     {
         formula: "HELLO",
         result: CELL_LITERAL(CELL_REFERENCE("A2")),
-        aliases: new Map([["HELLO", "A2" as const]]),
+        aliases: new Map([["HELLO", `${DEFAULT_SHEET}!A2` as const]]),
     },
 ];
 

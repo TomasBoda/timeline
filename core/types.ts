@@ -4,6 +4,9 @@ import { Lambda } from "@/hooks/spreadsheet/useLambdas";
 /** Type representing a cell ID (e.g. A1, B2, C3, ...) */
 export type CellId = `${string}${number}`;
 
+/** Type representing a sheet-qualified cell ID (e.g. Sheet 1!A1, Sheet 2!B2, ...) */
+export type SheetCellId = `${string}!${CellId}`;
+
 /** Type representing cell coordinates */
 export interface CellCoords {
     /** Row index */
@@ -26,15 +29,16 @@ export interface Cell {
     align: TextAlign;
 }
 
-/** Type representing spreadsheet data (cells and their contents) */
-export type SpreadsheetDataType = Record<CellId, Cell>;
+/** Type representing spreadsheet data (sheet-qualified cells and their contents) */
+export type SpreadsheetDataType = Record<SheetCellId, Cell>;
 
 /** Type representing spreadsheet project configuration */
 export type SpreadsheetConfigType = {
     resetCondition?: string;
     stopCondition?: string;
-    pinnedCell?: CellId;
-    aliases?: { [alias: string]: CellId };
+    sheets?: string[];
+    pinnedCell?: SheetCellId;
+    aliases?: { [alias: string]: SheetCellId };
     lambdas?: { [lambda: string]: Lambda };
     graphs?: GraphCell[];
     speed?: number;

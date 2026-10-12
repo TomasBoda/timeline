@@ -20,6 +20,8 @@ import { DeleteProjectDialog } from "@/components/dialogs/project/delete-project
 import { DuplicateProjectDialog } from "@/components/dialogs/project/duplicate-project.dialog";
 import { UpdateProjectDialog } from "@/components/dialogs/project/update-project.dialog";
 import { SettingsDialog } from "@/components/dialogs/settings.dialog";
+import { DeleteSheetDialog } from "@/components/dialogs/sheets/delete-sheet.dialog";
+import { RenameSheetDialog } from "@/components/dialogs/sheets/rename-sheet.dialog";
 import { SimulationDialog } from "@/components/dialogs/simulation.dialog";
 import { Dialog } from "@/components/ui/dialog";
 import {
@@ -59,6 +61,11 @@ export const DIALOGS = {
     LAMBDAS: {
         NEW: "new-lambda-dialog",
         LIST: "lambdas-dialog",
+    },
+
+    SHEETS: {
+        RENAME: "rename-sheet-dialog",
+        DELETE: "delete-sheet-dialog",
     },
 
     IMPORT: "import-dialog",
@@ -161,6 +168,15 @@ export type DialogDefinitions = {
         props: undefined;
     };
 
+    [DIALOGS.SHEETS.RENAME]: {
+        component: ComponentType<{ sheet: string }>;
+        props: { sheet: string };
+    };
+    [DIALOGS.SHEETS.DELETE]: {
+        component: ComponentType<{ sheet: string }>;
+        props: { sheet: string };
+    };
+
     [DIALOGS.IMPORT]: {
         component: ComponentType;
         props: undefined;
@@ -211,6 +227,9 @@ export const dialogRegistry: {
 
     [DIALOGS.LAMBDAS.LIST]: LambdasDialog,
     [DIALOGS.LAMBDAS.NEW]: NewLambdaDialog,
+
+    [DIALOGS.SHEETS.RENAME]: RenameSheetDialog,
+    [DIALOGS.SHEETS.DELETE]: DeleteSheetDialog,
 
     [DIALOGS.IMPORT]: ImportDialog,
     [DIALOGS.EXPORT]: ExportDialog,

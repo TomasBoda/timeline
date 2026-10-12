@@ -1,7 +1,7 @@
 "use client";
 
 import { SpreadsheetData } from "@/core/data";
-import { CellId, TextAlign } from "@/core/types";
+import { SheetCellId, TextAlign } from "@/core/types";
 import { SpreadsheetUtils } from "@/core/utils";
 import { useMemo } from "react";
 import { useSpreadsheet } from "../engine/useSpreadsheet";
@@ -12,7 +12,7 @@ export const useAlignment = () => {
     const selection = useSelection();
     const spreadsheet = useSpreadsheet();
 
-    const selectedCells: CellId[] = useMemo(() => {
+    const selectedCells: SheetCellId[] = useMemo(() => {
         if (!selection.normalized?.start || !selection.normalized?.end) {
             return [];
         }
@@ -22,8 +22,8 @@ export const useAlignment = () => {
             SpreadsheetUtils.cellIdToCoords(selection.normalized.end),
         );
 
-        return cells;
-    }, [selection]);
+        return cells.map(spreadsheet.toSheetCellId);
+    }, [selection, spreadsheet.toSheetCellId]);
 
     const alignment = useMemo(() => {
         if (selectedCells.length === 0) return "left";

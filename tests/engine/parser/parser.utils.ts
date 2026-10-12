@@ -15,6 +15,7 @@ import {
     TimeReference,
     UnaryExpression,
 } from "@/core/spreadsheet-engine/parser";
+import { DEFAULT_SHEET } from "@/core/constants";
 import { CellId } from "@/core/types";
 import { SpreadsheetUtils } from "@/core/utils";
 import { Aliases } from "@/hooks/spreadsheet/useAliases";
@@ -83,9 +84,13 @@ export const CELL_RANGE_LITERAL = (
     };
 };
 
-export const CELL_REFERENCE = (id: CellId): CellReference => {
+export const CELL_REFERENCE = (
+    id: CellId,
+    sheet: string = DEFAULT_SHEET,
+): CellReference => {
     return {
         id,
+        sheet,
         coords: SpreadsheetUtils.parseCellLiteral(id)!,
     };
 };

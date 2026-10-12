@@ -1,4 +1,9 @@
-import { CELL_FORMULA_DIVIDER, NUMBER_DECIMALS } from "@/core/constants";
+import {
+    CELL_FORMULA_DIVIDER,
+    NUMBER_DECIMALS,
+    SHEET_NAME_MAX_LENGTH,
+    SHEET_SEPARATOR,
+} from "@/core/constants";
 import {
     BOOLEAN_FALSE,
     BOOLEAN_TRUE,
@@ -10,8 +15,40 @@ import {
     Value,
     ValueType,
 } from "@/core/spreadsheet-engine/runtime";
-import { Cell, CellCoords, CellId } from "@/core/types";
+import { Cell, CellCoords, CellId, SheetCellId } from "@/core/types";
 import { CSSProperties } from "react";
+
+/** Pattern of a single cell literal (e.g. A1, $B$2, ...) */
+const CELL_PATTERN = String.raw`\$?[A-Z]{1,4}\$?\d+`;
+/** Ensures that a cell literal is not a part of a longer identifier */
+const CELL_BOUNDARY_BEFORE = String.raw`(?<![A-Za-z0-9_$])`;
+/** Ensures that a cell literal is not a part of a longer identifier or a function call */
+const CELL_BOUNDARY_AFTER = String.raw`(?![A-Za-z0-9_(])`;
+
+/**
+ * Matches either a string literal that is not a sheet name (skipped)
+ * or a cell/range reference with an optional sheet prefix ("Sheet Name"!A1, Sheet2!A1:B2, ...)
+ */
+const REFERENCE_REGEX = new RegExp(
+    String.raw`("[^"]*")(?!!(?!=))` +
+        "|" +
+        String.raw`(?:(?:"([^"]*)"|([A-Za-z_][A-Za-z0-9_]*))!(?!=))?` +
+        `${CELL_BOUNDARY_BEFORE}(${CELL_PATTERN})${CELL_BOUNDARY_AFTER}` +
+        `(?::${CELL_BOUNDARY_BEFORE}(${CELL_PATTERN})${CELL_BOUNDARY_AFTER})?`,
+    "g",
+);
+
+/** Cell or range reference found inside a formula */
+export interface FormulaReference {
+    /** Raw sheet prefix including the separator (e.g. "Sheet Name"!), empty if not present */
+    prefix: string;
+    /** Name of the referenced sheet as written in the formula, undefined if not present */
+    sheet?: string;
+    /** Start cell of the reference (or the referenced cell) */
+    start: string;
+    /** End cell of the range reference */
+    end?: string;
+}
 
 export namespace SpreadsheetUtils {
     /**
@@ -61,11 +98,13 @@ export namespace SpreadsheetUtils {
 
     /**
      * Converts cell ID to cell coordinates
-     * @param cellId ID of the cell (e.g. A1, B2, C3, ...)
+     * @param cellId ID of the cell (e.g. A1, B2, C3, ...), the sheet prefix is ignored (e.g. Sheet 1!A1)
      * @returns cell coordinates
      */
-    export const cellIdToCoords = (cellId: CellId): CellCoords => {
-        const match = cellId.match(/(\D+)(\d+)$/);
+    export const cellIdToCoords = (
+        cellId: CellId | SheetCellId,
+    ): CellCoords => {
+        const match = parseSheetCellId(cellId).cellId.match(/(\D+)(\d+)$/);
 
         if (!match) {
             throw new Error("Invalid CellId format");
@@ -139,35 +178,250 @@ export namespace SpreadsheetUtils {
     };
 
     /**
-     * Returns all cell references from a formula (both single and range references)
-     * @param formula cell formula string
-     * @returns array of cell references
+     * Creates a sheet-qualified cell ID
+     * @param sheet name of the sheet
+     * @param cellId ID of the cell inside the sheet (e.g. A1)
+     * @returns sheet-qualified cell ID (e.g. Sheet 1!A1)
      */
-    export const getCellReferences = (formula: string): string[] => {
-        // match either a range (A1:B2) or a single cell (A1)
-        const referenceRegex =
-            /(\$?[A-Z]{1,4}\$?\d+)(?::(\$?[A-Z]{1,4}\$?\d+))?/g;
+    export const toSheetCellId = (
+        sheet: string,
+        cellId: CellId,
+    ): SheetCellId => {
+        return `${sheet}${SHEET_SEPARATOR}${cellId}`;
+    };
 
-        const references: string[] = [];
+    /**
+     * Splits a (possibly) sheet-qualified cell ID into the sheet name and the cell ID
+     * @param id sheet-qualified cell ID (e.g. Sheet 1!A1) or a plain cell ID (e.g. A1)
+     * @returns sheet name (undefined for plain cell IDs) and the cell ID
+     */
+    export const parseSheetCellId = (
+        id: string,
+    ): { sheet?: string; cellId: CellId } => {
+        const index = id.lastIndexOf(SHEET_SEPARATOR);
 
-        for (const match of formula.matchAll(referenceRegex)) {
-            const [, startRef, endRef] = match;
-
-            const startCell = SpreadsheetUtils.parseCellLiteral(startRef);
-            if (!startCell) continue;
-            const startCellId = SpreadsheetUtils.cellCoordsToId(startCell);
-
-            if (endRef) {
-                const endCell = SpreadsheetUtils.parseCellLiteral(endRef);
-                if (!endCell) continue;
-                const endCellId = SpreadsheetUtils.cellCoordsToId(endCell);
-                references.push(`${startCellId}:${endCellId}`);
-            } else {
-                references.push(startCellId);
-            }
+        if (index === -1) {
+            return { sheet: undefined, cellId: id as CellId };
         }
 
+        return {
+            sheet: id.slice(0, index),
+            cellId: id.slice(index + 1) as CellId,
+        };
+    };
+
+    /**
+     * Qualifies a cell ID with a sheet name if it is not qualified already
+     * @param id plain or sheet-qualified cell ID
+     * @param sheet sheet to use for plain cell IDs
+     * @returns sheet-qualified cell ID
+     */
+    export const qualifyCellId = (id: string, sheet: string): SheetCellId => {
+        const parsed = parseSheetCellId(id);
+        return toSheetCellId(parsed.sheet ?? sheet, parsed.cellId);
+    };
+
+    /**
+     * Finds the canonical name of a sheet (sheet names are case-insensitive)
+     * @param name name of the sheet as written by the user
+     * @param sheets existing sheet names
+     * @returns canonical sheet name or undefined if the sheet does not exist
+     */
+    export const resolveSheetName = (
+        name: string,
+        sheets: string[],
+    ): string | undefined => {
+        const lowerCaseName = name.toLowerCase();
+        return sheets.find((sheet) => sheet.toLowerCase() === lowerCaseName);
+    };
+
+    /**
+     * Returns the formula prefix used to reference a sheet
+     * @param sheet name of the sheet
+     * @returns sheet prefix (e.g. "Sheet Name"!)
+     */
+    export const formatSheetPrefix = (sheet: string): string => {
+        return `"${sheet}"${SHEET_SEPARATOR}`;
+    };
+
+    /**
+     * Validates a new sheet name
+     * @param name new name of the sheet
+     * @param sheets existing sheet names
+     * @param current current name of the sheet being renamed (if any)
+     * @returns error message or undefined if the name is valid
+     */
+    export const validateSheetName = (
+        name: string,
+        sheets: string[],
+        current?: string,
+    ): string | undefined => {
+        const trimmed = name.trim();
+
+        if (trimmed === "") {
+            return "Sheet name cannot be empty";
+        }
+
+        if (trimmed.length > SHEET_NAME_MAX_LENGTH) {
+            return `Sheet name cannot be longer than ${SHEET_NAME_MAX_LENGTH} characters`;
+        }
+
+        if (trimmed.includes('"') || trimmed.includes(SHEET_SEPARATOR)) {
+            return `Sheet name cannot contain '"' or '${SHEET_SEPARATOR}'`;
+        }
+
+        const existing = resolveSheetName(trimmed, sheets);
+
+        if (existing && existing !== current) {
+            return `Sheet '${existing}' already exists`;
+        }
+
+        return undefined;
+    };
+
+    /**
+     * Replaces all cell and range references in a formula (string literals are left untouched)
+     * @param formula formula string
+     * @param replacer function returning the new textual representation of the reference
+     * @returns formula with replaced references
+     */
+    export const replaceReferences = (
+        formula: string,
+        replacer: (reference: FormulaReference) => string,
+    ): string => {
+        return formula.replace(
+            REFERENCE_REGEX,
+            (
+                match: string,
+                stringLiteral?: string,
+                quotedSheet?: string,
+                identifierSheet?: string,
+                start?: string,
+                end?: string,
+            ) => {
+                if (stringLiteral !== undefined || start === undefined) {
+                    return match;
+                }
+
+                const body = end === undefined ? start : `${start}:${end}`;
+                const prefix = match.slice(0, match.length - body.length);
+                const sheet = quotedSheet ?? identifierSheet;
+
+                return replacer({ prefix, sheet, start, end });
+            },
+        );
+    };
+
+    /**
+     * Returns all cell references from a formula (both single and range references)
+     * qualified with the name of the sheet they reference (e.g. Sheet 1!A1, Sheet 1!A1:B2)
+     * @param formula cell formula string
+     * @param sheet sheet used for references without the sheet prefix
+     * @param sheets existing sheet names (used to resolve the canonical sheet names)
+     * @returns array of sheet-qualified cell references
+     */
+    export const getCellReferences = (
+        formula: string,
+        sheet: string,
+        sheets: string[] = [],
+    ): string[] => {
+        const references: string[] = [];
+
+        replaceReferences(formula, (reference) => {
+            const id = normalizeReference(reference, sheet, sheets);
+            if (id) references.push(id);
+            return "";
+        });
+
         return references;
+    };
+
+    /**
+     * Converts a formula reference into a normalized sheet-qualified reference
+     * @param reference formula reference
+     * @param sheet sheet used for references without the sheet prefix
+     * @param sheets existing sheet names (used to resolve the canonical sheet names)
+     * @returns normalized reference (e.g. Sheet 1!A1, Sheet 1!A1:B2) or undefined if invalid
+     */
+    export const normalizeReference = (
+        reference: FormulaReference,
+        sheet: string,
+        sheets: string[] = [],
+    ): string | undefined => {
+        const referenceSheet =
+            reference.sheet === undefined
+                ? sheet
+                : (resolveSheetName(reference.sheet, sheets) ??
+                  reference.sheet);
+
+        const startCell = SpreadsheetUtils.parseCellLiteral(reference.start);
+        if (!startCell) return undefined;
+        const startCellId = SpreadsheetUtils.cellCoordsToId(startCell);
+
+        if (reference.end === undefined) {
+            return toSheetCellId(referenceSheet, startCellId);
+        }
+
+        const endCell = SpreadsheetUtils.parseCellLiteral(reference.end);
+        if (!endCell) return undefined;
+        const endCellId = SpreadsheetUtils.cellCoordsToId(endCell);
+
+        return `${referenceSheet}${SHEET_SEPARATOR}${startCellId}:${endCellId}`;
+    };
+
+    /**
+     * Shifts all relative cell references in a formula by the given offsets
+     * (sheet prefixes and string literals are preserved)
+     * @param formula formula string
+     * @param colOffset column offset
+     * @param rowOffset row offset
+     * @returns formula with shifted references
+     */
+    export const shiftFormula = (
+        formula: string,
+        colOffset: number,
+        rowOffset: number,
+    ): string => {
+        return replaceReferences(formula, ({ prefix, start, end }) => {
+            const shiftedStart = shiftCellReference(
+                start,
+                colOffset,
+                rowOffset,
+            );
+
+            if (end === undefined) {
+                return prefix + shiftedStart;
+            }
+
+            const shiftedEnd = shiftCellReference(end, colOffset, rowOffset);
+            return `${prefix}${shiftedStart}:${shiftedEnd}`;
+        });
+    };
+
+    /**
+     * Renames all references to a sheet inside a formula
+     * @param formula formula string
+     * @param oldName current name of the sheet
+     * @param newName new name of the sheet
+     * @returns formula with renamed sheet references
+     */
+    export const renameSheetInFormula = (
+        formula: string,
+        oldName: string,
+        newName: string,
+    ): string => {
+        const lowerCaseOldName = oldName.toLowerCase();
+
+        return replaceReferences(formula, ({ prefix, sheet, start, end }) => {
+            const newPrefix =
+                sheet !== undefined && sheet.toLowerCase() === lowerCaseOldName
+                    ? formatSheetPrefix(newName)
+                    : prefix;
+
+            return end === undefined
+                ? newPrefix + start
+                : `${newPrefix}${start}:${end}`;
+        });
     };
 
     /**

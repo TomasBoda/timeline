@@ -1,4 +1,4 @@
-import { CellId } from "@/core/types";
+import { SheetCellId as CellId } from "@/core/types";
 import { Expression } from "../parser";
 import { Value } from "../runtime";
 
@@ -13,7 +13,7 @@ export type GraphNodeDependencies = Set<CellId>;
 
 /** Type representing a dependency graph node */
 export interface GraphNode {
-    /** ID of the graph node cell (e.g. A1, B2, etc.) */
+    /** Sheet-qualified ID of the graph node cell (e.g. Sheet 1!A1, Sheet 1!B2, etc.) */
     cellId: CellId;
     /** Type of the graph node cell (e.g. constant, stateful)  */
     type: CellType;
@@ -73,6 +73,14 @@ export class Graph {
      */
     public remove(key: GraphKey) {
         this.graph.delete(key);
+        this.updateGraphCells();
+    }
+
+    /**
+     * Removes all graph nodes from the graph
+     */
+    public clear() {
+        this.graph.clear();
         this.updateGraphCells();
     }
 

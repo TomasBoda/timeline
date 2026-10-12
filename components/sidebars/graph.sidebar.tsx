@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/empty";
 import { ShapeValue, ValueType } from "@/core/spreadsheet-engine/runtime";
 import { useEngine } from "@/hooks/engine/useEngine";
+import { useSpreadsheet } from "@/hooks/engine/useSpreadsheet";
 import { useStepper } from "@/hooks/engine/useStepper";
 import { useGraph } from "@/hooks/spreadsheet/useGraph";
 import { useSelection } from "@/hooks/spreadsheet/useSelection";
@@ -28,21 +29,28 @@ export const GraphSidebar = () => {
     const stepper = useStepper();
     const selection = useSelection();
     const graph = useGraph();
+    const { toSheetCellId } = useSpreadsheet();
+
+    // sheet-qualified ID of the selected cell in the active sheet
+    const selectedCell = useMemo(() => {
+        if (!selection.selectedCell) return undefined;
+        return toSheetCellId(selection.selectedCell);
+    }, [selection.selectedCell, toSheetCellId]);
 
     const pin = () => {
-        if (!selection.selectedCell) return;
+        if (!selectedCell) return;
 
         if (!!graph.pinnedCell) {
             graph.setPinnedCell(undefined);
             return;
         }
 
-        graph.setPinnedCell(selection.selectedCell);
+        graph.setPinnedCell(selectedCell);
     };
 
     const graphCell = useMemo(() => {
-        return graph.pinnedCell ?? selection.selectedCell;
-    }, [graph.pinnedCell, selection.selectedCell]);
+        return graph.pinnedCell ?? selectedCell;
+    }, [graph.pinnedCell, selectedCell]);
 
     const graphValue = useMemo(() => {
         if (!graphCell) return undefined;

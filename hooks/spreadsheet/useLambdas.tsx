@@ -23,11 +23,13 @@ export type Lambdas = Map<string, Lambda>;
 
 type CreateLambdaFunction = (lambda: Lambda) => void;
 type RemoveLambdaFunction = (lambda: string) => void;
+type SetLambdasFunction = (lambdas: Lambdas) => void;
 
 type LambdasContextType = {
     lambdas: Lambdas;
     create: CreateLambdaFunction;
     remove: RemoveLambdaFunction;
+    set: SetLambdasFunction;
 };
 
 const LambdasContext = createContext<LambdasContextType | undefined>(undefined);
@@ -76,7 +78,15 @@ export const LambdasProvider = ({
         });
     }, []);
 
-    const values = { lambdas, create, remove };
+    /**
+     * Replaces all lambda functions
+     * @param lambdas new lambda functions
+     */
+    const set: SetLambdasFunction = useCallback((lambdas: Lambdas) => {
+        setLambdas(new Map(lambdas));
+    }, []);
+
+    const values = { lambdas, create, remove, set };
 
     return (
         <LambdasContext.Provider value={values}>

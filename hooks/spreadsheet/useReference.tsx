@@ -30,13 +30,20 @@ export const ReferenceProvider = ({ children }: { children: ReactNode }) => {
     const spreadsheet = useSpreadsheet();
 
     const isFormulaFocused = formula.isFocused;
+    const { activeSheet, sheets, toSheetCellId } = spreadsheet;
+
+    // sheet-qualified ID of the edited cell
+    const selectedCell = useMemo(() => {
+        if (!selection.selectedCell) return undefined;
+        return toSheetCellId(selection.selectedCell);
+    }, [selection.selectedCell, toSheetCellId]);
 
     const cellFormula = useMemo(() => {
-        if (!selection.selectedCell) return undefined;
+        if (!selectedCell) return undefined;
         if (!isFormulaFocused) return undefined;
-        if (!spreadsheet.data[selection.selectedCell]) return undefined;
-        return spreadsheet.data[selection.selectedCell].formula;
-    }, [selection.selectedCell, isFormulaFocused, spreadsheet.data]);
+        if (!spreadsheet.data[selectedCell]) return undefined;
+        return spreadsheet.data[selectedCell].formula;
+    }, [selectedCell, isFormulaFocused, spreadsheet.data]);
 
     const isCell = (reference: string) => !reference.includes(":");
     const isRange = (reference: string) => reference.includes(":");
@@ -46,8 +53,12 @@ export const ReferenceProvider = ({ children }: { children: ReactNode }) => {
         // if the formula is not a real cell formula, don't generate references
         if (!cellFormula.trim().startsWith("=")) return undefined;
 
-        const formulaReferences =
-            SpreadsheetUtils.getCellReferences(cellFormula);
+        // references are sheet-qualified (e.g. Sheet 1!A1, Sheet 1!A1:B2)
+        const formulaReferences = SpreadsheetUtils.getCellReferences(
+            cellFormula,
+            activeSheet,
+            sheets,
+        );
 
         if (formulaReferences.length === 0) return undefined;
 
@@ -56,7 +67,7 @@ export const ReferenceProvider = ({ children }: { children: ReactNode }) => {
 
         for (const reference of formulaReferences) {
             if (isCell(reference)) {
-                if (reference === selection.selectedCell) {
+                if (reference === selectedCell) {
                     colorMap.set(reference, "rgb(140, 108, 209)");
                     continue;
                 }
@@ -73,13 +84,10 @@ export const ReferenceProvider = ({ children }: { children: ReactNode }) => {
             }
 
             if (isRange(reference)) {
-                const [startCellId, endCellId] = reference.split(":");
-                const cellId = `${startCellId}:${endCellId}`;
-
                 if (colorMap.has(reference)) continue;
 
                 colorMap.set(
-                    cellId,
+                    reference,
                     REFERENCE_COLORS[colorIndex % REFERENCE_COLORS.length],
                 );
 
@@ -89,7 +97,7 @@ export const ReferenceProvider = ({ children }: { children: ReactNode }) => {
         }
 
         return colorMap;
-    }, [cellFormula, selection.selectedCell]);
+    }, [cellFormula, selectedCell, activeSheet, sheets]);
 
     const getCellReferenceElement = (
         reference: string,
@@ -143,33 +151,48 @@ export const ReferenceProvider = ({ children }: { children: ReactNode }) => {
     const Reference = useCallback(() => {
         if (!references) return null;
 
-        const referencesArray = Array.from(references.entries()).map(
-            ([reference, color]) => ({ reference, color }),
-        );
+        // only references pointing to the active sheet are displayed in the grid
+        const referencesArray = Array.from(references.entries())
+            .map(([reference, color]) => ({
+                ...SpreadsheetUtils.parseSheetCellId(reference),
+                qualifiedReference: reference,
+                color,
+            }))
+            .filter(({ sheet }) => sheet === activeSheet)
+            .map(({ cellId, qualifiedReference, color }) => ({
+                reference: cellId as string,
+                qualifiedReference,
+                color,
+            }));
 
         return (
             <>
-                {referencesArray.map(({ reference, color }, index) => {
-                    if (reference === selection.selectedCell) return null;
+                {referencesArray.map(
+                    ({ reference, qualifiedReference, color }, index) => {
+                        if (qualifiedReference === selectedCell) return null;
 
-                    if (isCell(reference)) {
-                        return getCellReferenceElement(reference, color, index);
-                    }
+                        if (isCell(reference)) {
+                            return getCellReferenceElement(
+                                reference,
+                                color,
+                                index,
+                            );
+                        }
 
-                    if (isRange(reference)) {
-                        return getRangeReferenceElement(
-                            reference,
-                            color,
-                            index,
-                        );
-                    }
+                        if (isRange(reference)) {
+                            return getRangeReferenceElement(
+                                reference,
+                                color,
+                                index,
+                            );
+                        }
 
-                    return null;
-                })}
+                        return null;
+                    },
+                )}
             </>
         );
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [references]);
+    }, [references, activeSheet, selectedCell]);
 
     const values = { Reference, references };
 

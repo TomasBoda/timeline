@@ -3,7 +3,6 @@
 import { Model } from "@/api/model";
 import { SpreadsheetData } from "@/core/data";
 import { DATASETS } from "@/core/spreadsheet-engine/datasets";
-import { CellId } from "@/core/types";
 import { useEngine } from "@/hooks/engine/useEngine";
 import { useSpreadsheet } from "@/hooks/engine/useSpreadsheet";
 import { useTour } from "@/hooks/general/useTour";
@@ -79,13 +78,24 @@ export const useInitializeProject = ({
     const spreadsheet = useSpreadsheet();
 
     useEffect(() => {
-        if (!project || !spreadsheet.initialized) return;
+        if (!spreadsheet.initialized) return;
 
-        // initialize the spreadsheet data
-        SpreadsheetData.setData(project.data.data);
+        // start with an empty spreadsheet (clears data left over from a previously opened project)
+        if (!project) {
+            SpreadsheetData.reset();
+            engine.rebuild();
+            return;
+        }
 
-        // build the dependency graph
-        engine.build(Object.keys(project.data.data) as CellId[]);
+        // initialize the spreadsheet data and sheets
+        SpreadsheetData.setData(
+            { ...project.data.data },
+            project.data.config.sheets,
+        );
+        spreadsheet.setActiveSheet(SpreadsheetData.getSheets()[0]);
+
+        // build the dependency graph from scratch
+        engine.rebuild({ sheets: SpreadsheetData.getSheets() });
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [project, spreadsheet.initialized]);
 };

@@ -47,6 +47,7 @@ export const ExportDialog = ({ onClose }: ExportDialogProps) => {
 
         const data: ProjectData = {
             config: {
+                sheets: spreadsheet.sheets,
                 resetCondition,
                 stopCondition,
                 pinnedCell,

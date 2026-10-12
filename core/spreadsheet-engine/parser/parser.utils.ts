@@ -1,3 +1,4 @@
+import { DEFAULT_SHEET } from "@/core/constants";
 import { CellId } from "@/core/types";
 import { SpreadsheetUtils } from "@/core/utils";
 import { BOOLEAN_FALSE, BOOLEAN_TRUE } from "../constants";
@@ -61,6 +62,22 @@ export namespace ParserUtils {
     };
 
     /**
+     * Converts the given time reference to a string (e.g. [-1], [-1:-5], [:-5])
+     * @param time time reference to convert
+     * @returns string representation of the time reference
+     */
+    const timeReferenceToString = (time?: TimeReference) => {
+        if (!time || (!time.start && !time.end)) return "";
+
+        let text = "[";
+        if (time.start) text += expressionToString(time.start);
+        if (time.end) text += ":" + expressionToString(time.end);
+        text += "]";
+
+        return text;
+    };
+
+    /**
      * Converts the given expression to a string
      * @param expression expression to convert to a string
      * @returns string representation of the expression
@@ -76,45 +93,21 @@ export namespace ParserUtils {
             }
             case NodeType.CellLiteral: {
                 const cellLiteral = expression as CellLiteral;
+                text += SpreadsheetUtils.formatSheetPrefix(
+                    cellLiteral.value.sheet,
+                );
                 text += cellLiteral.value.id;
-
-                if (!cellLiteral.time || !cellLiteral.time.start) {
-                    break;
-                }
-
-                text += "[";
-                text += expressionToString(cellLiteral.time.start);
-
-                if (!cellLiteral.time.end) {
-                    break;
-                }
-
-                text += ":";
-                text += expressionToString(cellLiteral.time.end);
-                text += "]";
-
+                text += timeReferenceToString(cellLiteral.time);
                 break;
             }
             case NodeType.CellRangeLiteral: {
                 const cellRangeLiteral = expression as CellRangeLiteral;
+                text += SpreadsheetUtils.formatSheetPrefix(
+                    cellRangeLiteral.left.sheet,
+                );
                 text +=
                     cellRangeLiteral.left.id + ":" + cellRangeLiteral.right.id;
-
-                if (!cellRangeLiteral.time || !cellRangeLiteral.time.start) {
-                    break;
-                }
-
-                text += "[";
-                text += expressionToString(cellRangeLiteral.time.start);
-
-                if (!cellRangeLiteral.time.end) {
-                    break;
-                }
-
-                text += ":";
-                text += expressionToString(cellRangeLiteral.time.end);
-                text += "]";
-
+                text += timeReferenceToString(cellRangeLiteral.time);
                 break;
             }
             case NodeType.NumericLiteral: {
@@ -205,17 +198,22 @@ export namespace ParserUtils {
     /**
      * Creates a cell reference expression
      * @param id id of the cell
+     * @param sheet name of the sheet the cell belongs to
      * @returns cell reference expression
      */
-    export const createCellReference = (id: CellId): CellReference => {
-        const coords = SpreadsheetUtils.parseCellLiteral(id)!;
-        const cellId = SpreadsheetUtils.cellCoordsToId(coords);
+    export const createCellReference = (
+        id: CellId,
+        sheet: string = DEFAULT_SHEET,
+    ): CellReference => {
+        const coords = SpreadsheetUtils.parseCellLiteral(id);
 
         if (!coords) {
             throw new Error(`Invalid cell reference '${id}'`);
         }
 
-        return { id: cellId, coords };
+        const cellId = SpreadsheetUtils.cellCoordsToId(coords);
+
+        return { id: cellId, sheet, coords };
     };
 
     /**
@@ -260,6 +258,10 @@ export namespace ParserUtils {
         right: CellReference,
         time?: TimeReference,
     ): CellRangeLiteral => {
+        if (left.sheet !== right.sheet) {
+            throw new Error("Cell range must be within a single sheet");
+        }
+
         if (
             left.coords.ri > right.coords.ri ||
             left.coords.ci > right.coords.ci

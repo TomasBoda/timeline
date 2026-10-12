@@ -1,5 +1,5 @@
 import { FunctionName, FUNCTIONS } from "@/core/spreadsheet-engine/functions";
-import { CellId } from "@/core/types";
+import { SheetCellId } from "@/core/types";
 import { SpreadsheetUtils } from "@/core/utils";
 import { CellType } from "../engine/graph";
 import {
@@ -27,7 +27,7 @@ import { RuntimeUtils } from "./runtime.utils";
 
 /** Entry stored per cell in DataContext so runtime doesn't need GRAPH lookups */
 export type DataContextEntry = { values: Value[]; type: CellType };
-export type DataContext = Map<CellId, DataContextEntry>;
+export type DataContext = Map<SheetCellId, DataContextEntry>;
 
 export class Runtime {
     private step: number = 0;
@@ -133,7 +133,7 @@ export class Runtime {
                     step++
                 ) {
                     const value = this.getDataContextValue(
-                        expression.value.id,
+                        this.getCellLiteralId(expression),
                         this.step + step,
                     );
 
@@ -144,14 +144,17 @@ export class Runtime {
             }
 
             const value = this.getDataContextValue(
-                expression.value.id,
+                this.getCellLiteralId(expression),
                 this.step + startNumber.value,
             );
 
             return value ?? RuntimeUtils.createNumber(0);
         }
 
-        const value = this.getDataContextValue(expression.value.id, this.step);
+        const value = this.getDataContextValue(
+            this.getCellLiteralId(expression),
+            this.step,
+        );
         return value ?? RuntimeUtils.createNumber(0);
     }
 
@@ -197,11 +200,7 @@ export class Runtime {
                     step <= startNumber.value;
                     step++
                 ) {
-                    this.forEachInRange(expression, (ri, ci) => {
-                        const cellId = SpreadsheetUtils.cellCoordsToId({
-                            ri,
-                            ci,
-                        });
+                    this.forEachInRange(expression, (cellId) => {
                         const value = this.getDataContextValue(
                             cellId,
                             this.step + step,
@@ -216,8 +215,7 @@ export class Runtime {
 
             const values: Value[] = [];
 
-            this.forEachInRange(expression, (ri, ci) => {
-                const cellId = SpreadsheetUtils.cellCoordsToId({ ri, ci });
+            this.forEachInRange(expression, (cellId) => {
                 const value = this.getDataContextValue(
                     cellId,
                     this.step + startNumber.value,
@@ -231,8 +229,7 @@ export class Runtime {
 
         const values: Value[] = [];
 
-        this.forEachInRange(expression, (ri, ci) => {
-            const cellId = SpreadsheetUtils.cellCoordsToId({ ri, ci });
+        this.forEachInRange(expression, (cellId) => {
             const value = this.getDataContextValue(cellId, this.step);
 
             if (value) values.push(value);
@@ -243,14 +240,21 @@ export class Runtime {
 
     private forEachInRange(
         expression: CellRangeLiteral,
-        callback: (ri: number, ci: number) => void,
+        callback: (cellId: SheetCellId) => void,
     ) {
         const { left, right } = expression;
         for (let ri = left.coords.ri; ri <= right.coords.ri; ri++) {
             for (let ci = left.coords.ci; ci <= right.coords.ci; ci++) {
-                callback(ri, ci);
+                const cellId = SpreadsheetUtils.cellCoordsToId({ ri, ci });
+                callback(SpreadsheetUtils.toSheetCellId(left.sheet, cellId));
             }
         }
+    }
+
+    /** Returns the sheet-qualified ID of the cell referenced by a cell literal */
+    private getCellLiteralId(expression: CellLiteral): SheetCellId {
+        const { sheet, id } = expression.value;
+        return SpreadsheetUtils.toSheetCellId(sheet, id);
     }
 
     private runNumericLiteral(expression: NumericLiteral): NumberValue {
@@ -524,7 +528,7 @@ export class Runtime {
      * Retrieves a historical value from the data context based on the given cell ID and step.
      * Uses entry.type from DataContext to avoid GRAPH lookups in the hot path.
      */
-    private getDataContextValue(cellId: CellId, step: number) {
+    private getDataContextValue(cellId: SheetCellId, step: number) {
         const entry = this.dataContext.get(cellId);
         if (!entry) return undefined;
 

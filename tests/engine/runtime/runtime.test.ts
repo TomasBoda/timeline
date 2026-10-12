@@ -1,3 +1,4 @@
+import { DEFAULT_SHEET } from "@/core/constants";
 import { ValueType } from "@/core/spreadsheet-engine/runtime";
 import {
     ADDITIVE_BINARY_EXPRESSIONS,
@@ -177,6 +178,10 @@ describe("Runtime", () => {
             10,
         );
 
-        expectError("A1", 0, "Cycle detected at A1 → A1");
+        expectError(
+            "A1",
+            0,
+            `Cycle detected at ${DEFAULT_SHEET}!A1 → ${DEFAULT_SHEET}!A1`,
+        );
     });
 });

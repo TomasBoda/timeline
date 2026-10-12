@@ -1,11 +1,11 @@
 "use client";
 
 import { LANGUAGE_GRAMMAR } from "@/core/spreadsheet-engine/language";
-import { CellId } from "@/core/types";
 import { SpreadsheetUtils } from "@/core/utils";
 import "@/styles/syntax-highlighting.css";
 import Prism from "prismjs";
 import { useMemo } from "react";
+import { useSpreadsheet } from "../engine/useSpreadsheet";
 import { useFormula } from "../spreadsheet/useFormula";
 import { useReference } from "../spreadsheet/useReference";
 import { useSelection } from "../spreadsheet/useSelection";
@@ -22,6 +22,7 @@ export const useSyntaxHighlighting = ({
     const formula = useFormula();
     const selection = useSelection();
     const { references } = useReference();
+    const { activeSheet, sheets } = useSpreadsheet();
 
     const highlighted = Prism.highlight(
         value,
@@ -29,19 +30,9 @@ export const useSyntaxHighlighting = ({
         "spreadsheet",
     );
 
-    const isCell = (element: Element) => element.classList.contains("cell");
-    const isRange = (element: Element) => element.classList.contains("range");
-
-    const getPureCellId = (cellId: string): CellId | undefined => {
-        const cellCoords = SpreadsheetUtils.parseCellLiteral(cellId);
-        if (!cellCoords) return undefined;
-
-        return SpreadsheetUtils.cellCoordsToId(cellCoords);
-    };
-
-    const getPureCellRangeId = (cellRangeId: string): string => {
-        const [startCellId, endCellId] = cellRangeId.split(":");
-        return `${getPureCellId(startCellId)}:${getPureCellId(endCellId)}`;
+    /** Converts the text of a cell/range token into a sheet-qualified reference (e.g. Sheet 1!A1) */
+    const getQualifiedReference = (text: string): string | undefined => {
+        return SpreadsheetUtils.getCellReferences(text, activeSheet, sheets)[0];
     };
 
     const setElementColor = (element: Element, color: string) => {
@@ -53,25 +44,11 @@ export const useSyntaxHighlighting = ({
         references: Map<string, string>,
     ) => {
         for (const element of elements) {
-            if (isCell(element)) {
-                const cellId = getPureCellId(element.textContent);
-                if (!cellId) continue;
+            const reference = getQualifiedReference(element.textContent ?? "");
+            if (!reference) continue;
 
-                if (references.has(cellId)) {
-                    setElementColor(element, references.get(cellId)!);
-                }
-
-                continue;
-            }
-
-            if (isRange(element)) {
-                const cellRangeId = getPureCellRangeId(element.textContent);
-
-                if (references.has(cellRangeId)) {
-                    setElementColor(element, references.get(cellRangeId)!);
-                }
-
-                continue;
+            if (references.has(reference)) {
+                setElementColor(element, references.get(reference)!);
             }
         }
     };
@@ -89,7 +66,14 @@ export const useSyntaxHighlighting = ({
 
         return doc.body.innerHTML;
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [highlighted, formula.isFocused, selection.selectedCell, references]);
+    }, [
+        highlighted,
+        formula.isFocused,
+        selection.selectedCell,
+        references,
+        activeSheet,
+        sheets,
+    ]);
 
     if (!value.trim().startsWith("=")) {
         return { highlighted: value };

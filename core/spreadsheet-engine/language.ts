@@ -7,6 +7,15 @@ const STRING_PATTERN = /"(?:[^"]|"")*"/g;
 const NULL_PATTERN = /\bNULL\b/i;
 const CELL_PATTERN = /\$?([A-Z]+)\$?([0-9]+)/g;
 const RANGE_PATTERN = /\$?([A-Z]+)\$?([0-9]+):\$?([A-Z]+)\$?([0-9]+)/g;
+const SHEET_PREFIX = String.raw`(?:"[^"]*"|[A-Za-z_][A-Za-z0-9_]*)!(?!=)`;
+const SHEET_CELL_PATTERN = new RegExp(
+    `${SHEET_PREFIX}\\$?[A-Z]+\\$?[0-9]+`,
+    "g",
+);
+const SHEET_RANGE_PATTERN = new RegExp(
+    `${SHEET_PREFIX}\\$?[A-Z]+\\$?[0-9]+:\\$?[A-Z]+\\$?[0-9]+`,
+    "g",
+);
 const OPERATOR_PATTERN = /[+\-*/^&=<>]/g;
 const PAREN_PATTERN = /[()]/g;
 const PUNCTUATION_PATTERN = /[,;]/g;
@@ -19,6 +28,17 @@ const WHITESPACE_PATTERN = /\s+/g;
 
 /** Grammar of the spreadsheet formula language */
 export const LANGUAGE_GRAMMAR: Grammar = {
+    // sheet-qualified references must be matched before strings ("Sheet Name"!A1)
+    "sheet-range": {
+        pattern: SHEET_RANGE_PATTERN,
+        greedy: true,
+        alias: "range",
+    },
+    "sheet-cell": {
+        pattern: SHEET_CELL_PATTERN,
+        greedy: true,
+        alias: "cell",
+    },
     string: {
         pattern: STRING_PATTERN,
         greedy: true,

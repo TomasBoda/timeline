@@ -33,8 +33,10 @@ export interface Identifier extends Expression {
 
 /** Cell reference in the parser */
 export interface CellReference {
-    /** ID of the cell reference */
+    /** ID of the cell reference inside its sheet (e.g. A1) */
     id: CellId;
+    /** Name of the sheet the cell reference points to */
+    sheet: string;
     /** Coordinates of the cell reference */
     coords: CellCoords;
 }
