@@ -1,6 +1,7 @@
 import { SpreadsheetData } from "@/core/data";
 import { DataContext, Runtime } from "@/core/spreadsheet-engine/runtime";
-import { CellId } from "@/core/types";
+import { SheetCellId as CellId } from "@/core/types";
+import { SpreadsheetUtils } from "@/core/utils";
 import { Values } from "@/hooks/engine/useEngine";
 import { Parser } from "../parser";
 import { ErrorValue, ValueType } from "../runtime";
@@ -108,7 +109,14 @@ export namespace Engine {
 
         if (!primaryFormula) return;
 
-        const parser = new Parser(buildContext.aliases, buildContext.lambdas);
+        const { sheet } = SpreadsheetUtils.parseSheetCellId(cellId);
+
+        const parser = new Parser(
+            buildContext.aliases,
+            buildContext.lambdas,
+            sheet,
+            buildContext.sheets,
+        );
 
         let parsedPrimaryFormula: ReturnType<typeof parser.parse> | undefined;
         let parserError: string | undefined;
@@ -122,7 +130,8 @@ export namespace Engine {
 
         const primaryExpression = parsedPrimaryFormula?.expression;
 
-        if (!primaryExpression) {
+        // keep the original parser error (e.g. unknown sheet/alias) if there is one
+        if (!primaryExpression && !parserError) {
             parserError = `Failed to parse primary expression for cell ${cellId}`;
         }
 
@@ -402,7 +411,7 @@ export namespace Engine {
     /**
      * Build a specific cell node and insert it into the graph
      * Also runs affected cells up to the current step
-     * @param cellId ID of the cell to build
+     * @param cells sheet-qualified IDs of the cells to build
      * @param step current step of the simulation
      * @param buildContext context for building
      * @param runContext context for running
@@ -426,8 +435,27 @@ export namespace Engine {
     };
 
     /**
+     * Removes all cell nodes from the graph and builds the given cells from scratch
+     * (used when sheets are renamed or removed, or when the project is loaded)
+     * @param cells sheet-qualified IDs of the cells to build
+     * @param step current step of the simulation
+     * @param buildContext context for building
+     * @param runContext context for running
+     * @returns values of spreadsheet cells
+     */
+    export const rebuild = (
+        cells: CellId[],
+        step: number,
+        buildContext: BuildContext,
+        runContext: RunContext,
+    ) => {
+        GRAPH.clear();
+        return build(cells, step, buildContext, runContext);
+    };
+
+    /**
      * Removes a specific cell node from the graph
-     * @param cellId ID of the cell to remove
+     * @param cellId sheet-qualified ID of the cell to remove
      */
     export const remove = (cellId: CellId) => {
         GRAPH.remove(cellId);

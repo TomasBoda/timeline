@@ -16,11 +16,12 @@ import {
 import { Input } from "@/components/ui/input";
 import { Parser } from "@/core/spreadsheet-engine/parser";
 import { SpreadsheetUtils } from "@/core/utils";
+import { useSpreadsheet } from "@/hooks/engine/useSpreadsheet";
 import { useStepper } from "@/hooks/engine/useStepper";
+import { useSyntaxHighlighting } from "@/hooks/general/useSyntaxHighlighting";
 import { useAliases } from "@/hooks/spreadsheet/useAliases";
 import { useLambdas } from "@/hooks/spreadsheet/useLambdas";
 import { useSimulation } from "@/hooks/spreadsheet/useSimulation";
-import { useSyntaxHighlighting } from "@/hooks/general/useSyntaxHighlighting";
 import { useMemo, useState } from "react";
 
 interface SimulationDialogProps {
@@ -32,6 +33,7 @@ export const SimulationDialog = ({ onClose }: SimulationDialogProps) => {
     const aliases = useAliases();
     const lambdas = useLambdas();
     const stepper = useStepper();
+    const spreadsheet = useSpreadsheet();
 
     const [speed, setSpeed] = useState(stepper.speed.toString());
     const [resetCondition, setResetCondition] = useState<string>(
@@ -65,7 +67,13 @@ export const SimulationDialog = ({ onClose }: SimulationDialogProps) => {
         }
 
         try {
-            new Parser(aliases.aliases, lambdas.lambdas).parse(formula.primary);
+            // conditions reference cells of the first sheet unless the sheet is specified
+            new Parser(
+                aliases.aliases,
+                lambdas.lambdas,
+                spreadsheet.sheets[0],
+                spreadsheet.sheets,
+            ).parse(formula.primary);
         } catch (error) {
             if (error instanceof Error) {
                 return error.message;

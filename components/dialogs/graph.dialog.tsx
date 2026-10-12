@@ -21,8 +21,9 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import { ValueType } from "@/core/spreadsheet-engine/runtime";
-import { CellId } from "@/core/types";
+import { SheetCellId } from "@/core/types";
 import { useEngine } from "@/hooks/engine/useEngine";
+import { useSpreadsheet } from "@/hooks/engine/useSpreadsheet";
 import { useStepper } from "@/hooks/engine/useStepper";
 import { useGraph } from "@/hooks/spreadsheet/useGraph";
 import { useSelection } from "@/hooks/spreadsheet/useSelection";
@@ -41,6 +42,7 @@ export const GraphDialog = ({ id, onClose }: GraphDialogProps) => {
     const stepper = useStepper();
     const graph = useGraph();
     const selection = useSelection();
+    const spreadsheet = useSpreadsheet();
 
     const graphCell = useMemo(() => {
         return graph.graphCells.find((graphCell) => graphCell.id === id);
@@ -63,20 +65,21 @@ export const GraphDialog = ({ id, onClose }: GraphDialogProps) => {
     );
 
     const onCreateClick = () => {
-        const cellId = graphCellId as CellId;
+        const cellId = graphCellId as SheetCellId;
         const startCell = selection.normalized?.start;
         const endCell = selection.normalized?.end;
 
         if (!cellId || !startCell || !endCell || title.trim() === "") return;
 
-        graph.create({ cellId, title, startCell, endCell });
+        // the graph is placed onto the selected area of the active sheet
+        graph.create({ cellId, title, sheet: spreadsheet.activeSheet, startCell, endCell });
         onClose?.();
     };
 
     const onUpdateClick = () => {
         if (!id) return;
 
-        const cellId = graphCellId as CellId;
+        const cellId = graphCellId as SheetCellId;
 
         if (!cellId || title.trim() === "") return;
 

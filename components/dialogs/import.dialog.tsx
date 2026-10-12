@@ -12,11 +12,13 @@ import {
     EmptyTitle,
 } from "@/components/ui/empty";
 import { SpreadsheetData } from "@/core/data";
-import { Cell, CellId } from "@/core/types";
+import { ProjectUtils } from "@/core/project";
+import { Cell, ProjectData, SpreadsheetDataType } from "@/core/types";
 import { useEngine } from "@/hooks/engine/useEngine";
+import { useSpreadsheet } from "@/hooks/engine/useSpreadsheet";
+import { useStepper } from "@/hooks/engine/useStepper";
 import { useGraph } from "@/hooks/spreadsheet/useGraph";
 import { useSimulation } from "@/hooks/spreadsheet/useSimulation";
-import { useStepper } from "@/hooks/engine/useStepper";
 import { Files } from "lucide-react";
 
 interface ImportDialogProps {
@@ -28,6 +30,7 @@ export const ImportDialog = ({ onClose }: ImportDialogProps) => {
     const graph = useGraph();
     const stepper = useStepper();
     const engine = useEngine();
+    const spreadsheet = useSpreadsheet();
 
     const loadFromDevice = (callback: (data: any) => void) => {
         const file = document.createElement("input");
@@ -62,8 +65,11 @@ export const ImportDialog = ({ onClose }: ImportDialogProps) => {
     };
 
     const onImportClick = () => {
-        loadFromDevice((data) => {
-            if (!data.config || !data.data) return;
+        loadFromDevice((rawData) => {
+            if (!rawData.config || !rawData.data) return;
+
+            // migrate files exported before sheets were introduced (A1 → Sheet 1!A1)
+            const data: ProjectData = ProjectUtils.normalize(rawData);
 
             simulation.setStopCondition(undefined);
             simulation.setResetCondition(undefined);
@@ -92,10 +98,10 @@ export const ImportDialog = ({ onClose }: ImportDialogProps) => {
                 graph.setPinnedCell(data.config.pinnedCell);
             }
 
-            const cells: CellId[] = [];
+            const cells: SpreadsheetDataType = {};
 
             for (const [key, value] of Object.entries(data.data)) {
-                const cellId = key as CellId;
+                const cellId = key as keyof SpreadsheetDataType;
                 const cellData = value as any;
 
                 if (!cellData.formula || typeof cellData.formula !== "string")
@@ -112,11 +118,15 @@ export const ImportDialog = ({ onClose }: ImportDialogProps) => {
                     align: cellData.align ?? "left",
                 };
 
-                SpreadsheetData.update(cellId, data);
-                cells.push(cellId);
+                cells[cellId] = data;
             }
 
-            engine.build(cells);
+            const sheets = data.config.sheets!;
+
+            SpreadsheetData.setData(cells, sheets);
+            spreadsheet.setActiveSheet(sheets[0]);
+
+            engine.rebuild({ sheets });
 
             onClose?.();
         });

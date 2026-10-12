@@ -1,6 +1,6 @@
 "use client";
 
-import { CellId } from "@/core/types";
+import { SheetCellId } from "@/core/types";
 import {
     createContext,
     ReactNode,
@@ -9,23 +9,25 @@ import {
     useState,
 } from "react";
 
-/** Type representing a map of aliases */
-export type Aliases = Map<string, CellId>;
+/** Type representing a map of aliases (alias identifier → sheet-qualified cell ID) */
+export type Aliases = Map<string, SheetCellId>;
 
-type CreateAliasFunction = (alias: string, cellId: CellId) => void;
+type CreateAliasFunction = (alias: string, cellId: SheetCellId) => void;
 type RemoveAliasFunction = (alias: string) => void;
+type SetAliasesFunction = (aliases: Aliases) => void;
 
 type AliasesContextType = {
     aliases: Aliases;
     create: CreateAliasFunction;
     remove: RemoveAliasFunction;
+    set: SetAliasesFunction;
 };
 
 const AliasesContext = createContext<AliasesContextType | undefined>(undefined);
 
 interface AliasesProviderProps {
     children: ReactNode;
-    aliases?: { [alias: string]: CellId };
+    aliases?: { [alias: string]: SheetCellId };
 }
 
 export const AliasesProvider = ({
@@ -46,10 +48,10 @@ export const AliasesProvider = ({
     /**
      * Creates a new alias for a spreadsheet cell
      * @param alias alias identifier
-     * @param cellId cell ID to assign the alias to
+     * @param cellId sheet-qualified cell ID to assign the alias to
      */
     const create: CreateAliasFunction = useCallback(
-        (alias: string, cellId: CellId) => {
+        (alias: string, cellId: SheetCellId) => {
             setAliases((prev) => {
                 const newAliases = new Map(prev);
                 newAliases.set(alias, cellId);
@@ -71,7 +73,15 @@ export const AliasesProvider = ({
         });
     }, []);
 
-    const values = { aliases, create, remove };
+    /**
+     * Replaces all aliases
+     * @param aliases new aliases
+     */
+    const set: SetAliasesFunction = useCallback((aliases: Aliases) => {
+        setAliases(new Map(aliases));
+    }, []);
+
+    const values = { aliases, create, remove, set };
 
     return (
         <AliasesContext.Provider value={values}>

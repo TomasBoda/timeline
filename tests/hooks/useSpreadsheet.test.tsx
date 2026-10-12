@@ -1,4 +1,4 @@
-import { GENERIC_CELL } from "@/core/constants";
+import { DEFAULT_SHEET, GENERIC_CELL } from "@/core/constants";
 import { SpreadsheetData } from "@/core/data";
 import {
     SpreadsheetProvider,
@@ -24,27 +24,35 @@ describe("useSpreadsheet", () => {
         expect(result.current.data).toEqual({});
 
         act(() => {
-            SpreadsheetData.update("A1", { formula: "Hello, World!" });
+            SpreadsheetData.update(`${DEFAULT_SHEET}!A1`, {
+                formula: "Hello, World!",
+            });
         });
 
         expect(Object.keys(result.current.data).length).toBe(1);
-        expect(result.current.data["A1"]).toBeDefined();
-        expect(result.current.data["A1"]?.formula).toBe("Hello, World!");
+        expect(result.current.data[`${DEFAULT_SHEET}!A1`]).toBeDefined();
+        expect(result.current.data[`${DEFAULT_SHEET}!A1`]?.formula).toBe(
+            "Hello, World!",
+        );
 
         act(() => {
-            SpreadsheetData.update("B2", { formula: "= 10 + 5" });
+            SpreadsheetData.update(`${DEFAULT_SHEET}!B2`, {
+                formula: "= 10 + 5",
+            });
         });
 
         expect(Object.keys(result.current.data).length).toBe(2);
-        expect(result.current.data["B2"]).toBeDefined();
-        expect(result.current.data["B2"]?.formula).toBe("= 10 + 5");
+        expect(result.current.data[`${DEFAULT_SHEET}!B2`]).toBeDefined();
+        expect(result.current.data[`${DEFAULT_SHEET}!B2`]?.formula).toBe(
+            "= 10 + 5",
+        );
 
         act(() => {
-            SpreadsheetData.update("B2", { formula: "" });
+            SpreadsheetData.update(`${DEFAULT_SHEET}!B2`, { formula: "" });
         });
 
         expect(Object.keys(result.current.data).length).toBe(1);
-        expect(result.current.data["B2"]).not.toBeDefined();
+        expect(result.current.data[`${DEFAULT_SHEET}!B2`]).not.toBeDefined();
     });
 
     it("should reset data when SpreadsheetData.reset is called", () => {
@@ -53,12 +61,16 @@ describe("useSpreadsheet", () => {
         expect(result.current.data).toEqual({});
 
         act(() => {
-            SpreadsheetData.update("A1", { formula: "Hello, World!" });
+            SpreadsheetData.update(`${DEFAULT_SHEET}!A1`, {
+                formula: "Hello, World!",
+            });
         });
 
         expect(Object.keys(result.current.data).length).toBe(1);
-        expect(result.current.data["A1"]).toBeDefined();
-        expect(result.current.data["A1"]?.formula).toBe("Hello, World!");
+        expect(result.current.data[`${DEFAULT_SHEET}!A1`]).toBeDefined();
+        expect(result.current.data[`${DEFAULT_SHEET}!A1`]?.formula).toBe(
+            "Hello, World!",
+        );
 
         act(() => {
             SpreadsheetData.reset();
@@ -75,17 +87,27 @@ describe("useSpreadsheet", () => {
 
         act(() => {
             SpreadsheetData.setData({
-                A1: { ...GENERIC_CELL, formula: "Hello, World!" },
-                B2: { ...GENERIC_CELL, formula: "= 10 + 5" },
+                [`${DEFAULT_SHEET}!A1`]: {
+                    ...GENERIC_CELL,
+                    formula: "Hello, World!",
+                },
+                [`${DEFAULT_SHEET}!B2`]: {
+                    ...GENERIC_CELL,
+                    formula: "= 10 + 5",
+                },
             });
         });
 
         expect(Object.keys(result.current.data).length).toBe(2);
 
-        expect(result.current.data["A1"]).toBeDefined();
-        expect(result.current.data["A1"]?.formula).toBe("Hello, World!");
+        expect(result.current.data[`${DEFAULT_SHEET}!A1`]).toBeDefined();
+        expect(result.current.data[`${DEFAULT_SHEET}!A1`]?.formula).toBe(
+            "Hello, World!",
+        );
 
-        expect(result.current.data["B2"]).toBeDefined();
-        expect(result.current.data["B2"]?.formula).toBe("= 10 + 5");
+        expect(result.current.data[`${DEFAULT_SHEET}!B2`]).toBeDefined();
+        expect(result.current.data[`${DEFAULT_SHEET}!B2`]?.formula).toBe(
+            "= 10 + 5",
+        );
     });
 });

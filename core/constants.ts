@@ -6,6 +6,15 @@ export const DEFAULT_SPEED = 25;
 /** Divider for default/primary cell formula */
 export const CELL_FORMULA_DIVIDER = "=>";
 
+/** Name of the default (first) spreadsheet sheet */
+export const DEFAULT_SHEET = "Sheet 1";
+
+/** Separator between the sheet name and the cell ID (e.g. Sheet 1!A1) */
+export const SHEET_SEPARATOR = "!";
+
+/** Maximum length of a sheet name */
+export const SHEET_NAME_MAX_LENGTH = 31;
+
 /** Number of decimal places for number formatting */
 export const NUMBER_DECIMALS = 6;
 

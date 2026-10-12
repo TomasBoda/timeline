@@ -2,6 +2,7 @@
 export enum TokenType {
     Identifier = "Identifier",
     CellLiteral = "CellLiteral",
+    Sheet = "Sheet",
     NullLiteral = "NullLiteral",
 
     Number = "Number",

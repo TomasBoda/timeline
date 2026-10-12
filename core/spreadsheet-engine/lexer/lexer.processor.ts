@@ -127,6 +127,12 @@ export class Lexer {
             identifier += this.next();
         }
 
+        // unquoted sheet reference (e.g. Sheet2!A1), keeps the original casing
+        if (this.isSheetSeparator()) {
+            this.next();
+            return this.token(TokenType.Sheet, identifier);
+        }
+
         identifier = identifier.toUpperCase();
 
         if ([BOOLEAN_TRUE, BOOLEAN_FALSE].includes(identifier)) {
@@ -182,7 +188,19 @@ export class Lexer {
         }
 
         this.next();
+
+        // quoted sheet reference (e.g. "Sheet Name"!A1)
+        if (this.isSheetSeparator()) {
+            this.next();
+            return this.token(TokenType.Sheet, string);
+        }
+
         this.token(TokenType.String, string);
+    }
+
+    /** Checks whether the current character separates a sheet name from a cell (and is not '!=') */
+    private isSheetSeparator(): boolean {
+        return this.at() === "!" && this.formula[this.index + 1] !== "=";
     }
 
     /**

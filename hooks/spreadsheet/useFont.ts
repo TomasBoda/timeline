@@ -1,5 +1,5 @@
 import { SpreadsheetData } from "@/core/data";
-import { CellId } from "@/core/types";
+import { SheetCellId } from "@/core/types";
 import { SpreadsheetUtils } from "@/core/utils";
 import { useMemo } from "react";
 import { useSpreadsheet } from "../engine/useSpreadsheet";
@@ -11,7 +11,7 @@ export const useFont = () => {
     const selection = useSelection();
 
     /** Generates an array of selected cells IDs */
-    const selectedCells: CellId[] = useMemo(() => {
+    const selectedCells: SheetCellId[] = useMemo(() => {
         if (!selection.normalized?.start || !selection.normalized?.end) {
             return [];
         }
@@ -21,8 +21,8 @@ export const useFont = () => {
             SpreadsheetUtils.cellIdToCoords(selection.normalized.end),
         );
 
-        return cells;
-    }, [selection]);
+        return cells.map(spreadsheet.toSheetCellId);
+    }, [selection, spreadsheet.toSheetCellId]);
 
     /** Returns true if all cells in the selection are bold */
     const isBold = useMemo(() => {

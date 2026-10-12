@@ -14,10 +14,12 @@ import {
     FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { CellId } from "@/core/types";
+import { SheetCellId } from "@/core/types";
+import { SpreadsheetUtils } from "@/core/utils";
+import { useSpreadsheet } from "@/hooks/engine/useSpreadsheet";
 import { useAliases } from "@/hooks/spreadsheet/useAliases";
 import { useSelection } from "@/hooks/spreadsheet/useSelection";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 interface NewAliasDialogProps {
     onClose?: () => void;
@@ -26,16 +28,36 @@ interface NewAliasDialogProps {
 export const NewAliasDialog = ({ onClose }: NewAliasDialogProps) => {
     const aliases = useAliases();
     const selection = useSelection();
+    const { activeSheet, sheets } = useSpreadsheet();
 
     const [cellId, setCellId] = useState<string>(
         selection.selection?.start ?? "",
     );
     const [alias, setAlias] = useState<string>("");
 
-    const isCreateButtonDisabled = cellId.trim() === "" || alias.trim() === "";
+    // resolves the entered cell (A1, Sheet2!A1, "Sheet Name"!A1) into a sheet-qualified cell ID
+    const sheetCellId = useMemo(() => {
+        const references = SpreadsheetUtils.getCellReferences(
+            cellId.trim(),
+            activeSheet,
+            sheets,
+        );
+
+        if (references.length !== 1 || references[0].includes(":")) {
+            return undefined;
+        }
+
+        const { sheet } = SpreadsheetUtils.parseSheetCellId(references[0]);
+        if (!sheet || !sheets.includes(sheet)) return undefined;
+
+        return references[0] as SheetCellId;
+    }, [cellId, activeSheet, sheets]);
+
+    const isCreateButtonDisabled = !sheetCellId || alias.trim() === "";
 
     const onCreateClick = () => {
-        aliases.create(alias.trim(), cellId.trim() as CellId);
+        if (!sheetCellId) return;
+        aliases.create(alias.trim(), sheetCellId);
         onClose?.();
     };
 
@@ -56,7 +78,8 @@ export const NewAliasDialog = ({ onClose }: NewAliasDialogProps) => {
                     <Field className="gap-2">
                         <FieldLabel>Cell ID</FieldLabel>
                         <FieldDescription>
-                            ID of the spreadsheet cell to reference.
+                            ID of the spreadsheet cell to reference (e.g. A1 or
+                            &quot;Sheet Name&quot;!A1 for other sheets).
                         </FieldDescription>
 
                         <Input

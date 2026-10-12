@@ -1,6 +1,6 @@
 "use client";
 
-import { CellId } from "@/core/types";
+import { CellId, SheetCellId } from "@/core/types";
 import {
     createContext,
     ReactNode,
@@ -13,23 +13,29 @@ import { v4 as uuidv4 } from "uuid";
 
 export interface GraphCell {
     id: string;
-    cellId: CellId;
+    /** Sheet-qualified ID of the cell whose value is displayed in the graph */
+    cellId: SheetCellId;
     title: string;
+    /** Sheet the graph is placed on */
+    sheet: string;
+    /** Top-left cell of the graph area (inside the graph sheet) */
     startCell: CellId;
+    /** Bottom-right cell of the graph area (inside the graph sheet) */
     endCell: CellId;
 }
 
 type CreateGraphCellFunction = (data: Omit<GraphCell, "id">) => void;
 type UpdateGraphCellFunction = (
     id: string,
-    data: Omit<GraphCell, "id" | "startCell" | "endCell">,
+    data: Omit<GraphCell, "id" | "sheet" | "startCell" | "endCell">,
 ) => void;
 type RemoveGraphCellFunction = (id: string) => void;
 
 type GraphContextType = {
-    pinnedCell?: CellId;
-    setPinnedCell: (pinnedCell?: CellId | undefined) => void;
+    pinnedCell?: SheetCellId;
+    setPinnedCell: (pinnedCell?: SheetCellId | undefined) => void;
     graphCells: GraphCell[];
+    setGraphCells: (graphCells: GraphCell[]) => void;
     create: CreateGraphCellFunction;
     update: UpdateGraphCellFunction;
     remove: RemoveGraphCellFunction;
@@ -38,7 +44,7 @@ type GraphContextType = {
 const GraphContext = createContext<GraphContextType | undefined>(undefined);
 
 interface GraphProviderProps {
-    defaultPinnedCell?: CellId;
+    defaultPinnedCell?: SheetCellId;
     defaultGraphCells?: GraphCell[];
     children: ReactNode;
 }
@@ -48,7 +54,7 @@ export const GraphProvider = ({
     defaultGraphCells,
     children,
 }: GraphProviderProps) => {
-    const [pinnedCell, setPinnedCell] = useState<CellId | undefined>(
+    const [pinnedCell, setPinnedCell] = useState<SheetCellId | undefined>(
         defaultPinnedCell,
     );
     const [graphCells, setGraphCells] = useState<GraphCell[]>(
@@ -65,7 +71,10 @@ export const GraphProvider = ({
     );
 
     const update: UpdateGraphCellFunction = useCallback(
-        (id: string, data: Omit<GraphCell, "id" | "startCell" | "endCell">) => {
+        (
+            id: string,
+            data: Omit<GraphCell, "id" | "sheet" | "startCell" | "endCell">,
+        ) => {
             setGraphCells((prev) =>
                 prev.map((graphCell) =>
                     graphCell.id === id ? { ...graphCell, ...data } : graphCell,
@@ -85,6 +94,7 @@ export const GraphProvider = ({
         pinnedCell,
         setPinnedCell,
         graphCells,
+        setGraphCells,
         create,
         update,
         remove,

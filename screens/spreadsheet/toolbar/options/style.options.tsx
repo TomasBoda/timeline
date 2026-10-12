@@ -9,18 +9,20 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { SpreadsheetData } from "@/core/data";
-import { CellId } from "@/core/types";
-import { SpreadsheetUtils } from "@/core/utils";
-import { useSelection } from "@/hooks/spreadsheet/useSelection";
 import { CELL_BACKGROUNDS, CELL_COLORS } from "@/core/constants";
+import { SpreadsheetData } from "@/core/data";
+import { SheetCellId } from "@/core/types";
+import { SpreadsheetUtils } from "@/core/utils";
+import { useSpreadsheet } from "@/hooks/engine/useSpreadsheet";
+import { useSelection } from "@/hooks/spreadsheet/useSelection";
 import { PaintBucket, Type } from "lucide-react";
 import { useMemo } from "react";
 
 export const StyleOptions = () => {
     const selection = useSelection();
+    const { toSheetCellId } = useSpreadsheet();
 
-    const selectedCells: CellId[] = useMemo(() => {
+    const selectedCells: SheetCellId[] = useMemo(() => {
         if (!selection.normalized?.start || !selection.normalized?.end) {
             return [];
         }
@@ -30,8 +32,8 @@ export const StyleOptions = () => {
             SpreadsheetUtils.cellIdToCoords(selection.normalized.end),
         );
 
-        return cells;
-    }, [selection]);
+        return cells.map(toSheetCellId);
+    }, [selection, toSheetCellId]);
 
     const onColorChange = (value: string) => {
         for (const cellId of selectedCells) {

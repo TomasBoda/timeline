@@ -1,5 +1,6 @@
 import { Lexer, Token, TokenType } from "@/core/spreadsheet-engine/lexer";
-import { CellId } from "@/core/types";
+import { DEFAULT_SHEET } from "@/core/constants";
+import { CellId, SheetCellId } from "@/core/types";
 import { SpreadsheetUtils } from "@/core/utils";
 import { Aliases } from "@/hooks/spreadsheet/useAliases";
 import { Lambdas } from "@/hooks/spreadsheet/useLambdas";
@@ -10,8 +11,12 @@ import {
     Expression,
     Identifier,
     NodeType,
+    TimeReference,
 } from "./parser.model";
 import { ParserUtils } from "./parser.utils";
+
+/** Cell ID together with the name of the sheet it belongs to */
+type QualifiedCell = { sheet: string; id: CellId };
 
 export class Parser {
     private lexer: Lexer = new Lexer();
@@ -19,15 +24,30 @@ export class Parser {
 
     private index: number = 0;
 
-    private currDependencies = new Set<CellId>();
-    private prevDependencies = new Set<CellId>();
+    private currDependencies = new Set<SheetCellId>();
+    private prevDependencies = new Set<SheetCellId>();
 
     private aliases: Aliases;
     private lambdas: Lambdas;
+    private sheet: string;
+    private sheets?: string[];
 
-    constructor(aliases: Aliases = new Map(), lambdas: Lambdas = new Map()) {
+    /**
+     * @param aliases cell aliases
+     * @param lambdas lambda functions
+     * @param sheet sheet that references without the sheet prefix point to
+     * @param sheets existing sheets (if provided, sheet references are validated against them)
+     */
+    constructor(
+        aliases: Aliases = new Map(),
+        lambdas: Lambdas = new Map(),
+        sheet: string = DEFAULT_SHEET,
+        sheets?: string[],
+    ) {
         this.aliases = aliases;
         this.lambdas = lambdas;
+        this.sheet = sheet;
+        this.sheets = sheets;
     }
 
     /**
@@ -37,8 +57,8 @@ export class Parser {
      */
     public parse(formula: string): {
         expression: Expression;
-        currDependencies: Set<CellId>;
-        prevDependencies: Set<CellId>;
+        currDependencies: Set<SheetCellId>;
+        prevDependencies: Set<SheetCellId>;
     } {
         this.tokens = this.lexer.tokenize(formula);
         this.index = 0;
@@ -171,7 +191,12 @@ export class Parser {
             );
         }
 
-        const parser = new Parser(this.aliases, this.lambdas);
+        const parser = new Parser(
+            this.aliases,
+            this.lambdas,
+            this.sheet,
+            this.sheets,
+        );
         const result = parser.parse(body);
 
         this.currDependencies = new Set([
@@ -193,9 +218,13 @@ export class Parser {
             case TokenType.Identifier:
                 return this.parseIdentifier();
             case TokenType.CellLiteral:
-                const cellReference = this.parseCellReference();
+            case TokenType.Sheet: {
+                const cellReference = this.parseCellReference(
+                    this.parseQualifiedCell(),
+                );
                 this.generateDependencies(cellReference);
                 return cellReference;
+            }
             case TokenType.Number:
                 return this.parseNumericLiteral();
             case TokenType.Boolean:
@@ -250,31 +279,66 @@ export class Parser {
             return ParserUtils.createIdentifier(value);
         }
 
-        const alias = this.aliases.get(value);
-
-        if (!alias) {
-            throw new Error(`Unknown alias '${value}'`);
-        }
-
-        const cellReference = this.parseCellReference(alias);
+        const cellReference = this.parseCellReference(this.getAlias(value));
         this.generateDependencies(cellReference);
         return cellReference;
     }
 
-    private getAliasedCellReference(): string {
+    /** Resolves an alias into a sheet-qualified cell */
+    private getAlias(identifier: string): QualifiedCell {
+        const alias = this.aliases.get(identifier);
+
+        if (!alias) {
+            throw new Error(`Unknown alias '${identifier}'`);
+        }
+
+        const { sheet, cellId } = SpreadsheetUtils.parseSheetCellId(alias);
+
+        return {
+            sheet: sheet === undefined ? this.sheet : this.resolveSheet(sheet),
+            id: cellId,
+        };
+    }
+
+    /** Resolves a sheet name written in the formula into its canonical name */
+    private resolveSheet(name: string): string {
+        if (!this.sheets) return name;
+
+        const sheet = SpreadsheetUtils.resolveSheetName(name, this.sheets);
+
+        if (!sheet) {
+            throw new Error(`Unknown sheet '${name}'`);
+        }
+
+        return sheet;
+    }
+
+    /** Parses a cell literal with an optional sheet prefix (e.g. A1, "Sheet Name"!A1) */
+    private parseQualifiedCell(): QualifiedCell {
+        let sheet = this.sheet;
+
+        if (this.at().type === TokenType.Sheet) {
+            sheet = this.resolveSheet(this.expect(TokenType.Sheet).value);
+        }
+
+        const id = this.expect(TokenType.CellLiteral).value as CellId;
+        return { sheet, id };
+    }
+
+    /** Parses the end cell of a cell range (cell literal or alias) */
+    private getAliasedCellReference(startSheet: string): QualifiedCell {
         if (this.at().type === TokenType.Identifier) {
             const identifier = this.expect(TokenType.Identifier).value;
-            const alias = this.aliases.get(identifier);
-
-            if (!alias) {
-                throw new Error(`Unknown alias '${identifier}'`);
-            }
-
-            return alias;
+            return this.getAlias(identifier);
         }
 
         if (this.at().type === TokenType.CellLiteral) {
-            return this.expect(TokenType.CellLiteral).value;
+            const id = this.expect(TokenType.CellLiteral).value as CellId;
+            return { sheet: startSheet, id };
+        }
+
+        if (this.at().type === TokenType.Sheet) {
+            return this.parseQualifiedCell();
         }
 
         throw new Error("Invalid cell reference");
@@ -282,76 +346,51 @@ export class Parser {
 
     /** Parses a cell reference */
     private parseCellReference(
-        aliasedCellReference?: string,
+        startCell: QualifiedCell,
     ): CellLiteral | CellRangeLiteral {
-        const startCell =
-            aliasedCellReference ?? this.expect(TokenType.CellLiteral).value;
+        const start = ParserUtils.createCellReference(
+            startCell.id,
+            startCell.sheet,
+        );
 
         if (this.at().type === TokenType.Colon) {
             this.expect(TokenType.Colon);
-            const endCell = this.getAliasedCellReference();
-
-            if (this.at().type === TokenType.OpenBracket) {
-                this.expect(TokenType.OpenBracket);
-                const startTime =
-                    this.at().type === TokenType.Colon
-                        ? undefined
-                        : this.parseExpression();
-
-                if (this.at().type === TokenType.Colon) {
-                    this.expect(TokenType.Colon);
-                    const endTime = this.parseExpression();
-                    this.expect(TokenType.CloseBracket);
-
-                    return ParserUtils.createCellRangeLiteral(
-                        ParserUtils.createCellReference(startCell as CellId),
-                        ParserUtils.createCellReference(endCell as CellId),
-                        ParserUtils.createTimeReference(startTime, endTime),
-                    );
-                }
-
-                this.expect(TokenType.CloseBracket);
-
-                return ParserUtils.createCellRangeLiteral(
-                    ParserUtils.createCellReference(startCell as CellId),
-                    ParserUtils.createCellReference(endCell as CellId),
-                    ParserUtils.createTimeReference(startTime),
-                );
-            }
+            const endCell = this.getAliasedCellReference(startCell.sheet);
+            const end = ParserUtils.createCellReference(
+                endCell.id,
+                endCell.sheet,
+            );
 
             return ParserUtils.createCellRangeLiteral(
-                ParserUtils.createCellReference(startCell as CellId),
-                ParserUtils.createCellReference(endCell as CellId),
-            );
-        } else if (this.at().type === TokenType.OpenBracket) {
-            this.expect(TokenType.OpenBracket);
-            const startTime =
-                this.at().type === TokenType.Colon
-                    ? undefined
-                    : this.parseExpression();
-
-            if (this.at().type === TokenType.Colon) {
-                this.expect(TokenType.Colon);
-                const endTime = this.parseExpression();
-                this.expect(TokenType.CloseBracket);
-
-                return ParserUtils.createCellLiteral(
-                    ParserUtils.createCellReference(startCell as CellId),
-                    ParserUtils.createTimeReference(startTime, endTime),
-                );
-            }
-
-            this.expect(TokenType.CloseBracket);
-
-            return ParserUtils.createCellLiteral(
-                ParserUtils.createCellReference(startCell as CellId),
-                ParserUtils.createTimeReference(startTime),
+                start,
+                end,
+                this.parseTimeReference(),
             );
         }
 
-        return ParserUtils.createCellLiteral(
-            ParserUtils.createCellReference(startCell as CellId),
-        );
+        return ParserUtils.createCellLiteral(start, this.parseTimeReference());
+    }
+
+    /** Parses an optional time reference (e.g. [-1], [-1:-5], [:-5]) */
+    private parseTimeReference(): TimeReference | undefined {
+        if (this.at().type !== TokenType.OpenBracket) return undefined;
+
+        this.expect(TokenType.OpenBracket);
+
+        const startTime =
+            this.at().type === TokenType.Colon
+                ? undefined
+                : this.parseExpression();
+
+        if (this.at().type === TokenType.Colon) {
+            this.expect(TokenType.Colon);
+            const endTime = this.parseExpression();
+            this.expect(TokenType.CloseBracket);
+            return ParserUtils.createTimeReference(startTime, endTime);
+        }
+
+        this.expect(TokenType.CloseBracket);
+        return ParserUtils.createTimeReference(startTime);
     }
 
     /** Parses a unary expression */
@@ -437,10 +476,13 @@ export class Parser {
 
     /** Generates dependencies for a cell literal */
     private generateCellLiteralDependencies(cellLiteral: CellLiteral) {
+        const { id, sheet } = cellLiteral.value;
+        const cellId = SpreadsheetUtils.toSheetCellId(sheet, id);
+
         if (!!cellLiteral.time) {
-            this.prevDependencies.add(cellLiteral.value.id);
+            this.prevDependencies.add(cellId);
         } else {
-            this.currDependencies.add(cellLiteral.value.id);
+            this.currDependencies.add(cellId);
         }
     }
 
@@ -449,12 +491,14 @@ export class Parser {
         cellRangeLiteral: CellRangeLiteral,
     ) {
         const { left, right } = cellRangeLiteral;
-        const dependencies = new Set<CellId>();
+        const dependencies = new Set<SheetCellId>();
 
         for (let ri = left.coords.ri; ri <= right.coords.ri; ri++) {
             for (let ci = left.coords.ci; ci <= right.coords.ci; ci++) {
                 const cellId = SpreadsheetUtils.cellCoordsToId({ ri, ci });
-                dependencies.add(cellId);
+                dependencies.add(
+                    SpreadsheetUtils.toSheetCellId(left.sheet, cellId),
+                );
             }
         }
 

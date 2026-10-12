@@ -4,6 +4,7 @@ import { CELL_HEIGHT, CELL_WIDTH } from "@/core/rendering-engine";
 import { ShapeType, ValueType } from "@/core/spreadsheet-engine/runtime";
 import { SpreadsheetUtils } from "@/core/utils";
 import { useEngine } from "@/hooks/engine/useEngine";
+import { useSpreadsheet } from "@/hooks/engine/useSpreadsheet";
 import { useStepper } from "@/hooks/engine/useStepper";
 import {
     GraphCell as GraphCellType,
@@ -34,7 +35,7 @@ const GraphCell = ({
     const graph = useGraph();
     const dialog = useDialog();
 
-    const elementId = `graph-cell-${cellId}`;
+    const elementId = `graph-cell-${id}`;
 
     const { left, top, width, height } = useMemo(() => {
         const startCoords = SpreadsheetUtils.cellIdToCoords(startCell);
@@ -105,12 +106,22 @@ const GraphCell = ({
 
 export const GraphCells = () => {
     const graph = useGraph();
+    const { activeSheet } = useSpreadsheet();
+
+    // only graphs placed on the active sheet are rendered
+    const graphCells = useMemo(
+        () =>
+            graph.graphCells.filter(
+                (graphCell) => graphCell.sheet === activeSheet,
+            ),
+        [graph.graphCells, activeSheet],
+    );
 
     return (
         <List
-            items={graph.graphCells}
+            items={graphCells}
             render={(graphCell) => (
-                <GraphCell key={graphCell.cellId} {...graphCell} />
+                <GraphCell key={graphCell.id} {...graphCell} />
             )}
         />
     );

@@ -1,6 +1,7 @@
 "use client";
 
-import { Engine, GRAPH } from "@/core/spreadsheet-engine/engine";
+import { SpreadsheetData } from "@/core/data";
+import { BuildContext, Engine, GRAPH } from "@/core/spreadsheet-engine/engine";
 import { Expression, Parser } from "@/core/spreadsheet-engine/parser";
 import {
     DataContext,
@@ -8,7 +9,7 @@ import {
     Value,
     ValueType,
 } from "@/core/spreadsheet-engine/runtime";
-import { CellId } from "@/core/types";
+import { SheetCellId } from "@/core/types";
 import { SpreadsheetUtils } from "@/core/utils";
 import {
     createContext,
@@ -36,6 +37,12 @@ const useSimulationConditions = ({ values }: UseSimulationConditionsProps) => {
     const aliases = useAliases();
     const lambdas = useLambdas();
 
+    /** Conditions reference cells of the first sheet unless the sheet is specified */
+    const createConditionParser = () => {
+        const sheets = SpreadsheetData.getSheets();
+        return new Parser(aliases.aliases, lambdas.lambdas, sheets[0], sheets);
+    };
+
     const checkResetCondition = () => {
         if (!stepper.isPlaying) return;
 
@@ -47,7 +54,7 @@ const useSimulationConditions = ({ values }: UseSimulationConditionsProps) => {
 
         let expression: Expression;
 
-        const parser = new Parser(aliases.aliases, lambdas.lambdas);
+        const parser = createConditionParser();
 
         try {
             expression = parser.parse(formula).expression;
@@ -76,7 +83,7 @@ const useSimulationConditions = ({ values }: UseSimulationConditionsProps) => {
 
         let expression: Expression;
 
-        const parser = new Parser(aliases.aliases, lambdas.lambdas);
+        const parser = createConditionParser();
 
         try {
             expression = parser.parse(formula).expression;
@@ -163,12 +170,14 @@ const useRuntimeKeys = () => {
 };
 
 type RunFunction = () => void;
-type BuildFunction = (cells: CellId[]) => void;
-type GetFunction = (cellId: CellId, step: number) => Value | undefined;
+type BuildFunction = (cells: SheetCellId[]) => void;
+type RebuildFunction = (context?: Partial<BuildContext>) => void;
+type GetFunction = (cellId: SheetCellId, step: number) => Value | undefined;
 
 type EngineContextType = {
     run: RunFunction;
     build: BuildFunction;
+    rebuild: RebuildFunction;
     get: GetFunction;
     values: Values;
 };
@@ -185,15 +194,37 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
     const { keyPress, keyHold, setKeyPress } = useRuntimeKeys();
     const conditions = useSimulationConditions({ values });
 
+    /** Returns the current build context (sheets are always read from the latest spreadsheet data) */
+    const getBuildContext = (): BuildContext => ({
+        aliases: aliases.aliases,
+        lambdas: lambdas.lambdas,
+        sheets: SpreadsheetData.getSheets(),
+    });
+
     /**
-     * Builds a single cell and inserts it into the dependency graph
-     * @param cellId ID of the cell to build
+     * Builds the given cells and inserts them into the dependency graph
+     * @param cells sheet-qualified IDs of the cells to build
      */
-    const build: BuildFunction = (cells: CellId[]) => {
-        const newValues = Engine.build(
+    const build: BuildFunction = (cells: SheetCellId[]) => {
+        const newValues = Engine.build(cells, stepper.step, getBuildContext(), {
+            keyPress,
+            keyHold,
+        });
+        setValues(newValues);
+        setKeyPress(undefined);
+    };
+
+    /**
+     * Clears the dependency graph and builds all spreadsheet cells from scratch
+     * (e.g. after a sheet is created, renamed or removed)
+     * @param context overrides of the build context (e.g. aliases that were just updated)
+     */
+    const rebuild: RebuildFunction = (context?: Partial<BuildContext>) => {
+        const cells = Object.keys(SpreadsheetData.getData()) as SheetCellId[];
+        const newValues = Engine.rebuild(
             cells,
             stepper.step,
-            { aliases: aliases.aliases, lambdas: lambdas.lambdas },
+            { ...getBuildContext(), ...context },
             { keyPress, keyHold },
         );
         setValues(newValues);
@@ -211,11 +242,11 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
 
     /**
      * Returns the value of a specific cell at a specific time step
-     * @param cellId ID of the cell return
+     * @param cellId sheet-qualified ID of the cell to return
      * @param step time step to return the value of
      */
     const get: GetFunction = useCallback(
-        (cellId: CellId, step: number): Value | undefined => {
+        (cellId: SheetCellId, step: number): Value | undefined => {
             const type = GRAPH.get(cellId)?.type;
             if (!type) return undefined;
 
@@ -238,7 +269,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [stepper.step]);
 
-    const context = { run, build, get, values };
+    const context = { run, build, rebuild, get, values };
 
     return (
         <EngineContext.Provider value={context}>

@@ -7,6 +7,8 @@ export type BuildContext = {
     aliases?: Aliases;
     /** Lambdas in the spreadsheet */
     lambdas?: Lambdas;
+    /** Sheets in the spreadsheet (sheet references are validated against them if provided) */
+    sheets?: string[];
 };
 
 /** Context for evaluating a spreadsheet cell */

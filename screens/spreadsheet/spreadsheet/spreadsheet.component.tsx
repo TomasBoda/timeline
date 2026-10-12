@@ -5,7 +5,7 @@ import { SpreadsheetData } from "@/core/data";
 import { COLS, ROWS, SpreadsheetWrapper } from "@/core/rendering-engine";
 import { Engine } from "@/core/spreadsheet-engine/engine";
 import { ErrorValue, ValueType } from "@/core/spreadsheet-engine/runtime";
-import { CellId } from "@/core/types";
+import { CellId, SheetCellId } from "@/core/types";
 import { SpreadsheetUtils } from "@/core/utils";
 import { useCellData } from "@/hooks/engine/useCellData";
 import { useEngine } from "@/hooks/engine/useEngine";
@@ -18,6 +18,7 @@ import { useFormula } from "@/hooks/spreadsheet/useFormula";
 import { useKeystrokes } from "@/hooks/spreadsheet/useKeystrokes";
 import { useSelection } from "@/hooks/spreadsheet/useSelection";
 import { useCallback, useEffect } from "react";
+import { SheetTabs } from "./sheet-tabs.component";
 import { SpreadsheetCell } from "./spreadsheet.cell";
 import {
     useInitializeDatasets,
@@ -48,17 +49,18 @@ export const Spreadsheet = ({ user, project, datasets }: SpreadsheetProps) => {
     useInitializeProject({ project });
 
     const { containerRef } = useContainerRef();
+    const { activeSheet, toSheetCellId } = spreadsheet;
 
     const selectedCellId = selection.selection?.start;
 
-    // set formula input value when selected cell changes
+    // set formula input value when selected cell or active sheet changes
     useEffect(() => {
         if (!selectedCellId) return;
-        const cellId = selectedCellId;
+        const cellId = toSheetCellId(selectedCellId);
         const formulaValue = SpreadsheetData.get(cellId).formula;
         formula.setValue(formulaValue);
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [selectedCellId]);
+    }, [selectedCellId, activeSheet]);
 
     // triggers when the user clicks on a cell while holding the shift key
     const onReferenceClick = useCallback(
@@ -81,7 +83,9 @@ export const Spreadsheet = ({ user, project, datasets }: SpreadsheetProps) => {
             formula.setValue(value);
 
             if (selectedCellId) {
-                SpreadsheetData.update(selectedCellId, { formula: value });
+                SpreadsheetData.update(toSheetCellId(selectedCellId), {
+                    formula: value,
+                });
             }
 
             requestAnimationFrame(() => {
@@ -94,7 +98,7 @@ export const Spreadsheet = ({ user, project, datasets }: SpreadsheetProps) => {
                 );
             });
         },
-        [formula, selectedCellId],
+        [formula, selectedCellId, toSheetCellId],
     );
 
     // triggers when the user clicks on a cell
@@ -102,7 +106,7 @@ export const Spreadsheet = ({ user, project, datasets }: SpreadsheetProps) => {
         (cellId: CellId) => {
             // build and evaluate previously selected cell
             if (selectedCellId && formula.isFocused) {
-                engine.build([selectedCellId]);
+                engine.build([toSheetCellId(selectedCellId)]);
             }
 
             // needs to be here to focus the container again on cell click
@@ -111,7 +115,7 @@ export const Spreadsheet = ({ user, project, datasets }: SpreadsheetProps) => {
             });
 
             // show error message if the clicked cell has errors
-            const value = engine.get(cellId, stepper.step);
+            const value = engine.get(toSheetCellId(cellId), stepper.step);
             if (value?.type === ValueType.Error) {
                 const errorValue = value as ErrorValue;
                 message.show(MessageType.Error, errorValue.value);
@@ -127,6 +131,7 @@ export const Spreadsheet = ({ user, project, datasets }: SpreadsheetProps) => {
             engine.get,
             stepper.step,
             message,
+            toSheetCellId,
         ],
     );
 
@@ -138,28 +143,30 @@ export const Spreadsheet = ({ user, project, datasets }: SpreadsheetProps) => {
         );
         const end = SpreadsheetUtils.cellIdToCoords(selection.normalized.end);
 
-        const cells: CellId[] = [];
+        const cells: SheetCellId[] = [];
 
         for (let ri = start.ri; ri <= end.ri; ri++) {
             for (let ci = start.ci; ci <= end.ci; ci++) {
-                cells.push(SpreadsheetUtils.cellCoordsToId({ ri, ci }));
+                cells.push(
+                    toSheetCellId(SpreadsheetUtils.cellCoordsToId({ ri, ci })),
+                );
             }
         }
 
         clipboard.copy(cells);
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [selection.normalized]);
+    }, [selection.normalized, toSheetCellId]);
 
     const onCellPaste = useCallback(() => {
         if (!selection.normalized?.start) return;
-        const cellId = selection.normalized.start;
+        const cellId = toSheetCellId(selection.normalized.start);
         const pastedCells = clipboard.paste(cellId);
         formula.setValue(SpreadsheetData.get(cellId).formula ?? "");
 
         engine.build(pastedCells);
 
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [selection.normalized?.start]);
+    }, [selection.normalized?.start, toSheetCellId]);
 
     const onBackspace = useCallback(() => {
         if (!selection.normalized?.start || !selection.normalized?.end) return;
@@ -170,7 +177,10 @@ export const Spreadsheet = ({ user, project, datasets }: SpreadsheetProps) => {
         ];
 
         for (const key of Object.keys(spreadsheet.data)) {
-            const cellId = key as CellId;
+            const cellId = key as SheetCellId;
+            const { sheet } = SpreadsheetUtils.parseSheetCellId(cellId);
+            if (sheet !== activeSheet) continue;
+
             const { ri, ci } = SpreadsheetUtils.cellIdToCoords(cellId);
 
             if (
@@ -186,7 +196,7 @@ export const Spreadsheet = ({ user, project, datasets }: SpreadsheetProps) => {
 
         formula.setValue("");
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [selection.selection, spreadsheet.data]);
+    }, [selection.selection, spreadsheet.data, activeSheet]);
 
     const onSelectAll = useCallback(() => {
         const [start, end] = [
@@ -230,9 +240,11 @@ export const Spreadsheet = ({ user, project, datasets }: SpreadsheetProps) => {
             });
 
             selection.select({ start: newCellId, end: newCellId });
-            formula.setValue(SpreadsheetData.get(newCellId).formula);
+            formula.setValue(
+                SpreadsheetData.get(toSheetCellId(newCellId)).formula,
+            );
         },
-        [selectedCellId, selection, formula],
+        [selectedCellId, selection, formula, toSheetCellId],
     );
 
     const onShiftArrowKey = useCallback(
@@ -273,15 +285,18 @@ export const Spreadsheet = ({ user, project, datasets }: SpreadsheetProps) => {
                 start: selectedCellId,
                 end: newCellId,
             });
-            formula.setValue(SpreadsheetData.get(newCellId).formula);
+            formula.setValue(
+                SpreadsheetData.get(toSheetCellId(newCellId)).formula,
+            );
         },
-        [selectedCellId, selection, formula],
+        [selectedCellId, selection, formula, toSheetCellId],
     );
 
     const onAnyKey = useCallback(() => {
         if (!selectedCellId) return;
 
-        const cellFormula = SpreadsheetData.get(selectedCellId)?.formula ?? "";
+        const cellFormula =
+            SpreadsheetData.get(toSheetCellId(selectedCellId))?.formula ?? "";
 
         formula.focus();
         formula.setValue(cellFormula);
@@ -290,7 +305,7 @@ export const Spreadsheet = ({ user, project, datasets }: SpreadsheetProps) => {
             cellFormula.length,
             cellFormula.length,
         );
-    }, [selectedCellId, formula]);
+    }, [selectedCellId, formula, toSheetCellId]);
 
     const onKeyDown = useCallback(
         (event: React.KeyboardEvent) => {
@@ -370,7 +385,7 @@ export const Spreadsheet = ({ user, project, datasets }: SpreadsheetProps) => {
         )
             return;
 
-        const copyCell = selection.selection.start;
+        const copyCell = toSheetCellId(selection.selection.start);
         const copyCellCoords = SpreadsheetUtils.cellIdToCoords(copyCell);
 
         const startCellCoords = SpreadsheetUtils.cellIdToCoords(
@@ -380,9 +395,7 @@ export const Spreadsheet = ({ user, project, datasets }: SpreadsheetProps) => {
             selection.normalized?.end,
         );
 
-        const regex = /\$?[A-Z]+\$?\d+/g;
-
-        const cells: CellId[] = [];
+        const cells: SheetCellId[] = [];
 
         for (let ri = startCellCoords.ri; ri <= endCellCoords.ri; ri++) {
             for (let ci = startCellCoords.ci; ci <= endCellCoords.ci; ci++) {
@@ -393,18 +406,18 @@ export const Spreadsheet = ({ user, project, datasets }: SpreadsheetProps) => {
                 const rowOffset = ri - copyCellCoords.ri;
                 const colOffset = ci - copyCellCoords.ci;
 
-                const newCellId = SpreadsheetUtils.cellCoordsToId({ ri, ci });
+                const newCellId = toSheetCellId(
+                    SpreadsheetUtils.cellCoordsToId({ ri, ci }),
+                );
 
                 const copiedCellFormula =
                     SpreadsheetData.get(copyCell)?.formula ?? undefined;
                 if (!copiedCellFormula) continue;
 
-                const newFormula = copiedCellFormula.replace(regex, (match) =>
-                    SpreadsheetUtils.shiftCellReference(
-                        match,
-                        colOffset,
-                        rowOffset,
-                    ),
+                const newFormula = SpreadsheetUtils.shiftFormula(
+                    copiedCellFormula,
+                    colOffset,
+                    rowOffset,
                 );
 
                 SpreadsheetData.update(newCellId, { formula: newFormula });
@@ -414,18 +427,24 @@ export const Spreadsheet = ({ user, project, datasets }: SpreadsheetProps) => {
 
         engine.build(cells);
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [selection]);
+    }, [selection, toSheetCellId]);
 
     return (
-        <SpreadsheetWrapper
-            data={data}
-            onKeyDown={onKeyDown}
-            onClick={onClick}
-            onReferenceClick={onReferenceClick}
-            onDragRelease={onDragRelease}
-            renderCell={(cell) => (
-                <SpreadsheetCell key={cell.cellId} {...cell} />
-            )}
-        />
+        <div className="flex h-full w-full flex-col overflow-hidden">
+            <div className="min-h-0 w-full flex-1">
+                <SpreadsheetWrapper
+                    data={data}
+                    onKeyDown={onKeyDown}
+                    onClick={onClick}
+                    onReferenceClick={onReferenceClick}
+                    onDragRelease={onDragRelease}
+                    renderCell={(cell) => (
+                        <SpreadsheetCell key={cell.cellId} {...cell} />
+                    )}
+                />
+            </div>
+
+            <SheetTabs />
+        </div>
     );
 };

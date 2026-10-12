@@ -43,6 +43,8 @@ export const useCellData = (): CellData[] => {
         return SpreadsheetUtils.cellIdToCoords(selection.selection.start);
     }, [selection]);
 
+    const { toSheetCellId } = spreadsheet;
+
     const cellData: CellData[] = useMemo(() => {
         const { rowStart, rowEnd, colStart, colEnd } =
             virtualization.visibleRange;
@@ -52,11 +54,12 @@ export const useCellData = (): CellData[] => {
         for (let ri = rowStart; ri <= rowEnd; ri++) {
             for (let ci = colStart; ci <= colEnd; ci++) {
                 const cellId = SpreadsheetUtils.cellCoordsToId({ ri, ci });
-                const data = spreadsheet.data[cellId];
+                const sheetCellId = toSheetCellId(cellId);
+                const data = spreadsheet.data[sheetCellId];
                 if (!data) continue;
 
                 const formulaValue = data.formula;
-                const timelapseValue = engine.get(cellId, stepper.step);
+                const timelapseValue = engine.get(sheetCellId, stepper.step);
 
                 const formattedValue = !formulaValue.trim().startsWith("=")
                     ? formulaValue
@@ -94,6 +97,7 @@ export const useCellData = (): CellData[] => {
     }, [
         virtualization.visibleRange,
         spreadsheet.data,
+        toSheetCellId,
         engine,
         stepper.step,
         formula.isFocused,

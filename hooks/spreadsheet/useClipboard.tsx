@@ -1,15 +1,15 @@
 "use client";
 
 import { SpreadsheetData } from "@/core/data";
-import { CellId } from "@/core/types";
+import { SheetCellId } from "@/core/types";
 import { SpreadsheetUtils } from "@/core/utils";
 import { createContext, ReactNode, useContext, useState } from "react";
 
-type CopyFunction = (cells: CellId[]) => void;
-type PasteFunction = (cell: CellId) => CellId[];
+type CopyFunction = (cells: SheetCellId[]) => void;
+type PasteFunction = (cell: SheetCellId) => SheetCellId[];
 
 type ClipboardContextType = {
-    clipboard: CellId[];
+    clipboard: SheetCellId[];
     copy: CopyFunction;
     paste: PasteFunction;
 };
@@ -23,13 +23,23 @@ const ClipboardContext = createContext<ClipboardContextType | undefined>(
  * e.g. copying/pasting cell contents
  */
 export const ClipboardProvider = ({ children }: { children: ReactNode }) => {
-    const [clipboard, setClipboard] = useState<CellId[]>([]);
+    const [clipboard, setClipboard] = useState<SheetCellId[]>([]);
 
-    const copy: CopyFunction = (cells: CellId[]) => {
+    /**
+     * Copies the given cells into the clipboard
+     * @param cells sheet-qualified IDs of the copied cells
+     */
+    const copy: CopyFunction = (cells: SheetCellId[]) => {
         setClipboard(cells);
     };
 
-    const paste: PasteFunction = (cell: CellId): CellId[] => {
+    /**
+     * Pastes the clipboard cells (possibly copied from another sheet) starting at the given cell.
+     * Relative references are shifted, references without the sheet prefix point to the target sheet.
+     * @param cell sheet-qualified ID of the top-left target cell
+     * @returns sheet-qualified IDs of the pasted cells
+     */
+    const paste: PasteFunction = (cell: SheetCellId): SheetCellId[] => {
         if (clipboard.length === 0) return [];
 
         const copyCellCoords = SpreadsheetUtils.cellIdToCoords(clipboard[0]);
@@ -38,9 +48,9 @@ export const ClipboardProvider = ({ children }: { children: ReactNode }) => {
         const rowOffset = pasteCellCoords.ri - copyCellCoords.ri;
         const colOffset = pasteCellCoords.ci - copyCellCoords.ci;
 
-        const regex = /\$?[A-Z]+\$?\d+/g;
+        const targetSheet = SpreadsheetUtils.parseSheetCellId(cell).sheet!;
 
-        const pastedCells: CellId[] = [];
+        const pastedCells: SheetCellId[] = [];
 
         for (const copiedCellId of clipboard) {
             const cellRow =
@@ -52,18 +62,16 @@ export const ClipboardProvider = ({ children }: { children: ReactNode }) => {
                 SpreadsheetData.get(copiedCellId)?.formula ?? undefined;
             if (!copiedCellFormula) continue;
 
-            const newFormula = copiedCellFormula.replace(regex, (match) =>
-                SpreadsheetUtils.shiftCellReference(
-                    match,
-                    colOffset,
-                    rowOffset,
-                ),
+            const newFormula = SpreadsheetUtils.shiftFormula(
+                copiedCellFormula,
+                colOffset,
+                rowOffset,
             );
 
-            const pasteCellId = SpreadsheetUtils.cellCoordsToId({
-                ri: cellRow,
-                ci: cellCol,
-            });
+            const pasteCellId = SpreadsheetUtils.toSheetCellId(
+                targetSheet,
+                SpreadsheetUtils.cellCoordsToId({ ri: cellRow, ci: cellCol }),
+            );
 
             pastedCells.push(pasteCellId);
 
