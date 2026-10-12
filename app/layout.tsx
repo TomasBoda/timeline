@@ -1,5 +1,6 @@
 import { Toaster } from "@/components/ui/sonner";
 import "@/styles/globals.css";
+import { Analytics } from "@vercel/analytics/next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { ReactNode } from "react";
 
@@ -25,6 +26,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
             >
                 {children}
                 <Toaster />
+                <Analytics />
             </body>
         </html>
     );
